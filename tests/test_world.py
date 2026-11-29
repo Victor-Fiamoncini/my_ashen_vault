@@ -1588,7 +1588,7 @@ def test_the_sallow_fen_is_ringed_by_low_crags_and_fouled_by_the_fortress():
     it stays shut in all the same. Culverts in the curtain wall pour runoff out over the mire."""
     m = _cinder()
     crags = {"Ą": 3.6, "ą": 4.6, "Ć": 5.6}  # their legend's tops
-    fen_rows = range(71, 109)
+    fen_rows = range(71, 121)
     lowered = [(tx, tz) for tx, tz, tile in m.each_tile() if tile.solid and tile.top in crags.values()]
     assert len(lowered) > 300
     for tx, tz in lowered:

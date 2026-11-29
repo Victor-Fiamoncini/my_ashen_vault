@@ -505,6 +505,61 @@ def rotten_lever(r, k):
         r.part("cube", 0, 1.45, 0, 0.2, 0.3, 0.18, _dim(ROT_TIMBER, 0.75))  # the worn grip
 
 
+# --- the Drowned Hamlet's leaning watchtower ---------------------------------------------------------------
+# A drawbridge of its own kind (`bridge model=watchtower`, its lever `lever model=prop`): standing (0) it is
+# the marsh-folk's watchtower, leaning out over the lagoon on one rotten prop; knock the prop away and it
+# falls (1) across the sink-holes, its legs and lashed planks a bridge, its lookout lying on the far bank.
+
+TOWER_LEAN = 0.14  # radians it leans out over the lagoon while it still stands
+
+
+def watchtower_bridge(r, lowered, i=0, n=1):
+    """One tile of the leaning watchtower `n` tiles tall: tile `i` from its foot, which stands on the -X
+    edge of the first tile. The whole tower swings on its foot: standing (0) it rises `n` tiles, leaning
+    a little toward +X; `lowered` (1) it lies along +X as a deck. Four legs braced by cross timbers under
+    a deck of planks lashed across them; at the tip the lookout's railed platform and its peaked roof."""
+    k = lowered * lowered  # it topples slowly, then crashes down
+    lift = (1 - k) * (math.pi / 2 - TOWER_LEAN)
+    with r.at(-1.0 - 2.0 * i, 0, 0, rz=lift):
+        x0 = 2.0 * i
+        for y, z in ((-0.2, -0.85), (-0.2, 0.85), (-0.75, -0.7), (-0.75, 0.7)):  # the four legs
+            r.part("cube", x0 + 1.0, y, z, 2.0, 0.22, 0.22, DEAD_WOOD, tex="bark")
+        for z in (-0.78, 0.78):  # the cross braces down each side, between the upper and lower legs
+            _bar(r, (x0 + 0.1, -0.25, z), (x0 + 1.9, -0.7, z * 0.9), 0.06, _dim(DEAD_WOOD, 0.85))
+        _bar(r, (x0 + 0.2, -0.75, -0.7), (x0 + 1.8, -0.75, 0.7), 0.06, _dim(DEAD_WOOD, 0.8))  # and under
+        for b in range(4):  # the planks lashed across the upper legs: the deck once it lies down
+            r.part("cube", x0 + 0.25 + b * 0.5, -0.05, 0, 0.42, 0.08, 1.9, BOARD_TINT, tex="rotten_wood")
+        if i % 2 == 0:  # a rope lashing round a leg, and the slime of the mire it stood in
+            r.part("cyl", x0 + 0.5, -0.2, 0.85, 0.28, 0.12, 0.28, _dim(CATTAIL, 0.8), rz=math.pi / 2)
+        r.part("sphere", x0 + 1.4, 0.0, -0.5, 0.35, 0.05, 0.4, MOSS)
+        if i == n - 1:  # the lookout: a railed platform, and the roof's hood past it
+            r.part("cube", x0 + 1.5, -0.02, 0, 1.0, 0.1, 2.3, (255, 255, 255), tex="wood_plank")
+            for z in (-1.1, 1.1):
+                r.part("cube", x0 + 1.5, 0.45, z, 1.0, 0.08, 0.08, DEAD_WOOD)  # its rail
+                for x in (1.05, 1.95):
+                    r.part("cube", x0 + x, 0.22, z, 0.08, 0.45, 0.08, DEAD_WOOD)
+            with r.at(x0 + 2.3, -0.1, 0, rz=-math.pi / 2):
+                r.part("pyramid", 0, 0, 0, 2.3, 0.9, 2.3, (124, 110, 70))
+    if i:
+        return
+    with r.at(-1.0, 0, 0):  # the footing on the bank: a sill of mossy stones it stands on
+        r.part("cube", -0.25, -0.15, 0, 0.6, 0.4, 2.2, (255, 255, 255), tex="rough_stone")
+        r.part("sphere", -0.3, 0.06, 0.6, 0.35, 0.08, 0.45, MOSS)
+
+
+def tower_prop(r, k):
+    """The rotten prop the leaning watchtower rests on (`lever model=prop`): a great beam jammed slantwise
+    from a stake in the bank up toward the tower (+X), wedged at its foot by a block of stone. Knocked
+    away (k from 0 to 1) it swings down about its foot and lies on the ground, split."""
+    r.part("cube", -0.7, 0.18, 0, 0.6, 0.36, 0.7, (255, 255, 255), tex="rough_stone")  # the wedging block
+    r.part("sphere", -0.6, 0.38, 0.2, 0.3, 0.06, 0.25, MOSS)
+    r.part("cyl", -0.35, 0.35, 0.45, 0.12, 0.7, 0.12, DEAD_WOOD, tex="bark")  # the stake
+    with r.at(-0.4, 0.2, 0, rz=0.9 * (1 - _ease(k)) + 0.06):  # the beam, about its foot
+        r.part("cube", 1.1, 0, 0, 2.2, 0.26, 0.26, SODDEN_BARK, tex="bark")
+        r.part("cube", 2.15, 0, 0, 0.12, 0.3, 0.3, _dim(ROT_TIMBER, 0.6))  # its rotten, crushed head
+        r.part("sphere", 1.4, 0.14, 0.05, 0.3, 0.06, 0.18, SLIME)
+
+
 # --- the great fen gate --------------------------------------------------------------------------------
 # The fortress's gate in the curtain wall over the fen (`gate lever=fen_beacons model=great`): a row of
 # gate tiles that share a lever is one portcullis under one gatehouse (`world.gate_runs`). Local +X runs

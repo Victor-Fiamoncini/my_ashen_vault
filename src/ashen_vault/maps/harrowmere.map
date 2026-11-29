@@ -430,7 +430,7 @@ x = fungus radius=4 on=c
 č = lamp_post yaw=180
 // The north road, out through the wall to the Cinderhold, under a gate built in its likeness: black
 // stone and iron, fire baskets burning on it and a red haze down the road beyond.
-N = exit map=cinderhold at=30,111,-90 label=Take_the_north_road model=road_gate yaw=-90 on=s
+N = exit map=cinderhold at=30,122,-90 label=Take_the_north_road model=road_gate yaw=-90 on=s
 // The skyline and the harbour's life: the harbour light on its rock out in the bay, two wrecks rotting
 // in it, the windmill on the cliffs east of the wall, smoking chimney stacks on the houses, market
 // stalls by the fountain and in the carters' yard, nets drying on the quay and washing on the line.

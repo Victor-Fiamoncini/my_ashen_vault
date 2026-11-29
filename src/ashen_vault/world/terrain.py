@@ -155,7 +155,7 @@ class Platform:
     rise: float = 0.0
     # How a lift is drawn: "" for an open deck, "cage" for a barred jail cage, whose `doors` are the
     # (dx, dz) sides that open onto a landing. A drawbridge's: "" for lashed logs, "rotten" for a span
-    # of the Sallow Fen's great rotten bridges.
+    # of the Sallow Fen's great rotten bridges, "watchtower" for the leaning tower that falls as one.
     model: str = ""
     doors: tuple = ()
     # A ward deck (`ward set=a|b|c`, Old Harrowmere's roads of light): of its sets only the `active`
@@ -499,7 +499,7 @@ def build_platforms(map_):
         elif spec.kind == "bridge":
             p.lever = spec.props.get("lever")
             p.rise = float(spec.props.get("rise", "0"))
-            p.model = spec.props.get("model", "")  # "rotten": the Sallow Fen's great timber spans
+            p.model = spec.props.get("model", "")  # the fen's "rotten" spans or its "watchtower"
             p.locked = p.lever is not None
             p.lowered = 0.0 if p.locked else 1.0
         elif spec.kind == "ward":

@@ -3138,6 +3138,30 @@ def test_harrowmeres_and_the_fens_new_dressing_is_built_in_detail():
     assert y0 <= -0.2 and y1 >= 3.0
 
 
+def test_the_hamlets_watchtower_stands_tall_on_its_prop_then_falls_flat_across_the_lagoon():
+    """Standing, the watchtower's five tiles rise ten metres over its foot, leaning out a little; fallen,
+    each lies flat as a deck along +X, tile by tile from its foot, the lookout at the tip. Its prop leans
+    up toward it and, knocked away, lies on the bank."""
+    from ashen_vault.render import bounds, fen_models
+
+    n = 5
+    (_, _, _), (_, top, _) = bounds.measure(lambda r: fen_models.watchtower_bridge(r, 0.0, n - 1, n))
+    assert top > 2 * n - 1.5
+    (_, _, _), (x1, _, _) = bounds.measure(lambda r: fen_models.watchtower_bridge(r, 0.0, n - 1, n))
+    foot = -1.0 - 2.0 * (n - 1)  # each tile draws from its own centre; the foot is on the first's -X edge
+    assert x1 > foot + 1.0, "it leans out toward the lagoon"
+    for i in range(n):
+        (x0, y0, _), (x1, y1, _) = bounds.measure(lambda r, i=i: fen_models.watchtower_bridge(r, 1.0, i, n))
+        assert y1 < 1.3 and y0 > -1.5, i
+        assert x0 >= -1.7 and x1 <= 1.8, i  # its own tile (the roof's hood hangs a little past the tip)
+    gpu = _GlowGpu()
+    fen_models.watchtower_bridge(rig.Rig(gpu), 0.5, 0, n)
+    assert len(gpu.parts) >= 15
+    (_, _, _), (_, up, _) = bounds.measure(lambda r: fen_models.tower_prop(r, 0.0))
+    (_, _, _), (_, down, _) = bounds.measure(lambda r: fen_models.tower_prop(r, 1.0))
+    assert up > 1.8 and down < 0.8
+
+
 def test_harrowmere_is_built_of_one_sooty_stone():
     """The town's wall, its houses, the cathedral, the terrace it stands on and the stair's cheek walls
     are all one stone, and the models carved of it (towers, portal, fountain, benches) draw it too, in

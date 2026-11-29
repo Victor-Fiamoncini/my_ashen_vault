@@ -8,7 +8,7 @@ atlas = cinderhold
 model_range = 46
 indoor_range = 26
 torch = 7 0.9 0.7 0.5
-start = 30 111 -90
+start = 30 122 -90
 default = ,
 edge_top = 16
 edge_tex = black_brick
@@ -111,6 +111,22 @@ z = floor tex=flagstone h=9.5 side=black_brick
 Ď = floor tex=cobble_moss h=-0.9 side=rough_stone
 ď = floor tex=cobble_moss h=-0.4 side=rough_stone
 Đ = wall tex=rough_stone top=0.8 cap=rough_stone
+// Where the fortress's culverts spill into the fen the mire is fouled worst: wading it works the toxin in
+// fast. The fen fouls worse the nearer the wall: toxic 7 to the south, 11 in the deep belt, 30 here.
+Ę = floor tex=sallow_mire h=-0.5 side=fen_mud slow=0.4 afflict=toxic:30
+// The Reedbeds east of the moot: deep mire under reeds taller than you, dark among their stems.
+ę = floor tex=sallow_mire h=-0.5 side=fen_mud slow=0.45 afflict=toxic:11 dark=0.25
+// The Marsh-light Hollow, darker still: its mire, the sink-holes its lights drift over, and its one mound.
+Ě = floor tex=sallow_mire h=-0.3 side=fen_mud slow=0.6 afflict=toxic:7 dark=0.4
+ě = water tex=sallow_mire h=-0.6 side=fen_mud drown=mire dark=0.4
+Ĝ = floor tex=dirt_hill h=0.2 side=fen_mud dark=0.4
+ĝ = floor tex=dirt_hill h=0.7 side=fen_mud dark=0.4
+// The Drowned Tower by the west culvert: a ruined stair of rough stone up to its broken top, where the
+// whole fen lies below you.
+Ğ = floor tex=rough_stone h=0.6 side=rough_stone
+ğ = floor tex=rough_stone h=1.2 side=rough_stone
+Ġ = floor tex=rough_stone h=1.8 side=rough_stone
+ġ = floor tex=rough_stone h=2.4 side=rough_stone
 // Broken stretches of the marsh-folk's walls, standing out of the mire.
 đ = wall tex=rough_stone top=1.4 cap=rough_stone
 Ē = wall tex=rough_stone top=2.4 cap=rough_stone
@@ -190,66 +206,81 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAT,,,,,TAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAÚċċċÚAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAA,ä,AAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAēēēēēēĈēēēēēēēēēĈēēēēēēēĔðððĔēēēēēēēēēĈēēēēēēēĈēēēēēAAAA
-AĆĆąą----------------*777777ĔĊĊĊĔ777777----------------ąĆĆĆA
-ĆĆąą--------------****7ò77777777777777ò7----*******-----ĄĆąĆA
-ĆĆąą------------đ*****77777í77ė77777777ì--**ò7777**-----ĄąąĆ
-AąąĄĄ---ó-----đĒ******77Û7777777777[[[77-**7777777**Ē---ĄąąĆ
-AĆĆąĄ----------*[[[***777777777777[((([-***777ï7777*đ---7ĄąĆ
-AĆĆąą----------[((([ó-----------@-[(¶([-**777777777**°-ĄĄąĆĆ
-ĆĆąą----Č------[(¶([******-----@@-[((([--**777777777*ò?--ąąąą
-AĆĆąą777-------[((([***?*------@---[[[---**î777777**???ĄĄąĆą
-ąĆąĄ-7ù7--------[[[**???ì-----@@--ì-------**777***???--ąąĆĆ
-ĆąąĄ-777-·---------*??ò??----@@õ----------**ĐďĐ*****??--ĄąąĆ
-ąĆąą-----------------????-%%¬¥¥%%%%------***ĐĎĐ******--ĄĄĆĆA
-ĆĆąĄ--------------þ---?%%ĉ%%%¥¥%%%%%%%--ó***ĐĎĐ******--ąĆĆĆA
-AĆĆąĄ---****í----------%%%%%%¥¥%%%%%%%---***ĐĎĐ*ì****--ĄąĆąA
-AĆĆĆĄ--***77**------Ē--%%%<<<<<<<<<%%%----**ĐĎĐ*****ì---ĄąĆĆ
-AąĆąĄ-**ò7777**-----đ--%%<<Û<<<<<<Û<%%Ė---**ĐĎĐ***------ąąĆą
-ąĆĆĄ--*7777777*--------Ė%<ò<<<<<þ<<<¦¦¦@----ĐĎĐ*--------ĄąĆą
-ĆĆĆĄ-**777ï777**-----·-%%<<<<<¤<<<<<¦¦¦@@@@þĐĎĐ*****---ĄĆĆĆA
-AĆĆąąĒ*7777777*-----đ--%%<Ý<<<<<<<Ï<%%%---@@@ďĐ*7û7**--ĄĄĆĆA
-ąĆąĄ-đ*777777**-ìó-----Ė%<<<<<<<<Û<<%Ė-------ĐĐ77777**--ąąĆĆ
-AąąąĄ--**777**---------%%%<<<<<<<<<%%%---ì---*7777777*--ąąĆą
-Ćąąą--**ĐďĐ***---------%%%%%¬{{¬%%ĉ%%%-đĒ---**777ï777**ąąąĆA
-ĆąĄą-ó**ĐĎĐ***----777--%%%%%%§§%%%%%%%---đ---*7777777*--ąąĆĆ
-AąĆąĄ*ì*ĐĎĐ****---7ô7----%%%%{{¬%%%%---------*í777777*--ĄĄĆĆ
-ąĆĆą****ĐĎĐ*[[[---777----%%%%§§%%%%%-777------**777ò*---ĄąĆą
-ąąąĄ****ĐĎĐ[((([---------%%%¬{{%%%%%-7ô7---°---*****---ĄąĆąA
-ąąąą****ĐĕĐ[(¶([--------ì---@@@@----*777----Ēđ---------ĄąĆĆA
-ąĆąĄ****ĐĎĐ[((([-----[[[---@@----**ì****------------ì-ó-ąąąĆ
-AĆĆąĄ***ĐĎĐ*[[[??---[((([@@@@--*****[[[**---------------ĄĆĆą
-AĆĆąą---ĐĎĐ-?ò????--[(¶([@--@@-****[((([??------Č-------ąąĆĆ
-ąĆąĄ----ĐĎĐ-???ò??--[((([----@@****[(¶([????------------ĄąąĆ
-ĆĆĆą----ĐĎĐ--????ò--í[[[------@@***[((([?ò??-----------ąąĆĆA
-ĆĆąĄ----ĐĎĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ----@@****[[[???ò?--------777-ĄąĆą
-ąĆąĄ----ĐĎĎĎĎĎĎĎĎĎĎĎĎĎĎĎĎď&&&&&&&&&*****-?----------7ú7-ąąąą
-ĆĆąą----ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ&T&&&&&&&***--------------777-ąĆĆĆ
-AĆĆąĄ°------------------đ-&&&&&&&Ñ&*---------ó---------ąĆĆĆA
-AAĆąąą------------------Ē-&&Ý&&&&&&------č-------------ĄąĆĆA
-AĆąĄĄ---------------------&&&&&&&&&--------------------ĄąĆĆA
-AąĆĄą---------------------&&&&&&&&T-------------------ĄąĆĆAA
-AAąąĆĄĄĄĄąąąąĄąĄĄĄĄĄĄąĄĄĄĄAAA,ý,AAAĄĄąąąĄĄąąĄĄąĄąĄąĄĄąąąĆAAA
-AAAĆĆĄĄąĆąąąąĄąąąąĄĄąąąĆĆĄAAA,ý,AAAĄĆąĆĆĆąąąąĆąąąĆĆĆąĆĆĆAAAA
-AAAAĆĆąąąąąĆąĆĆąąĆĆĆąĆĆĆĆąAAA,ý,AAAĆĆĆĆąĆĆĆĆĆĆĆąĆĆąĆĆĆĆAAAAA
-AAAAAĆĆĆąĆĆĆąąĆĆĆĆĆĆĆąĆĆąĆAAA,Ð,AAAĆĆąĆąĆąĆĆĆąĆąĆąĆĆĆĆAAAAAA
+AĆĄ******ĘĘĘ****************ĔĊĊĊĔ****************ĘĘĘ*****ĄĆA
+AąĄ******ĘĘĘ*7đ7đ7đ7******T&&&&&&&T**************ĘĘĘ*****ĄąA
+AąĄ******ĘĘĘ*77ġġġġ7*°****&&&&ė&&&&****7777777***ĘĘĘ**ò**ĄąA
+AąĄ**ò***ĘĘĘ*7đġûġĠ7***@@@&&&&&&&&&**777777777ò7*ĘĘĘ*****ĄąA
+AąĄ******ĘĘĘ*77ġġġğ7@@@@**&&&&&&&&&**7777[[[[[77*ĘĘĘ*****ĄĆA
+AąĄ******ĘĘĘ*7đĒđ7Ğ7@*****&Ý&&&&&&&*7777[[((([[77*Ę******ĄąA
+AąĄ*******Ę**7777777*********@@*****7777î[(ï([[77*Ę******ĄąA
+AąĄ***Č***Ę*í****************@@@@@@@@777[[((([[77********ĄĆA
+AąĄ**************************@@******7777[[[[[77*********ĄąA
+AĆĄ*******************ì******@@******7ó77777777ó*********ĄąA
+AĆĄ--------------------------@@--------7777777-------ó---ĄĆA
+AąĄ------------------------%%¥¥%%%--ó--------------------ĄĆA
+AĆĄ---------------------%%%%%¥¥%%%%%%-----ęęęęęęęęęęęęęęęĄąA
+AąĄ*************------%%%%%%%¥¥%%%%%%%%---ęęęęęęęęęęęęęęęĄĆA
+AĆĄ*[[([[**õ****-----%%%%%%<<<<<<<%%%%%%--ęęęęęęóęęęęęęęęĄąA
+AąĄ*[(¶([*******----%%%%%<<<<<<<<<<<%%%%%-ęóęęęęęęęęęęìęęĄąA
+AĆĄ*[[([[***ô***---%%Ė%<<<<<<<<<<Ï<<<<%%%%ęęęóęęęęęòęęęęęĄĆA
+AĆĄ*************--%%%%%<<<Û<<<<<<<<<<<%%%%%ęęęęęóęęęęęęęęĄąA
+AąĄ*ò*[[[[Ĩ**ó**--%%%%<<<<<<<<<<<<í<<<<¦¦¦?????ęęę[[[[[óęĄĆA
+AĆĄ**[[((([Ĩ****-%%%%%<<<<<<<<¤<<<<<<<<¦¦¦?????ęę[[((([[ęĄĆA
+AąĄ**[[(ï([[[[[ĤĢ[%%%%<<Ý<<<<<<<<<<<<<<%%%%%ęę???[[(ï([[ęĄąA
+AąĄ**[[((([@@@Ĥ@@@ģģģģģ<<<<<<<<<<<<Û<<%%%%%%%ę??ę[[((([[ęĄąA
+AĆĄ**ì[[[[[*[[[Ĥ[[%%%%%<<<<þ<<<<<<<<<<%%%%%%ìę??ęę[[[[[ęęĄąA
+AąĄ***ó**@******%%%%%%%%%<<<<<<<<<<<%%%Ė%%%%%ę??ęęóęęęęòęĄĆA
+AąĄ******@******%%%%%%%%%%%<<<<<<<%%%%%%%%%%%ę??ęęęęęóęęęĄĆA
+AąĄ*ô***ĐďĐ**õ**%%%%%%%%%%%%%{{%%%%%%%%%%%%%óę???????ęęęęĄĆA
+AąĄ*****ĐĎĐ*****%%%%%%%%%%%%%{{ĉ%%%%%%%%%%%%%ęę??????ęęęęĄĆA
+AąĄ**õ**ĐĎĐ*****%%%%%ĉ%%%%%%¬{{%%%%%%%%%%%%%%ęęęęęę[[[[[ęĄąA
+AąĄ*****ĐĎĐ*ô***-%%%%%%%%%%%%{{%%%%%%ĉ%%%%%%ęìęęęóę[[[[[ęĄąA
+AĆĄ*****ĐĎĐ*****-%%%%%%%Ė%%%>§§>%%%%%%%%%%%%ęęęęęęę((¶((ęĄĆA
+AĆĄ*****ĐĎĐ**ì**--%%%%%%%%%%%{{%%%%%%%%%%%%óęęęęęęę(((((ęĄĆA
+AąĄ*****ĐĎĐ*****--%%%%%%%%%%%{{¬%%%%%%%%%%%ęęòęęęęę)))))ęĄąA
+AąĄ-----ĐĎĐ--------%%%%%%%%ĉ%{{%%%%%%%%%%%ęęęęęęęęę------ĄąA
+AĆĄ--Č--ĐĎĐ-------ó-%%%%%%%%>§§>%%%%%%%%%----------------ĄĆA
+AĆĄ-----ĐĎĐ----------%%%%%%%%{{%%%%%%%%%-ò--č------------ĄąA
+AąĄ-----ĐĕĐ-----------%%%ó%%¬{{%%%ó%%%%------------------ĄĆA
+AąĄ-----ĐĎĐ-ó777777-----%%%%%{{%%%%%%---ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄąA
+AąĄ-----ĐĎĐ-7777777---ì----%%{{%%%ì-----ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄĆA
+AąĄ-----ĐĎĐ-77ô7777-------@@@ĥĥ-------[-ĚòĚĚĚĚĚĚĚóĚĚĚĚĚĚĚĄĆA
+AąĄ-----ĐĎĐ-7777ù77--[----@@--------[(((ĚĚĚĚĚĚìĚĚĚĚĚĚĚĚĚĚĄąA
+AąĄ-----ĐĎĐ-7777777[((([--@@@@@-----[(¶(ĚĚĚĚĚĚĚĚĚĚĚěěěěĚĚĄĆA
+AĆĄ--·--ĐĎĐ--------[(¶([-----@@-----[(((ĚĚĚĚĚĚĚĚĚĚěěĦěěĚĚĄĆA
+AąĄ-----ĐĎĐ--------[((([-----@@-------[-ĚĚĚĚěěěěĚĚĚěěěěĚĚĄąA
+AąĄ-----ĐĎĐ--------ò-[--T&&&&&&&&&&&T---ĚĚĚěěĦěěěĚĚĚěěĚĚĚĄĆA
+AąĄ-----ĐĎĐĐĐĐĐĐĐĐĐĐĐĐĐĐ&&&&&&&&&&Û&&---ĚĚĚěěěěěěĚĚĚĚĜĜúĚĄąA
+AĆĄ-----ĐĎĎĎĎĎĎĎĕĎĎĎĎĎĎď&&&&&&&&&&&&&--ìĚĚóěěěěěěĚĚĚĚĜħĜĚĄąA
+AąĄ-----ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ&&&&&&&&&&&&&---ĚĚĚĚĚĚĚĚĚĚĚìĚĜĜĜĚĄĆA
+AąĄ-----------------þ---&&&&&&&&&&&Ñ&---ĚĚĚíĚĚĚĚĚĚĚĚĚĚĚĚĚĄąA
+AĆĄ----------°----------&&Ý&&&&&&&&&&---ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄĆA
+AąĄ---------------------T&&&&&&&&&&&T--------------------ĄąA
+AĆĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ,ý,ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĆA
+AąĆąĆĆąąąĆĆąąĆĆąĆąĆąĆąĆĆąąąąą,ý,ĆĆĆĆąąĆąĆąąąĆĆĆąĆĆąąąĆĆĆąĆĆA
+AĄĆąĄĄąĄĆąĄĄĄąąĄĆĄąĄĄąąąĄąąĆĆ,Ð,ĆĆąąĄĄąĆĄĆĆąĆąąĆĆĄĆĄąąĄĄąĄĄA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 [entities]
-// The Sallow Fen: the north road from Harrowmere comes down into it. Three beacons of the fortress's violet
-// fire burn on its islands, and the fen gate up to the ash road stays shut until all three are smothered.
-// A dirt path winds north from the watch-post shrine to the great rotten bridge, which crosses a lagoon
-// of sink-holes out to the great square, the marsh-folk's old moot: two of its spans are rotting planks
-// that sink under you if you linger. The rotten lever at the square's heart lets down two great rotten
-// drawbridges, north to the path up to the gate and east toward the east beacon, so that, once it is
-// pulled, the fen can be crossed dry. Fen Lurks squat in the mire, Bileguts crawl its banks, and the Mire
-// Tyrant keeps the north island. Great dead trees stand on the dirt mounds and loom over the mire.
-// Two sunken ways, walled trenches below the mire, run dry out to the west and north-east beacons, and
-// the fen's north side is the fortress's curtain wall, its great gate between two towers.
+// The Sallow Fen: the north road from Harrowmere comes down into the watch-post court and its shrine.
+// Three beacons of the fortress's violet fire burn on the fen, each in a place of its own, and the fen
+// gate up to the ash road stays shut until all three are smothered, in any order. A dry path winds north
+// through the Shallows to the great rotten bridge over a lagoon of sink-holes, out to the marsh-folk's
+// old moot: two of its spans are rotting planks over a fouled pool. The rotten lever at the moot's heart
+// lets down two great drawbridges: north to the gate apron and Tyrant's Isle, where the Mire Tyrant keeps
+// the north beacon, and east into the Reedbeds, dark under reeds taller than you, the east beacon on its
+// mound. The west beacon stands in the Drowned Hamlet, reached dry by the West Sunken Way from the court.
+// Two shortcuts: the hamlet's leaning watchtower falls across the lagoon onto the moot, and the
+// Reedbeds' dyke drops 1.2 m into the Shallows near the shrine, with no climb back. Off the way, the
+// Marsh-light Hollow, the Sunken Hut and the Drowned Tower by the west culvert. The mire fouls worse the
+// nearer the wall: shallow to the south, deep under the wall, worst where the culverts spill.
 // The fen is a region of its own: its name rises as you come down into it, the Cinderhold's as you go
 // up through the fen gate onto the Gargoyle Way (`world/regions.py`; a band of markers either side).
 Ċ = region name="Sallow Fen" on=7
 ċ = region name="The Cinderhold"
-ý = hint text="The mire is fouled violet. Wading it works a toxin into your blood.|Three beacons burn on the fen. Smother them, and the gate north opens.|The old moot's planks are rotten. Do not linger on them." sets=visited_sallow_fen
+ý = hint text="The mire is fouled violet. Wading it works a toxin into your blood.|Three beacons burn on the fen. Smother them, and the gate north opens." sets=visited_sallow_fen
+ĥ = hint text="The old moot's planks are rotten. Do not linger on them." on=@
+Ĥ = hint text="The hamlet's watchtower leans on one rotten prop.|Knock it away, and it falls toward the moot." on=[
 ï = fen_beacon gate=fen_beacons
 ð = gate lever=fen_beacons model=great on=,
 // Torchlight before the great gate, so its stone shows from the fen.
@@ -258,12 +289,17 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ¥ = bridge lever=fen_causeway hinge=s deck=0.3 on=% model=rotten
 ¦ = bridge lever=fen_causeway hinge=w deck=0.3 on=% model=rotten
 § = plank deck=0.2 on=>
+// The Drowned Hamlet's watchtower, leaning out over the lagoon on one rotten prop: knock the prop away
+// and the tower falls across the sink-holes onto the moot, a bridge back from the west beacon.
+Ģ = lever id=fen_tower model=prop on=[
+ģ = bridge lever=fen_tower hinge=w deck=0.3 on=% model=watchtower
 ì = fen_lurk
 í = bilegut
 ĕ = bilegut on=Ď
 î = mire_tyrant item=fenbane
 ù = chest item=fenbane count=2 gold=40 model=worn
 ú = chest item=blue_moss count=2 gold=90 model=worn
+Ĩ = urn item=fenbane on=[
 û = chest item=menders_kit count=2 gold=120 model=worn
 ò = dead_cypress
 ó = fen_reeds
@@ -378,3 +414,5 @@ L = gargoyle_statue pose=snarl
 Č = marsh_lights on=-
 č = fallen_watchtower yaw=30 on=-
 Ė = rotten_palisade on=%
+Ħ = marsh_lights on=ě
+ħ = huge_rotten_tree on=ĝ

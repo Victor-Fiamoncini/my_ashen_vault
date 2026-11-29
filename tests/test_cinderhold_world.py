@@ -525,13 +525,19 @@ def test_blunt_weapons_crack_brittle_stone_and_edges_skate_off():
 
 # --- the Sallow Fen -----------------------------------------------------------------------------------
 
-FEN_START = (30, 111)
-DEEP_MIRE = (6, 96)
-FEN_PATH = (28, 98)  # the dirt path winding north from the shrine's plaza
-MOUND = (21, 99)  # the flank of the dirt mound west of the path
+FEN_START = (30, 122)
+DEEP_MIRE = (6, 80)  # the deep belt under the curtain wall
+SHALLOWS = (24, 108)  # the shallow mire south of the lagoon
+RUNOFF = (10, 73)  # the fouled runoff below the west culvert
+FEN_PATH = (26, 110)  # the dirt path winding north from the watch-post court
+MOUND = (21, 111)  # the flank of the crowned mound west of the path
 SQUARE = (28, 88)  # the great square, the old moot ringed by sink-holes
-MOOT_LEVER = (30, 87)
-CROSSING_PLANK = (29, 92)  # a rotting plank on the great rotten bridge out to the square
+MOOT_LEVER = (30, 90)
+CROSSING_PLANK = (29, 100)  # a rotting plank on the great rotten bridge out to the square
+SHRINE_COURT = (34, 118)  # beside the watch-post shrine
+TOWER_JETTY = (17, 92)  # the Drowned Hamlet's jetty, at the leaning watchtower's foot
+DYKE_LIP = (52, 102)  # the Reedbeds' dyke, 1.2 m over the shallows
+TOWER_TOP = (17, 74)  # the Drowned Tower's broken top, beside its chest
 
 
 def beacons(world):
@@ -609,8 +615,8 @@ def test_the_moot_lever_lets_both_rotten_drawbridges_down_as_whole_spans():
     tiles = [(TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)) for p in bridges]
     assert all(world.map[t].drown == "mire" for t in tiles)
     # North, three tiles out from the square's north edge; east, three out from its east edge.
-    assert world._bridge_runs[29, 83] == (0, 3) and world._bridge_runs[29, 81] == (2, 3)
-    assert world._bridge_runs[36, 86] == (0, 3) and world._bridge_runs[38, 87] == (2, 3)
+    assert world._bridge_runs[29, 84] == (0, 3) and world._bridge_runs[29, 82] == (2, 3)
+    assert world._bridge_runs[39, 89] == (0, 3) and world._bridge_runs[41, 90] == (2, 3)
     lever = next(p for p in world.props if p.kind == "lever" and p.props.get("id") == "fen_causeway")
     assert (lever.tx, lever.tz) == MOOT_LEVER and lever.props["model"] == "rotten"
     world.pull_lever(lever)
@@ -621,11 +627,12 @@ def test_the_moot_lever_lets_both_rotten_drawbridges_down_as_whole_spans():
 
 
 def test_the_moot_lever_stands_at_the_heart_of_a_square_ringed_by_sink_holes():
-    """The square's only ways on are the great rotten bridge from the south and the two drawbridges:
-    every tile beside it is a drowning sink-hole, a drawbridge tile or the bridge's rotten deck."""
+    """The square's only ways on are the great rotten bridge from the south, the two drawbridges and the
+    hamlet's watchtower once it falls: every tile beside it is a drowning sink-hole, a drawbridge tile or
+    the bridge's rotten deck."""
     _game, world = hold(SQUARE)
     m = world.map
-    square = {(x, z) for x, z, tile in m.each_tile() if tile.floor_tex == "flagstone" and 80 < z < 95}
+    square = {(x, z) for x, z, tile in m.each_tile() if tile.floor_tex == "flagstone" and 83 < z < 97}
     xs, zs = [x for x, _ in square], [z for _, z in square]
     assert ((min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2) == MOOT_LEVER
     bridges = {(s.tx, s.tz) for s in m.entities if s.kind == "bridge"}
@@ -640,7 +647,7 @@ def test_the_crossing_planks_rot_over_a_fouled_pool_that_sickens_but_does_not_dr
     game, world = hold((CROSSING_PLANK[0], CROSSING_PLANK[1] - 1))
     pool = world.map[CROSSING_PLANK]
     assert pool.liquid and pool.drown is None and pool.afflict[0] == "toxic"
-    planks = [p for p in world.terrain.platforms if p.kind == "plank" and p.z > 180]
+    planks = [p for p in world.terrain.platforms if p.kind == "plank" and p.z > 190]
     assert len(planks) == 4
     world.update_terrain(0.05)  # on the rotten deck before it: sound timber
     game.player.place(*TileMap.center(*CROSSING_PLANK), 0.0, world.map)
@@ -659,8 +666,7 @@ def test_once_the_bridges_are_down_the_fen_can_be_crossed_dry():
 
     _game, world = hold(SQUARE)
     m = world.map
-    decks = {(TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)) for p in world.terrain.platforms}
-    fouled = {(x, z) for x, z, tile in m.each_tile() if tile.afflict} - decks
+    fouled = _fouled(world)
     below_gate = (30, FEN_GATE_Z + 1)
     assert below_gate in _reachable(m, FEN_START, shortcuts=True, avoid=fouled)
     before = _reachable(m, FEN_START, avoid=fouled)
@@ -699,19 +705,18 @@ def test_a_row_of_great_gate_tiles_on_one_lever_is_one_run():
     assert gate_runs([gate(1, 1, model=None)]) == {}  # a plain gate of bars is no great gate
 
 
-SUNKEN_WAYS = {"west": ((25, 103), (9, 91)), "north-east": ((45, 88), (45, 80))}  # (mouth, island end)
+SUNKEN_WAY = ((23, 116), (9, 96))  # (mouth at the watch-post court, end at the Drowned Hamlet)
 
 
-def test_sunken_ways_run_dry_under_the_mire_between_low_walls_out_to_two_beacons():
-    """Two trenches cut below the mire, walled against it, lead out to the west and north-east
-    beacons: the west one from the shrine's court before the lever, the north-east one from the east
-    path once the drawbridges are down. No step down into them is taller than half a metre."""
+def test_the_west_sunken_way_runs_dry_under_the_mire_between_low_walls_out_to_the_west_beacon():
+    """A trench cut below the mire, walled against it, leads from the watch-post court out to the west
+    beacon in the Drowned Hamlet before any lever is pulled; the east and north beacons are dry only once
+    the moot's drawbridges are down. No step down into the trench is taller than half a metre."""
     from test_world import _reachable
 
     game, world = hold(SQUARE)
     m = world.map
-    decks = {(TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)) for p in world.terrain.platforms}
-    fouled = {(x, z) for x, z, tile in m.each_tile() if tile.afflict} - decks
+    fouled = _fouled(world)
     trench = {(x, z) for x, z, tile in m.each_tile() if tile.floor_tex == "cobble_moss"}
     for x, z in trench:
         tile = m[x, z]
@@ -721,23 +726,112 @@ def test_sunken_ways_run_dry_under_the_mire_between_low_walls_out_to_two_beacons
                 assert abs(m[n].floor - tile.floor) <= 0.5, (x, z, n)
             if n not in trench and m[n].solid:
                 assert m[n].top >= tile.floor + 1.2, "walled well over the mire's surface"
-
-    def beside(b):
-        return {(b.tx + dx, b.tz + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))}
-
     west = min(beacons(world), key=lambda b: b.tx)
-    north_east = min(beacons(world), key=lambda b: b.tz)
+    others = [b for b in beacons(world) if b is not west]
     before = _reachable(m, FEN_START, avoid=fouled)
-    assert beside(west) & before, "the west beacon, dry from the shrine"
-    assert not beside(north_east) & before
+    assert _beside(west) & before, "the west beacon, dry from the shrine"
+    assert not any(_beside(b) & before for b in others)
     after = _reachable(m, FEN_START, shortcuts=True, avoid=fouled)
-    assert beside(north_east) & after, "the north-east beacon, dry once the bridges are down"
-    for mouth, end in SUNKEN_WAYS.values():
-        assert mouth in trench and end in trench
-    for _ in range(100):  # walking them works no toxin into you
-        game.player.place(*TileMap.center(9, 97), 0.0, m)
+    assert all(_beside(b) & after for b in others), (
+        "the east and north beacons, dry once the bridges are down"
+    )
+    assert all(end in trench for end in SUNKEN_WAY)
+    for _ in range(100):  # walking it works no toxin into you
+        game.player.place(*TileMap.center(9, 105), 0.0, m)
         world.update_terrain(0.05)
     assert game.player.ailments.meters["toxic"] == 0
+
+
+def _fouled(world):
+    decks = {(TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)) for p in world.terrain.platforms}
+    return {(x, z) for x, z, tile in world.map.each_tile() if tile.afflict} - decks
+
+
+def _beside(b):
+    return {(b.tx + dx, b.tz + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+
+
+def test_the_mire_fouls_worse_the_nearer_the_fortress_wall():
+    """Toxic 7 in the shallows to the south, more in the deep belt under the curtain wall, and most of all
+    in the runoff below the culverts that spill the fortress's waste into the fen."""
+    _game, world = hold(FEN_START)
+    m = world.map
+    doses = [m[at].afflict for at in (SHALLOWS, DEEP_MIRE, RUNOFF)]
+    assert all(d and d[0] == "toxic" for d in doses)
+    assert doses[0][1] < doses[1][1] < doses[2][1]
+    sluices = [e for e in m.entities if e.kind == "runoff_sluice"]
+    assert any(abs(e.tx - RUNOFF[0]) <= 1 for e in sluices), "the runoff pours from a culvert"
+
+
+def test_the_hamlets_watchtower_falls_across_the_lagoon_onto_the_moot_as_one_span():
+    """Knocking away its rotten prop drops the leaning watchtower from the hamlet's jetty across the
+    sink-holes onto the moot: a shortcut back from the west beacon, joining two places you already reach."""
+    from test_world import _reachable
+
+    _game, world = hold(TOWER_JETTY)
+    m = world.map
+    span = [p for p in world.terrain.platforms if p.lever == "fen_tower"]
+    assert len(span) == 5 and all(p.locked and p.model == "watchtower" for p in span)
+    tiles = sorted((TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)) for p in span)
+    assert [world._bridge_runs[t] for t in tiles] == [(i, 5) for i in range(5)]
+    assert all(m[t].drown == "mire" for t in tiles)
+    first, last = tiles[0], tiles[-1]
+    assert (first[0] - 1, first[1]) == TOWER_JETTY and m[last[0] + 1, last[1]].floor_tex == "flagstone"
+    (prop,) = [p for p in world.props if p.kind == "lever" and p.props.get("id") == "fen_tower"]
+    assert prop.props["model"] == "prop" and math.dist((prop.tx, prop.tz), TOWER_JETTY) < 2
+    fouled = _fouled(world)
+    before = _reachable(m, FEN_START, avoid=fouled)
+    assert TOWER_JETTY in before and SQUARE in before
+    assert SQUARE not in _reachable(m, TOWER_JETTY, avoid=fouled | {(9, 96)})  # not without the trench
+    world.pull_lever(prop)
+    for _ in range(60):
+        world.update_terrain(0.05)
+    assert all(p.lowered == 1.0 for p in span)
+
+
+def test_the_reedbeds_dyke_drops_into_the_shallows_with_no_climb_back():
+    """From the east beacon's side a dyke climbs to a lip 1.2 m over the shallows: a drop down to them,
+    near the shrine, that cannot be climbed again, so the way back from the east beacon is short."""
+    from ashen_vault.world.collision import STEP_HEIGHT
+    from test_world import _reachable, _steps
+
+    _game, world = hold(FEN_START)
+    m = world.map
+    below = (DYKE_LIP[0], DYKE_LIP[1] + 1)
+    assert m[DYKE_LIP].floor - m[below].floor > STEP_HEIGHT
+    assert below in _reachable(m, DYKE_LIP)
+    assert DYKE_LIP not in _reachable(m, below, avoid={(x, z) for x, z, t in m.each_tile() if t.dark > 0})
+    east = max(beacons(world), key=lambda b: b.tx)
+    assert _steps(m, DYKE_LIP, SHRINE_COURT, []) < 40
+    assert any(math.dist((east.tx, east.tz), t) < 4 for t in _reachable(m, DYKE_LIP, avoid=_fouled(world)))
+
+
+def test_the_reedbeds_and_the_marsh_light_hollow_lie_in_the_dark():
+    _game, world = hold(FEN_START)
+    m = world.map
+    east = max(beacons(world), key=lambda b: b.tx)
+    assert m[east.tx - 4, east.tz].dark > 0  # the reeds round the east beacon
+    hollow = [s for s in m.entities if s.kind == "chest" and s.props.get("item") == "blue_moss" and s.tz > 70]
+    assert hollow and all(m[s.tx, s.tz].dark >= 0.4 for s in hollow)
+    assert any(
+        m[s.tx, s.tz].drown == "mire" for s in m.entities if s.kind == "marsh_lights" and m[s.tx, s.tz].dark
+    )
+
+
+def test_the_drowned_towers_stair_climbs_to_its_top_and_its_chest():
+    """Off the gate apron, stepping mounds lead dry to a ruined tower whose stair climbs to its top,
+    2.4 m over the fen, where a chest lies."""
+    from test_world import _reachable
+
+    _game, world = hold(FEN_START)
+    m = world.map
+    assert m[TOWER_TOP].floor == 2.4
+    (chest,) = [
+        s for s in m.entities if s.kind == "chest" and s.props.get("item") == "menders_kit" and s.tz > 70
+    ]
+    assert math.dist((chest.tx, chest.tz), TOWER_TOP) == 1 and m[chest.tx, chest.tz].floor == 2.4
+    apron = (27, 74)
+    assert TOWER_TOP in _reachable(m, apron, avoid=_fouled(world))
 
 
 def test_the_great_dead_trees_stand_on_the_mounds_and_fill_their_tiles():
@@ -776,8 +870,8 @@ def step_to(world, at):
 
 def test_the_north_road_lands_you_in_the_sallow_fen_and_the_keep_stair_in_the_cinderhold():
     _, world = hold(FEN_START)
-    assert world.region_at(*TileMap.center(30, 111)) == "Sallow Fen"
-    assert world.region_at(*TileMap.center(33, 105)) == "Sallow Fen"  # the fen's watch-post shrine
+    assert world.region_at(*TileMap.center(*FEN_START)) == "Sallow Fen"
+    assert world.region_at(*TileMap.center(35, 118)) == "Sallow Fen"  # the fen's watch-post shrine
     for at in ((47, 3), (33, 26), (36, 62), (30, 58)):  # the keep stair, two shrines, the bridge head
         assert world.region_at(*TileMap.center(*at)) == "The Cinderhold", at
 

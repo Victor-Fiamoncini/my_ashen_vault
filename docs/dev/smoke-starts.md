@@ -64,22 +64,26 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   ahead and Maeve at its end), `--map harrowmere --at=36,31,-90 --script "wait:0.2 interact"` (the
   neighbourhood's lane: Jorun's lines, the homes round her), `--map harrowmere --at=44,23,0` (the east gate,
   Reyna beside it),
-  `--map cinderhold` (its `start`: the Sallow Fen's foot, the north road behind you), `--map cinderhold
-  --at=30,102,-90` (the dirt path north from the watch-post shrine, the mounds and great dead trees round it),
-  `--map cinderhold --at=29,96,-90 --script forward:3` (over the great rotten bridge's rotting planks to the
-  great square; `--script "wait:0.3 forward:1 wait:3"` stops on a plank, which sinks into the fouled pool), `--map cinderhold --at=10,88,-90 --script
-  "wait:0.3 interact"` (smother the west beacon; the others stand at 49,91 and 46,75),
-  `--map cinderhold --at=27,103,180` (down the west sunken way to the west beacon), `--map cinderhold
-  --at=45,89,-90 --flags lever:fen_causeway` (up the north-east sunken way to the Mire Tyrant's island),
-  `--map cinderhold --at=31,80,-100 --script "look_up:0.25"` (the great fen gate in the curtain wall; add
-  `--flags lever:fen_beacons` to see it raised),
-  `--map cinderhold --at=39,78,0 --level 8` (the Mire Tyrant on the north island), `--map cinderhold
+  `--map cinderhold` (its `start`: the road into the watch-post court, the north road behind you), `--map cinderhold
+  --at=30,112,-90` (the dry path north through the Shallows, the crowned mounds and great dead trees round it),
+  `--map cinderhold --at=29,105,-90 --script forward:3` (over the great rotten bridge's rotting planks toward the
+  moot; `--script "wait:0.3 forward:0.6 wait:3"` stops on a plank, which sinks into the fouled pool),
+  `--map cinderhold --at=9,91,180 --script "wait:0.3 interact"` (smother the west beacon; the others stand at
+  52,91 and 43,77), `--map cinderhold --at=24,116,180` (down the West Sunken Way to the Drowned Hamlet),
+  `--map cinderhold --at=17,91,180 --smoke 200 --script "wait:0.3 interact wait:2.5"` (knock away the rotten prop:
+  the hamlet's watchtower falls across the lagoon; `--at=17,92,0 --flags lever:fen_tower --script forward:3.5`
+  walks it to the moot), `--map cinderhold --at=52,100,90 --script forward:2` (the Reedbeds' dyke drop into the
+  shallows), `--map cinderhold --at=45,90,0 --flags lever:fen_causeway` (into the dark Reedbeds), `--map
+  cinderhold --at=41,113,0` (the Marsh-light Hollow), `--map cinderhold --at=18,76,-90 --script forward:2.2`
+  (up the Drowned Tower's stair to its top), `--map cinderhold --at=31,80,-100 --script "look_up:0.25"` (the great
+  fen gate in the curtain wall; add `--flags lever:fen_beacons` to see it raised),
+  `--map cinderhold --at=36,78,0 --level 8` (the Mire Tyrant on his isle), `--map cinderhold
   --at=30,72,-90 --flags lever:fen_beacons --smoke 230 --script "wait:0.3 forward:2.6"` (through the open fen gate
   onto the Gargoyle Way: the card reads "The Cinderhold"), `--map cinderhold --at=30,63,-90` (up the Gargoyle
   Way to the long bridge), `--map cinderhold --at=29,62,0` (the wayside shrine's court),
-  `--map cinderhold --at=30,88,-90 --smoke 200 --script "wait:0.3 interact"` (the moot's rotten lever: both
-  rotten drawbridges swing down), `--map cinderhold --at=29,85,-90 --flags lever:fen_causeway --script forward:6`
-  (the dry way north over the lowered span to the north island),
+  `--map cinderhold --at=30,91,-90 --smoke 200 --script "wait:0.3 interact"` (the moot's rotten lever: both
+  rotten drawbridges swing down), `--map cinderhold --at=29,86,-90 --flags lever:fen_causeway --script forward:6`
+  (the dry way north over the lowered span to the gate apron),
   `--map cinderhold --at=29,52,-90 --script "look_up:0.15"` (the long bridge and the fortress's skyline), `--map cinderhold --at=28,30,180`
   (the postern ledge and its flame jets), `--map cinderhold --at=18,17,180` (the foundry),
   `--map cinderhold --at=5,24,0` (the smelter pits), `--map cinderhold --at=47,3,180 --script interact`
@@ -227,10 +231,10 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   the headlands either side of the sea), `--map harrowmere --at=23,33,-110 --script "look_up:0.15"` (the
   volcano's smoke in the north-west over the roofs), `--map vesperholm --at=16,80,-45` (the Hollow Peak under
   its storm north-east of the city), `--map vesperholm --at=21,63,180 --script "look_up:0.2"` (the volcano's
-  plume in the west over Lantern Square), `--map cinderhold --at=30,100,-60` (the peak's storm over the
-  fen's curtain wall) and `--at=30,96,10` / `--at=26,96,170` (the burnt hills over the fen's crags).
+  plume in the west over Lantern Square), `--map cinderhold --at=30,110,-60` (the peak's storm over the
+  fen's curtain wall) and `--at=30,112,10` / `--at=26,112,170` (the burnt hills over the fen's crags).
   Harrowmere's dressing: `--map harrowmere --at=11,33,-90 --script "look_up:0.3"` (washing between the
   watch office and Wren's house), `--at=32,43,60 --script "look_up:0.25"` (the harbour light, from the quay),
   `--at=26,29,0` (a market stall). The fen's:
   `--map cinderhold --at=20,74,-90 --script "look_up:0.2"` (a runoff sluice in the curtain wall),
-  `--at=37,104,20` (the fallen watchtower).
+  `--at=40,104,20` (the fallen watchtower).

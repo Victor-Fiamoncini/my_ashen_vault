@@ -345,6 +345,8 @@ class WorldView:
                     with rig.at(0, 0, 0, ry=world._bridge_hinge.get(tile, 0.0)):
                         if pl.model == "rotten":
                             fen_models.rotten_drawbridge(rig, pl.lowered, *world._bridge_runs[tile])
+                        elif pl.model == "watchtower":
+                            fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
                         else:
                             models.bridge(rig, pl.lowered)
                 else:
@@ -1209,11 +1211,14 @@ def _draw_waterfall(view, rig, p, t):
 # How each kind of prop is drawn: (view, rig, prop, time) -> None. Harrowmere's own (`TOWN_PROPS`) go
 # to `WorldView._draw_town_prop`.
 def _draw_lever(view, rig, p, t):
-    """A lever by its `model=`: the prison's iron, the jungle's `wood`, or the fen moot's `rotten`
-    windlass, which stands free in the middle of its square."""
+    """A lever by its `model=`: the prison's iron, the jungle's `wood`, the fen moot's `rotten`
+    windlass, which stands free in the middle of its square, or the `prop` the Drowned Hamlet's leaning
+    watchtower rests on."""
     model = p.props.get("model")
     if model == "rotten":
         fen_models.rotten_lever(rig, p.open_t)
+    elif model == "prop":
+        fen_models.tower_prop(rig, p.open_t)
     else:
         models.lever(rig, p.open_t, p.wall, wood=model == "wood")
 
