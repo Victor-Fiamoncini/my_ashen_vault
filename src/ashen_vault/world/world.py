@@ -192,10 +192,9 @@ HAZARD_MESSAGES = {
 LIFT_LOCKED = "It won't budge. The lift is fastened from the other end."
 # A lift with no chain says it otherwise when its first ride frees it (by `Platform.model`).
 LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer from either end now."}
+PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once he has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
-    ("abandoned_prison", 12, 26): "crypt_winch",
-    ("abandoned_prison", 25, 16): "belfry_winch",
     ("verdant_hollow", 33, 15): "rim_lift",
     ("verdant_hollow", 20, 38): "root_lift",
     ("cinderhold", 19, 24): "smelt_lift",
@@ -972,7 +971,7 @@ class World:
             and not self.player.inventory.has("ember_sigil")
             and "sigil_taken" not in self.flags
         ):
-            self.drop_sigil(*TileMap.center(15, 4))
+            self.drop_sigil(*TileMap.center(*PRISON_SIGIL))
         # Other bosses' relics (the Ember Sigil has its own place, above) lie where the boss fell.
         for item_id, tx, tz in relics.pending_drops(self.map, self.flags, self.player.inventory.has):
             if item_id != "ember_sigil":

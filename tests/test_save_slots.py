@@ -83,8 +83,11 @@ def test_slots_name_their_map_by_its_title(tmp_path):
 
 
 def test_a_save_from_before_the_prison_was_renamed_loads_into_it(tmp_path):
-    """The Sunken Keep became the Abandoned Prison: an older save naming it by its old id wakes there,
-    its remnant and its flags following it, and the slot shows the new name."""
+    """The Sunken Keep became the Abandoned Prison, since rebuilt round its Well: an older save naming it
+    by its old id wakes at the new prison's start, its remnant there too; the old map's tile flags go,
+    and the slot shows the new name."""
+    from ashen_vault.save.save_system import _start_spot
+
     s = SaveSystem(str(tmp_path / "save.json"))
     player = Player()
     player.remnant = {"map": "sunken_keep", "x": 4.0, "z": 9.0, "gold": 12}
@@ -104,18 +107,35 @@ def test_a_save_from_before_the_prison_was_renamed_loads_into_it(tmp_path):
     with open(s.path, "w", encoding="utf-8") as f:
         json.dump(data, f)
     map_name, loaded, flags = s.load()
-    assert map_name == "abandoned_prison"
-    assert loaded.remnant["map"] == "abandoned_prison"
-    assert flags == {
-        "boss_dead",
-        "door:abandoned_prison:15,9",
-        "lift:abandoned_prison:12,26",
-        "loot:barrel:abandoned_prison:3,4",
-        "left:abandoned_prison",
-        "lever:crypt_winch",
-        "chest:verdant_hollow:3,3",
-    }
+    start = _start_spot("abandoned_prison")
+    assert map_name == "abandoned_prison" and (loaded.x, loaded.z) == (start["x"], start["z"])
+    assert loaded.remnant["map"] == "abandoned_prison" and loaded.remnant["gold"] == 12
+    assert flags == {"boss_dead", "lever:crypt_winch", "chest:verdant_hollow:3,3"}
     assert s.summary().map == "abandoned_prison"
+
+
+def test_a_save_from_the_old_prison_wakes_at_the_rebuilt_ones_start(tmp_path):
+    """The Abandoned Prison was rebuilt on two floors round its Well of cells: an older save made there
+    wakes in the gaol's shaft, the new start; its tile flags go, its bosses and keys stay."""
+    from ashen_vault.save.save_system import _start_spot
+
+    s = SaveSystem(str(tmp_path / "save.json"))
+    player = Player()
+    player.x, player.z = 27.0, 53.0  # by the old shrine
+    player.inventory.add("cell_key")
+    flags = [
+        "boss_dead",
+        "butcher_dead",
+        "door:abandoned_prison:15,9",
+        "chest:abandoned_prison:3,16",
+        "quest",
+    ]
+    _old_save(s, "abandoned_prison", player, flags, 5)
+    map_name, loaded, got = s.load()
+    start = _start_spot("abandoned_prison")
+    assert map_name == "abandoned_prison" and (loaded.x, loaded.z) == (start["x"], start["z"])
+    assert loaded.inventory.has("cell_key")
+    assert got == {"boss_dead", "butcher_dead", "quest"}
 
 
 def _old_save(s, map_name, player, flags, version):

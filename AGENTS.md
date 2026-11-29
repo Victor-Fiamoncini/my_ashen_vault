@@ -39,7 +39,7 @@ line with the game state (position, height `y=`, HP, scene, flags, items, gear, 
 
 ```sh
 ASHEN_VAULT_SAVE=/tmp/ashen_test_save.json \
-  uv run ashen-vault --map abandoned_prison --at 15,21,180 --smoke 200 --script "wait:1.2 attack" --shot /tmp/out.png
+  uv run ashen-vault --map abandoned_prison --at 18,21,180 --smoke 200 --script "wait:1.2 attack" --shot /tmp/out.png
 ```
 
 - Always set `ASHEN_VAULT_SAVE` to a throwaway path, so you never touch the player's real save

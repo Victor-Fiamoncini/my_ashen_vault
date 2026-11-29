@@ -178,26 +178,59 @@ def test_abandoned_prison_decor_never_cuts_off_anything():
         assert {round(m[t].floor, 1) for t in near} >= {p.low, p.high}, (sx, sz)
 
 
-def test_abandoned_prison_lifts_reach_the_undercroft_and_the_gallery():
+def test_abandoned_prison_lifts_join_its_two_floors():
+    """The Spindle, the warders' lift and the Keepers' lift run free; the Warden's lift is the one
+    shortcut, fastened at the top. Even with every door and gate open, the north yard and the upper
+    east wing are cut off without the lifts."""
     m = _prison()
     lifts = [p for p in terrain.build_platforms(m) if p.kind == "lift"]
-    assert sum(p.locked for p in lifts) == 2  # the shortcuts: shrine to Undercroft, Gallery down
-    free = [p for p in terrain.build_platforms(m) if p.kind == "lift" and not p.locked]
-    seen = _prison_reach(m, free)
-    assert any(m[t].floor == -10.0 for t in seen)  # the Undercroft
-    assert any(m[t].floor == 12.0 for t in seen)  # the Gallery
+    assert len(lifts) == 4 and all(p.high - p.low == 6.0 for p in lifts)
+    (locked,) = [p for p in lifts if p.locked]
+    assert (TileMap.tile_coord(locked.x), TileMap.tile_coord(locked.z)) == (25, 11)
+    (west_lever,) = _spec(m, "lever", id="west_cells")
+    (altar,) = [s for s in m.entities if s.kind == "altar"]
     no_lifts = _prison_reach(m, [])
-    assert not any(m[t].floor in (-10.0, 12.0) for t in no_lifts)
+    assert not _near(no_lifts, west_lever) and not _near(no_lifts, altar)
+    free = _prison_reach(m, [p for p in lifts if not p.locked])
+    assert _near(free, west_lever) and _near(free, altar)
+
+
+def test_abandoned_prison_lies_on_two_floors_round_a_well_open_to_its_vault():
+    """Nearly every tile is on the lower floor (h 0) or the upper (h 6), a stair and a few heaps of
+    fallen masonry between. The Well's yards and galleries have no ceiling, only the rock vault far
+    above, and wherever the upper floor looks down into a yard a low rail stands at its edge, or a
+    heap of masonry breaks the fall."""
+    m = _prison()
+    assert float(m.meta["vault"]) >= 20
+    floors = [m[x, z].floor for x in range(m.width) for z in range(m.depth) if m[x, z].walkable]
+    assert sum(f in (0.0, 6.0) for f in floors) >= 0.9 * len(floors)
+    yard = m[22, 20]
+    assert yard.floor == 0.0 and yard.ceil is None
+    for x in range(1, m.width - 1):
+        for z in range(1, m.depth - 1):
+            t = m[x, z]
+            if not (t.walkable and t.floor == 6.0 and t.ceil is None):
+                continue
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = m[x + dx, z + dz]
+                if n.walkable and not n.chasm:  # a cage's shaft is the only bare drop
+                    assert n.floor >= 6.0 - 2.4, (x, z, x + dx, z + dz)
+            rails = [m[x + dx, z + dz] for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            for r in rails:
+                if r.solid and r.thin:
+                    assert r.top == 7.0  # a rail a metre high, never a wall
 
 
 def _near(seen, e):
     return any((e.tx + dx, e.tz + dz) in seen for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_chapel():
-    """You climb down the ladder into the gaol's shaft, come in through the breach to the gatehouse, raise
-    the west cells' bars to reach the Cell Key, open the warders' quarters with it, and find the
-    Warden's Key on the altar of the old gods' chapel: all before the Warden's great door."""
+def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door():
+    """You climb down the ladder into the gaol's shaft, come in through the breach to the gatehouse,
+    go down to the yards and through the Spindle's cage to the north yard, raise the West Range's bars
+    for the Cell Key, open the Warders' Quarters with it and ride their lift up to Brother Marrow's
+    gallery and the chapel, where the Warden's Key lies on the altar. Only the Warden's lift goes on
+    down to the antechamber and the great door; its lever and the walk gate's are shortcuts back."""
     m = _prison()
     sx, sz = (int(v) for v in m.meta["start"][:2])
     shaft = m[sx, sz]
@@ -208,27 +241,32 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_chapel():
     (quarters,) = _spec(m, "door", key="cell_key")
     (boss,) = _spec(m, "door", key="warden_key")
     (altar,) = [s for s in m.entities if s.kind == "altar"]
-    (chapel,) = [s for s in _spec(m, "door") if not s.props and s.tz == quarters.tz + 1]
     west = [(s.tx, s.tz) for s in _spec(m, "gate", lever="west_cells")]
     assert len(west) >= 4
     (west_lever,) = _spec(m, "lever", id="west_cells")
     (north_lever,) = _spec(m, "lever", id="north_lever")
+    (walk_lever,) = _spec(m, "lever", id="walk_gate")
     (cell_lever,) = _spec(m, "lever", id="marrow_cell")
     (marrow,) = _spec(m, "npc", id="marrow")
     (marrow_gate,) = _spec(m, "gate", lever="marrow_cell")
+    (north_gate,) = _spec(m, "gate", lever="north_lever")
+    (walk_gate,) = _spec(m, "gate", lever="walk_gate")
 
     start = _reachable(m, (sx, sz))
-    assert _near(start, west_lever) and _near(start, marrow_gate)  # spoken to through his bars
-    assert not _near(start, cell_key)  # behind the west cells' bars
+    assert _near(start, west_lever) and not _near(start, cell_key)  # behind the west cells' bars
+    assert not _near(start, walk_lever) and not _near(start, marrow_gate)
     cells = _reachable(m, (sx, sz), open_tiles=west)
-    assert _near(cells, cell_key) and not _near(cells, north_lever) and not _near(cells, cell_lever)
+    assert _near(cells, cell_key) and not _near(cells, cell_lever) and not _near(cells, altar)
     warders = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)])
-    assert _near(warders, north_lever) and _near(warders, cell_lever)
-    assert not _near(cells, altar)
-    church = _reachable(m, (sx, sz), open_tiles=[(chapel.tx, chapel.tz)])
-    assert _near(church, altar) and altar.props["item"] == "warden_key"
-    assert altar.tx > quarters.tx and (boss.tx, boss.tz) not in church  # the key lies past the corridor
-    assert (marrow.tx, marrow.tz) == (marrow_gate.tx, marrow_gate.tz + 1)  # right behind his cell's bars
+    assert _near(warders, cell_lever) and _near(warders, marrow_gate)  # spoken to through his bars
+    assert _near(warders, walk_lever) and _near(warders, altar) and altar.props["item"] == "warden_key"
+    assert not _near(warders, north_lever) and (boss.tx, boss.tz) not in warders
+    down = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)], shortcuts=True)
+    assert _near(down, north_lever) and _near(down, boss)
+    # Both gates open from the far side only: each lever stands beyond its gate from the start.
+    assert _near(_reachable(m, (sx, sz), open_tiles=[(walk_gate.tx, walk_gate.tz)]), altar)
+    assert _near(down, north_gate) and not _near(start, north_lever)
+    assert (marrow.tx, marrow.tz) == (marrow_gate.tx + 1, marrow_gate.tz)  # right behind his cell's bars
     assert float(marrow.props["reach"]) >= 3.3
 
 

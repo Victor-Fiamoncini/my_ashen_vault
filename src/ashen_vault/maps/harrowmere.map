@@ -361,7 +361,7 @@ T = tree kind=dead
 ¿ = light y=4.5 color=0.5,0.52,0.62 radius=7
 // The old gaol's pit down into the Abandoned Prison, barred over with an iron grate in the middle of
 // its walled yard south of the west avenue.
-W = exit map=abandoned_prison at=15,32,-90 label=Descend_the_grate model=gaol_grate on=e
+W = exit map=abandoned_prison at=21,51,-90 label=Descend_the_grate model=gaol_grate on=e
 // A lantern on the grate's winch post, so the pit shows across the yard at dusk.
 ċ = light y=2.5 color=1.0,0.74,0.42 radius=6 on=e
 // Torches planted in the ground either side of the yard's gate and of the grate, the whipping post

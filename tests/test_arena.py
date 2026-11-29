@@ -23,8 +23,8 @@ def world_on(name, flags=(), at=None):
 @pytest.mark.parametrize(
     ("map_name", "flag", "lair"),
     [
-        ("abandoned_prison", "boss_dead", (15, 4)),
-        ("abandoned_prison", "butcher_dead", (27, 4)),
+        ("abandoned_prison", "boss_dead", (21, 4)),
+        ("abandoned_prison", "butcher_dead", (5, 4)),
         ("verdant_hollow", "spider_dead", (15, 3)),
         ("cinder_keep", "gargoyles_dead", (4, 4)),
         ("ashen_cemetery", "sexton_dead", (17, 6)),
@@ -61,7 +61,7 @@ def test_flood_stops_at_gates_and_gives_up_when_it_leaks():
 
 def warden_fight(flags=()):
     """The prison with the Warden's door opened, the player stepped inside, the Warden awake."""
-    game, world = world_on("abandoned_prison", {"door:abandoned_prison:15,9", *flags}, at=(15, 7))
+    game, world = world_on("abandoned_prison", {"door:abandoned_prison:21,9", *flags}, at=(21, 7))
     (arena,) = [a for a in world.arenas if a.flag == "boss_dead"]
     warden = next(e for e in world.enemies if e.type.dead_flag == "boss_dead")
     return game, world, arena, warden
@@ -69,12 +69,12 @@ def warden_fight(flags=()):
 
 def test_the_door_slams_once_the_boss_wakes_with_you_inside():
     game, world, arena, warden = warden_fight()
-    assert arena.door.open_t == 1.0 and not world.blocked_tile(15, 9)
+    assert arena.door.open_t == 1.0 and not world.blocked_tile(21, 9)
     world._update_arenas()
     assert not arena.sealed  # he hasn't noticed you yet
     warden.state = "chase"
     world._update_arenas()
-    assert arena.sealed and world.blocked_tile(15, 9) and world.player_blocked(15, 9)
+    assert arena.sealed and world.blocked_tile(21, 9) and world.player_blocked(21, 9)
     assert any("slams shut" in m for m in game.messages)
     assert not world._interactable(arena.door)  # no way out mid-fight
 
@@ -88,7 +88,7 @@ def test_the_way_out_opens_when_the_boss_falls():
     assert not arena.sealed and arena.door.open_t > 0
     for _ in range(40):
         world.update(0.05)
-    assert not world.blocked_tile(15, 9)
+    assert not world.blocked_tile(21, 9)
 
 
 def test_dying_in_the_fight_leaves_fog_that_only_the_boss_walks_through():
@@ -98,11 +98,11 @@ def test_dying_in_the_fight_leaves_fog_that_only_the_boss_walks_through():
     world.mist_arenas()
     assert arena.fog_key in game.flags
     # Waking at the shrine reloads the prison: fog stands where the door was.
-    game2, world2 = world_on("abandoned_prison", game.flags, at=(15, 10))
+    game2, world2 = world_on("abandoned_prison", game.flags, at=(21, 10))
     (fog,) = [a for a in world2.arenas if a.flag == "boss_dead"]
     assert fog.fogged(game2.flags)
-    assert not world2.blocked_tile(15, 9)  # the boss can come through after you
-    assert world2.player_blocked(15, 9)  # you only cross on purpose
+    assert not world2.blocked_tile(21, 9)  # the boss can come through after you
+    assert world2.player_blocked(21, 9)  # you only cross on purpose
     assert world2.fog_gate(fog.door) is fog and world2._interactable(fog.door)
     start = (world2.player.x, world2.player.z)
     world2.cross_fog(fog)
@@ -116,9 +116,9 @@ def test_dying_in_the_fight_leaves_fog_that_only_the_boss_walks_through():
         for a, b in zip([start, *steps[:-1]], steps, strict=True)
     )
     here = (TileMap.tile_coord(world2.player.x), TileMap.tile_coord(world2.player.z))
-    assert here == (15, 8) and fog.clear_of_gate(world2.player.x, world2.player.z, Player.RADIUS)
+    assert here == (21, 8) and fog.clear_of_gate(world2.player.x, world2.player.z, Player.RADIUS)
     world2._update_arenas()
-    assert fog.sealed and world2.blocked_tile(15, 9)  # crossing in starts the fight
+    assert fog.sealed and world2.blocked_tile(21, 9)  # crossing in starts the fight
     assert world2.fog_gate(fog.door) is None
 
 
@@ -152,11 +152,11 @@ def test_the_boss_rises_from_its_ashes_as_you_step_in_and_the_door_slams_behind_
     from ashen_vault.ai.enemy import ASH_RISE
 
     game, world, arena, warden = warden_fight()
-    game.player.place(*TileMap.center(15, 10), 0.0, world.map)  # outside, at the door
+    game.player.place(*TileMap.center(21, 10), 0.0, world.map)  # outside, at the door
     world.update(1 / 30)
     assert warden.state == "ashes" and not arena.sealed
     assert warden not in world.melee_targets(99.0, cone=-1.0)  # a heap of ash: nothing to strike
-    game.player.place(*TileMap.center(15, 7), 0.0, world.map)
+    game.player.place(*TileMap.center(21, 7), 0.0, world.map)
     world.update(1 / 30)
     assert warden.state == "rising" and warden.rise_time == ASH_RISE
     assert arena.sealed and any("rises from the ashes" in m for m in game.messages)
@@ -169,13 +169,13 @@ def test_the_boss_rises_from_its_ashes_as_you_step_in_and_the_door_slams_behind_
 def test_after_you_fall_the_boss_rises_quicker_through_its_fog():
     from ashen_vault.ai.enemy import ASH_RISE_AGAIN
 
-    _game, world, _arena, warden = warden_fight({"fog:abandoned_prison:15,9"})
+    _game, world, _arena, warden = warden_fight({"fog:abandoned_prison:21,9"})
     world.update(1 / 30)
     assert warden.state == "rising" and warden.rise_time == ASH_RISE_AGAIN
 
 
 def test_the_butcher_rises_without_a_doubled_article():
-    game, world = world_on("abandoned_prison", {"door:abandoned_prison:28,10"}, at=(28, 7))
+    game, world = world_on("abandoned_prison", {"door:abandoned_prison:7,8"}, at=(7, 6))
     world.update(1 / 30)
     assert "The Butcher rises from the ashes!" in game.messages
 
@@ -185,12 +185,12 @@ def test_the_fight_waits_until_you_stand_clear_of_the_doorway():
     step would snap you out of it to the far edge of your tile."""
     game, world, arena, warden = warden_fight()
     player = game.player
-    player.place(15 * TileMap.TILE + 1.0, 9 * TileMap.TILE - 0.3, 0.0, world.map)  # in (15, 8), over the gate
+    player.place(21 * TileMap.TILE + 1.0, 9 * TileMap.TILE - 0.3, 0.0, world.map)  # in (21, 8), over the gate
     assert TileMap.tile_coord(player.z) == 8
     assert not arena.clear_of_gate(player.x, player.z, player.RADIUS)
     world.update(1 / 30)
     assert warden.state == "ashes" and not arena.sealed
-    player.place(*TileMap.center(15, 8), 0.0, world.map)
+    player.place(*TileMap.center(21, 8), 0.0, world.map)
     assert arena.clear_of_gate(player.x, player.z, player.RADIUS)
     world.update(1 / 30)
     assert warden.state == "rising" and arena.sealed
@@ -200,7 +200,7 @@ def test_stepping_into_the_lair_never_jumps_you_forward():
     game, world, arena, warden = warden_fight()
     player = game.player
     z = 9 * TileMap.TILE - 0.1  # walking in from the door, heading north (-z)
-    player.place(15 * TileMap.TILE + 1.0, z, -math.pi / 2, world.map)
+    player.place(21 * TileMap.TILE + 1.0, z, -math.pi / 2, world.map)
     for _ in range(30):
         before = player.z
         player.walk(world.map, 1, 0, 1 / 30, blocked=world.player_blocker)

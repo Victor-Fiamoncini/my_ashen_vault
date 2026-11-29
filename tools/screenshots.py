@@ -73,10 +73,10 @@ SHOTS = [
     ),
     Shot(
         "combat",
-        "--map abandoned_prison --at 15,22,0 --level 4 --equip primary=claymore,body=ringmail,hands=chain_mitts "
+        "--map abandoned_prison --at 33,44,0 --level 4 --equip primary=claymore,body=ringmail,hands=chain_mitts "
         "--smoke 100",
         "The Abandoned Prison's Claymore, against a Bone Walker",
-        "A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in a torchlit cell row",
+        "A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in the torchlit guard hall",
     ),
     Shot(
         "verdant_hollow",

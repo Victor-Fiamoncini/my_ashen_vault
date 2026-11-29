@@ -6,21 +6,24 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   another prop is opened first. A prop more than `world.INTERACT_RISE` (2 m) above or below your feet
   is out of reach.
 - The `smoke:` line includes the player's height (`y=`), handy for checking lifts.
-- Ailment borders: `--map abandoned_prison --at 15,21,180 --smoke 60 --afflict
+- Ailment borders: `--map abandoned_prison --at 18,21,180 --smoke 60 --afflict
   bleed,corrosion,poison,toxic,rot,frost` shows them all combined; bleed's and corrosion's last only
   `ailments.FLARE_TIME` (2.5 s), so keep `--smoke` under 150 frames for those.
 - The Abandoned Prison (`abandoned_prison`): `--map abandoned_prison` (its `start`, in the gaol's shaft
-  at the foot of the ladder; `--at=15,32,90 --script "back:0.3 look_up:0.5"` looks up the shaft at the grate;
-  `--at=15,32,90 --script "wait:0.3 interact wait:1.5"` climbs the ladder back to the gaol yard, beside the grate),
-  `--at=15,21,90` (the guard hall), `--at=4,23,-90` (the west cell block's dark aisle; `--at=4,16,-90
-  --script "wait:0.2 interact wait:2"` pulls its lever and raises every cell's bars), `--at=22,21,90
-  --script "forward:0.6 wait:0.2 interact"` (Brother Marrow, through his cell's bars), `--at=32,21,0`
-  (the chapel of the old gods from its door; `--at=40,21,0` its altar and the Warden's Key).
-- Useful starts: `--at 4,24,90 --script "forward:0.15 wait:5 forward:0.6 wait:5.5"` (step onto the
-  landing's call plate to bring the Cistern lift up, then onto its deck's plate and ride 10 m down to the Undercroft), `--at=11,26,90 --script
-  "strafe_l:0.7 wait:5"` (ride the shrine lift up, which frees it), `--at=13,26,180 --script "wait:0.2
-  forward:0.2"` (its call plate above, refusing while it is still fastened), `--at=23,13,0 --script "forward:0.7 wait:5"` (the cage lift up to the Warden's Gallery),
-  `--at=27,7,-90` (the Butcher in his slaughter hall north of the Gallery),
+  at the foot of the ladder; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the shaft at the grate;
+  `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the ladder back to the gaol yard, beside the grate),
+  `--at=22,40,-90 --script "look_down:0.25"` (the Overlook over the south yard), `--at=34,44,0` (the guard hall),
+  `--at=18,21,180` (the north yard, facing the West Range; `--at=14,15,-90 --script "wait:0.2 interact wait:2"`
+  pulls its lever and raises every cell's bars), `--at=30,19,0 --script "forward:0.4 wait:0.2
+  interact"` (Brother Marrow, through his cell's bars), `--at=38,10,-90` (the chapel of the old gods and the
+  Warden's Key on its altar), `--at=14,38,-90` (the West Gallery and its upper cells), `--at=36,51,180` (the
+  Punishment Row).
+- Useful starts: `--at=22,30,-90 --script "wait:0.3 forward:1.75 wait:5"` (walk into the Spindle's cage from the
+  south yard and ride it 6 m up to the Hanging Walk; `--at=22,24,90 --script "wait:0.3 forward:1.45 wait:5"` from
+  the north yard), `--at=26,11,180 --script "forward:0.6 wait:5"` (ride the Warden's lift down, which frees it),
+  `--at=24,11,0 --script "forward:0.2"` (its call plate below, refusing while it is still fastened),
+  `--at=36,29,-90 --script "forward:0.6 wait:5"` (the warders' lift up to the East Gallery), `--at=9,13,-90
+  --script "forward:0.6 wait:5"` (the Keepers' lift up to the Slaughter Hall), `--at=7,6,-90` (the Butcher),
   `--map harrowmere --at=47,23,0` (the hedged jungle trail past the east gate; `--at=56,27,-90` its dark end at the cave
   mouth), `--map verdant_hollow`
   (Mossmouth, the dark cave you arrive in), `--at=15,31,180 --equip left=spell:pyre --script "cast"`
@@ -200,7 +203,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   --at=29,27,90 --smoke 300 --script "forward:3.5"` (off the end of the belfry's balcony onto the
   terrace). Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
-- Boss doors: `--map abandoned_prison --at=15,11,-90` faces the Warden's great door, `--at=28,10,-116` the
+- Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
   Butcher's, `--map verdant_hollow --at=15,11,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.

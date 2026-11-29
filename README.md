@@ -132,9 +132,9 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
   - Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
     chasm, a rift of daylight far overhead, stone golems that stand like statues and bell-keepers
     whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel;
-  - the Abandoned Prison below the gaol's grate: dark cell blocks where hollow inmates still kneel, a captive
-    monk behind his bars, a chapel to faceless old gods, traps, and cage lifts down to a skull-walled
-    Undercroft and up to the Warden's Gallery;
+  - the Abandoned Prison below the gaol's grate: two floors of barred cells round one great Well, where
+    hollow inmates still kneel, jail-cage lifts joining its yards and galleries, a captive monk behind his
+    bars, a chapel to faceless old gods, a skull-walled ossuary and a row of traps;
   - the Verdant Hollow at the end of the green trail: rafts, ledges, a log slope, spore pods, dark caves
     and a canopy walk;
   - the Cinderhold up the north road, a fortress of lava, flame jets and iron, its keep a map of its own,
@@ -290,7 +290,7 @@ project layout, conventions and debug flags, with detailed guides in [`docs/dev/
 
 ```sh
 ASHEN_VAULT_SAVE=/tmp/test_save.json \
-  uv run ashen-vault --map abandoned_prison --at 15,21,180 --smoke 100 --script "wait:1.2 attack" --shot out.png
+  uv run ashen-vault --map abandoned_prison --at 18,21,180 --smoke 100 --script "wait:1.2 attack" --shot out.png
 ```
 
 - `--map NAME` skips the title and starts on that map; `--at TX,TZ,YAW` sets the tile and heading (write

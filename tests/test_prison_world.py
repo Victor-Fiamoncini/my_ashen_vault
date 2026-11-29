@@ -54,7 +54,7 @@ class FakeGame:
         return WorldView(world, self.gpu)
 
 
-def prison(flags=(), at=(15, 21)):
+def prison(flags=(), at=(18, 21)):
     game = FakeGame(flags)
     world = World(game, "abandoned_prison")
     x, z = TileMap.center(*at)
@@ -62,7 +62,8 @@ def prison(flags=(), at=(15, 21)):
     return game, world
 
 
-CRYPT_LIFT, BELFRY_LIFT = (12, 26), (25, 16)  # the shortcut lifts: shrine to Undercroft, Gallery down
+WARDEN_LIFT = (25, 11)  # the shortcut lift: the Warden's Gallery down to the antechamber, fastened at the top
+SPINDLE, WARDERS_LIFT, BUTCHERS_LIFT = (22, 27), (36, 28), (9, 12)
 
 
 def lift(world, at):
@@ -84,43 +85,43 @@ def stand_on(game, world, plate):
     game.player.y = world.player_floor()
 
 
-def test_shortcut_lifts_load_locked_with_no_lever_beside_them():
-    _game, world = prison(at=(13, 26))  # the shrine room landing; its lift waits below, fastened
-    assert lift(world, CRYPT_LIFT).locked and lift(world, BELFRY_LIFT).locked
-    assert not lift(world, (4, 25)).locked
+def test_the_shortcut_lift_loads_locked_with_no_lever_beside_it():
+    _game, world = prison(at=(24, 11))  # the antechamber's landing; its lift waits above, fastened
+    assert lift(world, WARDEN_LIFT).locked and lift(world, WARDEN_LIFT).at == "high"
+    assert not any(lift(world, at).locked for at in (SPINDLE, WARDERS_LIFT, BUTCHERS_LIFT))
     assert not [p for p in world.props if p.kind == "lift_call"]  # the call plates do the calling
 
 
 def test_a_fastened_lift_refuses_the_call_plate_on_its_far_landing():
-    game, world = prison(at=(13, 26))
-    shaft = lift(world, CRYPT_LIFT)
-    (plate,) = [c for c in shaft.calls if c.end == "high"]
+    game, world = prison(at=(24, 11))
+    shaft = lift(world, WARDEN_LIFT)
+    (plate,) = [c for c in shaft.calls if c.end == "low"]
     stand_on(game, world, plate)
     run_terrain(world, game, 1.0)
-    assert plate.pressed and shaft.at == "low" and not shaft.moving
+    assert plate.pressed and shaft.at == "high" and not shaft.moving
     assert [m for m in game.messages if "fastened from the other end" in m] == [LIFT_LOCKED]
 
 
 def test_riding_a_shortcut_lift_from_its_open_end_frees_it_for_good():
-    game, world = prison(at=(11, 26))  # the Undercroft landing, beside the lift resting there
+    game, world = prison(at=(26, 11))  # the Warden's Gallery, beside the lift resting up there
     game.player.y = world.player_floor()
-    shaft = lift(world, CRYPT_LIFT)
+    shaft = lift(world, WARDEN_LIFT)
     game.player.x, game.player.z = shaft.x, shaft.z  # onto the plate
     run_terrain(world, game, 0.7 + (shaft.high - shaft.low) / shaft.speed + 1.0)
-    assert shaft.at == "high" and not shaft.locked
-    assert f"lift:abandoned_prison:{CRYPT_LIFT[0]},{CRYPT_LIFT[1]}" in game.flags
+    assert shaft.at == "low" and not shaft.locked
+    assert f"lift:abandoned_prison:{WARDEN_LIFT[0]},{WARDEN_LIFT[1]}" in game.flags
     assert any("grinds free" in m for m in game.messages)
-    # Come back later: it stays free, and the call plate below brings it down.
-    again_game, again = prison(game.flags, at=(11, 26))
-    freed = lift(again, CRYPT_LIFT)
+    # Come back later: it stays free, and the call plate above brings it up.
+    again_game, again = prison(game.flags, at=(26, 11))
+    freed = lift(again, WARDEN_LIFT)
     assert not freed.locked
-    freed.at, freed.deck = "high", freed.high
-    (plate,) = [c for c in freed.calls if c.end == "low"]
+    freed.at, freed.deck = "low", freed.low
+    (plate,) = [c for c in freed.calls if c.end == "high"]
     stand_on(again_game, again, plate)
     run_terrain(again, again_game, 0.1)
     assert freed.moving and "chain" in again_game.sounds
     run_terrain(again, again_game, (freed.high - freed.low) / freed.speed + 0.5)
-    assert freed.at == "low"
+    assert freed.at == "high"
 
 
 def test_every_lift_landing_has_a_call_plate_that_brings_it():
@@ -130,7 +131,7 @@ def test_every_lift_landing_has_a_call_plate_that_brings_it():
         for c in p.calls:
             tile = world.map.tile_at(c.x, c.z)
             assert tile.walkable and not tile.chasm and c.floor == (p.low if c.end == "low" else p.high)
-    free = lift(world, (4, 25))
+    free = lift(world, WARDERS_LIFT)
     (plate,) = [c for c in free.calls if c.end == "high"]
     stand_on(game, world, plate)
     run_terrain(world, game, 0.1)
@@ -141,9 +142,22 @@ def test_every_lift_landing_has_a_call_plate_that_brings_it():
     assert free.at == "high"
 
 
+def test_the_spindle_joins_both_yards_below_and_both_halves_of_the_walk_above():
+    """The Spindle hangs in the one gap in the Hanging Walk: its cage opens north and south onto the
+    two yards at its foot and west and east onto the walk's two halves at its head."""
+    _game, world = prison()
+    spindle = lift(world, SPINDLE)
+    ends = {}
+    for c in spindle.calls:
+        ends.setdefault(c.end, set()).add((TileMap.tile_coord(c.x), TileMap.tile_coord(c.z)))
+    assert spindle.low == 0.0 and spindle.high == pytest.approx(6.0)
+    assert sorted(ends["low"]) == [(22, 26), (22, 28)]  # the north yard and the south yard
+    assert sorted(ends["high"]) == [(21, 27), (23, 27)]  # the walk's west and east halves
+
+
 def test_gaoler_hook_drags_you_toward_him():
-    game, world = prison(at=(15, 21))
-    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(19, 21), rng=random.Random(1))
+    game, world = prison(at=(18, 21))
+    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(22, 21), rng=random.Random(1))
     before = math.hypot(g.x - game.player.x, g.z - game.player.z)
     world.hook(g, 0.4, 2.5)
     after = math.hypot(g.x - game.player.x, g.z - game.player.z)
@@ -152,8 +166,8 @@ def test_gaoler_hook_drags_you_toward_him():
 
 
 def test_gaoler_hook_never_drags_you_into_him_or_off_a_lift():
-    game, world = prison(at=(15, 21))
-    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(16, 21), rng=random.Random(1))
+    game, world = prison(at=(18, 21))
+    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(19, 21), rng=random.Random(1))
     world.hook(g, 0.4, 2.5)
     gap = math.hypot(g.x - game.player.x, g.z - game.player.z)
     assert gap >= g.radius + Player.RADIUS
@@ -164,8 +178,8 @@ def test_gaoler_hook_never_drags_you_into_him_or_off_a_lift():
 
 
 def test_warden_slam_and_eruptions_burn_where_you_stood():
-    game, world = prison(at=(15, 5))
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(15, 3), rng=random.Random(1))
+    game, world = prison(at=(21, 5))
+    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(21, 3), rng=random.Random(1))
     world.slam(w)
     assert world.shockwaves and "quake" in game.sounds
     world.eruption(w)
@@ -189,8 +203,8 @@ def test_the_wardens_rage_is_announced():
 
 
 def test_a_shrine_rest_puts_out_the_fires():
-    _game, world = prison(at=(15, 5))
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(15, 3))
+    _game, world = prison(at=(21, 5))
+    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(21, 3))
     world.eruption(w)
     world.slam(w)
     world.respawn_enemies()
@@ -208,16 +222,16 @@ def test_new_props_block_their_tiles():
 
 
 def test_eruptions_never_rise_inside_a_wall():
-    _game, world = prison(at=(10, 4))  # against the hall's west wall
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(10, 2))
+    _game, world = prison(at=(14, 4))  # against the hall's west wall
+    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(14, 2))
     world.eruption(w)  # the side circles fall east and west: the west one is in the wall
     assert len(world.eruptions) == 2
     assert all(not world.map.tile_at(f.x, f.z).solid for f in world.eruptions)
 
 
 def test_a_shield_that_stops_the_hook_stops_the_drag():
-    game, world = prison(at=(15, 21))
-    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(19, 21))
+    game, world = prison(at=(18, 21))
+    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(22, 21))
     world.enemy_strike = lambda *_: 0  # the shield took it all
     x = game.player.x
     world.hook(g, 0.4, 2.5)
@@ -228,12 +242,12 @@ def butcher(world):
     return next((e for e in world.enemies if e.type.id == "butcher"), None)
 
 
-def test_the_butcher_waits_in_his_hall_north_of_the_gallery():
+def test_the_butcher_waits_in_his_hall_up_the_keepers_lift():
     _game, world = prison()
     b = butcher(world)
     assert b is not None and b.type.boss and b.type.drop is None  # no relic: the ending is untouched
-    assert world.map.tile_at(b.x, b.z).floor == pytest.approx(12.0)
-    assert TileMap.tile_coord(b.z) < 9  # in the slaughter hall, beyond the old gallery's north wall
+    assert world.map.tile_at(b.x, b.z).floor == pytest.approx(6.0)  # on the upper floor
+    assert TileMap.tile_coord(b.z) < 8 and TileMap.tile_coord(b.x) < 11  # the slaughter hall, north-west
 
 
 def test_the_butcher_drops_his_cleaver_and_stays_dead():
@@ -265,7 +279,7 @@ def test_the_prisons_lifts_are_jail_cages_open_toward_their_landings():
 
 
 def _bolt_past(world, kind, pitch=0.0):
-    """Fires a bolt east from (15, 21) over a `kind` prop set on the next tile; returns how far it got."""
+    """Fires a bolt east from (18, 21) over a `kind` prop set on the next tile; returns how far it got."""
     from ashen_vault.world.world import Prop
 
     player = world.player
@@ -489,14 +503,14 @@ def test_a_smashed_barrel_flings_its_pieces_out_then_settles_and_a_loaded_one_li
 
 
 def test_hollow_inmates_kneel_until_you_come_near_then_rise_and_come_for_you():
-    game, world = prison(at=(15, 32))  # down in the gaol's shaft, far from the guard hall
+    game, world = prison(at=(21, 51))  # up in the gaol's shaft, far from the yards
     (inmate,) = [
-        e for e in world.enemies if e.type.id == "hollow_inmate" and (e.x, e.z) == TileMap.center(13, 20)
+        e for e in world.enemies if e.type.id == "hollow_inmate" and (e.x, e.z) == TileMap.center(19, 18)
     ]
     for _ in range(20):
         world.update(0.05)
     assert inmate.state == "idle"
-    x, z = TileMap.center(13, 22)
+    x, z = TileMap.center(19, 20)
     game.player.place(x, z, -math.pi / 2, world.map)
     for _ in range(20):
         world.update(0.05)
