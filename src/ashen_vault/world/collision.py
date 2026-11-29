@@ -136,6 +136,16 @@ def separate(ax, az, ar, bx, bz, br):
     return ax + dx * push, az + dz * push
 
 
+def out_of_box(x, z, radius, box):
+    """The ways a circle overlapping the box (x0, z0, x1, z1) can be pushed out of it, nearest first:
+    the (x, z) it would end at off each of the box's four sides. Empty when they don't overlap."""
+    x0, z0, x1, z1 = box
+    if x + radius <= x0 or x - radius >= x1 or z + radius <= z0 or z - radius >= z1:
+        return []
+    ways = ((x0 - radius, z), (x1 + radius, z), (x, z0 - radius), (x, z1 + radius))
+    return sorted(ways, key=lambda w: abs(w[0] - x) + abs(w[1] - z))
+
+
 def runs_into(x, z, nx, nz, radius, bodies):
     """Whether a circle of `radius` stepping from (x, z) to (nx, nz) would press into one of `bodies`
     ((bx, bz, br) circles): the step overlaps it and comes nearer than it was. A body you already

@@ -27,6 +27,9 @@ SHEAVE_DROP = 0.2  # the cable runs this far under a pulley beam's middle (the b
 CEIL_CLEAR = 0.15  # the cable runs at least this far under any ceiling it passes beneath
 LINK = 0.18  # length of one link of the winch's chain
 STEP = 0.2  # metres between the samples that check a run is clear
+# The floor a winch stands on, in its frame (x0, z0, x1, z1): from the wall out past the posts' feet,
+# and along the wall from the ratchet to the crank's handle. You can't walk through it.
+FOOTPRINT = (-1.0, -0.95, -0.5, 0.95)
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,15 @@ def to_world(x, z, yaw, lx, lz):
     """The inverse of `to_local`."""
     c, s = math.cos(yaw), math.sin(yaw)
     return x + lx * c - lz * s, z + lx * s + lz * c
+
+
+def footprint(x, z, yaw):
+    """The box (x0, z0, x1, z1) of floor that a winch at (x, z) facing `yaw` stands on, in the
+    world: `FOOTPRINT` turned with it (winches hang square to a wall, so the box stays square)."""
+    lx0, lz0, lx1, lz1 = FOOTPRINT
+    corners = [to_world(x, z, yaw, lx, lz) for lx in (lx0, lx1) for lz in (lz0, lz1)]
+    xs, zs = [c[0] for c in corners], [c[1] for c in corners]
+    return min(xs), min(zs), max(xs), max(zs)
 
 
 def _room(map_, wx, wz, y):

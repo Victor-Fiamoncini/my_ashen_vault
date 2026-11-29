@@ -851,6 +851,8 @@ class World:
         self.region = None  # the named part of the map you are in (`regions`), settled on the first update
         self._spawn_entities()
         self.winches = winches.rig(self.map, self.props, self.terrain.platforms)  # each winch's lift, chain
+        # The floor the winches stand on, which you can't walk through: (x0, z0, x1, z1) boxes.
+        self.prop_boxes = [winches.footprint(p.x, p.z, p.yaw) for p in self.props if p.kind == "winch"]
         self.view.bake_props()
         self.arenas = self._build_arenas()
         self.player_blocker = self.player_blocked
@@ -2493,6 +2495,7 @@ class World:
         self._check_fall()
         self._update_crows(dt)
         self._push_player_out_of_bodies()
+        self._push_player_out_of_boxes()
         self._update_thorns(dt)
         self._update_arenas()
         self._update_seals()
@@ -2783,6 +2786,17 @@ class World:
             player.x, player.z = self._nudge(
                 player.x, player.z, nx, nz, Player.RADIUS, player.y, (player.x, player.z)
             )
+
+    def _push_player_out_of_boxes(self):
+        """Keeps you off the floor a wall prop stands on (`prop_boxes`): pushed out the nearest way the
+        walls leave open (never back into the wall the prop hangs on)."""
+        player = self.player
+        home = (TileMap.tile_coord(player.x), TileMap.tile_coord(player.z))
+        for box in self.prop_boxes:
+            for nx, nz in collision.out_of_box(player.x, player.z, Player.RADIUS, box):
+                if collision.circle_clear(self.map, nx, nz, Player.RADIUS, player.y, self.blocker, home):
+                    player.x, player.z = nx, nz
+                    break
 
     def _update_projectiles(self, dt):
         player = self.player

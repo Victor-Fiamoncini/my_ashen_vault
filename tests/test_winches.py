@@ -111,3 +111,35 @@ def test_to_local_undoes_to_world():
         assert winches.to_local(3.0, -2.0, yaw, wx, wz) == pytest.approx((0.7, -1.3))
     # the wall behind a prop is at its local -X: `TileMap.backed` puts it at (-cos yaw, -sin yaw)
     assert winches.to_world(0.0, 0.0, math.pi / 2, -1.0, 0.0) == pytest.approx((0.0, -1.0))
+
+
+def test_a_circle_is_pushed_out_of_a_box_the_shortest_way():
+    from ashen_vault.world import collision
+
+    box = (0.0, 0.0, 2.0, 0.5)
+    assert collision.out_of_box(1.0, 1.5, 0.4, box) == []  # clear of it
+    x, z = collision.out_of_box(1.0, 0.7, 0.4, box)[0]  # pressing in from the open side
+    assert (x, z) == (1.0, pytest.approx(0.9))
+
+
+def test_a_winch_stands_against_its_wall_and_you_cant_walk_through_it(prison):
+    by_tile = {(p.tx, p.tz): p for p in prison.props if p.kind == "winch"}
+    assert len(prison.prop_boxes) == len(by_tile)
+    for p in by_tile.values():
+        x0, z0, x1, z1 = winches.footprint(p.x, p.z, p.yaw)
+        assert x0 <= p.x <= x1 or z0 <= p.z <= z1  # the box runs along the wall through the prop's middle
+        assert min(x1 - x0, z1 - z0) == pytest.approx(0.5)
+        # The tile keeps room to pass in front of it.
+        tx0, tz0 = p.tx * TileMap.TILE, p.tz * TileMap.TILE
+        free = max(x0 - tx0, tx0 + TileMap.TILE - x1, z0 - tz0, tz0 + TileMap.TILE - z1)
+        assert free >= 1.4
+    # The winch in the corridor to the yard's lift: walked into, you are pushed back out of it.
+    w = by_tile[(35, 27)]
+    box = winches.footprint(w.x, w.z, w.yaw)
+    player = prison.player
+    player.x, player.z = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    player.y = prison.map.floor_at(player.x, player.z)
+    prison._push_player_out_of_boxes()
+    x0, z0, x1, z1 = box
+    r = player.RADIUS
+    assert not (x0 < player.x + r and player.x - r < x1 and z0 < player.z + r and player.z - r < z1)
