@@ -4,6 +4,7 @@ of the old gods its chapel made them kneel to. Original low-poly models assemble
 like everything in `models`, they face +X (a wall prop's wall is at -X)."""
 
 import math
+import random
 
 from ashen_vault.render.parts import (
     BONE,
@@ -127,6 +128,54 @@ def hollow_inmate(r, e, t):
                 wy = 0.5 - reach * math.cos(arm) - 0.24 * math.cos(a)
                 wrists.append((wx, wy, side))
             _links(r, wrists[0], wrists[1], 0.18 * (1 - kneel * 0.5), 6)  # the chain between its hands
+
+
+SCREE_FOOT = 0.5  # how far the tumbled blocks at a heap's foot jut out over the floor below it
+SCREE_DARK = (150, 140, 128)
+
+
+def scree(r, seed, falls):
+    """A heap of fallen masonry under a broken rail: where its top falls away to a floor below
+    (`falls`, from `TileMap.falls`: {(dx, dz): drop} round the tile), its face is tumbled blocks of
+    ashlar and rough stone piled on one another, jutting farther the lower they lie, out to
+    `SCREE_FOOT` over the floor below, and the crest broken; on top, ashlar and a length of the rail's
+    coping that came down with it. Built on the heap's top, in the world's axes."""
+    rng = random.Random(seed)
+    for (dx, dz), drop in falls.items():
+        corner = dx and dz
+        if corner and not (falls.get((dx, 0)) == drop and falls.get((0, dz)) == drop):
+            continue  # a corner piles up only where the floor below turns it
+        ex, ez = (0, 0) if corner else (abs(dz), abs(dx))  # along the face
+        rows = max(math.ceil(drop / 0.42), 1)
+        for row in range(rows + 1):
+            k = row / rows  # 0 at the foot, 1 at the crest
+            y = -drop + k * drop
+            per = 1 if corner else 4 + rng.randrange(2)
+            for i in range(per):
+                s = 0.34 + rng.random() * 0.26 - k * 0.1
+                jut = SCREE_FOOT * (1 - k) + rng.random() * 0.1  # how far its face stands out
+                e = 0.0 if corner else (i + 0.5) / per * 2 - 1 + (rng.random() - 0.5) * 0.25
+                deep = s * 1.2
+                if corner:
+                    ox, oz = dx * (1 + jut * 0.7 - deep / 2), dz * (1 + jut * 0.7 - deep / 2)
+                else:
+                    ox = dx * (1 + jut - deep / 2) + ex * e
+                    oz = dz * (1 + jut - deep / 2) + ez * e
+                r.part("cube", ox, y + s * 0.3, oz, deep if dx else s * 1.3, s * 0.8, deep if dz else s * 1.3,
+                       WHITE if rng.random() < 0.55 else SCREE_DARK,
+                       tex="stone_brick" if rng.random() < 0.5 else "rough_stone", ry=(rng.random() - 0.5) * 0.6,
+                       rx=(rng.random() - 0.5) * 0.4, rz=(rng.random() - 0.5) * 0.4)  # fmt: skip
+    for _ in range(4):  # ashlar and loose stones on top
+        s = 0.16 + rng.random() * 0.26
+        r.part("cube", (rng.random() - 0.5) * 1.3, s * 0.3, (rng.random() - 0.5) * 1.3, s * 1.4, s * 0.7, s,
+               WHITE if rng.random() < 0.6 else SCREE_DARK, tex="stone_brick", ry=rng.random() * 3,
+               rz=(rng.random() - 0.5) * 0.5)  # fmt: skip
+    with r.at((rng.random() - 0.5) * 0.6, 0.14, (rng.random() - 0.5) * 0.6, ry=rng.random() * 3, rz=0.12):
+        r.part("cube", 0, 0, 0, 1.3, 0.24, 0.42, WHITE, tex="stone_brick")  # the rail's coping, fallen
+    for _ in range(5):  # chips
+        s = 0.06 + rng.random() * 0.08
+        r.part("cube", (rng.random() - 0.5) * 1.7, s / 2, (rng.random() - 0.5) * 1.7, s, s * 0.7, s,
+               SCREE_DARK, ry=rng.random() * 3)  # fmt: skip
 
 
 def prisoner_remains(r, seed):

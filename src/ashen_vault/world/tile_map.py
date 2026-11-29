@@ -1,3 +1,4 @@
+import itertools
 import math
 from dataclasses import dataclass, field
 
@@ -166,6 +167,17 @@ class TileMap:
             return None
         tile = self[tx + dx, tz + dz]
         return tile if tile.solid else None
+
+    def falls(self, tx, tz, least):
+        """Where the floor of (tx, tz) falls away more than `least` metres to an open neighbour's floor:
+        {(dx, dz): drop}, the four sides and the four corners. Walls, thin ones too, are no fall."""
+        floor = self[tx, tz].floor
+        out = {}
+        for dx, dz in itertools.product((-1, 0, 1), repeat=2):
+            nb = self[tx + dx, tz + dz]
+            if not nb.solid and floor - nb.floor > least:
+                out[(dx, dz)] = floor - nb.floor
+        return out
 
     # yaw for each direction, in the order ties are broken
     FACINGS = (((1, 0), 0.0), ((0, 1), math.pi / 2), ((-1, 0), math.pi), ((0, -1), -math.pi / 2))

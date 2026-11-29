@@ -37,8 +37,8 @@ _ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.45
 s = floor tex=dirt h=6 ceil=18 side=rough_stone
 o = floor tex=dirt h=-3.4 side=stone_brick pit
 m = floor tex=flagstone h=0 ceil=21 side=stone_brick chasm
-r = floor tex=dirt h=3.6 side=stone_brick
-t = floor tex=dirt h=1.8 side=stone_brick
+Ŕ = floor tex=dirt h=3.6 side=rough_stone
+t = floor tex=dirt h=1.8 side=rough_stone
 l = floor tex=flagstone h=0 ceil=9.4 side=stone_brick chasm
 p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
 g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
@@ -174,7 +174,8 @@ Z = old_idol on=*
 ã = chest item=blue_moss count=2 gold=30 model=coffer on=_
 ä = hollow_inmate on=:
 å = lever id=walk_gate on=:
-æ = rubble on=t
+æ = scree on=t
+r = scree on=Ŕ
 ç = brazier radius=10 on=.
 è = light y=9 color=1.0,0.6,0.36 radius=18 on=.
 é = light y=9 color=1.0,0.6,0.36 radius=18 on=o

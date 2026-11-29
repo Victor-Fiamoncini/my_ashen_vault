@@ -416,7 +416,7 @@ STATIC_PROPS = frozenset(
         "shutters",
         *("balcony", "window", "stained_window", "rose_window", "crest_plaque", "pew", "shelf"),
         *("bed", "cupboard", "fence", "bench", "hand_cart", "hay_wagon", "cargo", "tree"),
-        *("gargoyle_statue", "pillar", "sarcophagus", "headsman_block", "rack", "rubble", "bones"),
+        *("gargoyle_statue", "pillar", "sarcophagus", "headsman_block", "rack", "rubble", "scree", "bones"),
         *("shackles", "cobweb", "mushrooms", "slag_heap", "ingot_pile", "gatehouse", "bastion"),
         *("gravestone", "open_grave", "cemetery_gate", "mourning_statue", "grave_railing"),
         *("shop_sign", "forge_bellows", "grindstone", "town_statue", "forge_statue", "ore_cart"),

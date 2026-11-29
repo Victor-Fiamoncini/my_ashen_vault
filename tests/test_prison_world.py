@@ -169,6 +169,26 @@ def _ground(world, x, z):
     return None if tile.solid else (tx, tz)
 
 
+def test_each_broken_rail_steps_down_its_heap_of_masonry_to_the_yard():
+    """Off each broken rail you drop onto the heap's crest, then its lower step, then the yard: the heaps
+    are scree, never a prop that blocks a step (the rubble on the lower step once left you stranded on
+    the crest between the rails), and each heap's faces fall to the step or the yard below it."""
+    _game, world = prison()
+    m = world.map
+    heaps = (((30, 20), (29, 20), (28, 20), (27, 20)), ((14, 33), (15, 33), (16, 33), (17, 33)))
+    for gallery, crest, step, yard in heaps:
+        assert [m[t].floor for t in (gallery, crest, step, yard)] == [6.0, 3.6, 1.8, 0.0]
+        for t in (crest, step):
+            assert not world.blocked_tile(*t)
+            assert any(p.kind == "scree" for p in world.props if (p.tx, p.tz) == t)
+        dx = step[0] - crest[0]
+        sides = {(dx, 0), (0, 1), (0, -1)}
+        assert {k: v for k, v in m.falls(*crest, collision.STEP_HEIGHT).items() if k in sides} == {
+            (dx, 0): 1.8
+        }
+        assert m.falls(*step, collision.STEP_HEIGHT) == dict.fromkeys(sides | {(dx, 1), (dx, -1)}, 1.8)
+
+
 def test_the_prison_drops_only_into_its_shafts_its_pit_and_off_its_broken_rails():
     """Walking anywhere, every edge you could step off more than a step lies over a lift's shaft, the
     pit or the heaps of masonry under a broken rail: no gap between a rail and a pier, a cage or a

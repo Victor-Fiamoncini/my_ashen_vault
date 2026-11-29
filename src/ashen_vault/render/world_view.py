@@ -23,6 +23,7 @@ from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
 from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers, winches
 from ashen_vault.world.ash import death_phases, rise_phases
+from ashen_vault.world.collision import STEP_HEIGHT
 from ashen_vault.world.hazards import CrumbleFloor, FlameJet, MagmaVent, SpikeTrap
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import (
@@ -1226,6 +1227,9 @@ PROP_DRAWERS = {
     "table": lambda view, rig, p, t: models.table(rig, t, p.tx * 5 + p.tz),
     "candles": lambda view, rig, p, t: models.candles(rig, t + p.tx, p.tx * 7 + p.tz * 3),
     "rubble": lambda view, rig, p, t: models.rubble(rig, p.tx * 11 + p.tz * 5),
+    "scree": lambda view, rig, p, t: prison_models.scree(
+        rig, p.tx * 11 + p.tz * 5, view.world.map.falls(p.tx, p.tz, STEP_HEIGHT)
+    ),
     "urn": lambda view, rig, p, t: models.urn(rig, p.tx * 3 + p.tz * 7, broken=p.open_t > 0, t=p.break_t),
     "altar": _draw_altar,
     "brazier": lambda view, rig, p, t: (
