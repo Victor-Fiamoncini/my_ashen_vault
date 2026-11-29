@@ -1130,6 +1130,42 @@ def test_ashen_cemetery_is_solvable_in_order():
     assert not _spec(town, "exit", map="ashen_cemetery")
 
 
+def test_the_cemeterys_detours_and_its_one_shortcut():
+    """Off the one way through: the fallen crypt, the ossuary and the belfry each hold a chest you
+    reach before the silk burns; the belfry's balcony drops onto the terrace with no climb back; and
+    the wicket door, barred on its north side, joins the field back to the first shrine, opened only
+    from the field's side."""
+    from ashen_vault.world import doors
+
+    m = MapLoader.load_file(map_path("ashen_cemetery"))
+    start = tuple(int(v) for v in m.meta["start"][:2])
+    reach = _reachable(m, start)
+    for item in ("red_tonic", "leather_gloves", "grave_lily"):
+        (chest,) = _spec(m, "chest", item=item)
+        assert (chest.tx, chest.tz) in reach, item
+    # The terrace rises 0.8 m over the lower field: only its steps climb it.
+    terrace, field = m[17, 33].floor, m[17, 38].floor
+    assert terrace - field > collision.STEP_HEIGHT
+    # The balcony's end drops onto the terrace, safely, and can't be climbed from it.
+    drop = next(s for s in m.entities if s.kind == "hint" and "no climbing back" in s.props["text"])
+    end = (drop.tx, drop.tz + 1)
+    below = (end[0], end[1] + 1)
+    assert end in reach and below in reach
+    assert not collision.passable(m, *end, m[below].floor)  # no climbing straight back up
+    assert 0 < m[end].floor - m[below].floor <= terrain.FALL_SAFE
+    # The wicket: shut, the hollow can't reach the path behind it; opened, it joins the two.
+    wicket = next(s for s in m.entities if s.kind == "door" and "from" in s.props)
+    assert wicket.props["from"] == "n"
+    above, under = (wicket.tx, wicket.tz - 1), (wicket.tx, wicket.tz + 1)
+    assert under in reach and above in reach  # both sides lie on the one way, by the field and the hollow
+    assert doors.opens_from("n", wicket.tx, wicket.tz, *above) and not doors.opens_from(
+        "n", wicket.tx, wicket.tz, *under
+    )
+    hollow_only = _reachable(m, under, avoid=[(17, 51), (18, 51)])  # no lane: the hollow alone
+    assert above not in hollow_only
+    assert above in _reachable(m, under, open_tiles=[(wicket.tx, wicket.tz)], avoid=[(17, 51), (18, 51)])
+
+
 # --- the Harrow Sewers ----------------------------------------------------------------------------
 
 

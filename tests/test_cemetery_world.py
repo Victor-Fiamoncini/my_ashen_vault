@@ -94,8 +94,8 @@ def test_every_cemetery_hint_fits_the_screen():
 
 
 def test_a_flame_bolt_burns_the_silk_over_the_chapel_door():
-    web_tile = (10, 16)
-    game, world = cemetery(at=(10, 18), yaw=-math.pi / 2)
+    web_tile = (17, 18)
+    game, world = cemetery(at=(17, 20), yaw=-math.pi / 2)
     web = prop(world, "secret_wall", model="web")
     assert (web.tx, web.tz) == web_tile and world.blocked_tile(*web_tile)
     world.fire_bolt(10)
@@ -108,7 +108,7 @@ def test_a_flame_bolt_burns_the_silk_over_the_chapel_door():
 
 
 def test_the_gate_out_stays_shut_until_the_sexton_falls():
-    game, world = cemetery(at=(10, 3), yaw=-math.pi / 2)
+    game, world = cemetery(at=(17, 4), yaw=-math.pi / 2)
     gate = prop(world, "exit", map="harrowmere")
     assert "oneway" in gate.props and gate.props["requires"] == "sexton_dead"
     assert not world.exit_open(gate)
@@ -151,7 +151,7 @@ def test_only_the_sexton_knows_its_own_moves():
 
 
 def test_the_sexton_picks_each_move_at_its_range():
-    _, world = cemetery(at=(6, 6), yaw=0.0)
+    _, world = cemetery(at=(11, 6), yaw=0.0)
     picked = {}
     for distance, phase2 in ((1.5, False), (6.0, False), (6.0, True)):
         e = sexton_at(world, distance, phase2)
@@ -168,7 +168,7 @@ def test_the_sexton_picks_each_move_at_its_range():
 
 
 def test_a_spadeful_flings_five_clods_of_ash_that_clog_your_stride():
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 6.0)
     world.enemy_fire(e, "spadeful")
     clods = [p for p in world.projectiles if p.hostile]
@@ -180,7 +180,7 @@ def test_a_spadeful_flings_five_clods_of_ash_that_clog_your_stride():
 
 
 def test_grasping_ash_bursts_in_a_line_toward_you_and_holds_you():
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 6.0)
     world.grasp(e)
     hands = world.eruptions
@@ -194,7 +194,7 @@ def test_grasping_ash_bursts_in_a_line_toward_you_and_holds_you():
 
 
 def test_the_knell_tolls_two_rings_of_embers_turned_half_a_gap_apart():
-    _, world = cemetery(at=(10, 6), yaw=0.0)
+    _, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 3.0, phase2=True)
     e._begin_windup("knell")
     e.state, e.state_t = "attack", 0.0
@@ -234,7 +234,7 @@ def test_the_mourner_throws_grave_fire_from_afar_and_stabs_up_close():
     for t in EnemyTypes.ALL.values():
         if t.id != "mourner":
             assert "fireball" not in t.moves + t.phase_moves, t.id
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     world.enemies = []
     p = game.player
 
@@ -259,18 +259,18 @@ def test_the_mourner_throws_grave_fire_from_afar_and_stabs_up_close():
 def test_the_sextons_breath_of_grave_dust_chokes_you_only_in_front_of_it():
     from ashen_vault.ai.enemy import EXHALE_REACH
 
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 3.0)
     e.yaw = math.pi  # facing you
     world.exhale(e)
     assert game.wounds and game.player.webbed_t > 0 and "You choke on grave dust!" in game.messages
     assert world.gouts and world.gouts[0].style == "ash"
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 3.0)
     e.yaw = math.pi / 2  # turned aside
     world.exhale(e)
     assert not game.wounds
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, EXHALE_REACH + 1.5)
     e.yaw = math.pi
     world.exhale(e)
@@ -280,13 +280,13 @@ def test_the_sextons_breath_of_grave_dust_chokes_you_only_in_front_of_it():
 def test_a_dashed_urn_billows_ash_all_round_the_sexton():
     from ashen_vault.ai.enemy import ASHFALL_RADIUS
 
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 2.0)
     e.yaw = 0.0  # its back to you: the ash reaches every side
     world.ashfall(e)
     assert game.wounds and game.player.webbed_t > 0
     assert world.shockwaves[0].style == "ash"
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     world.ashfall(sexton_at(world, ASHFALL_RADIUS + 1.0))
     assert not game.wounds
 
@@ -294,7 +294,7 @@ def test_a_dashed_urn_billows_ash_all_round_the_sexton():
 def test_whirlwinds_of_ash_hunt_you_and_die_with_the_sexton():
     from ashen_vault.world.hazards import DustDevil
 
-    game, world = cemetery(at=(10, 6), yaw=0.0)
+    game, world = cemetery(at=(11, 6), yaw=0.0)
     e = sexton_at(world, 6.0)
     world.dust_devils(e)
     assert len(world.devils) == 2
