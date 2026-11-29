@@ -39,11 +39,15 @@ $ = floor tex=flagstone h=3 side=black_brick
 . = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof_tex=slate
 // The passages through the great wall: the wall runs on unbroken over them.
 ; = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof=16 roof_tex=slate
+// A hall's doorway out through a wall 8 m high: roofed at the wall's top, so no notch opens over it.
+ŀ = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof=8 roof_tex=slate
 : = floor tex=slag h=0 side=black_brick
 g = floor tex=iron_grate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof_tex=slate
 l = floor tex=lava h=-1 ceil=6 ceil_tex=black_brick side=black_brick lava roof_tex=slate
 R = floor tex=flagstone h=6 side=black_brick
 + = floor tex=flagstone h=6 ceil=10.4 ceil_tex=black_brick side=black_brick roof_tex=slate
+// Under the forge key's door, through the wall 13.2 m high: roofed at its top.
+Ŀ = floor tex=flagstone h=6 ceil=10.4 ceil_tex=black_brick side=black_brick roof=13.2 roof_tex=slate
 o = floor tex=slate h=12 side=black_brick
 s = floor tex=slag h=-3.8 ceil=0.2 ceil_tex=black_brick side=black_brick dark=0.6 roof_tex=slate
 v = floor tex=lava h=-4.8 ceil=0.2 ceil_tex=black_brick side=black_brick lava roof_tex=slate
@@ -132,12 +136,12 @@ KK#####P#############ppppppppppppPÖPpppppppppppppppppKKKKKKK
 KK#.X...ll..M.llÂ..T##:abcdefhijkmn:::####################KK
 KK#.....ll.W..gg..N.##::¡:::::::::::::#############..ÃÅ.I#KK
 KK#.....ll..å.ll...Á##::::::::W:::::::######Í######.N....#KK
-KK#T....ll.F..ll......::::::::::::¢:::#############.....Á#KK
-KK#..W..ll....ll.Æ..##::::::H:::::::::T..J..Þ..ß........T#KK
+KK#T....ll.F..ll.....ŀ::::::::::::¢:::#############.....Á#KK
+KK#..W..ll....ll.Æ..##::::::H:::::::::Tŀ.J..Þ..ß........T#KK
 KK#À....gg..£.ll.N..##:::Z:::::::::Z::#############......#KK
 KK#.....llÀ.T.llÅ.Ã.##::::::::::::::::#############Â..F..#KK
 KK#1##################::::::::::::::::#############......#KK
-KK#2TssvvsHsssssvvT##########..######K######...Ï..Ù......#KK
+KK#2TssvvsHsssssvvT##########ŀŀ######K######...Ï..Ù......#KK
 KK#3sssvvsssvvvsvvs#.T.#T..À....À..T#Ő######Ç....Æ#....N.#KK
 KK#4sssvvsssvvvssssD...#............#K######...T..#T.....#KK
 KK#5sÏssssssvvvssÏs#...............À#K######À.....#À.....#KK
@@ -310,7 +314,7 @@ G = gate lever=hold_gate on=;
 Q = chest item=red_tonic count=2 gold=60 model=iron
 Z = brazier radius=9
 W = cinder_wisp
-Ö = door key=forge_key model=iron on=+
+Ö = door key=forge_key model=iron on=Ŀ
 // The foundry and the smelter pits below it.
 F = forge_golem
 X = chest item=scroll_thunder gold=40 model=iron

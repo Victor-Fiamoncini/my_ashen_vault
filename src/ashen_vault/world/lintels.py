@@ -12,12 +12,14 @@ MAX_RUN = 64  # tiles followed each way along a row of openings before giving up
 
 
 def opens_out(map_, tx, tz, dx, dz):
-    """Whether tile (tx, tz) is ceilinged and its side toward (dx, dz) opens onto open sky."""
+    """Whether tile (tx, tz) is ceilinged and its side toward (dx, dz) opens onto open sky. A
+    neighbour whose floor stands at the ceiling or over it (the walk along a wall's top) is no way out:
+    its face closes that side."""
     tile = map_[tx, tz]
     if tile.solid or tile.ceil is None:
         return False
     nb = map_[tx + dx, tz + dz]
-    return not nb.solid and nb.ceil is None
+    return not nb.solid and nb.ceil is None and nb.floor < tile.ceil
 
 
 def _row_end(map_, tx, tz, dx, dz, sx, sz):

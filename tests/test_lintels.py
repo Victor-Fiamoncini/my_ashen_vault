@@ -8,7 +8,7 @@ import pytest
 
 from ashen_vault import MAP_DIR
 from ashen_vault.render import models, rig
-from ashen_vault.render.mesh_builder import MeshBuilder
+from ashen_vault.render.mesh_builder import ROOF_SLAB, MeshBuilder
 from ashen_vault.world import lintels
 from ashen_vault.world.map_loader import MapLoader
 
@@ -238,17 +238,31 @@ def test_no_raised_gate_shows_over_its_wall(path):
 @pytest.mark.parametrize("path", _maps(), ids=lambda p: os.path.basename(p))
 def test_every_map_with_a_slot_over_a_lintel_walls_it_up(path):
     """No map leaves a slot of open sky over a lintel cut through a wall taller than it: any map with
-    such an opening sets `walled_lintels`. (A map with `roofs` roofs its passages over instead.)"""
+    such an opening sets `walled_lintels`, and on a map with `roofs` (where a passage's lintel rises
+    only to its roof) the passage is roofed at the wall's top (`roof=`)."""
     m = MapLoader.load_file(path)
-    if m.meta.get("walled_lintels") == "true" or m.meta.get("roofs") == "true":
+    roofs = m.meta.get("roofs") == "true"
+    if m.meta.get("walled_lintels") == "true" and not roofs:
         return
     for tz in range(m.depth):
         for tx in range(m.width):
             tile = m[tx, tz]
             if tile.solid or tile.ceil is None:
                 continue
+            top = tile.ceil + ROOF_SLAB
+            if roofs:
+                top = max(top, tile.roof if tile.roof is not None else tile.ceil)
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 wall = lintels.wall_over(m, tx, tz, dx, dz)
-                assert wall is None or wall <= tile.ceil + 0.6, (
-                    f"{os.path.basename(path)}: a slot opens over the lintel at {tx},{tz}; set walled_lintels"
+                assert wall is None or wall <= top + 1e-6, (
+                    f"{os.path.basename(path)}: a slot opens over the lintel at {tx},{tz} up to {wall}"
                 )
+
+
+def test_a_wall_top_walk_beside_a_ceilinged_tile_is_no_way_out():
+    """A hall against a great wall whose walk runs on its top, over the hall's ceiling, opens on no sky
+    that side: the wall's face closes it (the Cinderhold's south hall under the rampart)."""
+    m = MapLoader.load_file(os.path.join(MAP_DIR, "cinderhold.map"))
+    assert m[33, 28].floor >= m[33, 27].ceil
+    assert not lintels.opens_out(m, 33, 27, 0, 1)
+    assert lintels.wall_over(m, 33, 27, 0, 1) is None
