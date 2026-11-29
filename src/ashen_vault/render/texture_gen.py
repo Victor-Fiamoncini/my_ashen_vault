@@ -1069,8 +1069,8 @@ def ground_mist():
     between them, a loose grain so that even where it lies thickest most of the floor shows through."""
 
     def px(x, y):
-        n = noise(x, y, 32, 471) * 0.55 + noise(x, y, 16, 472) * 0.3 + noise(x, y, 4, 473) * 0.15
-        return [255, 255, 255, _grain(x, y, min((n - 0.42) * 1.8, GROUND_MIST_MOST), 474)]
+        n = noise(x, y, 32, 471) * 0.65 + noise(x, y, 16, 472) * 0.35
+        return [255, 255, 255, _grain(x, y, min((n - 0.5) * 1.6, GROUND_MIST_MOST), 474)]
 
     return build(px)
 
@@ -1080,12 +1080,12 @@ def ground_wisps():
 
     def px(x, y):
         n = noise(x, y // 2, 16, 476) * 0.7 + noise(x, y, 4, 477) * 0.3
-        return [255, 255, 255, _grain(x, y, min((n - 0.52) * 1.8, GROUND_MIST_MOST * 0.7), 478)]
+        return [255, 255, 255, _grain(x, y, min((n - 0.6) * 1.6, GROUND_MIST_MOST * 0.6), 478)]
 
     return build(px)
 
 
-GROUND_MIST_MOST = 0.36  # the most of a sheet of ground fog that is ever mist, at its thickest
+GROUND_MIST_MOST = 0.26  # the most of a sheet of ground fog that is ever mist, at its thickest
 
 
 def ripple():

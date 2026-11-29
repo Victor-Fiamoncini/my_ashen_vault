@@ -29,9 +29,9 @@ class Layer:
 # The lowest sheet is the thickest and slowest; the ones over it drift faster, each another way, so
 # the mist seems to roll rather than slide as one.
 LAYERS = (
-    Layer(0.12, 0.045, 0.02, 0.35, 4.0),
-    Layer(0.5, -0.035, 0.06, 0.5, 5.5),
-    Layer(0.92, 0.07, -0.04, 0.6, 7.0),
+    Layer(0.25, 0.045, 0.02, 0.35, 6.0),
+    Layer(0.5, -0.035, 0.06, 0.5, 8.0),
+    Layer(0.92, 0.07, -0.04, 0.6, 10.0),
 )
 MAX_DRIFT = 0.12  # metres a second no sheet outruns: it must read as still air
 

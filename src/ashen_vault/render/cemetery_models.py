@@ -1300,7 +1300,7 @@ def lantern_flame(r, t, seed):
 # hop to face a little aside, or a ruffle of its wings. Flown, it beats its wings, legs tucked.
 
 CROW_BLACK = (50, 50, 60)
-CROW_SHEEN = (68, 72, 96)  # the blue sheen on its wings
+CROW_SHEEN = (84, 90, 122)  # the blue sheen on its wings
 CROW_BEAK = (22, 22, 24)
 CROW_EYE = (120, 116, 96)
 CROW_HEAD_TURNS = (0.0, 0.7, -0.5, 1.1, 0.2, -0.9, 0.4, -0.2)
