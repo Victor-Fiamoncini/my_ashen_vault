@@ -15,6 +15,9 @@ uniform vec2 fogRange;   // start, end in meters
 uniform float ashen;
 uniform float dissolve;
 uniform vec2 dissolveSpan;
+// Metres from the eye within which a sheet thins away to nothing, stippled (the ground fog parting
+// round you); 0 for everything else.
+uniform float nearFade;
 
 out vec4 finalColor;
 
@@ -33,6 +36,12 @@ void main()
 {
     vec4 tex = texture(texture0, fragTexCoord);
     if (tex.a < 0.5) discard;
+
+    if (nearFade > 0.0) {
+        ivec2 q = ivec2(gl_FragCoord.xy) % 4;
+        float k = clamp(fragDepth / nearFade, 0.0, 1.0);
+        if (k * k <= bayer[q.y * 4 + q.x] / 16.0) discard;
+    }
 
     vec3 c = tex.rgb * colDiffuse.rgb * fragLight;
 

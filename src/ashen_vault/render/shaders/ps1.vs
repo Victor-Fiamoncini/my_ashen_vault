@@ -13,6 +13,7 @@ uniform float isModel;     // 1 = lit by modelLight + normal, 0 = baked vertex l
 uniform vec3 modelLight;
 uniform vec3 torchColor;
 uniform float torchRadius;
+uniform vec2 uvShift;      // slides a batch's texture over it (the ground fog drifting); 0 otherwise
 
 noperspective out vec2 fragTexCoord; // affine texture mapping
 out vec3 fragLight;
@@ -28,7 +29,7 @@ void main()
         clip.xy = ndc * clip.w;
     }
     gl_Position = clip;
-    fragTexCoord = vertexTexCoord;
+    fragTexCoord = vertexTexCoord + uvShift;
 
     float depth = max(clip.w, 0.0);
     float torch = clamp(1.0 - depth / max(torchRadius, 0.001), 0.0, 1.0);

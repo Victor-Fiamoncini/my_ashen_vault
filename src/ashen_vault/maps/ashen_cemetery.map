@@ -28,12 +28,12 @@ v = wall tex=ash_stone top=9 cap=ash_ground dress=crenels
 w = wall tex=ash_brick top=3.6 cap=ash_ground dress=crenels
 u = wall tex=ash_brick top=5 cap=ash_ground dress=crenels
 k = wall tex=ash_brick top=7 cap=ash_ground dress=crenels
-, = floor tex=ash_grass h=0
-. = floor tex=ash_ground h=0
+, = floor tex=ash_grass h=0 mist=0.55
+. = floor tex=ash_ground h=0 mist=0.55
 - = floor tex=ash_ground h=-0.4 side=ash_stone
 d = floor tex=ash_flagstone h=-0.4 ceil=2.6 ceil_tex=ash_brick side=ash_brick dark=0.35
-; = floor tex=ash_grass h=0.4 side=ash_stone
-1 = floor tex=ash_ground h=0.4 side=ash_stone
+; = floor tex=ash_grass h=0.4 side=ash_stone mist=0.45
+1 = floor tex=ash_ground h=0.4 side=ash_stone mist=0.45
 2 = floor tex=ash_ground h=0.8 side=ash_stone
 : = floor tex=ash_grass h=1.2 side=ash_stone
 t = floor tex=ash_flagstone h=1.2 side=ash_stone
@@ -50,8 +50,8 @@ g = floor tex=ash_ground h=1.6 side=ash_stone
 
 [grid]
 ########################################
-########vvvvvvvvvvvvvvvvvvvv############
-########vÐgGÕGaÖVEVÖaGÕGagÐv############
+########ÝvvvvvvvvvvvvvvvvvvÝ############
+########vÐgGÕGaÖVEVÖÙGÕGagÐv############
 ########vggaaaaaaÓaaaaaaaggv############
 ########vaaaZaaaaaaaaaaZaaav############
 ########vÔaaaaaaaaaaaaaaaaÔv############
@@ -59,8 +59,8 @@ g = floor tex=ash_ground h=1.6 side=ash_stone
 ########vÔaGÕGaaaaaaaGÕGaaÔv############
 ########vaaaaaaaaaaaaaaaaaav############
 ########vgØggaaaaZaaaaaggØgv############
-########vÐgggaØaaaaaÚaagggÐv############
-########vvvvvvvvvFvvvvvvvvvv############
+########vÐggÙaØaaaaaÚaagggÐv############
+########ÝvvvvvvvvFvvvvvvvvvÝ############
 ############uLffffffffLu################
 ############ufffÊÊÊÊfffu################
 ############ufffffffTffu################
@@ -86,25 +86,25 @@ g = floor tex=ash_ground h=1.6 side=ash_stone
 ##w:::::::::::::tttt::::::::::::Ðw######
 ##w;22;;;;;;;;;;;;;;;;;;;;;;;;22;w######
 ##wL;G;;;;;;;;;;;;;;;;;;;;;;;;;;Lw######
-##w;;;;;;;G;;;;R;ÌÌ;R;G;;;;;A;;;;w######
+##w;;;;;;;G;;;;R;ÌÌ;R;G;;;;;A;;;Ùw######
 ##w;;G;;A;;;Z;;;;11;;;;;;;;;;;Q;;w######
 ##w;;;Q;;;;;;;;;;ÅÅ;;G;;A;;;G;;;;w######
 ##w;;;;G;;;;G;;;;11;;;;;;;X;;;;;;w######
-##wR;;ø;;;G;;;;;;ÄÄ;;;;;G;G;;;G;;w######
+##wR;;ø;;;GÙ;;;;;ÄÄ;;;;;G;G;;;G;;w######
 ##wwww;wwwwwwwwww;;wwwwwwwwwwwwwww######
-#####w,w#######w-..-w###################
+#####w,w#######wË..Üw###################
 #####w,wwwwwww#wL--Kw###################
 #####w,wwÞdKRw#w----w###################
-#####wKwwddddddd-ÃÃ-w###################
+#####wKwwddddddd-ÃÃÜw###################
 #####w,wwdAddw#wÚ---w###################
 #####w,wwRddRw#w---Cw###################
 #####w,wwwwwww#wK---w###################
-#####w,w#######w-ÂÂ-w###################
+#####w,w#######wËÂÂÜw###################
 #####wÛwwwwwwwwww..wwwwwwwwwwww#########
-#####w,,Y,,,,,,RL..L,,,,,,,,,Yw#########
+#####w,,Y,,Ù,,,RL..L,,,,,,,,,Yw#########
 #####w,,,,,,,,,,,..,,,,,,,,,,,w#########
-#####w,G,G,G,G,,,ÁÁ,,,G,G,G,G,w#########
-#####w,,,,,,,,,,,ÁÁS,,,,,,,,,,w#########
+#####wÙG,G,G,G,,,ÁÁ,,,G,G,G,G,w#########
+#####w,,,,,,,,,,,ÁÁS,,,,,,,,,Ùw#########
 #####wL,,,,,,,,,,..,,,,,,,,R,Lw#########
 #####w,G,G,G,G,,,MM,,,,,,,,,,,w#########
 #####w,,,,,,,,,,,O,,,,G,G,G,G,w#########
@@ -126,6 +126,9 @@ R = urn
 L = torch radius=6
 Û = door from=n model=grille on=,
 // The sunken lane between the grave walls, and the Rusted Sword left against one of them.
+// Iron lanterns on posts along it, their candles still burning.
+Ë = grave_lantern yaw=0 on=-
+Ü = grave_lantern yaw=180 on=-
 Â = hint text="Something lies against the wall ahead.|Press {E} to open a chest."
 C = chest item=rusted_sword
 Ã = hint text="Open {Belongings} with {Tab}, choose a weapon and press {1}|to hold it as your {Primary}."
@@ -139,7 +142,9 @@ K = cobweb
 Ì = hint text="Urns break when struck, and spill what they hold.|The {wheel} picks a quick item; {middle mouse} uses it."
 X = mourner
 Z = brazier radius=8
-Ð = tree kind=dead
+// Crows on the walls' merlons (each over the face its marker stands before) and in the dead trees.
+Ù = crow
+Ð = tree kind=dead crows=1
 ø = hint text="A narrow way runs south behind the graves.|A barred door opens from the side its bar is on."
 Æ = hint text="Ash lies thick on the chapel steps.|Many of the Ashen came this way. None came back."
 // The ossuary off the terrace: a bone walker among the niches, and what the dead were left with.
@@ -174,5 +179,7 @@ J = sexton
 Õ = grave_railing
 Ø = ash_mound
 E = exit map=harrowmere at=2,22,0 label=Leave_the_cemetery model=cemetery_gate yaw=90 oneway requires=sexton_dead shut="The gate will not yield while its keeper stands."
+// Round turrets crowning the yard's four corners, rising over its walls.
+Ý = corner_turret on=v
 // A cold grey light falling on the gate, so its stone shows against the dark beyond it.
 Ó = light y=4.5 color=0.5,0.52,0.62 radius=7

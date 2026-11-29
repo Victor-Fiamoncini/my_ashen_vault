@@ -1242,3 +1242,187 @@ def scroll_altar(r, taken, t, offering=None):
             with r.at(-0.12, 1.42, 0):
                 offering(r)
         r.part("sphere", -0.12, 1.5, 0, 0.3, 0.2, 0.5, _dim(EMBER, 0.35 * ember), glow=True)
+
+
+# --- The iron lanterns along the sunken lane (`grave_lantern`): a post of wrought iron on a stone foot,
+# a crook at its head holding a small caged lantern out over local +X. The post and cage are baked;
+# only the candle's flame in the cage is drawn each frame (`lantern_flame`).
+
+LANTERN_OUT = 0.44  # how far out along +X the crook holds the lantern
+LANTERN_HANG = 2.3  # the height of the middle of its cage
+LANTERN_WAX = (206, 196, 168)
+
+
+def grave_lantern(r, seed):
+    """A square iron post on a stepped foot of ash stone, banded twice and topped by a finial, its
+    crook reaching out on a scrolled brace to a lantern hung from a hook: an iron cage under a pointed
+    cap, open between its corner rods, a stub of candle on its floor. Rust has bloomed on the iron."""
+    stone = _dim(HEADSTONE, 0.9 + 0.04 * (seed % 3))
+    iron = GRAVE_IRON
+    r.part("cube", 0, 0.1, 0, 0.52, 0.2, 0.52, _dim(stone, 0.85), tex="ash_stone")  # the foot
+    r.part("cube", 0, 0.28, 0, 0.36, 0.16, 0.36, stone, tex="ash_stone")
+    r.part("cube", 0, 0.4, 0, 0.16, 0.08, 0.16, iron)  # the post's shoe
+    r.part("cube", 0, 1.68, 0, 0.08, 2.56, 0.08, iron)  # the post
+    for y in (1.05, 2.5):  # its bands
+        r.part("cube", 0, y, 0, 0.12, 0.05, 0.12, _dim(iron, 1.15))
+    r.part("cube", 0, 2.99, 0, 0.1, 0.06, 0.1, iron)
+    r.part("pyramid", 0, 3.1, 0, 0.07, 0.16, 0.07, iron)  # the finial
+    r.part("cube", 0.24, 2.86, 0, 0.5, 0.05, 0.05, iron)  # the crook's arm
+    r.part("cube", 0.5, 2.8, 0, 0.05, 0.16, 0.05, iron)  # curling down at its end
+    _bar(r, (0.03, 2.48, 0), (0.3, 2.84, 0), 0.035, iron)  # its brace
+    r.part("cyl", 0.13, 2.7, 0, 0.12, 0.025, 0.12, iron, rx=math.pi / 2)  # a scroll in the brace
+    if seed % 2 == 0:  # a bloom of rust down the post
+        r.part("cube", 0.041, 1.4 + 0.1 * (seed % 5), 0, 0.005, 0.5, 0.06, RUST)
+    with r.at(LANTERN_OUT, LANTERN_HANG, 0):
+        r.part("cube", 0, 0.37, 0, 0.02, 0.14, 0.02, iron)  # the hook
+        r.part("cube", 0, -0.19, 0, 0.24, 0.04, 0.24, iron)  # its floor
+        r.part("cone", 0, -0.25, 0, 0.12, 0.1, 0.12, iron, rx=math.pi)  # the drip under it
+        for dx in (-0.11, 0.11):  # the corner rods
+            for dz in (-0.11, 0.11):
+                r.part("cube", dx, 0, dz, 0.025, 0.38, 0.025, iron)
+        for y in (-0.08, 0.15):  # bands round the cage
+            for a in range(4):
+                with r.at(0, 0, 0, ry=a * math.pi / 2):
+                    r.part("cube", 0.11, y, 0, 0.015, 0.02, 0.22, iron)
+        r.part("pyramid", 0, 0.27, 0, 0.32, 0.18, 0.32, iron)  # its pointed cap
+        r.part("sphere", 0, 0.38, 0, 0.05, 0.05, 0.05, _dim(iron, 1.2))  # the ring it hangs by
+        r.part("cyl", 0, -0.12, 0, 0.06, 0.1, 0.06, LANTERN_WAX)  # the candle, burnt low
+        r.part("cyl", 0, -0.16, 0, 0.09, 0.03, 0.09, _dim(LANTERN_WAX, 0.85))  # its melted wax
+
+
+def lantern_flame(r, t, seed):
+    """The candle burning in a `grave_lantern`'s cage, flickering in the draught."""
+    _flame(r, LANTERN_OUT, LANTERN_HANG - 0.02, 0, 0.065, t + seed * 1.7)
+
+
+# --- The crows perched over the cemetery (`world/crows.py`): small and black, facing +X, their feet at
+# the origin. Perched, each idles on its own clock (its seed): its head jerking round, now and then a
+# hop to face a little aside, or a ruffle of its wings. Flown, it beats its wings, legs tucked.
+
+CROW_BLACK = (50, 50, 60)
+CROW_SHEEN = (68, 72, 96)  # the blue sheen on its wings
+CROW_BEAK = (22, 22, 24)
+CROW_EYE = (120, 116, 96)
+CROW_HEAD_TURNS = (0.0, 0.7, -0.5, 1.1, 0.2, -0.9, 0.4, -0.2)
+CROW_HOP = 0.35  # seconds a hop lasts
+CROW_SIZE = 1.8  # a big carrion crow, so it still reads on a wall top at the screen's low resolution
+
+
+def crow_idle(t, seed):
+    """(head turn, hop lift, body turn, wing lift) of a perched crow at time `t`: its head snaps from
+    one way to another every second or two, every few seconds it hops to face a little aside, and
+    now and then it shakes out its wings."""
+    phase = t + seed * 1.37
+    beat = 0.9 + 0.35 * (seed % 3)
+    k = int(phase // beat)
+    turn = CROW_HEAD_TURNS[(k * 3 + seed) % len(CROW_HEAD_TURNS)]
+    last = CROW_HEAD_TURNS[((k - 1) * 3 + seed) % len(CROW_HEAD_TURNS)]
+    snap = min((phase - k * beat) / 0.08, 1.0)  # a quick jerk round, then still
+    head = last + (turn - last) * snap
+    every = 6.0 + seed % 5
+    n = int(phase // every)
+    u = phase - n * every
+    lift = math.sin(u / CROW_HOP * math.pi) * 0.07 if u < CROW_HOP else 0.0
+    side = 0.35 if n % 2 else -0.35  # each hop turns it to face the other way aside
+    body = side if u >= CROW_HOP else -side + 2 * side * u / CROW_HOP
+    every = 4.3 + (seed % 4) * 0.9
+    u = (phase + 2.0) % every
+    wings = math.sin(u / 0.5 * math.pi) * 0.6 if u < 0.5 else 0.0
+    return head, lift, body, wings
+
+
+def crow(r, t, seed, flown=-1.0, near=True):
+    """A crow: a black body tipped up at the breast, a long wedge of tail, wings folded at its sides,
+    a heavy beak and a pale glint of eye, a big carrion crow, `CROW_SIZE` times the parts below.
+    `flown` >= 0: seconds since it took flight, wings beating."""
+    with r.at(0, 0, 0, s=CROW_SIZE):
+        _crow(r, t, seed, flown, near)
+
+
+def _crow(r, t, seed, flown, near):
+    if flown >= 0:
+        flap = math.sin((t + seed) * 15.0) * 0.9
+        with r.at(0, 0.12, 0, rz=0.15):
+            r.part("sphere", 0, 0, 0, 0.27, 0.11, 0.12, CROW_BLACK)
+            r.part("cube", -0.2, 0, 0, 0.16, 0.02, 0.1, CROW_BLACK)  # the tail, fanned
+            r.part("sphere", 0.15, 0.03, 0, 0.09, 0.08, 0.08, CROW_BLACK)
+            r.part("cone", 0.22, 0.03, 0, 0.03, 0.08, 0.03, CROW_BEAK, rz=-math.pi / 2)
+            for side in (-1, 1):
+                with r.at(0.0, 0.03, side * 0.05, rx=side * flap):
+                    r.part("cube", 0, 0, side * 0.13, 0.13, 0.015, 0.26, CROW_SHEEN)
+                    with r.at(0, 0, side * 0.26, rx=side * flap * 0.5):  # the hand of the wing, flexing
+                        r.part("cube", -0.02, 0, side * 0.08, 0.1, 0.012, 0.16, CROW_BLACK)
+        return
+    head, lift, body, wings = crow_idle(t, seed)
+    with r.at(0, lift, 0, ry=body):
+        if near:
+            for z in (-0.03, 0.03):  # its legs, gripping the stone
+                r.part("cube", 0, 0.035, z, 0.015, 0.07, 0.015, CROW_BEAK)
+                r.part("cube", 0.02, 0.005, z, 0.06, 0.01, 0.015, CROW_BEAK)
+        with r.at(0, 0.13, 0, rz=0.4):  # the body, tipped up at the breast
+            r.part("sphere", 0, 0, 0, 0.26, 0.13, 0.13, CROW_BLACK)
+            r.part("cube", -0.2, -0.02, 0, 0.18, 0.02, 0.07, CROW_BLACK, rz=-0.15)  # the tail
+            for side in (-1, 1):  # the wings, folded, lifting as it ruffles them
+                with r.at(0.04, 0.03, side * 0.055, rx=side * wings):
+                    r.part("cube", -0.08, 0, side * 0.01, 0.24, 0.07, 0.02, CROW_SHEEN, rz=0.1)
+        with r.at(0.11, 0.24, 0, ry=head):  # its head, turning
+            r.part("sphere", 0.01, 0.0, 0, 0.1, 0.09, 0.085, CROW_BLACK)
+            r.part("cone", 0.085, -0.01, 0, 0.035, 0.09, 0.035, CROW_BEAK, rz=-math.pi / 2)  # the beak
+            if near:
+                for z in (-0.035, 0.035):
+                    r.part("cube", 0.04, 0.015, z, 0.015, 0.015, 0.01, CROW_EYE)
+
+
+# --- The turrets crowning the corners of the Sexton's yard (`corner_turret`, `world/crenels.py`): y=0
+# is the walls' top, at the middle of the drum; local +X points at the corner of the yard it closes.
+
+
+def corner_turret(r, seed, drop, wall_tex="ash_stone"):
+    """A round turret over a corner of the walls: a shaft engaged in the corner rising `drop` metres
+    from the ground to the walls' top, corbelled out there into a drum `crenels.TURRET_RISE` high,
+    banded by a string course and pierced by arrow slits, under a ring of machicolation corbels
+    carrying its crenellated parapet: the walls' own parapet, coping and merlons bent round it."""
+    radius, shaft, rise = TURRET_RADIUS, TURRET_SHAFT, TURRET_RISE
+    stone = _dim(CRENEL_STONE, 0.94 + 0.03 * (seed % 3))
+    _round(r, "cyl", -drop / 2, shaft * 2, drop, CRENEL_BRICK, wall_tex)  # the shaft
+    _round(r, "cone", -0.75, radius * 2, 1.5, CRENEL_BRICK, wall_tex, rx=math.pi)  # corbelled out
+    for y, w in ((-1.0, 1.0), (-0.55, 1.22)):  # its corbel courses
+        _round(r, "cyl", y, w * 2 + 0.1, 0.12, stone, "ash_stone")
+    _round(r, "cyl", rise / 2, radius * 2, rise, CRENEL_BRICK, wall_tex)  # the drum
+    _round(r, "cyl", 0.05, radius * 2 + 0.12, 0.14, stone, "ash_stone")  # its plinth
+    _round(r, "cyl", rise * 0.45, radius * 2 + 0.1, 0.12, stone, "ash_stone")  # a string course
+    for k in range(3):  # arrow slits, looking out over the yard and along the walls
+        a = (k - 1) * 0.9 + (seed % 3 - 1) * 0.15
+        with r.at(
+            math.cos(a) * (radius - 0.03), rise * (0.25 + 0.4 * (k % 2)), math.sin(a) * (radius - 0.03), ry=-a
+        ):
+            r.part("cube", 0, 0, 0, 0.1, 0.75, 0.12, CRENEL_SLIT)
+            r.part("cube", 0.01, 0.42, 0, 0.1, 0.08, 0.26, stone, tex="ash_stone")  # its lintel
+    n = 12
+    for k in range(n):  # the machicolation corbels under the parapet
+        a = (k + 0.5) * math.tau / n
+        with r.at(math.cos(a) * (radius + 0.06), rise - 0.42, math.sin(a) * (radius + 0.06), ry=-a):
+            r.part("cube", 0, 0, 0, 0.26, 0.3, 0.2, stone, tex="ash_stone")
+            r.part("cube", -0.03, -0.2, 0, 0.18, 0.12, 0.16, _dim(stone, 0.8), tex="ash_stone")
+    with r.at(0, rise, 0):  # the parapet, laid out as a run's is over the walls' top (`crenels`)
+        out = radius + CRENEL_OVERHANG
+        _round(r, "cyl", -0.2, out * 2 + 0.04, 0.06, _dim(stone, 0.7))  # its drip line
+        _round(r, "cyl", 0.1, out * 2, 0.8, CRENEL_BRICK, wall_tex)
+        _round(r, "cyl", CRENEL_TOP + 0.04, out * 2 + 0.06, 0.08, stone, "ash_stone")  # its coping
+        deep = CRENEL_DEPTH
+        for k in range(n // 2 + 2):  # merlons round it, two to every three corbels
+            a = k * math.tau / (n // 2 + 2)
+            with r.at(0, 0, 0, ry=-a):
+                _merlon(r, out - deep / 2, 0, deep - 0.04, MERLON_WIDE, seed + k, slit=(seed + k) % 3 == 0)
+
+
+TURRET_RADIUS = 1.5  # as `crenels.TURRET_RADIUS`: kept here so the model needs nothing from the world
+TURRET_SHAFT = 0.85
+TURRET_RISE = 4.0
+
+
+def _round(r, kind, y, d, h, rgb, tex="white", rx=0.0):
+    """A round body `d` across and `h` high centred at height `y`: two of the seven-sided primitives
+    turned half a side apart, so it reads round from anywhere (it is baked: the second costs nothing)."""
+    for k in range(2):
+        r.part(kind, 0, y, 0, d, h, d, rgb, tex=tex, rx=rx, ry=k * math.pi / 7)

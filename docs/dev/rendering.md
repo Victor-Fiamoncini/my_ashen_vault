@@ -31,8 +31,18 @@ Models, the prop bake, the first-person view, villagers, fonts and sound.
 - Static props are baked, not drawn part by part each frame (`render/prop_bake.py`): a kind in
   `world.STATIC_PROPS` must look the same at any time and in any state
   (`tests/test_prop_bake.py`). A new prop that animates, flickers, opens or breaks stays out of it; a
-  big animated one is best split into a static body and a small moving part. Every other model part
-  costs a Python call per frame, so keep dynamic models lean.
+  big animated one is best split into a static body and a small moving part: list the kind in
+  `STATIC_PROPS` and draw only its body in `PROP_DRAWERS`, and give its moving part an entry in
+  `world_view.LIVE_PARTS`, drawn each frame over the baked body (the cemetery's `grave_lantern`: its
+  post and cage baked, its candle's flame live). Every other model part costs a Python call per frame,
+  so keep dynamic models lean.
+- Something wide and flat that only moves its pattern (the ground fog, `world/ground_fog.py`) is built
+  once as a world-space batch in 1 m squares (affine texturing warps big quads) and drawn with
+  `draw_baked_batch`, its texture slid by the shader's `uvShift` (reset to 0 after) and, with
+  `nearFade` (metres), stippled away near the eye so it never fills the view. Its textures
+  (`ground_mist`, `ground_wisps`) are cut-outs with a random grain (`texture_gen._grain`) rather than
+  the ordered stipple, which reads as a chequer over a wide sheet. Keep such sheets clear of the floor
+  by a few centimetres, never on it, so they don't z-fight.
 - Besides raylib's cube, sphere, cyl, cone and quad, models can draw `blade` (a lozenge-section slab
   that comes to a point), `lozenge` (the same section, straight) and `wedge` (a triangular prism),
   generated in `render/shapes.py`. Straight swords, the player's and the foes', are `parts.blade_parts`

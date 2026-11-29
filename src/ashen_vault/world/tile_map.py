@@ -56,6 +56,9 @@ class Tile:
     # How a wall is dressed along the faces it turns to open ground (`dress=rampart`: the town's
     # great walls, `world/ramparts.py`); None for a bare wall.
     dress: str | None = None
+    # Ground fog lying over this floor (`mist=<metres>` in the legend: how deep it lies; 0 for none).
+    # Only drawn (`world/ground_fog.py`): it hides nothing and stops nothing.
+    mist: float = 0.0
 
     @property
     def hazardous(self):

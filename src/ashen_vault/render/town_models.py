@@ -24,6 +24,7 @@ from ashen_vault.render.parts import (
 )
 from ashen_vault.render.weapon_models import SWORDS, _weapon, katana, shield
 from ashen_vault.util import rround
+from ashen_vault.world import crows
 from ashen_vault.world.tile_map import TileMap
 
 T = TileMap.TILE
@@ -1862,24 +1863,18 @@ DEAD_BARK = (78, 74, 70)  # bleached grey by ash and weather
 
 def dead_tree(r, seed, t=0.0, near=True):
     """A dead tree of the cemetery: a split, leaning trunk and bare, crooked limbs clawing at the sky,
-    the bark long gone grey. Never a leaf on it."""
-    h = 3.6 + (seed % 3) * 0.4
+    the bark long gone grey. Never a leaf on it. Its limbs are laid out in `crows.dead_tree_limbs`,
+    where the crows that perch on them find them."""
+    h, top, limbs = crows.dead_tree_limbs(seed, near)
     yaw = seed * 1.3
-    lean = 0.35
-    top = (math.cos(yaw) * lean, h * 0.62, math.sin(yaw) * lean)
     _bough(r, [(0, 0.0, 0), (0.05, h * 0.3, -0.05), top], 0.42, 0.26, DEAD_BARK)
     for k in range(3):  # the roots, gripping the ground
         a = yaw + k * math.tau / 3 + 0.5
         _limb(r, 0, 0.2, 0, math.cos(a) * 0.6, 0.02, math.sin(a) * 0.6, 0.14, DEAD_BARK)
-    limbs = 4 if near else 2
-    for k in range(limbs):
-        a = yaw + k * math.tau / limbs + 0.4
-        bend = a + (0.8 if k % 2 else -0.8)
-        y0 = h * (0.45 + 0.08 * k)
-        mid = (top[0] + math.cos(a) * 0.8, y0 + 0.7, top[2] + math.sin(a) * 0.8)
-        tip = (mid[0] + math.cos(bend) * 0.7, mid[1] + 0.5 + 0.2 * (k % 2), mid[2] + math.sin(bend) * 0.7)
-        _bough(r, [(top[0], y0, top[2]), mid, tip], 0.16, 0.06, DEAD_BARK)
+    for k, (start, mid, tip) in enumerate(limbs):
+        _bough(r, [start, mid, tip], 0.16, 0.06, DEAD_BARK)
         if near:  # a twig off each, crooked like a finger
+            a = yaw + k * math.tau / len(limbs) + 0.4
             twig = (tip[0] + math.cos(a) * 0.35, tip[1] - 0.15, tip[2] + math.sin(a) * 0.35)
             _limb(r, *tip, *twig, 0.04, _dim(DEAD_BARK, 0.9))
     _bough(

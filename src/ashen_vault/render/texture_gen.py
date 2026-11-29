@@ -58,6 +58,8 @@ def all_textures():
         "clouds": clouds(),
         "cloud_cap": cloud_cap(),
         "mist": mist(),
+        "ground_mist": ground_mist(),
+        "ground_wisps": ground_wisps(),
         "ripple": ripple(),
         "ward_net": ward_net(),
         "ash_skin": ash_skin(),
@@ -1054,6 +1056,36 @@ def mist():
         return [255, 255, 255, _stipple(x, y, density)]
 
     return build(px)
+
+
+def _grain(x, y, density, seed):
+    """Opaque where `density` (0..1) beats this texel's own random threshold: a loose grain rather
+    than the ordered stipple, so a wide sheet of it reads as mist, not as a chequer."""
+    return 255 if density > hash_(x, y, seed) else 0
+
+
+def ground_mist():
+    """Low ground fog (`world/ground_fog.py`), tileable every way: soft banks of mist with clear gaps
+    between them, a loose grain so that even where it lies thickest most of the floor shows through."""
+
+    def px(x, y):
+        n = noise(x, y, 32, 471) * 0.55 + noise(x, y, 16, 472) * 0.3 + noise(x, y, 4, 473) * 0.15
+        return [255, 255, 255, _grain(x, y, min((n - 0.42) * 1.8, GROUND_MIST_MOST), 474)]
+
+    return build(px)
+
+
+def ground_wisps():
+    """The sparse wisps over the ground fog: thin curling streaks of it, mostly nothing."""
+
+    def px(x, y):
+        n = noise(x, y // 2, 16, 476) * 0.7 + noise(x, y, 4, 477) * 0.3
+        return [255, 255, 255, _grain(x, y, min((n - 0.52) * 1.8, GROUND_MIST_MOST * 0.7), 478)]
+
+    return build(px)
+
+
+GROUND_MIST_MOST = 0.36  # the most of a sheet of ground fog that is ever mist, at its thickest
 
 
 def ripple():

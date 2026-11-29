@@ -72,8 +72,10 @@ LIGHT_KINDS = (
     "founder_altar",
     "ground_torch",
     "burning_tree",
+    "grave_lantern",
 )
 LIGHT_Y = {
+    "grave_lantern": "2.3",
     "founder_altar": "1.3",
     "ground_torch": "2.3",
     "burning_tree": "3.0",
@@ -108,6 +110,7 @@ LIGHT_Y_WALL = {
     "moon_great_window": "5.0",
 }
 LIGHT_COLOR = {
+    "grave_lantern": "1.0,0.64,0.34",  # a candle behind no glass, warmer than a lamp's horn panes
     "founder_altar": "1.3,0.8,0.45",  # candlelight, as the castle's candelabra
     "ground_torch": "1.0,0.6,0.28",
     "burning_tree": "1.4,0.6,0.25",
@@ -137,6 +140,7 @@ LIGHT_COLOR = {
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
+    "grave_lantern": "5",
     "founder_altar": "5",
     "ground_torch": "6",
     "burning_tree": "10",

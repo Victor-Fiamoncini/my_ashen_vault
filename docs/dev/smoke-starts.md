@@ -201,7 +201,11 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Sexton lives), `--map ashen_cemetery --at=6,50,90 --script "interact wait:1.5 forward:1.5"` (the
   wicket door, lifted from the field's side, down into the waking hollow), `--map ashen_cemetery
   --at=29,27,90 --smoke 300 --script "forward:3.5"` (off the end of the belfry's balcony onto the
-  terrace). Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
+  terrace). Its ambience: `--map ashen_cemetery --at=12,53,60` (the ground fog in the waking hollow),
+  `--at=17,46,-90` (the lane's lanterns), `--at=20,4,-90 --flags sexton_dead --script "look_up:1.0"
+  --smoke 90` (a crow on the yard's north wall; `--at=20,2,-90` scares it off) and `--at=13,6,-140
+  --flags sexton_dead --script "look_up:0.25" --smoke 90` (a corner turret over the Sexton's yard).
+  Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
   Butcher's, `--map verdant_hollow --at=15,11,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`

@@ -42,6 +42,7 @@ from ashen_vault.util import rround
 from ashen_vault.world import (
     collision,
     crenels,
+    crows,
     elements,
     hints,
     loot,
@@ -497,6 +498,18 @@ PROP_TOP = {**PROP_TOP, "founder_altar": 1.1}
 FACING_PROPS = (*FACING_PROPS, "founder_altar")
 LANDMARKS = (*LANDMARKS, "burning_tree")
 STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
+# The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
+# sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
+# live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard
+# (`world/crenels.py`). Its crows (`world/crows.py`) and ground fog (`world/ground_fog.py`) are no props.
+CEMETERY_AMBIENCE = ("grave_lantern", "corner_turret")
+BLOCKING_PROPS = (*BLOCKING_PROPS, "grave_lantern")
+FACING_PROPS = (*FACING_PROPS, "grave_lantern")
+LANDMARKS = (*LANDMARKS, "corner_turret")
+STATIC_PROPS = STATIC_PROPS | frozenset(CEMETERY_AMBIENCE)
+# Markers laid out by the map's dressing rather than spawned where they stand: a crow perches on the
+# wall beside its marker, and a turret is seated in its corner.
+DRESSING_MARKERS = (crows.CROW, crenels.TURRET)
 # Harrowmere's buildings, furniture and street dressing (`render/town_models.py`).
 TOWN_PROPS = (
     "rampart_bay",
@@ -549,7 +562,11 @@ TOWN_PROPS = (
     "outside_stair",
     "street_arch",
 )
-ANVIL_SOUND = (0.35, 14.0)  # (volume, metres to silence) of the smith's hammer on his anvil
+ANVIL_SOUND = (0.35, 14.0)
+WINGS_SOUND = (
+    0.5,
+    18.0,
+)  # (volume, metres to silence) of a crow clattering up into the air  # (volume, metres to silence) of the smith's hammer on his anvil
 HAZARD_KINDS = ("spikes", "pendulum", "crumble", "flame_jet", "magma_vent")
 FALL_DAMAGE = 25
 FALL_DEPTH = 1.5  # metres below the pit's rim before a fall counts
@@ -789,6 +806,7 @@ class World:
         self.shockwaves = []  # rings sent out by his slam (only for show)
         self.gloom_t = 0.0  # seconds left of the dark the Sodden Pall's insides leave on you
         self.devils = []  # the Sexton's whirlwinds of ash
+        self.crows = []  # perched over the cemetery until you scare them off (`world/crows.py`)
         self._safe = None  # centre of the last solid tile the player stood on
         self.ash = AshCloud()
         self._time = 0.0
@@ -911,6 +929,8 @@ class World:
         self.starve_bosses()
         for spec in self.map.entities:
             if spec.kind in ("hint", "region"):  # words, not things: `hints` and `regions` show them
+                continue
+            if spec.kind in DRESSING_MARKERS:  # laid out with the walls they stand on (`_dress_crenels`)
                 continue
             x, z = TileMap.center(spec.tx, spec.tz)
             y = self.map[spec.tx, spec.tz].floor
@@ -2461,6 +2481,7 @@ class World:
         self._update_hazards(dt)
         self._update_fire(dt)
         self._check_fall()
+        self._update_crows(dt)
         self._push_player_out_of_bodies()
         self._update_thorns(dt)
         self._update_arenas()
@@ -2559,6 +2580,14 @@ class World:
         t = self._time + p.tx  # the villager's own clock, as `world_view` gives `models.npc`
         if villagers.smith_blows(t - dt, t):
             self.sfx_near("anvil", p.x, p.z, *ANVIL_SOUND)
+
+    def _update_crows(self, dt):
+        """The crows take flight as you come near, with a clatter of wings, and are gone for good."""
+        if not self.crows:
+            return
+        for c in crows.update(self.crows, dt, self.player.x, self.player.z):
+            self.sfx_near("wings", c.x, c.z, WINGS_SOUND[0], WINGS_SOUND[1])
+        self.crows = [c for c in self.crows if not c.gone]
 
     def sfx_near(self, name, x, z, volume, reach):
         """Plays a sound from (x, z), fading with your distance from it to silence at `reach`."""
@@ -3623,12 +3652,33 @@ class World:
 
     def _dress_crenels(self):
         """Crenellated parapets along the tops of the cemetery's walls (`world/crenels.py`), kept off
-        the masonry round its gates and doors, which has its own top."""
+        the masonry round its gates and doors, which has its own top; the turrets crowning its
+        corners; and the crows perched on its merlons and in its dead trees (`world/crows.py`)."""
         clear = set()
         for e in self.map.entities:
             if e.kind in RAMPART_GATES:
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
-        runs, corners = crenels.layout(self.map, frozenset(clear))
+        towers = crenels.turrets(self.map)
+        runs, corners = crenels.layout(self.map, frozenset(clear), towers)
+        self.crows = crows.on_walls(self.map, runs) + crows.in_trees(self.map)
+        for t in towers:
+            self.props.append(
+                Prop(
+                    kind=crenels.TURRET,
+                    x=t.x,
+                    z=t.z,
+                    y=t.y,
+                    tx=t.tx,
+                    tz=t.tz,
+                    props={
+                        "drop": f"{t.y - t.floor:g}",
+                        "seed": str(t.tx * 7 + t.tz * 3),
+                        "wall": self.map[t.tx, t.tz].wall_tex or "ash_stone",
+                    },
+                    key=None,
+                    yaw=math.atan2(t.sz, t.sx),
+                )
+            )
         for c in runs:
             self.props.append(
                 Prop(

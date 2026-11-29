@@ -6,6 +6,7 @@
            pit (walk in and fall), lava (a glowing pit that sears) or chasm (needs a ledge or raft
            to cross)
            any tile may add dark=<0..1>: the share of the map's ambient light it loses
+           floors may add mist=<metres>: a low ground fog that deep lying over them (only drawn)
 [grid]     rows of legend chars and entity markers
 [entities] <marker> = <kind> key=value ... (on=<legend char> picks the tile under it)
 
@@ -170,6 +171,7 @@ class MapLoader:
             tile.roof = float(p["roof"])
         tile.roof_tex = p.get("roof_tex")
         tile.dress = p.get("dress")
+        tile.mist = max(float(p.get("mist", "0")), 0.0)
         return tile
 
     @staticmethod

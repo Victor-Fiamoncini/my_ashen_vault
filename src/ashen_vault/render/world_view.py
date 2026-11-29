@@ -21,7 +21,7 @@ from ashen_vault.render import (
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
-from ashen_vault.world import fences, great_gate, sea, sky, terrain, vault, villagers
+from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers
 from ashen_vault.world.ash import death_phases, rise_phases
 from ashen_vault.world.hazards import CrumbleFloor, FlameJet, MagmaVent, SpikeTrap
 from ashen_vault.world.tile_map import TileMap
@@ -51,6 +51,13 @@ HIT_RED = (2.2, 0.6, 0.5)  # the light a foe glows in the moment a blow lands (E
 STATUS_TINT = {"poison": (0.45, 1.1, 0.3), "burn": (1.5, 0.7, 0.25)}
 
 DETAIL_RANGE = 14.0  # metres within which fine carving (a statue's claws and fangs) is drawn
+
+MIST_TEX = ("ground_mist", "ground_mist", "ground_wisps")  # each sheet of the ground fog's stipple
+MIST_NEAR = 4.0  # metres from the eye within which the ground fog parts round you, so it never fills the view
+MIST_RGB = (168, 170, 178)  # the ground fog's own pale ash-grey
+MIST_TINT = tuple(c / 255 * prop_bake.BAKE_SCALE for c in MIST_RGB)  # as a baked prop's colour is halved
+MIST_GAIN = 1.1  # mist catches the light: a sheet is lit this much over the light baked where it lies
+MIST_FLOOR = 0.06  # and keeps this much of its own pallor in the dark
 
 BEHIND_MARGIN = 3.0  # metres behind the eye a prop may reach and still poke into view (a wide model)
 
@@ -83,6 +90,7 @@ class WorldView:
         self.gpu = gpu
         self._meshes = []
         self._sea = None  # the open sea's mesh (`world/sea.py`), drawn with its own thin fog
+        self._mist = []  # (mesh, layer) of each sheet of the ground fog (`world/ground_fog.py`)
         self._glitter = None  # (key, mesh) of the sun's path of glints on it
         self._baked = []  # (mesh, tex, chunk, landmark, (cx, cz, reach)) of the static props, `prop_bake`
         self._baking = False
@@ -97,11 +105,56 @@ class WorldView:
         self._meshes = [(self.gpu.upload_batch(b), tex) for tex, b in self.builder.batches.items()]
         if self.builder.sea.vertex_count:
             self._sea = self.gpu.upload_batch(self.builder.sea)
+        self._mist = [
+            (self.gpu.upload_batch(b), k) for k, b in enumerate(self.mist_batches()) if b.vertex_count
+        ]
+
+    def mist_batches(self):
+        """One batch per sheet of the map's ground fog (`world/ground_fog.py`): 1 m squares (so the
+        affine texturing barely warps) over every misted tile that sheet lies over, at its height,
+        lit as a baked prop is (`isModel` -1) by the light baked where it lies, so your torch pales it
+        rather than washing it white."""
+        world = self.world
+        out = [Batch(light=[]) for _ in ground_fog.LAYERS]
+        for tx, tz, floor, depth, layers in ground_fog.tiles(world.map):
+            x0, z0 = tx * TileMap.TILE, tz * TileMap.TILE
+            for k in range(layers):
+                batch, span = out[k], ground_fog.LAYERS[k].span
+                y = ground_fog.sheet_y(floor, depth, k)
+                for i in range(2):
+                    for j in range(2):
+                        xa, za = x0 + i, z0 + j
+                        pts = [(xa, y, za), (xa, y, za + 1), (xa + 1, y, za + 1), (xa + 1, y, za)]
+                        for n in (0, 1, 2, 0, 2, 3):
+                            px, py, pz = pts[n]
+                            batch.verts.extend(pts[n])
+                            batch.uvs.extend((px / span, pz / span))
+                            batch.colors.extend(MIST_TINT)
+                            light = self.builder.model_light_at(px, py, pz)
+                            batch.light.extend(c * MIST_GAIN + MIST_FLOOR for c in light)
+        return out
+
+    def _draw_mist(self, gpu):
+        """The ground fog's sheets, their stippled patterns drifting each its own way."""
+        t = self.world._time
+        if self._mist:
+            gpu.set_float("nearFade", MIST_NEAR)
+        for mesh, k in self._mist:
+            dx, dz = ground_fog.drift(k, t)
+            span = ground_fog.LAYERS[k].span
+            gpu.set_vec2("uvShift", (-dx / span, -dz / span))
+            gpu.draw_baked_batch(mesh, MIST_TEX[k])
+        if self._mist:
+            gpu.set_vec2("uvShift", (0.0, 0.0))
+            gpu.set_float("nearFade", 0.0)
 
     def unload(self):
         for mesh, _ in self._meshes:
             self.gpu.unload_mesh(mesh)
         self._meshes = []
+        for mesh, _ in self._mist:
+            self.gpu.unload_mesh(mesh)
+        self._mist = []
         if self._sea is not None:
             self.gpu.unload_mesh(self._sea)
             self._sea = None
@@ -237,7 +290,9 @@ class WorldView:
         self._draw_baked(gpu, sight, far, fx, fz)
         gpu.set_float("isModel", 1.0)
         for p in world.props:
-            if p.kind in STATIC_PROPS and self._baked:
+            baked = p.kind in STATIC_PROPS and self._baked
+            live = LIVE_PARTS.get(p.kind)
+            if baked and live is None:
                 continue
             if math.hypot(p.x - player.x, p.z - player.z) > (sight if p.kind in LANDMARKS else far):
                 continue
@@ -245,7 +300,11 @@ class WorldView:
                 continue
             self._model_light(gpu, p.x, p.y + 1.0, p.z)
             with rig.entity(p.x, p.y, p.z, p.yaw):
-                self._draw_prop(rig, p)
+                if not baked:
+                    self._draw_prop(rig, p)
+                if live is not None:
+                    live(self, rig, p, world._time)
+        self._draw_crows(rig, gpu, far, fx, fz)
         for (tx, tz), rise in world._thorns.items():
             x, z = TileMap.center(tx, tz)
             if math.hypot(x - player.x, z - player.z) > far:
@@ -421,6 +480,8 @@ class WorldView:
             with rig.at(d.x, d.floor, d.z):
                 cemetery_models.dust_devil(rig, d.strength, world._time + d.x)
         self._draw_ash(rig, gpu, far)
+        self._draw_mist(gpu)
+        gpu.set_float("isModel", 1.0)
         for g in world.gouts:
             if g.style == "ash":
                 self._model_light(gpu, g.x, g.y, g.z)
@@ -483,6 +544,21 @@ class WorldView:
                     cemetery_models.ash_clod(rig, world._time)
                 else:
                     models.bolt(rig, pr_.rgb, world._time)
+
+    def _draw_crows(self, rig, gpu, far, fx, fz):
+        """The crows (`world/crows.py`): perched and idling, or flapping away."""
+        world = self.world
+        player = world.player
+        for c in world.crows:
+            x, y, z, yaw = c.at()
+            if math.hypot(x - player.x, z - player.z) > far or behind_view(
+                x - player.x, z - player.z, fx, fz
+            ):
+                continue
+            self._model_light(gpu, x, y + 0.2, z)
+            near = math.hypot(x - player.x, z - player.z) < DETAIL_RANGE
+            with rig.entity(x, y, z, yaw):
+                cemetery_models.crow(rig, world._time, c.seed, c.flown, near)
 
     def _draw_ash(self, rig, gpu, far):
         world = self.world
@@ -1346,6 +1422,10 @@ PROP_DRAWERS = {
     "crenel_corner": lambda view, rig, p, t: cemetery_models.crenel_corner(
         rig, int(p.props["seed"]), p.props.get("wall", "ash_brick")
     ),
+    "corner_turret": lambda view, rig, p, t: cemetery_models.corner_turret(
+        rig, int(p.props["seed"]), float(p.props["drop"]), p.props.get("wall", "ash_stone")
+    ),
+    "grave_lantern": lambda view, rig, p, t: cemetery_models.grave_lantern(rig, p.tx * 7 + p.tz * 3),
     "wall_crack": lambda view, rig, p, t: sunken_models.wall_crack(
         rig,
         int(p.props["seed"]),
@@ -1358,6 +1438,12 @@ PROP_DRAWERS = {
     "ward_crystal": lambda view, rig, p, t: sunken_models.ward_crystal(rig, t + p.tx, view.world.ward_set),
     "energy_core": _draw_energy_core,
     "waterfall": _draw_waterfall,
+}
+
+# The moving part of a baked prop (`world.STATIC_PROPS`), drawn each frame over its baked body: kind ->
+# function of the view, rig, prop and time, like `PROP_DRAWERS`.
+LIVE_PARTS = {
+    "grave_lantern": lambda view, rig, p, t: cemetery_models.lantern_flame(rig, t, p.tx * 7 + p.tz * 3),
 }
 for _kind in TOWN_PROPS:
     PROP_DRAWERS.setdefault(_kind, lambda view, rig, p, t: view._draw_town_prop(rig, p, p.kind, t))

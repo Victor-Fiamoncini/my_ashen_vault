@@ -342,6 +342,16 @@ def sounds():
                 * env(p, 0.004)
             ),
         ),
+        # Crows clattering up into the air: quick beats of their wings, a dry rustle under them, fading
+        # as they climb away.
+        "wings": gen(
+            1.1,
+            lambda t, p: (
+                (lowpass(0.35) * 2.4 * max(math.sin(t * TAU * (9.5 - 3 * p)), 0.0) ** 3 + noise() * 0.05)
+                * (1 - p) ** 1.5
+                * min(p / 0.03, 1.0)
+            ),
+        ),
         # A soft cough of spores from a bursting pod.
         "puff": gen(0.5, lambda t, p: lowpass(0.08 + (1 - p) * 0.1) * 1.6 * env(p, 0.15)),
         # Pyre: a rushing whoosh as the gout leaves your hand, a low roar under it and fire crackling.

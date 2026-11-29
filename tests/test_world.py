@@ -104,7 +104,7 @@ STATIC_BLOCKERS = (
     *("anvil", "chimney", "gargoyle_statue", "forge_hearth", "quench_trough", "crucible", "impaler"),
     *("pew", "bed", "cupboard", "fence", "lamp_post", "tree"),
     *("banner_pole", "fountain", "bench", "hand_cart", "hay_wagon", "cargo", "flying_buttress"),
-    *("gravestone", "cemetery_gate", "dead_cypress", "huge_rotten_tree"),
+    *("gravestone", "cemetery_gate", "grave_lantern", "dead_cypress", "huge_rotten_tree"),
     *("moon_lamp", "veiled_statue", "silver_tree"),
     *("candelabra", "gate_statue", "vat", "dissecting_table", "specimen_cage", "lab_bench", "bookcase"),
     "telescope",
