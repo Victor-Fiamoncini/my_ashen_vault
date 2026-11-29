@@ -2429,17 +2429,22 @@ DOOR_FRAME = (70, 64, 66)  # the dark dressed stone round an iron door
 DOOR_FRAME_LIGHT = (88, 80, 80)
 
 
-def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0):
+def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False):
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
     frame of dark stone (jambs and a lintel `frame` metres up, the passage's ceiling) that stays put;
     "stone" is Old Harrowmere's carved slab (`sunken_models.stone_door`), sinking into the floor;
-    "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it."""
+    "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
+    "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
+    a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`."""
     lift = open_t * 2.4
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
         if style == "stone":
             sunken_models.stone_door(r, open_t, frame)
+            return
+        if style == "grille":
+            cemetery_models.grille_door(r, open_t, frame, bar, capped)
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)

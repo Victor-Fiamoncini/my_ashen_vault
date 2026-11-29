@@ -3140,3 +3140,29 @@ def test_harrowmeres_market_has_rotted_and_its_banners_are_torn_or_gone():
     m = MapLoader.load_file(map_path("harrowmere"))
     styles = {e.props.get("style") for e in m.entities if e.kind == "banner_pole"}
     assert {"whole", "torn", "bare"} <= styles
+
+
+def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
+    """The cemetery's wrought-iron door (`door model=grille`) never rises out of its frame as a plain
+    door does: opening, its drop-bar swings up and then its leaf swings away from the bar's side, back
+    against the passage's wall. It is drawn every frame, so it stays lean."""
+    from ashen_vault.render import bounds, cemetery_models
+
+    def box(open_t, bar):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="grille", frame=3.6, bar=bar, capped=True)
+        )
+
+    def parts_drawn(bar):
+        gpu = _RecordingGpu()
+        models.door(rig.Rig(gpu), 0.0, "x", style="grille", frame=3.6, bar=bar, capped=True)
+        return len(gpu.parts)
+
+    (lo, hi), (open_lo, open_hi) = box(0.0, 1), box(1.0, 1)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert open_lo[0] < -1.2  # swung out to -X, away from the bar on +X
+    assert box(1.0, -1)[1][0] > 1.2  # and the other way round with the bar on -X
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: cemetery_models._grille_leaf(r, 1.44, 2.52, True))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= cemetery_models.GRILLE_TOP  # under the lintel
+    assert parts_drawn(0) < parts_drawn(1) <= 90

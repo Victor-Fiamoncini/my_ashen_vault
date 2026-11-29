@@ -688,6 +688,80 @@ def _gate_sentinel(r, side, stone, dark):
         r.part("cube", 0.24, 0.6, side * 0.2, 0.02, 0.5, 0.03, _dim(stone, 0.6))  # a streak of weathering
 
 
+GRILLE_HALF = 0.76  # half the width of a grille door's opening, jamb to jamb
+GRILLE_TOP = 2.6  # its lintel's underside
+GRILLE_SWING = 1.62  # how far its leaf swings open (radians), back against the passage's wall
+GRILLE_BAR_LIFT = 0.3  # the part of `open_t` spent lifting the drop-bar before the leaf moves
+GRILLE_WORN = (80, 61, 52)  # wrought iron gone half to rust
+
+
+def grille_door(r, open_t, frame, bar=0, capped=False):
+    """The cemetery's plain door (`door model=grille`): one wrought-iron leaf of spiked uprights
+    between rails, a band of scrollwork and a ring, hung on pintles in a frame of grave-stone (piers on
+    plinths, a lintel and its masonry filling up to `frame`, coped when `capped`, out under the sky).
+    It blocks movement along X. A one-way door (`bar` +1 or -1: the side, along X, its bar is on) has a
+    heavy drop-bar there across the doorway in two brackets; opening, the bar first swings up on its pin
+    and then the leaf swings away from that side on its hinges, back against the wall."""
+    stone, dark = _dim(HEADSTONE, 1.3), _dim(HEADSTONE, 0.95)
+    half, top = GRILLE_HALF, GRILLE_TOP
+    frame = max(frame, top + 0.5)
+    for z in (-1, 1):  # the piers, their plinths and the imposts under the lintel
+        r.part("cube", 0, frame / 2, z * (half + 0.13), 0.56, frame, 0.26, stone, tex="rough_stone")
+        r.part("cube", 0, 0.24, z * (half + 0.15), 0.64, 0.48, 0.32, dark, tex="rough_stone")
+        r.part("cube", 0, top - 0.06, z * (half + 0.15), 0.62, 0.12, 0.32, dark, tex="rough_stone")
+    r.part("cube", 0, top + 0.17, 0, 0.6, 0.34, 2 * half + 0.1, dark, tex="rough_stone")  # the lintel
+    r.part("cube", 0, top + 0.2, 0, 0.64, 0.42, 0.34, stone, tex="rough_stone")  # its keystone
+    if frame > top + 0.34:
+        r.part("cube", 0, (top + 0.34 + frame) / 2, 0, 0.5, frame - top - 0.34, 2 * half, stone,
+               tex="rough_stone")  # fmt: skip
+    if capped:  # the coping over it all
+        r.part("cube", 0, frame + 0.06, 0, 0.66, 0.12, 2 * half + 0.62, dark, tex="rough_stone")
+    r.part("cube", 0, 0.02, 0, 0.62, 0.04, 2 * half, dark, tex="rough_stone")  # the worn sill
+    k = min(max(open_t, 0.0), 1.0)
+    lift = min(k / GRILLE_BAR_LIFT, 1.0)
+    swing = _ease(max(k - GRILLE_BAR_LIFT, 0.0) / (1 - GRILLE_BAR_LIFT))
+    away = -1 if bar > 0 else 1  # the leaf swings away from the bar, into the far side's passage
+    for y in (0.5, 2.1):  # the pintles it hangs on
+        r.part("cube", 0, y, -half + 0.02, 0.1, 0.08, 0.08, RUST)
+    with r.at(0, 0, -half + 0.04, ry=away * swing * GRILLE_SWING):
+        _grille_leaf(r, 2 * half - 0.08, top - 0.08, open_t <= 0.0)
+    if bar:  # the drop-bar, pinned to the hinge-side bracket, swinging up off the latch-side one
+        x = bar * 0.16
+        for z in (-1, 1):
+            r.part("cube", x, 1.18, z * (half - 0.02), 0.14, 0.2, 0.1, _dim(GRAVE_IRON, 0.8))  # a bracket
+        with r.at(x + bar * 0.02, 1.24, -half + 0.06, rx=-lift * 1.35):
+            r.part("cube", 0, 0, half - 0.04, 0.08, 0.12, 2 * half - 0.04, _dim(RUST, 0.8), tex="wood_plank")
+            for dz in (0.3, 2 * half - 0.4):  # its iron straps
+                r.part("cube", 0, 0, dz, 0.09, 0.13, 0.06, GRAVE_IRON)
+
+
+def _grille_leaf(r, width, height, shut):
+    """A grille door's wrought-iron leaf, hung at z = 0 and reaching out to +Z by `width`: a frame of
+    stiles and rails, spiked uprights running up through it, a band of rings between the top rails,
+    dog bars low down and the ring it is pulled by, its latch on the far stile (`shut` locks it)."""
+    iron, worn = GRAVE_IRON, GRILLE_WORN
+    for z in (0.02, width - 0.02):  # the stiles
+        r.part("cube", 0, height / 2, z, 0.06, height, 0.06, iron)
+    for y, h in ((0.12, 0.08), (1.18, 0.06), (height - 0.5, 0.06), (height - 0.18, 0.07)):  # the rails
+        r.part("cube", 0, y, width / 2, 0.05, h, width, iron if y > 1 else worn)
+    n = 7
+    for i in range(n):  # the uprights, each spiked over the top rail
+        z = (i + 1) * width / (n + 1)
+        r.part("cube", 0, height / 2 - 0.02, z, 0.03, height - 0.08, 0.03, worn if i % 3 == 1 else iron)
+        r.part("cone", 0, height - 0.06, z, 0.06, 0.13, 0.06, iron)
+        if i < n - 1:  # a ring between each pair, under the spikes
+            r.part("cyl", 0, height - 0.34, z + width / (n + 1) / 2, 0.15, 0.02, 0.15, iron, rz=math.pi / 2)
+    for i in range(2 * n + 1):  # the dog bars, closer set, low down
+        r.part("cube", 0, 0.42, (i + 0.5) * width / (2 * n + 1), 0.02, 0.52, 0.02, worn)
+    r.part("cube", 0, 1.7, width / 2, 0.03, 0.5, 0.5, iron, rx=math.pi / 4)  # a diamond of scrollwork
+    r.part("cube", 0, 1.7, width / 2, 0.035, 0.26, 0.26, _dim(iron, 1.4), rx=math.pi / 4)
+    for side in (-1, 1):  # the ring, a face each side, and the latch plate
+        r.part("cyl", side * 0.05, 1.08, width - 0.2, 0.16, 0.025, 0.16, RUST, rz=math.pi / 2)
+    r.part("cube", 0, 1.18, width - 0.12, 0.08, 0.2, 0.14, _dim(iron, 0.8))
+    if shut:  # the latch, dropped into its keeper
+        r.part("cube", 0, 1.18, width + 0.04, 0.04, 0.05, 0.12, iron)
+
+
 def ash_hands(r, glow, rise, t):
     """The Sexton's grasping ash, where it will burst (`hazards.Eruption` style "hands"): first the
     ground stirs, a ring of grey ash heaving and cracking (`glow` 0..1), then three long ash arms claw

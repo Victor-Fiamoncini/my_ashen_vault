@@ -124,7 +124,7 @@ G = gravestone
 Y = tree kind=cypress
 R = urn
 L = torch radius=6
-Û = door from=n on=,
+Û = door from=n model=grille on=,
 // The sunken lane between the grave walls, and the Rusted Sword left against one of them.
 Â = hint text="Something lies against the wall ahead.|Press {E} to open a chest."
 C = chest item=rusted_sword

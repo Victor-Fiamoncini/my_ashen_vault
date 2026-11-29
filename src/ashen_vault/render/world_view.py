@@ -780,9 +780,26 @@ def _draw_door(view, rig, p, t):
             models.boss_door_infill(rig, p.axis, p.props["boss"], frame, t, lit)
     else:
         tile = world.map[p.tx, p.tz]
+        style = p.props.get("model", "wood")
         frame = (tile.ceil - tile.floor) if tile.ceil is not None else DOOR_FRAME_SKY
+        capped = style == "grille" and tile.ceil is None
+        if capped:  # out under the sky its masonry rises only as high as the walls either side
+            frame = _flank_top(world, p) - tile.floor
         eyes = world.seal_eyes(p)
-        models.door(rig, p.open_t, p.axis, style=p.props.get("model", "wood"), frame=frame, eyes=eyes, t=t)
+        bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
+        models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped)
+
+
+# A one-way door's barred side (`door from=`) along its slab's local X: an "x" door's X is the world's,
+# a "z" door's is turned a quarter, so its +X faces north (-Z).
+DOOR_BARS = {("x", "e"): 1, ("x", "w"): -1, ("z", "n"): 1, ("z", "s"): -1}
+
+
+def _flank_top(world, p):
+    """The lower top of the two walls a door stands between, or DOOR_FRAME_SKY over its floor."""
+    pair = ((p.tx, p.tz - 1), (p.tx, p.tz + 1)) if p.axis == "x" else ((p.tx - 1, p.tz), (p.tx + 1, p.tz))
+    tops = [world.map[x, z].top for x, z in pair if world.map[x, z].solid and world.map[x, z].top is not None]
+    return min(tops) if tops else world.map[p.tx, p.tz].floor + DOOR_FRAME_SKY
 
 
 def _infill_light(view, rig, p, frame):
