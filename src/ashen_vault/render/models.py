@@ -72,7 +72,7 @@ from ashen_vault.render.weapon_models import (
     weapon,
 )
 from ashen_vault.util import rround
-from ashen_vault.world import terrain, villagers
+from ashen_vault.world import terrain, villagers, winches
 
 ASH = (96, 92, 88)
 
@@ -2492,7 +2492,7 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`."""
-    lift = open_t * 2.4
+    lift = open_t * GATE_LIFT
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
         if style == "stone":
@@ -2505,7 +2505,7 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
             return
         if style != "iron":
-            r.part("cube", 0, 1.25 + lift, 0, 0.18, 2.5, 2.0, WHITE, tex=tex)
+            r.part("cube", 0, GATE_H / 2 + lift, 0, 0.18, GATE_H, 2.0, WHITE, tex=tex)
             return
         _iron_door_frame(r, frame)
         with r.at(0, lift, 0):
@@ -2522,6 +2522,28 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
                     "cyl", x + side * 0.03, 1.15, 0.35, 0.22, 0.03, 0.22, RIVET_IRON, rz=math.pi / 2
                 )  # ring
                 r.part("cube", x + side * 0.01, 1.35, 0.35, 0.03, 0.12, 0.12, IRON_CHEST_BAND)  # its boss
+
+
+GATE_H = 2.5  # a barred gate's leaf, floor to top
+GATE_LIFT = 2.4  # how far it rises into the masonry over it as it opens
+GATE_FRAME_H = 2.62  # the head beam over a gate standing under the open sky
+GATE_SINK = GATE_H + 0.04  # how far such a gate drops into its sill, out of sight below the floor
+
+
+def sky_gate(r, open_t, axis):
+    """A barred gate standing under the open sky, with no masonry over it to rise into: an iron frame
+    of two posts and a riveted head beam spans its tile, and the leaf drops into a slot in the sill as
+    it opens, out of sight under the floor, rather than hanging in the air over the way."""
+    with r.at(0, 0, 0, ry=0 if axis == "x" else math.pi / 2):
+        r.part("cube", 0, GATE_H / 2 - open_t * GATE_SINK, 0, 0.12, GATE_H, 1.9, WHITE, tex="iron_bars")
+        for z in (-0.94, 0.94):  # the posts, bolted down to the sill
+            r.part("cube", 0, GATE_FRAME_H / 2, z, 0.2, GATE_FRAME_H, 0.14, DARK_IRON)
+            r.part("cube", 0, 0.06, z, 0.32, 0.12, 0.24, DARK_IRON)  # its foot
+        r.part("cube", 0, GATE_FRAME_H, 0, 0.26, 0.2, 2.02, DARK_IRON)  # the head beam
+        for z in (-0.6, -0.2, 0.2, 0.6):  # its rivets
+            for x in (-0.135, 0.135):
+                r.part("cube", x, GATE_FRAME_H, z, 0.02, 0.06, 0.06, IRON)
+        r.part("cube", 0, 0.012, 0, 0.26, 0.024, 1.74, (20, 18, 18))  # the slot in the sill
 
 
 def _iron_door_frame(r, frame):
@@ -6121,20 +6143,90 @@ def roots(r, t, seed, ceil_h):
                        (170, 150, 116), rz=0.15 * (1 if k % 2 else -1))  # fmt: skip
 
 
-def winch(r, t, turning):
-    """The windlass that works a lift, bolted to the wall at local -X: a chain drum between two
-    timber posts and a crank. It turns while the lift moves."""
+WINCH_LINK = (104, 102, 108)  # the winch's chain, a little brighter than its iron so it reads
+
+
+def winch(r, turn=0.0, coil=0.5, cable=None, fed=0.0):
+    """The windlass that works a lift, its back to the wall at local -X: a chain drum on an iron axle
+    between two timber posts footed on a sill, a crank on one end and a ratchet with its pawl on the
+    other. `turn` is the drum's angle about its axle (`winches.drum_turn`), `coil` how much of the
+    chain is wound on it (0..1, `winches.wound`). `cable` (`winches.Cable`) is where its chain runs:
+    up from the front of the drum to a sheave on the wall, then on to the lift's shaft head, its links
+    sliding along with the `fed` metres wound in; or straight up into an iron collar in the ceiling.
+    Without one, a short slack length hangs from the drum."""
+    x, y, rad = winches.DRUM_X, winches.DRUM_Y, winches.DRUM_R
+    r.part("cube", x - 0.02, 0.05, 0, 0.42, 0.1, 1.5, OAK, tex="wood_plank")  # the sill on the floor
     for z in (-0.55, 0.55):
-        r.part("cube", -0.75, 0.6, z, 0.18, 1.2, 0.16, OAK)
-    spin = t * 4 if turning else 0.0
-    with r.at(-0.75, 0.95, 0, rx=spin):
-        r.part("cyl", 0, 0, 0, 0.4, 0.95, 0.4, OAK, rx=math.pi / 2)
-        for i in range(5):
-            r.part("cyl", 0, 0, -0.36 + i * 0.18, 0.44, 0.05, 0.44, IRON, rx=math.pi / 2)
-        r.part("cube", 0, 0.25, 0.7, 0.05, 0.5, 0.05, IRON)  # crank
-        r.part("cube", 0.1, 0.5, 0.7, 0.2, 0.05, 0.05, OAK)
-    for i in range(int(1.6 / 0.15)):  # the chain running up from the drum
-        r.part("cube", -0.75, 1.2 + i * 0.15, 0.0, 0.03, 0.16, 0.08, IRON, ry=0 if i % 2 else 1.57)
+        r.part("cube", x, 0.6, z, 0.18, 1.1, 0.16, OAK)  # the posts
+        r.part("cube", x - 0.12, 1.12, z, 0.42, 0.12, 0.16, OAK)  # each post's cap, tied into the wall
+        _bar(r, (x + 0.08, 0.1, z), (x + 0.36, 0.1, z), 0.1, OAK)  # its foot, out along the sill
+        _bar(r, (x + 0.3, 0.1, z), (x + 0.06, 0.55, z), 0.08, OAK)  # and the brace from it to the post
+        r.part("cyl", x, y, z, 0.2, 0.18, 0.2, DARK_IRON, rx=math.pi / 2)  # the axle's iron bearing
+    r.part("cube", x - 0.22, 1.12, 0, 0.06, 0.1, 1.3, DARK_IRON)  # the strap bolting the caps to the wall
+    with r.at(x, y, 0, rz=turn):  # everything that turns with the drum
+        r.part("cyl", 0, 0, 0, 0.08, 1.56, 0.08, IRON, rx=math.pi / 2)  # the axle
+        r.part("cyl", 0, 0, 0, rad * 2, 0.9, rad * 2, OAK, tex="wood_plank", rx=math.pi / 2)  # the drum
+        for z in (-0.46, 0.46):  # its iron-bound cheeks
+            r.part("cyl", 0, 0, z, rad * 2 + 0.16, 0.04, rad * 2 + 0.16, DARK_IRON, rx=math.pi / 2)
+        for k in range(4):  # staves strapped along it, so it can be seen to turn
+            a = k * math.pi / 2
+            r.part("cube", math.cos(a) * rad, math.sin(a) * rad, 0, 0.05, 0.05, 0.88, DARK_IRON, rz=a)
+        wraps = 1 + int(coil * 6 + 0.5)  # the chain wound on, more of it the higher the lift
+        for i in range(wraps):
+            z = -0.38 + i * 0.12
+            r.part("cyl", 0, 0, z, rad * 2 + 0.07, 0.08, rad * 2 + 0.07, WINCH_LINK, rx=math.pi / 2)
+        r.part("cube", 0, 0.2, 0.72, 0.06, 0.4, 0.05, IRON)  # the crank's arm
+        r.part("cube", 0, 0.38, 0.84, 0.06, 0.06, 0.2, OAK)  # and its handle
+        r.part("cyl", 0, 0, -0.68, 0.36, 0.05, 0.36, DARK_IRON, rx=math.pi / 2)  # the ratchet wheel
+        for k in range(8):
+            a = k * math.tau / 8
+            r.part("cube", math.cos(a) * 0.2, math.sin(a) * 0.2, -0.68, 0.06, 0.04, 0.05, DARK_IRON, rz=a)
+    _bar(r, (x + 0.06, y + 0.42, -0.66), (x + 0.02, y + 0.22, -0.68), 0.05, IRON)  # the pawl on the ratchet
+    if cable is None:
+        _winch_chain(r, ((x + rad, y, 0.0), (x + rad, y - 0.5, 0.0)), 0.0)
+        return
+    pts = cable.points
+    _winch_chain(r, pts, fed)
+    ceilings = cable.ceilings or (None,) * len(pts)
+    for i in range(1, len(pts) - 1):  # a sheave at each turn of the chain
+        a, b, c = pts[i - 1], pts[i], pts[i + 1]
+        _sheave(r, a, b, c)
+        if i == 1:  # the first hangs on an iron arm from the wall over the drum
+            _bar(r, (-0.98, b[1] + 0.1, b[2]), (b[0], b[1] + 0.1, b[2]), 0.06, DARK_IRON)
+        top = ceilings[i]
+        if top is not None and top > b[1]:  # each hangs from the ceiling over it on a strap
+            r.part("cube", b[0], (b[1] + top) / 2, b[2], 0.05, top - b[1], 0.05, DARK_IRON)
+    if cable.collar:  # where the chain goes up through the ceiling
+        top = pts[-1]
+        r.part("cyl", top[0], top[1] - 0.04, top[2], 0.34, 0.08, 0.34, DARK_IRON)
+        r.part("cyl", top[0], top[1] - 0.085, top[2], 0.2, 0.02, 0.2, (12, 10, 10))
+
+
+def _sheave(r, a, b, c):
+    """An iron sheave at b, turning the chain from a toward c: its wheel in the plane of the two runs."""
+    d1 = [q - p for p, q in zip(a, b, strict=True)]
+    d2 = [q - p for p, q in zip(b, c, strict=True)]
+    ax = (d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2], d1[0] * d2[1] - d1[1] * d2[0])
+    if abs(ax[1]) > max(abs(ax[0]), abs(ax[2])):  # both runs level: the wheel lies flat
+        r.part("cyl", *b, 0.3, 0.06, 0.3, DARK_IRON)
+        r.part("cyl", *b, 0.1, 0.1, 0.1, IRON)
+        return
+    with r.at(*b, ry=math.atan2(ax[0], ax[2])):  # the wheel stands on its edge
+        r.part("cyl", 0, 0, 0, 0.3, 0.06, 0.3, DARK_IRON, rx=math.pi / 2)
+        r.part("cyl", 0, 0, 0, 0.1, 0.1, 0.1, IRON, rx=math.pi / 2)
+
+
+def _winch_chain(r, points, fed):
+    """The winch's chain along `points`, its links sliding toward the drum as `fed` grows."""
+    for a, b, i in winches.chain_links(points, fed):
+        dx, dy, dz = (q - p for p, q in zip(a, b, strict=True))
+        length = math.sqrt(dx * dx + dy * dy + dz * dz)
+        yaw = math.atan2(-dz, dx)
+        pitch = math.asin(max(-1.0, min(1.0, dy / length)))
+        mid = tuple((p + q) / 2 for p, q in zip(a, b, strict=True))
+        r.part(
+            "cube", *mid, length + 0.02, 0.07, 0.025, WINCH_LINK, ry=yaw, rz=pitch, rx=(i % 2) * math.pi / 2
+        )
 
 
 def headsman_block(r, seed):

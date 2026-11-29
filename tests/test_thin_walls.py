@@ -285,3 +285,44 @@ def test_a_corner_beside_a_doorway_closes_its_face_up_to_the_door():
 def test_harrowmere_has_no_slits_between_its_thin_walls():
     town = MapLoader.load_file(os.path.join(MAP_DIR, "harrowmere.map"))
     assert _seams(town) == []
+
+
+def test_the_abandoned_prisons_rails_meet_without_slits():
+    # Its rails run between two open yards, so a corner hugging one of them fell out of line with
+    # the centred runs either side and left a slit down to the yard; a full pier closes each corner.
+    prison = MapLoader.load_file(os.path.join(MAP_DIR, "abandoned_prison.map"))
+    assert _seams(prison) == []
+
+
+# A rail run broken by a raised heap (`r`), as the prison's broken rails are.
+BROKEN_RAIL = """[meta]
+name = Broken rail
+start = 1 1 0
+
+[legend]
+# = wall tex=stone_brick top=6
+| = wall tex=stone_brick top=3 thin=0.4
+. = floor h=0
+r = floor h=2
+
+[grid]
+#####
+#...#
+#.|.#
+#.|.#
+#.r.#
+#.|.#
+#.|.#
+#...#
+#####
+"""
+
+
+def test_a_margin_below_a_raised_floor_beside_it_gets_the_floors_step_face():
+    rail = MapLoader(BROKEN_RAIL, name="broken_rail").parse()
+    assert rail.layout(2, 3).owner_at(0.4, 1.9) == (1, 3)  # the run's west margin, lent to the floor at 0
+    tris = list(_triangles(MeshBuilder(rail).build()))
+    # The heap leaves its edges with the thin tiles to them; the margin closes it up to its top.
+    face = [t for t in tris if all(p[2] == pytest.approx(8.0) and 4.0 <= p[0] <= 4.8 for p in t)]
+    assert face and max(p[1] for t in face for p in t) == pytest.approx(2.0)
+    assert min(p[1] for t in face for p in t) == pytest.approx(0.0)

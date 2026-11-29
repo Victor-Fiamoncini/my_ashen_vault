@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from ashen_vault.util import rround
-from ashen_vault.world import sea
+from ashen_vault.world import lintels, sea
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.vault import Vault
 from ashen_vault.world.world import KINDLING
@@ -260,6 +260,9 @@ class MeshBuilder:
         self.ambient = map_.meta.get("ambient", [0.2, 0.2, 0.2])
         self.batches = defaultdict(Batch)
         self.roofs = map_.meta.get("roofs") == "true"
+        # `[meta] walled_lintels = true`: openings cut through a wall are walled over to its top
+        # (`world/lintels.py`), never left a slot of open dark over their lintels.
+        self.walled_lintels = map_.meta.get("walled_lintels") == "true"
         self.vault = Vault.of(map_)  # a cavern's roof of rock over the whole map (`world/vault.py`)
         # On a map whose sea is open (`world/sea.py`), the deep water and the far water past the grid's
         # edge go into a batch of their own, which `World` draws with the sea's thinner fog.
@@ -455,7 +458,7 @@ class MeshBuilder:
             if nb.solid:
                 top = tile.ceil if tile.ceil is not None else nb.top
                 if top > tile.floor:
-                    self._wall(nb.wall_tex, tx, tz, dx, dz, tile.floor, top)
+                    self._wall(tile.lining or nb.wall_tex, tx, tz, dx, dz, tile.floor, top)
                 elif nb.top < tile.floor:
                     # A floor raised over a lower wall (a tower's footing on the wall top): its side.
                     self._wall(tile.wall_tex, tx, tz, dx, dz, nb.top, tile.floor, face_out=True)
@@ -472,6 +475,10 @@ class MeshBuilder:
                 top = max([tile.ceil + 0.6] + [j.top for j in jambs])
                 if roof is not None:
                     top = max(top, roof)
+                elif (
+                    self.walled_lintels and (wall := lintels.wall_over(self.map, tx, tz, dx, dz)) is not None
+                ):
+                    top = max(top, wall)  # cut through a wall: built up to its top, no slot over it
                 tex = jambs[0].wall_tex if jambs else tile.wall_tex
                 # Lapped into the thin jambs: their faces are cut into rows at other heights, and
                 # where the two only met edge to edge the snapped vertices opened a crack up each side.
@@ -580,15 +587,19 @@ class MeshBuilder:
             self._face(tile.wall_tex, a, b, nb.floor, top, (di, dj))
 
     def _margin_edge(self, own, nb, a, b, di, dj):
-        """Where a margin meets the next tile: a full wall rises there, or the floor steps down."""
+        """Where a margin meets the next tile: a full wall rises there, or the floor steps down or up.
+        A higher floor's step face is drawn here too: that tile leaves every edge it shares with a thin
+        wall's tile to the slab, so it would otherwise leave a slit open down to the margin."""
         if nb.thin:
             return
         if nb.solid:
             top = own.ceil if own.ceil is not None else nb.top
             if top > own.floor:
-                self._face(nb.wall_tex, a, b, own.floor, top, (-di, -dj))
+                self._face(own.lining or nb.wall_tex, a, b, own.floor, top, (-di, -dj))
         elif nb.floor < own.floor:
             self._face(own.wall_tex, a, b, nb.floor, own.floor, (di, dj))
+        elif nb.floor > own.floor:
+            self._face(nb.wall_tex, a, b, own.floor, nb.floor, (-di, -dj))
 
     def _face(self, tex, a, b, y0, y1, facing):
         """A vertical face from point a to point b (each (x, z)), between heights y0 and y1, facing

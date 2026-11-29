@@ -21,7 +21,7 @@ from ashen_vault.render import (
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
-from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers
+from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers, winches
 from ashen_vault.world.ash import death_phases, rise_phases
 from ashen_vault.world.hazards import CrumbleFloor, FlameJet, MagmaVent, SpikeTrap
 from ashen_vault.world.tile_map import TileMap
@@ -327,8 +327,7 @@ class WorldView:
             shake = math.sin(world._time * 40) * 0.03 * pl.creaking
             with rig.at(pl.x, pl.deck - pl.sink + shake, pl.z):
                 if pl.kind == "lift":
-                    tile = world.map[TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)]
-                    chain_h = (tile.ceil or pl.high + 3.0) - pl.deck
+                    chain_h = winches.pulley_height(world.map, pl) - pl.deck
                     models.lift(
                         rig, world._time, pl.moving, chain_h, pl.model, pl.doors, pl.plate_sink, pl.locked
                     )
@@ -902,10 +901,15 @@ def _infill_light(view, rig, p, frame):
 
 
 def _draw_gate(view, rig, p, t):
-    """A gate of iron bars filling its tile; `model=great` is the slice of a great gate's portcullis
-    (`world.gate_runs`), the run's first tile also drawing the gatehouse centred over the whole row."""
+    """A gate of iron bars filling its tile, rising into the masonry over it; under the open sky, with
+    nothing over it to rise into, it stands in an iron frame and sinks into its sill instead
+    (`models.sky_gate`). `model=great` is the slice of a great gate's portcullis (`world.gate_runs`),
+    the run's first tile also drawing the gatehouse centred over the whole row."""
     if p.props.get("model") != "great":
-        models.door(rig, p.open_t, p.axis, tex="iron_bars")
+        if view.world.map[p.tx, p.tz].ceil is None:
+            models.sky_gate(rig, p.open_t, p.axis)
+        else:
+            models.door(rig, p.open_t, p.axis, tex="iron_bars")
         return
     i, n = view.world._gate_runs.get((p.tx, p.tz), (0, 1))
     with rig.at(0, 0, 0, ry=0 if p.axis == "x" else math.pi / 2):
@@ -930,9 +934,14 @@ def _great_gate(view, rig, p):
 
 
 def _draw_winch(view, rig, p, t):
-    world = view.world
-    turning = any(pl.moving and math.hypot(pl.x - p.x, pl.z - p.z) < 4 for pl in world.terrain.platforms)
-    models.winch(rig, t, turning)
+    """A winch turned by the lift it works (`World.winches`): its drum's angle, the chain wound on it
+    and the links running to the shaft head all follow the lift's deck."""
+    served = view.world.winches.get(p.key)
+    if served is None:
+        models.winch(rig)
+        return
+    pl, cable = served
+    models.winch(rig, winches.drum_turn(pl), winches.wound(pl), cable, winches.fed(pl))
 
 
 def _draw_tree(view, rig, p, t):  # `kind=cypress|pine|olive`, or one picked by the tile
@@ -1422,6 +1431,7 @@ PROP_DRAWERS = {
         float(p.props["lo"]),
         float(p.props["hi"]),
         p.props.get("wall", "ash_brick"),
+        tuple(side in p.props.get("caps", "").split(",") for side in ("lo", "hi")),
     ),
     "crenel_corner": lambda view, rig, p, t: cemetery_models.crenel_corner(
         rig, int(p.props["seed"]), p.props.get("wall", "ash_brick")

@@ -7,6 +7,7 @@
            to cross)
            any tile may add dark=<0..1>: the share of the map's ambient light it loses
            floors may add mist=<metres>: a low ground fog that deep lying over them (only drawn)
+           floors may add lining=<tex>: the face of every wall round them, seen from them
 [grid]     rows of legend chars and entity markers
 [entities] <marker> = <kind> key=value ... (on=<legend char> picks the tile under it)
 
@@ -232,6 +233,7 @@ class MapLoader:
             chasm="chasm" in p,
             fall=p.get("fall"),
             afflict=afflict,
+            lining=p.get("lining"),
         )
 
     def _parse_entities(self, lines):

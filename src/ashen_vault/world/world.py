@@ -55,6 +55,7 @@ from ashen_vault.world import (
     vault,
     villagers,
     wall_cracks,
+    winches,
 )
 from ashen_vault.world.arena import Arena, flood
 from ashen_vault.world.ash import AshCloud
@@ -849,6 +850,7 @@ class World:
         self.regions = regions.build(self.map)
         self.region = None  # the named part of the map you are in (`regions`), settled on the first update
         self._spawn_entities()
+        self.winches = winches.rig(self.map, self.props, self.terrain.platforms)  # each winch's lift, chain
         self.view.bake_props()
         self.arenas = self._build_arenas()
         self.player_blocker = self.player_blocked
@@ -3658,13 +3660,28 @@ class World:
                 )
             )
 
+    def _door_walled_to_flanks(self, e):
+        """Whether door `e` stands under the sky between two walls with its masonry rising to their top
+        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame), so the
+        crenels can run up to it from either side and close there."""
+        if e.kind != "door" or self.map[e.tx, e.tz].ceil is not None:
+            return False
+        if e.props.get("model") != "grille" and not (e.props.get("boss") and "great" not in e.props):
+            return False
+        pairs = (((e.tx - 1, e.tz), (e.tx + 1, e.tz)), ((e.tx, e.tz - 1), (e.tx, e.tz + 1)))
+        return any(all(self.map[x, z].solid for x, z in pair) for pair in pairs)
+
     def _dress_crenels(self):
         """Crenellated parapets along the tops of the cemetery's walls (`world/crenels.py`), kept off
         the masonry round its gates and doors, which has its own top; the turrets crowning its
         corners; and the crows perched on its merlons and in its dead trees (`world/crows.py`)."""
         clear = set()
         for e in self.map.entities:
-            if e.kind in RAMPART_GATES:
+            if e.kind not in RAMPART_GATES:
+                continue
+            if self._door_walled_to_flanks(e):
+                clear.add((e.tx, e.tz))  # its masonry fills the gap up to the walls: they stop either side
+            elif e.props.get("model") != "cemetery_gate":  # that gate stands low before its wall
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
         towers = crenels.turrets(self.map)
         runs, corners = crenels.layout(self.map, frozenset(clear), towers)
@@ -3701,6 +3718,7 @@ class World:
                         "hi": f"{c.hi:g}",
                         "seed": str(c.seed),
                         "wall": self.map[c.tx, c.tz].wall_tex or "ash_brick",
+                        "caps": ",".join(side for side, cap in zip(("lo", "hi"), c.caps, strict=True) if cap),
                     },
                     key=None,
                     yaw=c.yaw,

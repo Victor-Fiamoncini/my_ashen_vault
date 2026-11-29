@@ -10,6 +10,7 @@ from ashen_vault import map_path, screen
 from ashen_vault.render import models, parts, rig, texture_gen, weapon_models
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.ui import tinyfont
+from ashen_vault.world import winches
 from ashen_vault.world.map_loader import MapLoader
 
 # Generating every texture takes seconds; the tests only read them, so they share one set.
@@ -610,8 +611,15 @@ def test_keep_props_lift_lever_and_fire_draw():
     models.skull_niche(r, 0.5, 3)
     models.grate(r, 0.5)
     models.roots(r, 0.5, 2, 3.4)
-    models.winch(r, 0.5, True)
-    models.winch(r, 0.5, False)
+    models.winch(r)  # no lift in reach: a slack length of chain
+    run = winches.Cable(
+        ((-0.55, 0.95, 0.0), (-0.55, 3.2, 0.0), (2.0, 3.2, 0.0), (2.0, 3.2, -4.0)), ceilings=(3.4,) * 4
+    )
+    models.winch(r, -3.0, 0.4, run, 0.6)
+    models.winch(r, 0.0, 0.0, winches.Cable(run.points, ceilings=(None,) * 4), 0.0)  # under open sky
+    models.winch(
+        r, 1.0, 1.0, winches.Cable(((-0.55, 0.95, 0.0), (-0.55, 4.4, 0.0)), collar=True, ceilings=(4.4, 4.4))
+    )
     models.headsman_block(r, 1)
     models.meat_hooks(r, 0.5, 1, 4.0)
     models.eruption(r, 0.6, 0.0, 0.5)

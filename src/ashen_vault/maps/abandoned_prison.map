@@ -10,20 +10,24 @@ entity_floor = auto
 edge_top = 20
 vault = 22
 vault_tex = rough_stone
+walled_lintels = true
 
 // Two floors 6 m apart round one great Well of cells. A causeway, the Hanging Walk, splits its yard in
 // two; the Spindle's cage hangs in the gap at its middle, so the yards join through the cage when it is
 // down and the walk's two halves through it when it is up. The Well is open to a vault of rock 22 m
 // up, so its 1 m parapets stand as rails; heaps of fallen masonry under two broken rails are one-way drops.
+// The Ossuary Cells' skulls line only their own walls (`lining=`); the North Gate's passage (g) is roofed,
+// so its bars rise into the wall over it.
 [legend]
 # = wall tex=stone_brick top=20
 \ = wall tex=rough_stone top=18
-@ = wall tex=ossuary top=20
+@ = wall tex=stone_brick top=20
 | = wall tex=stone_brick top=7 thin=0.4
+! = wall tex=stone_brick top=7
 . = floor tex=flagstone h=0 side=stone_brick
 - = floor tex=flagstone h=0 ceil=3.2 side=stone_brick dark=0.45
 , = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
-~ = floor tex=dirt h=0 ceil=3.4 side=stone_brick dark=0.3
+~ = floor tex=dirt h=0 ceil=3.4 side=stone_brick dark=0.3 lining=ossuary
 = = floor tex=flagstone h=0 ceil=12 side=stone_brick
 : = floor tex=flagstone h=6 side=stone_brick
 ; = floor tex=flagstone h=6 ceil=9.4 side=stone_brick
@@ -37,6 +41,7 @@ r = floor tex=dirt h=3.6 side=stone_brick
 t = floor tex=dirt h=1.8 side=stone_brick
 l = floor tex=flagstone h=0 ceil=9.4 side=stone_brick chasm
 p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
+g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 1 = floor tex=flagstone h=5.4 ceil=8.8 side=stone_brick
 2 = floor tex=flagstone h=4.8 ceil=8.8 side=stone_brick
 3 = floor tex=flagstone h=4.2 ceil=8.2 side=stone_brick
@@ -74,9 +79,9 @@ p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
 ######--G--##Ñ-F............Ï|:H_â##########
 ######ÔÙ#-Ö#####Ë.....Ì......|:#############
 #########--##ÓÒF.............|:Hã_##########
-################||||||Ă||||||#å#############
+################|||||!Ă!|||||#å#############
 ##############:::::ð::J:K:ð::::;;;;ì;#######
-##############:|||||||Ă||||||#######D#######
+##############:!|||||!Ă!|||||#######D#######
 ###########â__:|........ô....#,,ýø,,,í,#####
 ##############ê|Ï..Í.......Ì.#ù,,,,,,,U#####
 ###########á_Hä|.............#,,,,û,,,û#####
@@ -87,7 +92,7 @@ p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
 ##############ê|.ç........Í.Ï#,ú,,,,,,,#####
 ###########ó__:|.Ì...........###############
 ##############:|õ............M,,############
-##############:||||||||||||||##,############
+##############:!|||||||||||||##,############
 ##############ë::::::::::::::##,############
 ##############;;;;;;;;;;;;;;;##,U,,,ý,,,,,##
 ##############X;;;;;;;;;;;;;Ā##,,ü,,,,,,ü,##
@@ -110,7 +115,7 @@ A = door key=warden_key boss=boss_dead on=,
 B = lift top=6 start=top locked model=cage on=l
 C = door boss=butcher_dead on=^
 D = lift top=6 model=cage on=l
-E = gate lever=north_lever on=.
+E = gate lever=north_lever on=g
 F = gate lever=west_cells on=-
 G = secret_wall on=-
 H = gate lever=none on=_

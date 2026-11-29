@@ -1,9 +1,14 @@
 """The crenellated tops of the cemetery's walls (`dress=crenels` in a wall's legend): along every face
 a wall turns to open, sky-lit ground, a run of parapet laid on the wall's top edge, a corbel table under
 it and two merlons to a tile (`cemetery_models.crenels`), so the walls read as a closed, keep-like
-enclosure rather than bare slabs cut off flat. Where two runs meet at an inner corner a square corner
-merlon fills the gap between them (`cemetery_models.crenel_corner`). Laid out here from the map alone,
-so no marker need be placed for them.
+enclosure rather than bare slabs cut off flat. A face standing clear over a lower wall beside it (a
+tall wall over a lower one, or over the cliffs' lower rock) carries one too, so the crown follows the
+wall's own top wherever its height changes. A run goes straight on only into a run of the same height;
+where two of a height meet at an inner corner a square corner merlon fills the gap between them
+(`cemetery_models.crenel_corner`); a run ending against a taller wall butts into its face, and one
+ending anywhere else (at a doorway, at a wall with no parapet of its own) is closed by a square end
+merlon (`Run.caps`), so no parapet stops cut off in the air. Laid out here from the map alone, so no
+marker need be placed for them.
 
 A `corner_turret` placed on the wall tile at an inner corner of such a wall (the Sexton's yard) raises
 a round turret there (`cemetery_models.corner_turret`): a shaft engaged in the corner, corbelled out
@@ -49,6 +54,7 @@ class Run:
     lo: float  # how far the parapet runs along local Z each way from the middle (1.0: the tile's edge)
     hi: float
     seed: int
+    caps: tuple = (False, False)  # (lo, hi): an end that stops free, closed by a square end merlon
 
 
 @dataclass(frozen=True)
@@ -129,15 +135,22 @@ def _into_turret(run, s, turret):
     return max(ends) + TURRET_LAP
 
 
+END_MERLON = DEPTH + OVERHANG  # a square end merlon's side, the parapet's whole depth
+
+
 def merlons(run):
     """(x, y, z) of the top of each whole merlon standing on `run`, in the world: two to a run, unless
-    one is crumbled to a stump or its end stops short of the tile's edge (`cemetery_models.crenels`)."""
+    one is crumbled to a stump or its end stops short of the tile's edge (`cemetery_models.crenels`).
+    A capped end's square merlon (never crumbled) stands flush with the end."""
     out = []
     for i, s in enumerate((-1, 1)):
         reach = run.lo if s < 0 else run.hi
-        if reach != 1.0 or (run.seed + i) % 7 == 3:
+        if run.caps[i]:
+            along = s * (reach - END_MERLON / 2)
+        elif reach != 1.0 or (run.seed + i) % 7 == 3:
             continue
-        along = s * 0.5
+        else:
+            along = s * 0.5
         out.append(
             (
                 run.x + run.dx * MERLON_X - run.dz * along,
@@ -148,13 +161,20 @@ def merlons(run):
     return out
 
 
-def _open(map_, tx, tz, clear):
+def _below(map_, tx, tz, clear):
+    """The height a wall face looks out over at (tx, tz): the floor of open, sky-lit ground, or the top
+    of a lower wall standing there; None for roofed ground or a tile kept `clear`."""
     ground = map_[tx, tz]
-    return not ground.solid and ground.ceil is None and (tx, tz) not in clear
+    if (tx, tz) in clear:
+        return None
+    if ground.solid:
+        return ground.top
+    return ground.floor if ground.ceil is None else None
 
 
 def _faces(map_, clear):
-    """{(tx, tz, dx, dz)} of every dressed wall face that carries a parapet."""
+    """{(tx, tz, dx, dz)} of every dressed wall face that carries a parapet: turned to open ground or
+    to a lower wall, at least `MIN_HEIGHT` under its top."""
     taken = {(e.tx, e.tz) for e in map_.entities}
     out = set()
     for tx, tz, tile in map_.each_tile():
@@ -163,7 +183,8 @@ def _faces(map_, clear):
         if (tx, tz) in clear:
             continue
         for dx, dz in FACES:
-            if _open(map_, tx + dx, tz + dz, clear) and tile.top - map_[tx + dx, tz + dz].floor >= MIN_HEIGHT:
+            below = _below(map_, tx + dx, tz + dz, clear)
+            if below is not None and tile.top - below >= MIN_HEIGHT:
                 out.add((tx, tz, dx, dz))
     return out
 
@@ -178,17 +199,23 @@ def layout(map_, clear=frozenset(), towers=()):
     for tx, tz, dx, dz in sorted(faces):
         tile = map_[tx, tz]
         ux, uz = -dz, dx  # local +Z, along the face
-        reach = {}
+        reach, caps = {}, {}
         for s in (-1, 1):
             nx, nz = tx + s * ux, tz + s * uz
-            reach[s] = 1.0
-            if (nx, nz, dx, dz) in faces:
+            beside = map_[nx, nz]
+            level = beside.solid and beside.top == tile.top  # a wall of the run's own height
+            reach[s], caps[s] = 1.0, False
+            if (nx, nz, dx, dz) in faces and level:
                 continue  # the run goes straight on
             if (tx, tz, s * ux, s * uz) in faces:
                 # An outer corner: the face turned across the run's end covers it. The x-facing
                 # face runs out over the other's overhang; the z-facing one stops short at its depth.
                 reach[s] = 1.0 + OVERHANG if dx else 1.0 - DEPTH
-            elif (nx + dx, nz + dz, -s * ux, -s * uz) in faces:
+            elif (
+                (nx + dx, nz + dz, -s * ux, -s * uz) in faces
+                and level
+                and map_[nx + dx, nz + dz].top == tile.top
+            ):
                 # An inner corner: the wall turns toward the open ground. A square merlon fills the
                 # corner on the wall tile between the two runs.
                 px = (tx + 0.5) * T + dx * T / 2 + s * ux * T / 2
@@ -197,6 +224,11 @@ def layout(map_, clear=frozenset(), towers=()):
                 cz = pz - dz * DEPTH / 2 + s * uz * DEPTH / 2
                 key = (round(px, 3), round(pz, 3))
                 corners.setdefault(key, Corner(x=cx, y=tile.top, z=cz, seed=tx * 7 + tz * 3))
+            elif not (beside.solid and beside.top >= tile.top + MERLON_TOP):
+                # Nothing takes the run on and no wall standing over its merlons covers its end (a
+                # doorway, a wall of its height with no parapet of its own, a lower one): a square
+                # merlon caps it.
+                caps[s] = True
         cx, cz = TileMap.center(tx, tz)
         runs.append(
             Run(
@@ -211,6 +243,7 @@ def layout(map_, clear=frozenset(), towers=()):
                 lo=reach[-1],
                 hi=reach[1],
                 seed=tx * 7 + tz * 3 + (dx + 2) * 13 + dz * 5,
+                caps=(caps[-1], caps[1]),
             )
         )
     seats = {(t.tx, t.tz) for t in towers}
@@ -222,6 +255,7 @@ def layout(map_, clear=frozenset(), towers=()):
                 stop = _into_turret(run, s, tower)
                 if stop is not None:
                     side = "lo" if s < 0 else "hi"
-                    run = replace(run, **{side: min(getattr(run, side), stop)})
+                    caps = (False, run.caps[1]) if s < 0 else (run.caps[0], False)  # the drum closes it
+                    run = replace(run, caps=caps, **{side: min(getattr(run, side), stop)})
         runs[i] = run
     return runs, kept

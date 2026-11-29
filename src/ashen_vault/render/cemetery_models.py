@@ -1112,12 +1112,13 @@ MERLON_HIGH = 0.56
 MERLON_WIDE = 0.56
 
 
-def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick"):
+def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick", caps=(False, False)):
     """One tile's run of crenellated parapet on the wall's top, from `-lo` to `hi` along local Z (1.0
     is the tile's edge; more runs out over an outer corner, less stops short of the run crossing it):
     a corbel table under an overhanging parapet, a coping of pale stone, and two merlons, some pierced
     by an arrow slit and a few broken down by the years. An end past the tile's edge carries a square
-    corner merlon instead of its own; an end stopped short leaves its merlon to the crossing run."""
+    corner merlon instead of its own; an end stopped short leaves its merlon to the crossing run. A
+    capped end (`caps`: lo, hi) stops free, closed by a whole square merlon flush with it."""
     back, out = -CRENEL_DEPTH, CRENEL_OVERHANG
     mid_x, deep = (back + out) / 2, out - back
     mid_z, length = (hi - lo) / 2, lo + hi
@@ -1135,7 +1136,9 @@ def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick"):
     )  # the coping
     for i, s in enumerate((-1, 1)):
         reach = lo if s < 0 else hi
-        if reach > 1.0:  # out over an outer corner: a square merlon caps it
+        if caps[i]:  # a free end: a whole square merlon closes it, never crumbled
+            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, 0, slit=False)
+        elif reach > 1.0:  # out over an outer corner: a square merlon caps it
             _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, seed + i, slit=False)
         elif reach >= 1.0:
             _merlon(r, mid_x, s * 0.5, deep - 0.04, MERLON_WIDE, seed + i, slit=(seed + i) % 3 == 0)
@@ -1364,9 +1367,10 @@ def corner_turret(r, seed, drop, wall_tex="ash_stone"):
     radius, shaft, rise = TURRET_RADIUS, TURRET_SHAFT, TURRET_RISE
     stone = _dim(CRENEL_STONE, 0.94 + 0.03 * (seed % 3))
     _round(r, "cyl", -drop / 2, shaft * 2, drop, CRENEL_BRICK, wall_tex)  # the shaft
-    _round(r, "cone", -0.75, radius * 2, 1.5, CRENEL_BRICK, wall_tex, rx=math.pi)  # corbelled out
-    for y, w in ((-1.0, 1.0), (-0.55, 1.22)):  # its corbel courses
-        _round(r, "cyl", y, w * 2 + 0.1, 0.12, stone, "ash_stone")
+    for k in range(TURRET_COURSES):  # corbelled out in stepped stone courses, from the shaft to the drum
+        out = shaft + (radius - shaft) * (k + 1) / TURRET_COURSES
+        y = -TURRET_COURSE * (TURRET_COURSES - k - 0.5)
+        _round(r, "cyl", y, out * 2, TURRET_COURSE, _dim(stone, 0.86 + 0.05 * (k % 2)), "ash_stone")
     _round(r, "cyl", rise / 2, radius * 2, rise, CRENEL_BRICK, wall_tex)  # the drum
     _round(r, "cyl", 0.05, radius * 2 + 0.12, 0.14, stone, "ash_stone")  # its plinth
     _round(r, "cyl", rise * 0.45, radius * 2 + 0.1, 0.12, stone, "ash_stone")  # a string course
@@ -1398,6 +1402,8 @@ def corner_turret(r, seed, drop, wall_tex="ash_stone"):
 TURRET_RADIUS = 1.5  # as `crenels.TURRET_RADIUS`: kept here so the model needs nothing from the world
 TURRET_SHAFT = 0.85
 TURRET_RISE = 4.0
+TURRET_COURSES = 4  # the stepped courses it is corbelled out on, under the walls' top
+TURRET_COURSE = 0.3  # each one's height
 
 
 def _round(r, kind, y, d, h, rgb, tex="white", rx=0.0):

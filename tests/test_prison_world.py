@@ -9,6 +9,7 @@ from ashen_vault.ai.enemy import Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.player.player import Player
 from ashen_vault.render.world_view import WorldView
+from ashen_vault.world import collision
 from ashen_vault.world.hazards import Eruption
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import LIFT_LOCKED, Prop, World, stair_footprint
@@ -153,6 +154,41 @@ def test_the_spindle_joins_both_yards_below_and_both_halves_of_the_walk_above():
     assert spindle.low == 0.0 and spindle.high == pytest.approx(6.0)
     assert sorted(ends["low"]) == [(22, 26), (22, 28)]  # the north yard and the south yard
     assert sorted(ends["high"]) == [(21, 27), (23, 27)]  # the walk's west and east halves
+
+
+HEAPS = {(28, 20), (29, 20), (15, 33), (16, 33)}  # the fallen masonry under the two broken rails
+
+
+def _ground(world, x, z):
+    """The tile whose floor you stand on at world point (x, z), a thin wall's margin lent to its owner;
+    None inside a wall or a slab."""
+    tx, tz = TileMap.tile_coord(x), TileMap.tile_coord(z)
+    tile = world.map[tx, tz]
+    if tile.thin:
+        return world.map.layout(tx, tz).owner_at(x - tx * TileMap.TILE, z - tz * TileMap.TILE)
+    return None if tile.solid else (tx, tz)
+
+
+def test_the_prison_drops_only_into_its_shafts_its_pit_and_off_its_broken_rails():
+    """Walking anywhere, every edge you could step off more than a step lies over a lift's shaft, the
+    pit or the heaps of masonry under a broken rail: no gap between a rail and a pier, a cage or a
+    corner lets you fall off a walkway (the Hanging Walk ran on past its rails beside the Spindle)."""
+    _game, world = prison()
+    m, step = world.map, 0.1
+    cols, rows = round(m.width * TileMap.TILE / step), round(m.depth * TileMap.TILE / step)
+    ground = [[_ground(world, (i + 0.5) * step, (j + 0.5) * step) for j in range(rows)] for i in range(cols)]
+    drops = set()
+    for i in range(cols - 1):
+        for j in range(rows - 1):
+            a = ground[i][j]
+            if a is None:
+                continue
+            for b in (ground[i + 1][j], ground[i][j + 1]):
+                if b is None or abs(m[a].floor - m[b].floor) <= collision.STEP_HEIGHT + collision.STEP_SLACK:
+                    continue
+                if not any(m[t].chasm or m[t].pit or t in HEAPS for t in (a, b)):
+                    drops.add(tuple(sorted((a, b))))
+    assert drops == set()
 
 
 def test_gaoler_hook_drags_you_toward_him():
