@@ -158,14 +158,75 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
 
 ## Installing
 
-### What you need
+### Option 1: download a release (easiest)
+
+Each [release](https://github.com/Victor-Fiamoncini/my_ashen_vault/releases/latest) has a ready-to-run
+build for every platform. You don't need Python. You only need a GPU with OpenGL 3.3, which any graphics
+card or integrated GPU from the last ten years has.
+
+| Platform | File |
+| --- | --- |
+| Linux x86_64 (Ubuntu, Fedora, Arch, Omarchy, ...) | `ashen-vault-<version>-linux-x86_64.tar.gz` |
+| Windows x86_64 | `ashen-vault-<version>-windows-x86_64.zip` |
+| macOS, Apple Silicon (M1 and later) | `ashen-vault-<version>-macos-arm64.zip` |
+| macOS, Intel | `ashen-vault-<version>-macos-x86_64.zip` |
+
+The builds are not code-signed, so Windows and macOS warn you the first time you open them. The steps
+below show how to get past the warning.
+
+**Linux**
+
+```sh
+tar xzf ashen-vault-*-linux-x86_64.tar.gz
+mkdir -p ~/.local/bin
+mv ashen-vault ~/.local/bin/
+ashen-vault
+```
+
+If `ashen-vault` isn't found, `~/.local/bin` is not on your PATH. Run `~/.local/bin/ashen-vault`
+instead, or add that folder to your PATH. To add the game to your app launcher (GNOME, KDE, Omarchy and
+others), save this as `~/.local/share/applications/ashen-vault.desktop`, replacing `YOUR_USER` with your
+user name:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Ashen Vault
+Comment=First-person dungeon crawler
+Exec=/home/YOUR_USER/.local/bin/ashen-vault
+Terminal=false
+Categories=Game;
+```
+
+**Windows**
+
+1. Right-click the zip, choose **Extract All**, and open the extracted folder.
+2. Double-click `ashen-vault.exe`.
+3. If SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
+
+**macOS**
+
+1. Unzip the file and drag `ashen-vault.app` into **Applications**.
+2. The first time, right-click the app and choose **Open**, then click **Open** again. On recent macOS
+   versions you may have to allow it in **System Settings > Privacy & Security** ("Open Anyway")
+   instead.
+
+   You can also clear the quarantine flag from a terminal:
+   `xattr -dr com.apple.quarantine /Applications/ashen-vault.app`
+
+To update the game, download the new release and replace the old file or app. Your save file is stored
+separately (see [Save file](#save-file)), so replacing the game keeps your progress.
+
+### What you need to run from source
+
+Options 2 and 3 run the game from its Python source and need:
 
 - **Python 3.11 or newer**. Check with `python3 --version`.
 - **A GPU with OpenGL 3.3**. Any graphics card or integrated GPU from the last ten years works.
 - **Linux, macOS or Windows**. The `raylib` package ships prebuilt binaries for all three, so no C
   compiler is required.
 
-### Option 1: install it as an app (recommended for players)
+### Option 2: install it as an app from source
 
 [uv](https://docs.astral.sh/uv/) (or [pipx](https://pipx.pypa.io/)) installs the game into its own
 isolated environment and puts an `ashen-vault` command on your PATH:
@@ -180,7 +241,7 @@ ashen-vault
 To update later, `git pull` and then run `uv tool install --force .`. To remove the game, run
 `uv tool uninstall ashen-vault`.
 
-### Option 2: run from a source checkout (recommended for development)
+### Option 3: run from a source checkout (recommended for development)
 
 Install uv once ([other install methods](https://docs.astral.sh/uv/getting-started/installation/)):
 
@@ -212,6 +273,8 @@ Without uv, plain pip works: `python3 -m venv .venv`, `.venv/bin/pip install -e 
 | Window opens but no sound | No audio device was found. The game keeps running silently. |
 | OpenGL errors or a black window on Linux | Install your distribution's Mesa / OpenGL drivers (e.g. `mesa` on Arch, `libgl1` on Debian/Ubuntu). |
 | `No matching distribution found for raylib` | Your Python version or platform has no prebuilt `raylib` wheel. Try a different recent CPython release on x86_64 or arm64. |
+| Windows: "Windows protected your PC" | The build is unsigned. Click **More info**, then **Run anyway**. |
+| macOS: "ashen-vault can't be opened" or "is damaged" | The build is unsigned. Right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/ashen-vault.app`. |
 | Want to start over | Delete the save file (see [Save file](#save-file)). |
 
 ## Controls
