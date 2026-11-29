@@ -118,13 +118,13 @@ R,HkÒkk¹,,,,,,,,Æ,,,,,sss,,,Ě,HHšHH,,##š##,GGGRAAAAAAAAAAAAAA
 RĉHkkkhH,,,,,,Ĕ,,,Ĕ,,Xsss,,,,..Ţ.Ţ..Ŋ.ţ.ţ....ŋRAAAAAAAAAAAAAA
 R,H*kÎ>Hŕ,ě,,Ãā#æ#ā#,,sss,,Ç,.Ť.Ť...ť.ť...Ŧ.Ŧ.RAAAAAAAAAAAAAA
 ±,ĘHHHHH,,,,,#Lii%i#,,sss,,,,Ş#æ##,şHæHH,ŠHæHH²AAAAAAAAAAAAAA
-R,Ȑ,Ȑ,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAA
+R,Ȑ,,,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAA
 RĜHHHH,,X,,,ć#iÒiii#D,sss,,,,ęņii#ĉHÒiŇHćHiiňĘRAAAAAAAAAAAAAA
-RĠȒĞȒȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAA
-R¨ĂĊĊČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAA
-RĠȓğȓH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAA
-RHHHHH........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAA
-R.ȑ{ȑ..............................Æ........}.RAAAAAAAAAAAAAA
+RĠȒĞğȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAA
+R¨ĂȓȓČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAA
+RHHHHH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAA
+R..ȑȑ.........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAA
+R..{...............................Æ........}.RAAAAAAAAAAAAAA
 R..œ..........................................RAAAAAAAAAAAAAA
 RRRRRRRRRRRRRRRRRRRRŝRsŜsRŝRRRRRRRRRRRRRRRRRRRRAAAAAAAAAAAAAA
 RttttĝttttttÛttttttÐtttttttttÝttttĝttttttÏttttRAAAAAAAAAAAAAA
@@ -281,11 +281,14 @@ D = banner torn
 // The founder's chapel, a little house of worship built against the west wall by the watch office,
 // its door facing the square by Wren's house: the founder's statue in bronze, gone green, stands at
 // its far end against the wall he raised, an altar crowded with candles before it and more burning
-// either side, two pews before them, and Old Berthe, who keeps its candles, at prayer in one.
-Ĝ = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
+// beside it, two pews one behind the other along the north wall, the aisle to the door beside them,
+// and Old Berthe, who keeps its candles, at prayer in the front one. The south wall stands back from
+// the sewer grate, leaving it in the open street.
+Ĝ = roof span=5,4 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
 Č = door_arch yaw=0 on=Ċ
-// Its little bell tower over the door, rising out of the front of its roof, and two tall lancets of
-// stained glass down either side, lit by the grey day within and dim by it without.
+// Its little bell tower over the door, rising out of the front of its roof, and tall lancets of
+// stained glass in its side walls, lit by the grey day within and dim by it without: one by the altar
+// in the north wall, over the pews, and two in the south wall over the aisle.
 Ȕ = chapel_tower shift=0,2 on=H
 Ȑ = stained_window yaw=-90 on=,
 ȑ = stained_window yaw=90 on=.
