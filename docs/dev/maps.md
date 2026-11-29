@@ -276,10 +276,11 @@ How `.map` files work and what can stand on a tile.
   gets a roof (`roof=<h>` in its legend, at least `mesh_builder.ROOF_SLAB` over its ceiling;
   `roof_tex=`), the walls rising past a roof show their faces above it, and every wall tile is capped.
   A passage through a wall is roofed at the wall's height (`roof=16`), so the wall runs on over it.
-  `[meta] walled_lintels = true` (the prison uses it) walls up every opening cut through a wall: the
-  lintel over a ceilinged tile's way out onto open sky rises to the lower of the walls ending the row
-  of such openings it stands in (`world/lintels.py`, `wall_over`: a range of cell fronts, a doorway), so
-  no slot of open dark runs up over it and a gate raised into it stays hidden. A floor may add
+  `[meta] walled_lintels = true` (set on every map where it walls anything up) walls up every opening
+  cut through a wall: the lintel over a ceilinged tile's way out onto open sky rises to the lower of
+  the walls ending the row of such openings it stands in (`world/lintels.py`, `wall_over`: a range of
+  cell fronts, a doorway), so no slot of open dark runs up over it and a gate raised into it stays
+  hidden (`test_every_map_with_a_slot_over_a_lintel_walls_it_up`). A floor may add
   `lining=<tex>`: the face of every wall round it seen from it (the prison's ossuary lines only its own
   side of the walls it shares with the passages outside).
   `[meta] vault = <h>` (Old Harrowmere) hangs a cavern's roof of rock over the whole map at height `h`

@@ -1,5 +1,6 @@
 [meta]
 name = Harrowmere
+walled_lintels = true
 ambient = 0.2 0.19 0.22
 fog = 0.11 0.11 0.13
 fog_range = 6 34

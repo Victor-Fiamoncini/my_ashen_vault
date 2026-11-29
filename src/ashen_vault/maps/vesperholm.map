@@ -1,5 +1,6 @@
 [meta]
 name = Vesperholm
+walled_lintels = true
 ambient = 0.52 0.57 0.72
 fog = 0.34 0.39 0.53
 fog_range = 14 84

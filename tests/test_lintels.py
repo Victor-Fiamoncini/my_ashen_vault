@@ -233,3 +233,22 @@ def test_no_raised_gate_shows_over_its_wall(path):
             wall = lintels.wall_over(m, e.tx, e.tz, dx, dz) if walled else None
             top = max(tile.ceil + 0.6, wall or 0.0)
             assert top >= raised, f"{os.path.basename(path)}: the gate at {e.tx},{e.tz} shows over its wall"
+
+
+@pytest.mark.parametrize("path", _maps(), ids=lambda p: os.path.basename(p))
+def test_every_map_with_a_slot_over_a_lintel_walls_it_up(path):
+    """No map leaves a slot of open sky over a lintel cut through a wall taller than it: any map with
+    such an opening sets `walled_lintels`. (A map with `roofs` roofs its passages over instead.)"""
+    m = MapLoader.load_file(path)
+    if m.meta.get("walled_lintels") == "true" or m.meta.get("roofs") == "true":
+        return
+    for tz in range(m.depth):
+        for tx in range(m.width):
+            tile = m[tx, tz]
+            if tile.solid or tile.ceil is None:
+                continue
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                wall = lintels.wall_over(m, tx, tz, dx, dz)
+                assert wall is None or wall <= tile.ceil + 0.6, (
+                    f"{os.path.basename(path)}: a slot opens over the lintel at {tx},{tz}; set walled_lintels"
+                )

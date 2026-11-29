@@ -1,5 +1,6 @@
 [meta]
 name = The Cemetery of Ashes
+walled_lintels = true
 ambient = 0.34 0.33 0.37
 fog = 0.30 0.30 0.34
 fog_range = 8 34
