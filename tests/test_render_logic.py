@@ -1384,6 +1384,7 @@ def test_town_props_draw_and_roofs_cover_their_buildings():
     town_models.cathedral_spire(r, 15)
     town_models.cathedral_tower(r)
     town_models.cathedral_tower(r, 10, 2.2, False, 4)  # an apse turret
+    town_models.chapel_tower(r)
     town_models.door_arch(r, 1)
     town_models.door_arch(r, 1, 8, 3.4, rose=True)  # the cathedral's west door
     for seed in range(4):
@@ -3041,6 +3042,42 @@ def test_harrowmeres_founder_stands_in_his_chapel_against_the_wall_he_raised():
         for r in roofs
         for s in (statue, altar, berthe)
     )
+
+
+def test_the_founders_chapel_is_small_with_a_bell_tower_over_its_door_and_lancets_down_its_sides():
+    """The chapel is no bigger than five tiles by five; its bell tower stands over the door, rising out
+    of the roof's front well over its ridge, its face flush with the facade so it stands no further out
+    into the street; and tall stained-glass lancets pierce both side walls, glowing within and set in
+    stone without, in pairs either side of the middle."""
+    from ashen_vault.render import bounds, town_models
+
+    m = MapLoader.load_file(map_path("harrowmere"))
+    statue = next(e for e in m.entities if e.kind == "town_statue")
+    (roof,) = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 2)]
+    w, d = (int(v) for v in roof.props["span"].split(","))
+    assert w <= 5 and d <= 5
+    (door,) = [e for e in m.entities if e.kind == "door_arch" and e.tz == statue.tz and e.tx < 10]
+    assert door.tx == roof.tx + w - 1  # in the front wall
+    (tower,) = [e for e in m.entities if e.kind == "chapel_tower"]
+    dx, dz = (float(v) for v in tower.props["shift"].split(","))
+    assert m[tower.tx, tower.tz].solid and (tower.tx + dx / 2, tower.tz + dz / 2) == (door.tx, door.tz)
+    (_lo_x, _lo_y, _lo_z), (_hi_x, hi_y, _hi_z) = bounds.measure(town_models.chapel_tower)
+    gpu = _RecordingGpu()
+    gpu.draw_part = lambda kind, matrix, rgb, tex="white", glow=False: gpu.parts.append(
+        (matrix[3], matrix[7])
+    )
+    town_models.chapel_tower(rig.Rig(gpu))
+    low = [x for x, y in gpu.parts if y < town_models.CHAPEL_DOOR_CLEAR]  # at the street, by the door
+    assert low and max(low) < 1.1  # no further out than the facade's doorstep
+    assert hi_y > float(roof.props["top"]) + float(roof.props["pitch"]) + 6
+    inside = {(e.tx, e.tz) for e in m.entities if e.kind == "window"}
+    outside = {(e.tx, e.tz) for e in m.entities if e.kind == "stained_window" and e.tx < 10}
+    mid = roof.tx + (w - 1) / 2
+    for wall, step in ((roof.tz, 1), (roof.tz + d - 1, -1)):  # the north wall, then the south
+        lancets = sorted(x for x, z in inside if z == wall + step)
+        assert lancets and sorted(mid * 2 - x for x in lancets) == lancets  # either side of the middle
+        assert sorted(x for x, z in outside if z == wall - step) == lancets  # the same glass without
+        assert all(m[x, wall].solid for x in lancets)
 
 
 def test_harrowmeres_and_the_fens_new_dressing_is_built_in_detail():

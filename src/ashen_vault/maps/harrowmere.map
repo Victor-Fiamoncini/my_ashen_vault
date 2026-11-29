@@ -23,10 +23,11 @@ entity_floor = auto
 // where the old gaol's barred pit drops into the Abandoned Prison, and the watch office. The east side
 // is the traders': Tamsin's hall and Pell's house on the Vesper street, the carters' yard by the east
 // gate. South-east, a little neighbourhood of five houses round a lane; south-west, Wren's house and
-// the founder's chapel against the wall beside the watch office. The north road leaves by the gate in the north wall's west end, Vesperholm through
-// the Vesper Gate at its east end, the green trail through the east gate for the cave, and the south
-// street through the sea gate onto the quay, where Maeve fishes off the end of the pier. A sewer grate
-// in each corner of the town drops into the Harrow Sewers.
+// the founder's little chapel, its bell tower over its door, against the wall beside the watch office.
+// The north road leaves by the gate in the north wall's west end, Vesperholm through the Vesper Gate
+// at its east end, the green trail through the east gate for the cave, and the south street through
+// the sea gate onto the quay, where Maeve fishes off the end of the pier. A sewer grate in each corner
+// of the town drops into the Harrow Sewers.
 
 [legend]
 R = wall tex=soot_ashlar top=7 cap=soot_ashlar dress=rampart
@@ -117,13 +118,13 @@ R,HkÒkk¹,,,,,,,,Æ,,,,,sss,,,Ě,HHšHH,,##š##,GGGRAAAAAAAAAAAAAA
 RĉHkkkhH,,,,,,Ĕ,,,Ĕ,,Xsss,,,,..Ţ.Ţ..Ŋ.ţ.ţ....ŋRAAAAAAAAAAAAAA
 R,H*kÎ>Hŕ,ě,,Ãā#æ#ā#,,sss,,Ç,.Ť.Ť...ť.ť...Ŧ.Ŧ.RAAAAAAAAAAAAAA
 ±,ĘHHHHH,,,,,#Lii%i#,,sss,,,,Ş#æ##,şHæHH,ŠHæHH²AAAAAAAAAAAAAA
-R,,,,,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAA
-RĜHHHHHHX,,,ć#iÒiii#D,sss,,,,ęņii#ĉHÒiŇHćHiiňĘRAAAAAAAAAAAAAA
-RĠĊĊĞĊĊH,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAA
-R¨ĂĊĊĊĊČ,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAA
-RĠĊĊğĊĊH,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAA
-RHHHHHHH......Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAA
-R..{...............................Æ........}.RAAAAAAAAAAAAAA
+R,Ȑ,Ȑ,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAA
+RĜHHHH,,X,,,ć#iÒiii#D,sss,,,,ęņii#ĉHÒiŇHćHiiňĘRAAAAAAAAAAAAAA
+RĠȒĞȒȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAA
+R¨ĂĊĊČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAA
+RĠȓğȓH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAA
+RHHHHH........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAA
+R.ȑ{ȑ..............................Æ........}.RAAAAAAAAAAAAAA
 R..œ..........................................RAAAAAAAAAAAAAA
 RRRRRRRRRRRRRRRRRRRRŝRsŜsRŝRRRRRRRRRRRRRRRRRRRRAAAAAAAAAAAAAA
 RttttĝttttttÛttttttÐtttttttttÝttttĝttttttÏttttRAAAAAAAAAAAAAA
@@ -281,8 +282,15 @@ D = banner torn
 // its door facing the square by Wren's house: the founder's statue in bronze, gone green, stands at
 // its far end against the wall he raised, an altar crowded with candles before it and more burning
 // either side, two pews before them, and Old Berthe, who keeps its candles, at prayer in one.
-Ĝ = roof span=7,5 ridge=x top=5.6 pitch=3.4 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+Ĝ = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
 Č = door_arch yaw=0 on=Ċ
+// Its little bell tower over the door, rising out of the front of its roof, and two tall lancets of
+// stained glass down either side, lit by the grey day within and dim by it without.
+Ȕ = chapel_tower shift=0,2 on=H
+Ȑ = stained_window yaw=-90 on=,
+ȑ = stained_window yaw=90 on=.
+Ȓ = window yaw=90 on=Ċ
+ȓ = window yaw=-90 on=Ċ
 ¨ = town_statue yaw=0 on=Ċ
 Ă = founder_altar yaw=0 on=Ċ
 Ġ = candles on=Ċ

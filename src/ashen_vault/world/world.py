@@ -368,6 +368,7 @@ LANDMARKS = (
     "silent_bell",
     "cathedral_spire",
     "cathedral_tower",
+    "chapel_tower",
     "banner_pole",
     "roof_turret",
     "wall_tower",
@@ -408,7 +409,8 @@ LANDMARKS = (
 # `t`, or one whose look follows its state, must not be listed (`tests/test_prop_bake.py`).
 STATIC_PROPS = frozenset(
     {
-        *("roof", "cathedral_spire", "cathedral_tower", "flying_buttress", "door_arch", "shutters"),
+        *("roof", "cathedral_spire", "cathedral_tower", "chapel_tower", "flying_buttress", "door_arch"),
+        "shutters",
         *("balcony", "window", "stained_window", "rose_window", "crest_plaque", "pew", "shelf"),
         *("bed", "cupboard", "fence", "bench", "hand_cart", "hay_wagon", "cargo", "tree"),
         *("gargoyle_statue", "pillar", "sarcophagus", "headsman_block", "rack", "rubble", "bones"),
@@ -514,6 +516,7 @@ TOWN_PROPS = (
     "balcony",
     "door_arch",
     "cathedral_tower",
+    "chapel_tower",
     "flying_buttress",
     "stained_window",
     "rose_window",

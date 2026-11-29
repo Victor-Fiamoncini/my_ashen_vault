@@ -964,6 +964,105 @@ def cathedral_tower(r, height=15.0, width=3.8, belfry=True, helm=7.0):
         r.part("cube", math.cos(a) * 0.28, top + 1.0 + math.sin(a) * 0.28, 0, 0.12, 0.05, 0.05, GILT, rz=a)
 
 
+CHAPEL_DOOR_CLEAR = 3.6  # how high the founder's chapel's tower stands clear of the door under it
+
+
+def chapel_tower(r, height=13.4, width=2.6, spire=7.0, wall_top=5.6):
+    """The founder's chapel's little bell tower, set on its doorway tile and rising out of the front of
+    its roof, its face flush with the facade (local +X, the wall's outer face at x = 1). Down to the
+    street only its two front corners come, buttresses either side of the door, and over the door a
+    blind wall from `CHAPEL_DOOR_CLEAR` up, with a little lancet glowing in it under a hood mould; from
+    the wall's top (`wall_top`) it stands square, in string courses, up to an open belfry where a
+    bronze bell hangs from its headstock between four piers under pointed arches; then a corbelled
+    cornice, a pinnacle at each corner and a tall, slender spire of the town's oxblood tile with a
+    gablet on each face and a gilt sun on its spike."""
+    stone = TOWN_STONE
+    hw = width / 2
+    front = 1.22  # just proud of the facade, and of the roof's eave at that end
+    cx = front - hw  # the tower's middle, back from the facade over the doorway
+    # The front: corner buttresses down to the street, stepped back once on their way up, and the blind
+    # wall over the door.
+    for side in (-1, 1):
+        z = side * (hw - 0.15)
+        r.part("cube", 0.88, 0.25, z, 0.84, 0.5, 0.42, _dim(stone, 0.85), tex=STONE_TEX)  # its plinth
+        r.part("cube", 0.85, 3.6, z, 0.72, 7.2, 0.3, _dim(stone, 0.95), tex=STONE_TEX)
+        r.part("wedge", 1.0, 7.45, z, 0.5, 0.5, 0.3, _dim(stone, 1.05), ry=math.pi / 2)
+        r.part("cube", 0.8, 5.0, side * hw, 0.7, 10.0, 0.06, _dim(stone, 0.9))  # the side's quoins
+    low = CHAPEL_DOOR_CLEAR
+    r.part("cube", 0.8, (low + wall_top) / 2, 0, 0.7, wall_top - low, width - 0.3, stone, tex=STONE_TEX)
+    r.part("cube", 0.86, low - 0.08, 0, 0.62, 0.16, width - 0.2, _dim(stone, 0.82))  # a corbelled course
+    r.part("cube", front + 0.01, 4.55, 0, 0.04, 1.2, 0.5, LEAD)  # the lancet over the door
+    _stained_glass_lancet(r, front + 0.03, 4.55, 0.38, 1.1)
+    for side in (-1, 1):  # its hood mould
+        r.part("cube", front + 0.06, 5.28, side * 0.15, 0.1, 0.09, 0.38, _dim(stone, 1.1), rx=side * 0.7)
+    # The square shaft from the wall's top, with its string courses, up to the belfry's sill.
+    sill, lintel = height - 3.0, height - 0.5
+    r.part("cube", cx, (wall_top + sill) / 2, 0, width, sill - wall_top, width, stone, tex=STONE_TEX)
+    for y in (wall_top, sill):
+        r.part("cube", cx, y, 0, width + 0.16, 0.2, width + 0.16, _dim(stone, 1.1))
+    # The belfry: open on all four sides between corner piers, each opening under a pointed arch, the
+    # bell hung from its headstock in the middle, and the stage above them.
+    pier = 0.7
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = cx + sx * (hw - pier / 2), sz * (hw - pier / 2)
+            r.part("cube", x, (sill + lintel) / 2, z, pier, lintel - sill, pier, stone, tex=STONE_TEX)
+    r.part("cube", cx, (lintel + height) / 2, 0, width, height - lintel, width, stone, tex=STONE_TEX)
+    opening = width - pier * 2
+    for a in range(4):
+        with r.at(cx, 0, 0, ry=a * math.pi / 2):
+            for side in (-1, 1):  # the arch's two halves, meeting in a point under the stage
+                r.part("cube", hw - 0.2, lintel - 0.22, side * opening * 0.3, 0.36, 0.34, opening * 0.62,
+                       _dim(stone, 1.05), rx=side * 0.62)  # fmt: skip
+            r.part("cube", hw - 0.2, lintel - 0.02, 0, 0.36, 0.1, opening, _dim(stone, 1.05))
+            r.part("cube", hw + 0.04, sill + 0.06, 0, 0.2, 0.12, opening + 0.2, _dim(stone, 1.05))  # sill
+            r.part("cube", hw - 0.1, sill + 0.5, 0, 0.06, 0.06, opening, DARK_WOOD)  # a rail across it
+    inner = (24, 22, 26)
+    r.part("cube", cx, sill + 0.12, 0, width - 0.2, 0.06, width - 0.2, _dim(DARK_WOOD, 0.6))  # its floor
+    r.part("cube", cx, lintel - 0.25, 0, 0.16, 0.16, width - 0.4, DARK_WOOD)  # the bell's headstock
+    r.part("cone", cx, lintel - 0.95, 0, 0.9, 0.9, 0.9, BRONZE)  # the bell
+    r.part("cyl", cx, lintel - 1.38, 0, 1.0, 0.1, 1.0, BRONZE_DARK)  # its lip
+    r.part("sphere", cx, lintel - 0.5, 0, 0.36, 0.3, 0.36, BRONZE)  # its crown
+    # The cornice on its corbels, the pinnacles and the spire.
+    r.part("cube", cx, height + 0.2, 0, width + 0.4, 0.4, width + 0.4, _dim(stone, 1.05), tex=STONE_TEX)
+    for a in range(4):
+        with r.at(cx, 0, 0, ry=a * math.pi / 2):
+            for k in range(5):
+                z = -hw + 0.25 + k * (width - 0.5) / 4
+                r.part("cube", hw + 0.1, height - 0.12, z, 0.22, 0.24, 0.14, _dim(stone, 0.85))
+            # A gablet at the spire's foot, a dark light in its face.
+            r.part("wedge", hw - 0.1, height + 1.1, 0, 0.9, 1.4, 0.5, WHITE, tex="clay_tile", ry=math.pi / 2)
+            r.part("cube", hw + 0.17, height + 0.85, 0, 0.04, 0.6, 0.3, inner)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = cx + sx * (hw + 0.05), sz * (hw + 0.05)
+            r.part("cube", x, height + 0.75, z, 0.36, 0.7, 0.36, stone)
+            r.part("cone", x, height + 1.75, z, 0.36, 1.3, 0.36, _dim(stone, 1.05))
+            r.part("sphere", x, height + 2.45, z, 0.1, 0.1, 0.1, GILT)
+    r.part(
+        "pyramid", cx, height + 0.4 + spire / 2, 0, width * 0.9, spire, width * 0.9, WHITE, tex="clay_tile"
+    )
+    top = height + 0.4 + spire
+    r.part("cube", cx, top + 0.45, 0, 0.07, 0.9, 0.07, IRON)
+    r.part("cube", cx, top + 0.55, 0, 0.07, 0.07, 0.45, IRON)  # the cross-arm
+    r.part("cyl", cx, top + 0.95, 0, 0.3, 0.05, 0.3, GILT, rx=math.pi / 2)  # the gilt sun
+    for i in range(8):
+        a = i * math.pi / 4
+        r.part("cube", cx, top + 0.95 + math.sin(a) * 0.24, math.cos(a) * 0.24, 0.04, 0.04, 0.1, GILT, rx=-a)
+
+
+def _stained_glass_lancet(r, x, cy, w, h):
+    """A narrow lancet of stained glass in the plane x facing +X: four panes stacked in ruby, gold and
+    cobalt under a pointed head."""
+    body = h - w / 2
+    for j in range(4):
+        rgb = STAINED[(j * 2) % len(STAINED)]
+        r.part(
+            "cube", x, cy - h / 2 + body * (j + 0.5) / 4, 0, 0.02, body / 4 - 0.04, w - 0.06, rgb, glow=True
+        )
+    r.part("pyramid", x, cy + h / 2 - w / 4, 0, 0.02, w / 2, w - 0.06, STAINED[1], glow=True)
+
+
 def flying_buttress(r, seed, top=9.0):
     """A flying buttress beside the nave, the wall at local -X: a stepped pier on the ground with a
     pinnacle, and a sloping flyer on a half arch reaching from it to the wall's head."""

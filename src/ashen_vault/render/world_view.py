@@ -567,6 +567,10 @@ class WorldView:
                     "turret" not in p.props,
                     float(p.props.get("helm", "7")),
                 )
+        elif k == "chapel_tower":  # `shift=dx,dz` sets it over the doorway it stands on
+            dx, dz = (float(v) for v in p.props.get("shift", "0,0").split(","))
+            with rig.at(dx, 0, dz):
+                town_models.chapel_tower(rig, float(p.props.get("height", "13.4")))
         elif k == "flying_buttress":
             town_models.flying_buttress(rig, seed, float(p.props.get("top", "9")))
         elif k == "stained_window":
