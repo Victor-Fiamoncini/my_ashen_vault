@@ -153,7 +153,7 @@ Equipment, combat, spells, shops, saves and the story.
   within `ICON_REACH` of the button's centre); a new weapon needs one, unlike any other
   (`test_weapon_icons_all_look_different_and_fit_their_button`).
 - Spells are `player/spells.py` (`Spells.ALL`, their formulas) and are taught by `scroll_<id>` items, every
-  one of them: a woken Ashen knows none, and finds Flame Bolt's (`scroll_flame`) in the cemetery's chapel;
+  one of them: a woken Ashen knows none, and finds Flame Bolt's (`scroll_flame`) on the altar in the cemetery's chapel;
   `Game._cast_spell` dispatches them. Venom Dart and Flame Bolt are bolts (`World.fire_bolt` with an
   `effect`; Thunder Spear is a fast `effect="thunder"` bolt), Arcane Motes are three `homing`
   projectiles (`World.motes`, steered by `shots.home`), Pyre is a short cone (`World.pyre`)

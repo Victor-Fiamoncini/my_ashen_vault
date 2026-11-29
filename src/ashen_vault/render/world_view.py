@@ -755,6 +755,13 @@ def _draw_altar(view, rig, p, t):
                 models.sigil(r, p.props.get("item", "argent_sigil"), t)
 
         moon_models.lyra_altar(rig, p.open_t > 0, t, offering)
+    elif p.props.get("model") == "ash":  # the cemetery chapel's, the Flame Bolt's scroll laid on it
+
+        def scroll(r):
+            with r.at(0, 0.02, 0, s=0.42):
+                models.scroll(r, p.props.get("item", "scroll_flame"), t)
+
+        cemetery_models.scroll_altar(rig, p.open_t > 0, t, scroll)
     else:
         models.warden_altar(rig, p.open_t > 0, t, p.props.get("model", "warden"))
 
@@ -1328,6 +1335,16 @@ PROP_DRAWERS = {
     ),
     "sunken_tower": lambda view, rig, p, t: sunken_models.sunken_tower(
         rig, p.tx * 7 + p.tz * 3, float(p.props.get("height", "18"))
+    ),
+    "crenels": lambda view, rig, p, t: cemetery_models.crenels(
+        rig,
+        int(p.props["seed"]),
+        float(p.props["lo"]),
+        float(p.props["hi"]),
+        p.props.get("wall", "ash_brick"),
+    ),
+    "crenel_corner": lambda view, rig, p, t: cemetery_models.crenel_corner(
+        rig, int(p.props["seed"]), p.props.get("wall", "ash_brick")
     ),
     "wall_crack": lambda view, rig, p, t: sunken_models.wall_crack(
         rig,

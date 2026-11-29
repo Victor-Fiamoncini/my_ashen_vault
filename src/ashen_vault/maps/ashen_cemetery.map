@@ -24,10 +24,10 @@ entity_floor = auto
 
 [legend]
 # = wall tex=ash_rock top=7 cap=ash_ground
-v = wall tex=ash_stone top=9 cap=ash_ground
-w = wall tex=ash_brick top=3.6 cap=ash_ground
-u = wall tex=ash_brick top=5 cap=ash_ground
-k = wall tex=ash_brick top=7 cap=ash_ground
+v = wall tex=ash_stone top=9 cap=ash_ground dress=crenels
+w = wall tex=ash_brick top=3.6 cap=ash_ground dress=crenels
+u = wall tex=ash_brick top=5 cap=ash_ground dress=crenels
+k = wall tex=ash_brick top=7 cap=ash_ground dress=crenels
 , = floor tex=ash_grass h=0
 . = floor tex=ash_ground h=0
 - = floor tex=ash_ground h=-0.4 side=ash_stone
@@ -65,51 +65,51 @@ g = floor tex=ash_ground h=1.6 side=ash_stone
 ############ufffÊÊÊÊfffu################
 ############ufffffffTffu################
 ############ufRffffffffu################
-############uffffffffffu################
+############uKffffffffKu################
 ############uLffffffffLu################
 ##########kkkkkkkWkkkkkkkkkkkkk#########
-##########kKccccVccVccccNkKe6Ñk#########
+##########kKccccVccVcccKNkKe6Ñk#########
 ##########kcccccÉÉÉÉccccckee66k#########
 ##########kcÈcPccccccPccckee66k#########
 ##########kDÈcccccccccccccee66k#########
 ##########kcÈccccQccccccckee56k##kkkkkk#
 ##########kcccccccccccccckee46k##koßoKk#
 ##########kcccPccccccPccckkkk6k##kooook#
-##########kcccccccccccccLk##k6k##kNoook#
+##########kcQccccccccccQLk##k6k##kNoook#
 ##########kUccccccccccccck##k6k##koBook#
-##########kcccccÇÇÇÇccccKk##k6k##koooNk#
+##########kKccccÇÇÇÇccccKk##k6k##kKooNk#
 ##########kkkkkkkcckkkkkkk##kðk##kooÚok#
 ##kkkkkkkkkkkkkkksskkkkkkkkkk6kkkkNoook#
 ##wÐ:::::::::::LttttL::::::::::::koÚook#
 ##w::::G::G::G::tÆÆt::G::G::G::::oooook#
-##w:::::::X:::::tttt:::::X:::::::kkkkkk#
+##w::Q::::X:::::tttt:::::X:::Q:::kkkkkk#
 ##w:::::::::::::tttt::::::::::::Ðw######
 ##w;22;;;;;;;;;;;;;;;;;;;;;;;;22;w######
-##wL;;;;;;;;;;;;;;;;;;;;;;;;;;;;Lw######
+##wL;G;;;;;;;;;;;;;;;;;;;;;;;;;;Lw######
 ##w;;;;;;;G;;;;R;ÌÌ;R;G;;;;;A;;;;w######
-##w;;G;;A;;;Z;;;;11;;;;;;;;;;;;;;w######
-##w;;;;;;;;;;;;;;ÅÅ;;;;;A;;;G;;;;w######
+##w;;G;;A;;;Z;;;;11;;;;;;;;;;;Q;;w######
+##w;;;Q;;;;;;;;;;ÅÅ;;G;;A;;;G;;;;w######
 ##w;;;;G;;;;G;;;;11;;;;;;;X;;;;;;w######
 ##wR;;ø;;;G;;;;;;ÄÄ;;;;;G;G;;;G;;w######
 ##wwww;wwwwwwwwww;;wwwwwwwwwwwwwww######
 #####w,w#######w-..-w###################
-#####w,wwwwwww#wL---w###################
+#####w,wwwwwww#wL--Kw###################
 #####w,wwÞdKRw#w----w###################
-#####w,wwddddddd-ÃÃ-w###################
-#####w,wwdAddw#w----w###################
+#####wKwwddddddd-ÃÃ-w###################
+#####w,wwdAddw#wÚ---w###################
 #####w,wwRddRw#w---Cw###################
-#####w,wwwwwww#w----w###################
+#####w,wwwwwww#wK---w###################
 #####w,w#######w-ÂÂ-w###################
 #####wÛwwwwwwwwww..wwwwwwwwwwww#########
 #####w,,Y,,,,,,RL..L,,,,,,,,,Yw#########
 #####w,,,,,,,,,,,..,,,,,,,,,,,w#########
-#####w,,,G,G,G,,,ÁÁ,,,G,G,G,,,w#########
+#####w,G,G,G,G,,,ÁÁ,,,G,G,G,G,w#########
 #####w,,,,,,,,,,,ÁÁS,,,,,,,,,,w#########
 #####wL,,,,,,,,,,..,,,,,,,,R,Lw#########
-#####w,,,G,G,G,,,MM,,,,,,,,,,,w#########
-#####w,,,,,,,,,,,O,,,,G,G,G,,,w#########
+#####w,G,G,G,G,,,MM,,,,,,,,,,,w#########
+#####w,,,,,,,,,,,O,,,,G,G,G,G,w#########
 #####w,,R,,,,,,,,,,,,,,,,,,,,,w#########
-#####wY,,,,,,,G,,,,,,G,,,,,,,Yw#########
+#####wY,,,Q,,,G,,,,,,G,,,Q,,,Yw#########
 #####wwwwwwwwwwwwwwwwwwwwwwwwww#########
 ########################################
 
@@ -130,7 +130,7 @@ L = torch radius=6
 C = chest item=rusted_sword
 Ã = hint text="Open {Belongings} with {Tab}, choose a weapon and press {1}|to hold it as your {Primary}."
 // The fallen crypt off the lane: urns, a worn chest and one husk in the dark.
-Þ = chest item=red_tonic count=2 gold=10 model=worn
+Þ = chest item=red_tonic count=2 gold=25 model=worn
 A = ashen_husk
 K = cobweb
 // The field of headstones: husks wander the lower field, mourners kneel at the graves on the terrace.
@@ -147,9 +147,10 @@ B = bone_walker model=grave
 ß = chest item=leather_gloves gold=20 model=worn
 N = skull_niche
 Ú = bones
-// The chapel: the Flame Bolt's scroll by its west wall, a cold brazier, and its far door sealed in silk.
+// The chapel: the Flame Bolt's scroll on the altar by its west wall, a cold brazier, stone coffins
+// down its aisles, and its far door sealed in silk.
 Ç = hint text="Silk seals the chapel's far door. No blade will cut it."
-D = chest item=scroll_flame gold=15 model=worn
+D = altar item=scroll_flame model=ash said="Behind the altar, the carved flame dies to cold stone."
 È = hint text="A scroll: choose it in {Belongings} to learn its spell,|then press {2} on the spell to ready it as your {Secondary}."
 É = hint text="{Right mouse} casts your Secondary's spell.|Burn the silk."
 W = secret_wall model=web on=c

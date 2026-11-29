@@ -1142,7 +1142,7 @@ def test_ashen_cemetery_is_solvable_in_order():
     start = tuple(int(v) for v in m.meta["start"][:2])
     beside = ((1, 0), (-1, 0), (0, 1), (0, -1))
     (sword,) = _spec(m, "chest", item="rusted_sword")
-    (scroll,) = _spec(m, "chest", item="scroll_flame")
+    (scroll,) = _spec(m, "altar", item="scroll_flame")
     (web,) = _spec(m, "secret_wall", model="web")
     (door,) = _spec(m, "door", boss="sexton_dead")
     (gate,) = _spec(m, "exit")
@@ -1150,7 +1150,8 @@ def test_ashen_cemetery_is_solvable_in_order():
     shrines = sorted(_spec(m, "save_statue"), key=lambda s: -s.tz)
     assert len(shrines) == 2
     before_fire = _reachable(m, start)
-    assert {(sword.tx, sword.tz), (scroll.tx, scroll.tz)} <= before_fire
+    assert (sword.tx, sword.tz) in before_fire
+    assert any((scroll.tx + dx, scroll.tz + dz) in before_fire for dx, dz in beside)  # its altar's side
     assert any((shrines[0].tx + dx, shrines[0].tz + dz) in before_fire for dx, dz in beside)
     assert (web.tx, web.tz) not in before_fire
     foes = [s for s in m.entities if s.kind in ("ashen_husk", "bone_walker")]

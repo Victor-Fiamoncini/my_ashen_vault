@@ -1116,3 +1116,129 @@ def railing(r):
     r.part("cube", 0.55, 0.0, 0, 0.04, 0.04, 0.22, GRAVE_IRON)  # the cross-rail's stub
     r.part("cube", 0.8, 0, 0, 0.08, 0.09, 0.09, GRAVE_IRON)  # the finial's knob
     r.part("wedge", 0.97, 0, 0, 0.13, 0.26, 0.03, GRAVE_IRON, rz=-math.pi / 2)  # its spear head
+
+
+# --- The crenellated tops of the cemetery's walls (`world/crenels.py`). Each run sits on its wall's top
+# (y=0) along the face (the plane x=0, facing +X), the wall's body behind it at -X; it reaches back
+# `crenels.DEPTH` over the top and stands out `crenels.OVERHANG` past the face on a corbel table.
+
+CRENEL_DEPTH = 0.4  # as `crenels.DEPTH`: kept here so the model needs nothing from the world
+CRENEL_OVERHANG = 0.18
+CRENEL_BRICK = (214, 208, 204)  # the parapet, in the wall's own ash brick
+CRENEL_STONE = (150, 146, 140)  # its coping and corbels, in paler dressed stone
+CRENEL_SLIT = (16, 14, 14)  # an arrow slit's dark
+CRENEL_STAIN = (92, 88, 86)  # rain-streaks run down from the corbels, a shade under the brick
+CRENEL_TOP = 0.5  # the parapet's top, where its coping lies
+MERLON_HIGH = 0.56
+MERLON_WIDE = 0.56
+
+
+def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick"):
+    """One tile's run of crenellated parapet on the wall's top, from `-lo` to `hi` along local Z (1.0
+    is the tile's edge; more runs out over an outer corner, less stops short of the run crossing it):
+    a corbel table under an overhanging parapet, a coping of pale stone, and two merlons, some pierced
+    by an arrow slit and a few broken down by the years. An end past the tile's edge carries a square
+    corner merlon instead of its own; an end stopped short leaves its merlon to the crossing run."""
+    back, out = -CRENEL_DEPTH, CRENEL_OVERHANG
+    mid_x, deep = (back + out) / 2, out - back
+    mid_z, length = (hi - lo) / 2, lo + hi
+    stone = _dim(CRENEL_STONE, 0.94 + 0.03 * (seed % 3))
+    for z in (-0.66, 0.0, 0.66):  # the corbel table
+        if -lo + 0.15 < z < hi - 0.15:
+            r.part("cube", out / 2, -0.4, z, out, 0.2, 0.2, stone, tex="ash_stone")
+            r.part("cube", out / 4, -0.58, z, out / 2, 0.16, 0.14, _dim(stone, 0.8), tex="ash_stone")
+            if (seed + int(z * 3)) % 4 == 0:  # a streak of soot washed down the wall below it
+                r.part("cube", 0.006, -0.95, z + 0.04, 0.01, 0.6, 0.12, CRENEL_STAIN)
+    r.part("cube", mid_x, 0.1, mid_z, deep, 0.8, length, CRENEL_BRICK, tex=wall_tex)  # the parapet
+    r.part("cube", out - 0.005, -0.27, mid_z, 0.02, 0.06, length, _dim(stone, 0.7))  # its drip line
+    r.part(
+        "cube", mid_x + 0.01, CRENEL_TOP + 0.04, mid_z, deep + 0.06, 0.08, length, stone, tex="ash_stone"
+    )  # the coping
+    for i, s in enumerate((-1, 1)):
+        reach = lo if s < 0 else hi
+        if reach > 1.0:  # out over an outer corner: a square merlon caps it
+            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, seed + i, slit=False)
+        elif reach >= 1.0:
+            _merlon(r, mid_x, s * 0.5, deep - 0.04, MERLON_WIDE, seed + i, slit=(seed + i) % 3 == 0)
+
+
+def crenel_corner(r, seed, wall_tex="ash_brick"):
+    """The square merlon filling an inner corner between two runs of `crenels`, centred on its square
+    of wall top (`crenels.DEPTH` across)."""
+    d = CRENEL_DEPTH
+    r.part("cube", 0, 0.1, 0, d, 0.8, d, CRENEL_BRICK, tex=wall_tex)
+    r.part("cube", 0, CRENEL_TOP + 0.04, 0, d + 0.04, 0.08, d + 0.04, CRENEL_STONE, tex="ash_stone")
+    _merlon(r, 0, 0, d - 0.02, d - 0.02, seed * 2, slit=False)
+
+
+def _merlon(r, x, z, deep, wide, seed, slit):
+    """A merlon on the coping: brick under a thin stone cap, or one in seven broken to a stump."""
+    base = CRENEL_TOP + 0.08
+    if seed % 7 == 3:  # crumbled: a low stump, its rubble lying on the coping
+        r.part("cube", x, base + 0.13, z, deep, 0.26, wide, CRENEL_BRICK, tex="ash_brick", rx=0.06)
+        r.part("cube", x - 0.06, base + 0.05, z + wide * 0.35, 0.16, 0.1, 0.14, CRENEL_STONE, ry=0.5)
+        return
+    r.part("cube", x, base + MERLON_HIGH / 2, z, deep, MERLON_HIGH, wide, CRENEL_BRICK, tex="ash_brick")
+    r.part(
+        "cube", x, base + MERLON_HIGH + 0.03, z, deep + 0.04, 0.06, wide + 0.04, CRENEL_STONE, tex="ash_stone"
+    )  # its cap
+    if slit:
+        r.part("cube", x + deep / 2 + 0.004, base + 0.3, z, 0.01, 0.3, 0.07, CRENEL_SLIT)
+
+
+# --- The ash chapel's altar (`altar model=ash`), where the Flame Bolt's scroll is laid. It stands
+# against the wall at local -X and faces +X into the chapel.
+
+ALTAR_STONE = (150, 146, 140)
+ALTAR_CLOTH = (74, 30, 28)  # an altar cloth gone the brown of old blood
+ALTAR_WAX = (218, 206, 176)
+
+
+def scroll_altar(r, taken, t, offering=None):
+    """A stepped stone altar before a tall reredos carved with the ash flame, its ring smouldering
+    while the scroll lies there and cold once it is lifted. A brown cloth runs over the altar and down
+    its front, candles have melted into clusters at both ends, and the scroll rests in a stone cradle
+    in the middle, drawn by `offering(r)` in a frame laid along Z, while a faint ember glow hangs
+    over it."""
+    stone, dark = ALTAR_STONE, _dim(ALTAR_STONE, 0.7)
+    r.part("cube", 0.05, 0.07, 0, 1.85, 0.14, 1.95, dark, tex="ash_flagstone")  # the dais
+    r.part("cube", -0.1, 0.2, 0, 1.45, 0.12, 1.7, stone, tex="ash_flagstone")  # its upper step
+    # The reredos against the wall: a tall slab with a pointed head and the carved ring of the flame.
+    r.part("cube", -0.86, 1.75, 0, 0.18, 3.1, 1.5, dark, tex="ash_stone")
+    r.part("wedge", -0.86, 3.6, 0, 0.18, 0.6, 1.5, dark, tex="ash_stone", rx=math.pi / 2)
+    for z in (-0.68, 0.68):  # pilasters either side
+        r.part("cube", -0.76, 1.7, z, 0.12, 3.0, 0.16, stone, tex="ash_stone")
+    ember = 0.75 + 0.25 * math.sin(t * 2.2)
+    glow = COLD if taken else EMBER  # the flame's carving smoulders until the scroll is lifted
+    ring = 0.42
+    for i in range(12):  # the carved ring
+        a = i * math.tau / 12
+        r.part("cube", -0.76, 2.55 + math.sin(a) * ring, math.cos(a) * ring, 0.04, 0.1, 0.24, stone, rx=-a)
+    r.part("cube", -0.765, 2.55, 0, 0.02, 0.84, 0.84, (24, 20, 18))  # the ring's shadowed field
+    for k, (y, h, w) in enumerate(((2.4, 0.36, 0.26), (2.6, 0.3, 0.16), (2.76, 0.18, 0.08))):  # the flame
+        lit = _dim(glow, ember - k * 0.08) if not taken else glow
+        r.part("cube", -0.75, y, 0, 0.02, h, w, lit, glow=not taken)
+    # The altar block: a recessed panel on its front, a slab on top, the cloth over it.
+    r.part("cube", -0.15, 0.71, 0, 0.9, 0.9, 1.5, stone, tex="ash_stone")
+    r.part("cube", 0.31, 0.7, 0, 0.02, 0.62, 1.2, dark)
+    r.part("cube", -0.15, 1.2, 0, 1.02, 0.1, 1.64, _dim(stone, 1.08), tex="ash_stone")
+    r.part("cube", -0.12, 1.26, 0, 0.96, 0.02, 0.5, ALTAR_CLOTH)
+    r.part("cube", 0.37, 1.0, 0, 0.02, 0.5, 0.5, ALTAR_CLOTH)
+    for z in (-0.18, 0.0, 0.18):  # its frayed hem
+        r.part("cube", 0.375, 0.72, z, 0.02, 0.08, 0.1, _dim(ALTAR_CLOTH, 0.8))
+    # Candles melted down at both ends, a few still burning.
+    for side in (-1, 1):
+        r.part("cyl", -0.2, 1.265, side * 0.62, 0.34, 0.03, 0.3, ALTAR_WAX)  # the wax pooled under them
+        for j, (dx, dz, h) in enumerate(((0.0, 0.0, 0.26), (0.1, -0.08, 0.16), (-0.08, 0.09, 0.2))):
+            x, z = -0.2 + dx, side * 0.62 + dz
+            r.part("cyl", x, 1.28 + h / 2, z, 0.06, h, 0.06, ALTAR_WAX)
+            if j != 1 or side > 0:
+                _flame(r, x, 1.3 + h + 0.03, z, 0.035, t + side + j)
+    # The stone cradle the scroll lies in, and the scroll itself.
+    for z in (-0.2, 0.2):
+        r.part("cube", -0.12, 1.31, z, 0.22, 0.1, 0.08, dark, tex="ash_stone")
+    if not taken:
+        if offering:
+            with r.at(-0.12, 1.42, 0):
+                offering(r)
+        r.part("sphere", -0.12, 1.5, 0, 0.3, 0.2, 0.5, _dim(EMBER, 0.35 * ember), glow=True)

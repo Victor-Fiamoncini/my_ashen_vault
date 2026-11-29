@@ -41,6 +41,7 @@ from ashen_vault.player.spells import Spells
 from ashen_vault.util import rround
 from ashen_vault.world import (
     collision,
+    crenels,
     elements,
     hints,
     loot,
@@ -372,6 +373,8 @@ LANDMARKS = (
     "roof_turret",
     "wall_tower",
     "rampart_bay",
+    "crenels",
+    "crenel_corner",
     "jetty",
     "dormer",
     "street_arch",
@@ -416,7 +419,7 @@ STATIC_PROPS = frozenset(
         *("shackles", "cobweb", "mushrooms", "slag_heap", "ingot_pile", "gatehouse", "bastion"),
         *("gravestone", "open_grave", "cemetery_gate", "mourning_statue", "crypt_front", "grave_railing"),
         *("shop_sign", "forge_bellows", "grindstone", "town_statue", "forge_statue", "ore_cart"),
-        *("roof_turret", "wall_tower", "rampart_bay"),
+        *("roof_turret", "wall_tower", "rampart_bay", "crenels", "crenel_corner"),
         *("jetty", "dormer", "pentice", "outside_stair", "street_arch"),
         *("cathedral_portal", "grand_stair", "stair_flight", "nave_runner"),
         *("weapon_rack", "armor_stand", "katana_stand", "bookcase", "drawers"),
@@ -963,6 +966,7 @@ class World:
                 if spec.kind in SPILLING_PROPS and prop.open_t > 0:
                     self._spill(prop)  # a potion left lying in an earlier visit is still there
         self._dress_ramparts()
+        self._dress_crenels()
         self._dress_cracks()
         self._respill_slain_loot()
         if (
@@ -3614,6 +3618,49 @@ class World:
                     },
                     key=None,
                     yaw=bay.yaw,
+                )
+            )
+
+    def _dress_crenels(self):
+        """Crenellated parapets along the tops of the cemetery's walls (`world/crenels.py`), kept off
+        the masonry round its gates and doors, which has its own top."""
+        clear = set()
+        for e in self.map.entities:
+            if e.kind in RAMPART_GATES:
+                clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        runs, corners = crenels.layout(self.map, frozenset(clear))
+        for c in runs:
+            self.props.append(
+                Prop(
+                    kind="crenels",
+                    x=c.x,
+                    z=c.z,
+                    y=c.y,
+                    tx=c.tx,
+                    tz=c.tz,
+                    props={
+                        "lo": f"{c.lo:g}",
+                        "hi": f"{c.hi:g}",
+                        "seed": str(c.seed),
+                        "wall": self.map[c.tx, c.tz].wall_tex or "ash_brick",
+                    },
+                    key=None,
+                    yaw=c.yaw,
+                )
+            )
+        for c in corners:
+            tx, tz = TileMap.tile_coord(c.x), TileMap.tile_coord(c.z)
+            self.props.append(
+                Prop(
+                    kind="crenel_corner",
+                    x=c.x,
+                    z=c.z,
+                    y=c.y,
+                    tx=tx,
+                    tz=tz,
+                    props={"seed": str(c.seed), "wall": self.map[tx, tz].wall_tex or "ash_brick"},
+                    key=None,
+                    yaw=0.0,
                 )
             )
 
