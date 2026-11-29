@@ -172,9 +172,9 @@ def test_the_bar_of_the_other_button_stays_quiet():
 
 
 def test_ember_spill_burns_what_is_close_ahead_but_not_far_off():
-    game, world = jungle((15, 31), yaw=0.0)
-    near = foe(world, "mire_slime", (17, 31))  # 4 m ahead
-    far = foe(world, "mire_slime", (18, 31))  # 6 m ahead
+    game, world = jungle((23, 46), yaw=0.0)
+    near = foe(world, "mire_slime", (25, 46))  # 4 m ahead
+    far = foe(world, "mire_slime", (26, 46))  # 6 m ahead
     art = weapons.ARTS["ashblade"]
 
     def burn(e):
@@ -190,7 +190,7 @@ def test_ember_spill_burns_what_is_close_ahead_but_not_far_off():
 
 def test_ember_spill_kindles_a_brazier_pyre_cannot_reach():
     def five_metres_off():
-        game, world = jungle((15, 31), yaw=math.pi)
+        game, world = jungle((23, 46), yaw=math.pi)
         brazier = prop(world, "brazier")
         game.player.x = brazier.x + 5.0
         return world, brazier
@@ -204,7 +204,7 @@ def test_ember_spill_kindles_a_brazier_pyre_cannot_reach():
 
 
 def test_thorn_volley_fans_out_its_thorns():
-    game, world = jungle((15, 31), yaw=0.0)
+    game, world = jungle((23, 46), yaw=0.0)
     art = weapons.ARTS["thornlash"]
     world.volley(7, art.count, art.spread, art.effect, art.rgb)
     shots_ = world.projectiles
@@ -230,8 +230,8 @@ def test_slag_burst_strikes_all_around_and_iron_shrugs_off_half():
 
 
 def test_thorn_volley_poisons_what_it_strikes():
-    _game, world = jungle((15, 31), yaw=0.0)
-    husk = foe(world, "bark_husk", (17, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    husk = foe(world, "bark_husk", (25, 46))
     art = weapons.ARTS["thornlash"]
     world.volley(1, art.count, art.spread, art.effect, art.rgb)
     for _ in range(60):
@@ -240,8 +240,8 @@ def test_thorn_volley_poisons_what_it_strikes():
 
 
 def test_snare_blooms_spit_thorns():
-    _game, world = jungle((15, 31), yaw=0.0)
-    bloom = foe(world, "snare_bloom", (18, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    bloom = foe(world, "snare_bloom", (26, 46))
     world.enemy_fire(bloom)
     (thorn,) = world.projectiles
     assert thorn.effect == "thorn" and thorn.hostile
@@ -273,10 +273,10 @@ def _fly(world, seconds=1.0, dt=1 / 60):
 
 
 def test_the_pale_crescent_cuts_through_a_line_of_foes_each_once():
-    _game, world = jungle((15, 31), yaw=0.0)
-    first = foe(world, "bark_husk", (17, 31))
-    second = foe(world, "bark_husk", (19, 31))
-    wide = foe(world, "bark_husk", (18, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    first = foe(world, "bark_husk", (25, 46))
+    second = foe(world, "bark_husk", (27, 46))
+    wide = foe(world, "bark_husk", (26, 46))
     wide.z += 1.0  # off its path, but within its breadth
     art = weapons.ARTS["moonless_tachi"]
     wave = _loose(world, art)
@@ -289,8 +289,8 @@ def test_the_pale_crescent_cuts_through_a_line_of_foes_each_once():
 
 
 def test_the_pale_crescent_misses_what_lies_beyond_its_breadth():
-    _game, world = jungle((15, 31), yaw=0.0)
-    aside = foe(world, "bark_husk", (17, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    aside = foe(world, "bark_husk", (25, 46))
     aside.z += 2.5
     _loose(world, weapons.ARTS["moonless_tachi"])
     _fly(world)
@@ -298,8 +298,8 @@ def test_the_pale_crescent_misses_what_lies_beyond_its_breadth():
 
 
 def test_the_pale_crescent_dies_on_a_wall():
-    _game, world = jungle((24, 31), yaw=0.0)  # the hollow's wall rises at tile 27
-    beyond = foe(world, "bark_husk", (28, 31))
+    _game, world = jungle((24, 48), yaw=0.0)  # a rock pillar in Mossmouth rises at tile 27
+    beyond = foe(world, "bark_husk", (28, 48))
     wave = _loose(world, weapons.ARTS["moonless_tachi"])
     _fly(world, 0.6)
     assert wave not in world.projectiles
@@ -307,9 +307,9 @@ def test_the_pale_crescent_dies_on_a_wall():
 
 
 def test_a_plain_bolt_still_stops_at_the_first_foe():
-    _game, world = jungle((15, 31), yaw=0.0)
-    first = foe(world, "bark_husk", (17, 31))
-    second = foe(world, "bark_husk", (19, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    first = foe(world, "bark_husk", (25, 46))
+    second = foe(world, "bark_husk", (27, 46))
     world.fire_bolt(9)
     _fly(world)
     assert first.hp == first.type.hp - 9 and second.hp == second.type.hp
@@ -333,10 +333,10 @@ def test_the_vesper_ray_is_a_narrow_fast_piercing_beam_from_a_greatsword():
 
 
 def test_the_vesper_ray_runs_through_a_line_of_foes_far_down_its_path():
-    _game, world = jungle((15, 31), yaw=0.0)
-    near = foe(world, "bark_husk", (17, 31))
-    far = foe(world, "bark_husk", (22, 31))  # 14 m off: past the Pale Crescent's flight
-    aside = foe(world, "bark_husk", (19, 31))
+    _game, world = jungle((23, 46), yaw=0.0)
+    near = foe(world, "bark_husk", (25, 46))
+    far = foe(world, "bark_husk", (30, 46))  # 14 m off: past the Pale Crescent's flight
+    aside = foe(world, "bark_husk", (27, 46))
     aside.z += 1.5  # within a crescent's breadth, but wide of the ray
     ray = _loose(world, weapons.ARTS["vesper_moonbrand"])
     assert ray.pierce and ray.effect == "moonray"

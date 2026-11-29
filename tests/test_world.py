@@ -572,11 +572,14 @@ def test_harrowmere_is_laid_out_as_its_plan_has_it():
 
 
 def test_harrowmere_has_the_jungle_cave():
-    """The jungle is reached by a trail out of the square's east side, ending at a cave mouth."""
+    """The jungle is reached by the Green Trail out of the town's east gate, ending at a cave mouth at
+    the far east of the map (the Verdant Hollow's way home lands in front of it, at 104,22)."""
     m = MapLoader.load_file(os.path.join(MAP_DIR, "harrowmere.map"))
+    assert m.width == 107
     (exit_,) = _spec(m, "exit", map="verdant_hollow")
     assert exit_.props["model"] == "cave_mouth"
-    assert m[exit_.tx, exit_.tz].walkable
+    assert (exit_.tx, exit_.tz) == (105, 22)
+    assert m[exit_.tx, exit_.tz].walkable and m[exit_.tx, exit_.tz].floor_tex == "rough_stone"
     assert m[exit_.tx + 1, exit_.tz].solid  # rock behind the mouth
     assert m[exit_.tx - 1, exit_.tz].walkable  # the trail in front of it
     sx, sz = (int(v) for v in m.meta["start"][:2])
@@ -584,35 +587,128 @@ def test_harrowmere_has_the_jungle_cave():
     assert not _spec(m, "exit", model="vine_door")  # the overgrown house is shut
 
 
-def test_harrowmere_jungle_trail_is_a_narrow_path_darkening_under_the_canopy():
-    """From the gap in the town wall to the cave mouth the trail is a corridor: never more than two
-    tiles across, hedged in, and roofed by a canopy that grows darker toward the cave."""
-    m = MapLoader.load_file(os.path.join(MAP_DIR, "harrowmere.map"))
+def _green_trail(m):
+    """The Green Trail's parts, west to east: the gap in the east wall, the road's tiles, the hedgerow's,
+    the stream's and its log, the gorge's and the cave mouth's."""
     (exit_,) = _spec(m, "exit", map="verdant_hollow")
-    jungle = {
-        (tx, tz)
-        for tz in range(m.depth)
-        for tx in range(exit_.tx)
-        if m[tx, tz].walkable and m[tx, tz].floor_tex == "jungle_floor"
+    gap = [(46, z) for z in range(m.depth) if m[46, z].walkable]  # the east wall runs down x=46
+    tiles = [(tx, tz) for tx, tz, tile in m.each_tile() if tx > 46 and tile.walkable]
+    stream = {t for t in tiles if m[t].floor_tex == "rapids"}
+    ford = min(tx for tx, _ in stream)
+    return {
+        "exit": exit_,
+        "gap": gap,
+        "road": {t for t in tiles if m[t].floor_tex == "dirt_path"},
+        "hedge": {t for t in tiles if m[t].floor_tex == "jungle_floor" and t[0] < ford},
+        "stream": stream,
+        "log": {t for t in tiles if m[t].floor_tex == "bark"},
+        "gorge": {t for t in tiles if m[t].floor_tex == "jungle_floor" and m[t].dark >= 0.4},
+        "cave": {t for t in tiles if m[t].floor_tex == "rough_stone"},
     }
-    gap = min(tx for tx, _ in jungle)  # the gap in the town's east wall, where the trail begins
-    assert m[gap, exit_.tz - 2].solid and m[gap, exit_.tz + 1].solid
-    trail = {(tx, tz) for tx, tz in jungle if tx > gap}
-    assert (exit_.tx - 1, exit_.tz) in _reachable(m, (gap, exit_.tz))
-    for tx, tz in trail:  # no open clearing: no 3x3 block of trail anywhere
-        assert not all((tx + dx, tz + dz) in trail for dx in range(3) for dz in range(3)), (tx, tz)
-    roofed = [m[t] for t in trail if not m[t].open_sky]
-    assert roofed and len(roofed) > len(trail) / 2  # mostly under the canopy...
-    assert len(roofed) < len(trail)  # ...with the sky still showing at the start
-    near = max(m[t].dark for t in trail if abs(t[0] - exit_.tx) + abs(t[1] - exit_.tz) <= 4)
-    far = min(m[t].dark for t in trail if t[0] <= gap + 2)
-    assert near > far  # darker toward the cave
+
+
+def test_the_green_trail_runs_from_the_road_through_the_hedgerow_and_the_ford_to_the_gorge():
+    """Out of the east gate the Carters' Road runs under the open dusk; then the Hedgerow winds on, a
+    corridor never more than two tiles across, hedged in by vines as the canopy closes over it; the
+    Greenwater Ford's stream crosses the way north to south, wadeable but with a current, a fallen log
+    over it; and the Gorge, tall cliffs either side under the darkest canopy, closes in to the cave
+    mouth, so the light fails on the way."""
+    m = MapLoader.load_file(os.path.join(MAP_DIR, "harrowmere.map"))
+    trail = _green_trail(m)
+    exit_ = trail["exit"]
+    road, hedge = trail["road"], trail["hedge"]
+    assert all((x + 1, z) in road for x, z in trail["gap"])  # the road starts at the gate
+    assert len({x for x, _ in road}) >= 12 and all(m[t].open_sky for t in road)  # a long road, open sky
+    assert all(m[t].dark == 0 for t in road)
+    trees = [s for s in _spec(m, "tree") if 47 <= s.tx <= 59 and 20 <= s.tz <= 24]
+    assert len(trees) >= 4 and all(s.props["kind"] == "dead" for s in trees)  # dead trees by the road
+    assert _spec(m, "milestone")
+    # The hedgerow: a winding corridor, hedged in, darkening under the canopy.
+    assert len({x for x, _ in hedge}) >= 14
+    for tx, tz in hedge:  # no open clearing: no 3x3 block of it anywhere
+        assert not all((tx + dx, tz + dz) in hedge for dx in range(3) for dz in range(3)), (tx, tz)
+    assert len({z for _, z in hedge}) >= 5  # it winds north and south, not straight along a row
+    roofed = [t for t in hedge if not m[t].open_sky]
+    assert len(roofed) > len(hedge) * 0.8  # under the canopy but for its mouth
+    assert all(m[t].ceil_tex == "canopy" and m[t].dark > 0 for t in roofed)
+    walls = {m[x + dx, z + dz].wall_tex for x, z in hedge for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    assert "vine_wall" in walls
+    hint, *_ = lanes = _spec(m, "hint", text="Words cut deep in the waystone:|Fire answers the green.")
+    assert len(lanes) == 2  # across both lanes of the way
+    assert any(
+        "carved" in s.props and abs(s.tx - hint.tx) + abs(s.tz - hint.tz) <= 2 for s in _spec(m, "milestone")
+    )
+    # The ford: a stream right across the way, with a current, and a log to cross it dry.
+    stream = trail["stream"]
+    assert all(m[t].flow and m[t].slow < 1 for t in stream)
+    trail_row = {z for _, z in trail["log"]}
+    assert min(z for _, z in stream) < min(trail_row) and max(z for _, z in stream) > max(trail_row)
+    for lx, lz in trail["log"]:
+        assert m[lx, lz].floor > m[lx, lz + 1].floor  # standing over the water beside it
+    near = (exit_.tx - 1, exit_.tz)
+    sx, sz = trail["gap"][0]
+    dry = _reachable(m, (sx, sz), avoid=stream)
+    assert near in dry  # crossed dry, over the log
+    assert near in _reachable(m, (sx, sz), avoid=trail["log"])  # or waded
+    # The gorge and the cave: cliffs close in, the darkest of it at the cave.
+    gorge = trail["gorge"]
+    assert len({x for x, _ in gorge}) >= 8
+    cliffs = [m[x, z + dz] for x, z in gorge for dz in (-1, 1) if m[x, z + dz].solid]
+    assert cliffs and all(c.wall_tex == "cliff_rock" for c in cliffs)
+    assert max(c.top for c in cliffs) > max(m[x, z + dz].top or 0 for x, z in hedge for dz in (-1, 1))
+    assert any(s.kind == "shelf_fungus" and (s.tx, s.tz) in gorge for s in m.entities)
+    darks = [m[t].dark for t in hedge]
+    assert min(m[t].dark for t in gorge) > max(darks) > min(darks)  # darker toward the cave...
+    assert max(m[t].dark for t in trail["cave"]) > min(m[t].dark for t in gorge)  # ...darkest in its mouth
+    assert len(_spec(m, "withered_bloom")) >= 1
+
+
+def test_the_green_trails_side_areas_and_all_its_way_lie_open_from_the_town():
+    """Every tile of the Green Trail is walked to from the cemetery's gate. Off the way lie two side
+    areas, each with a chest: the dead orchard north of the road, behind its field wall, and the
+    Trappers' Rest south of the trail past the ford, where Sorrel sits by his fire in a log hut whose roof fell in.
+    Neither lies on the way from the gate to the cave."""
+    m = MapLoader.load_file(os.path.join(MAP_DIR, "harrowmere.map"))
+    trail = _green_trail(m)
+    start = tuple(int(v) for v in m.meta["start"][:2])
+    reach = _reachable(m, start)
+    for part in ("road", "hedge", "stream", "log", "gorge", "cave"):
+        assert trail[part] <= reach, part
+    beside = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    (orchard,) = _spec(m, "chest", item="bitter_root")
+    (rest,) = _spec(m, "chest", item="red_tonic")
+    (sorrel,) = _spec(m, "npc", id="sorrel")
+    for s in (orchard, rest, sorrel):
+        assert any((s.tx + dx, s.tz + dz) in reach for dx, dz in beside), (s.kind, s.props)
+    assert orchard.tz < min(z for _, z in trail["road"]) and orchard.tx < min(x for x, _ in trail["hedge"])
+    trees = [s for s in _spec(m, "tree") if abs(s.tx - orchard.tx) <= 6 and s.tz < orchard.tz + 5]
+    assert len(trees) >= 6  # its rows of dead trees
+    ford = min(x for x, _ in trail["stream"])
+    assert rest.tx > ford and sorrel.tx > ford and rest.tz > max(z for _, z in trail["log"]) + 2
+    assert m[sorrel.tx, sorrel.tz].ceil_tex == "canopy"  # its roof fell in, the green grown over it
+    assert any(s.kind == "bonfire" and abs(s.tx - sorrel.tx) + abs(s.tz - sorrel.tz) == 1 for s in m.entities)
+    # The shortest way from the gate to the cave passes neither side area by.
+    exit_ = trail["exit"]
+    goal = (exit_.tx - 1, exit_.tz)
+    prev, todo = {trail["gap"][0]: None}, [trail["gap"][0]]
+    for x, z in todo:  # breadth first, over the tiles you can reach
+        for dx, dz in beside:
+            n = (x + dx, z + dz)
+            if n in reach and n not in prev:
+                prev[n] = (x, z)
+                todo.append(n)
+    way, t = set(), goal
+    while t is not None:
+        way.add(t)
+        t = prev[t]
+    for s in (orchard, rest, sorrel):
+        assert min(abs(s.tx - x) + abs(s.tz - z) for x, z in way) >= 3, (s.kind, s.props)
 
 
 def test_verdant_hollow_loads_with_start_exit_boss_and_enemies():
     m = MapLoader.load_file(os.path.join(MAP_DIR, "verdant_hollow.map"))
     assert m.meta["name"] == "The Verdant Hollow"
-    assert (m.width, m.depth) == (54, 50)
+    assert (m.width, m.depth) == (62, 62)
     sx, sz = (int(v) for v in m.meta["start"][:2])
     assert m[sx, sz].walkable
     (back,) = _spec(m, "exit", map="harrowmere")
@@ -758,17 +854,18 @@ def _steps(m, start, goal, open_tiles):
 
 
 def test_verdant_hollow_shortcuts_cut_the_way_to_the_boss():
-    """The boss door is a long way round from the first shrine at first; the antechamber's barred
-    door then opens straight back onto it."""
+    """The boss door is a long way round from the glade's shrine at first: round by the thicket, the
+    ravine, the lodge and the Canopy Walk, through the hollow gate its lever opens. The grille door
+    from the Totem Hollow then opens straight back onto the glade."""
     m = _verdant()
-    shrine = max(_spec(m, "save_statue"), key=lambda s: s.tz)  # the first shrine, by the clearing
+    shrine = max(_spec(m, "save_statue"), key=lambda s: s.tz)  # the first shrine, in the glade
     (boss_door,) = _spec(m, "door", key="briar_key")
     (barred,) = [s for s in _spec(m, "door") if s.props.get("from")]
-    secrets = [(s.tx, s.tz) for s in _spec(m, "secret_wall")]
+    opened = [(s.tx, s.tz) for s in m.entities if s.kind in ("secret_wall", "gate")]
     front = (boss_door.tx, boss_door.tz + 1)
     here = (shrine.tx, shrine.tz - 1)
-    long_way = _steps(m, here, front, secrets)
-    short_way = _steps(m, here, front, [*secrets, (barred.tx, barred.tz)])
+    long_way = _steps(m, here, front, opened)
+    short_way = _steps(m, here, front, [*opened, (barred.tx, barred.tz)])
     assert long_way > 80 and short_way < 25, (long_way, short_way)
 
 

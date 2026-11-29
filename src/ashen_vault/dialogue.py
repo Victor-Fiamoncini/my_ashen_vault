@@ -511,6 +511,25 @@ def berthe_lines(flags):
     return lines
 
 
+def sorrel_lines(flags):
+    """Sorrel the trapper, by his fire in the ruined hut on the Green Trail: he went into the Hollow
+    for pelts and came back without them. He tells what burns there, where the trappers kept their
+    lodge and its key, and how they crossed the canopy."""
+    if "spider_dead" in flags:
+        return [
+            "You've been up in the canopy. I can tell. The whole wood let its breath out a while back.",
+            "No more silk in the high boughs, then. Maybe I'll go back for my snares. Maybe.",
+        ]
+    return [
+        "Sit if you like. I don't go further in than this fire any more.",
+        "I went into the Hollow for pelts. Up in the canopy there's silk strung tree to tree, thick as sailcloth.",
+        "Something big walks it. I heard her before I ever saw the webs move.",
+        "A blade won't part that silk, nor the green that's grown over the old ways. Fire will. Carry a flame.",
+        "We kept a lodge up on the highland. The Briar Key still hangs in it, unless the roof's come in.",
+        "From there we went over the Loom on the boughs. Planks we laid ourselves: the canopy walk.",
+    ]
+
+
 TOWNSFOLK = {  # the townsfolk of Harrowmere: (name, lines)
     "hedda": ("Old Hedda", hedda_lines),
     "aubrey": ("Aubrey", aubrey_lines),
@@ -525,6 +544,7 @@ TOWNSFOLK = {  # the townsfolk of Harrowmere: (name, lines)
     "jorun": ("Jorun", jorun_lines),
     "cobb": ("Cobb", cobb_lines),
     "berthe": ("Old Berthe", berthe_lines),
+    "sorrel": ("Sorrel the Trapper", sorrel_lines),
 }
 
 

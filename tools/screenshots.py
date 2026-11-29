@@ -80,7 +80,7 @@ SHOTS = [
     ),
     Shot(
         "verdant_hollow",
-        "--map verdant_hollow --at=9,12,90 --level 5 --equip primary=katana,secondary=spell:veil --smoke 40",
+        "--map verdant_hollow --at=40,30,0 --level 5 --equip primary=katana,secondary=spell:veil --smoke 40",
         "The Verdant Hollow, through the cave at the end of Harrowmere's green trail",
         "A vine-walled path under the canopy of the Verdant Hollow",
     ),

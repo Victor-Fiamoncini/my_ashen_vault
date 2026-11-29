@@ -3137,7 +3137,9 @@ def test_harrowmere_is_built_of_one_sooty_stone():
     from ashen_vault.render import town_models
 
     m = MapLoader.load_file(map_path("harrowmere"))
-    natural = ("cliff_rock", "vine_wall", "flagstone")  # the cliffs, the hedges and the bell's low plinth
+    # The cliffs, the hedges and the bell's low plinth, and out on the Green Trail the dead orchard's
+    # wall of field stone and the trappers' log hut: none of them built by the town.
+    natural = ("cliff_rock", "vine_wall", "flagstone", "rough_stone", "log_wall")
     walls = {t.wall_tex for _, _, t in m.each_tile() if t.solid and t.wall_tex not in natural}
     assert walls == {"soot_ashlar", "stone_timber"}, walls
     tex = _all_textures()

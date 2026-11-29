@@ -929,6 +929,33 @@ SNARE_SEGMENTS = 4  # the stalk's segments, each this long
 SNARE_SEGMENT = 0.32
 
 
+@dataclass(frozen=True)
+class SnareColours:
+    """A snare bloom's colours: the living plant's, or the withered one's on the Green Trail."""
+
+    stalk: tuple = SNARE_STALK
+    rib: tuple = SNARE_RIB
+    leaf: tuple = SNARE_LEAF
+    leaf_dark: tuple = SNARE_LEAF_DARK
+    flesh: tuple = SNARE_FLESH
+    throat: tuple = SNARE_THROAT
+    tooth: tuple = SNARE_TOOTH
+
+
+SNARE_LIVING = SnareColours()
+# Long dead: the green bled out of it to ash grey, the flesh in its mouth dried to a dull brown, its
+# teeth yellowed.
+SNARE_WITHERED = SnareColours(
+    stalk=(122, 118, 106),
+    rib=(86, 82, 74),
+    leaf=(114, 110, 96),
+    leaf_dark=(88, 84, 74),
+    flesh=(92, 66, 58),
+    throat=(70, 52, 46),
+    tooth=(180, 168, 138),
+)
+
+
 def snare_bloom(r, e, t):
     """A man-eating plant on one tall stalk. A flared root bulb sits in a star of blade-like leaves;
     a pale, ribbed stalk rises from it, curling back on the windup and lashing forward on the strike;
@@ -954,15 +981,42 @@ def snare_bloom(r, e, t):
     bend = sway * 0.6 - lunge * 0.22
     angles = [bend + lunge * (0.32 if k >= 2 else -0.05) - 0.42 * wilt for k in range(SNARE_SEGMENTS)]
     with r.at(0, 0.3, 0):
-        _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt)
+        _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, 1.1 * wilt)
 
 
-def _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, k=0):
+# The withered bloom's pose: how far each segment of its stalk bows over, and how far its head then hangs.
+WITHERED_BOW = (0.22, 0.34, 0.42, 0.5)
+WITHERED_DROOP = 1.5
+
+
+def withered_bloom(r, seed):
+    """A snare bloom long dead on the Green Trail, decor that never wakes: the same plant gone ash grey,
+    its blade leaves curled flat and shrivelled round a sunken bulb, its stalk bowed over in an arc and
+    its pod hanging head down, lips slack on dried brown flesh and yellowed teeth, its crest withered to
+    stubs. The root sits back from the middle of its tile so the head it hangs out over stays inside
+    it; `seed` turns it and varies its bow a little."""
+    pal = SNARE_WITHERED
+    lean = ((seed * 7) % 5 - 2) * 0.03
+    with r.at(0, 0, 0, ry=(seed % 8) * math.tau / 8), r.at(-0.45, 0, 0):
+        r.part("frustum", 0, 0.1, 0, 0.6, 0.2, 0.6, _dim(pal.stalk, 0.72))
+        r.part("sphere", 0, 0.16, 0, 0.4, 0.2, 0.4, _dim(pal.stalk, 0.8))  # the bulb, sunken
+        for i in range(6):  # its leaves curled flat on the ground, some broken short
+            a = i * math.tau / 6 + 0.25 + seed * 0.1
+            length = 0.75 if i % 3 else 0.45
+            with r.at(math.cos(a) * 0.2, 0.05, math.sin(a) * 0.2, ry=-a, rz=-1.5 - 0.06 * (i % 2)):
+                r.part("blade", 0, length / 2, 0, 0.025, length, 0.18, pal.leaf if i % 2 else pal.leaf_dark)
+                r.part("cube", 0.012, length * 0.4, 0, 0.012, length * 0.7, 0.02, pal.rib)
+        angles = [-(bow + lean) for bow in WITHERED_BOW]
+        with r.at(0, 0.24, 0):
+            _snare_stalk(r, angles, pal.stalk, pal.leaf, 0.35, False, 0.0, 1.0, WITHERED_DROOP, pal)
+
+
+def _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, droop, pal=SNARE_LIVING, k=0):
     """One segment of the stalk, then the next on top of it, and the head on the last."""
     if k == len(angles):
         # Undo the stalk's bends so the pod stands upright, its mouth toward +X; it droops in death.
-        with r.at(0, 0, 0, rz=-sum(angles) - 1.1 * wilt):
-            _snare_head(r, gape, hurt, stalk, leaf, t, wilt)
+        with r.at(0, 0, 0, rz=-sum(angles) - droop):
+            _snare_head(r, gape, hurt, stalk, leaf, t, wilt, pal)
         return
     with r.at(0, 0, 0, rz=angles[k]):
         w = 0.2 - 0.025 * k
@@ -970,53 +1024,54 @@ def _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, k=0):
         for i in range(3):  # ribs running up it
             a = i * math.tau / 3 + k
             r.part("cube", math.cos(a) * w * 0.45, SNARE_SEGMENT / 2, math.sin(a) * w * 0.45, 0.03,
-                   SNARE_SEGMENT, 0.03, SNARE_RIB, ry=-a)  # fmt: skip
+                   SNARE_SEGMENT, 0.03, pal.rib, ry=-a)  # fmt: skip
         r.part("cyl", 0, 0.0, 0, w * 1.15, 0.04, w * 1.15, _dim(stalk, 0.78))  # the node
         if k == 1:  # a single blade leaf springing from the stalk
             with r.at(0, 0.16, 0, ry=2.0, rz=-0.9 + 0.1 * math.sin(t * 1.7)):
                 r.part("blade", 0, 0.3, 0, 0.025, 0.6, 0.16, _dim(leaf, 0.9))
         with r.at(0, SNARE_SEGMENT, 0):
-            _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, k + 1)
+            _snare_stalk(r, angles, stalk, leaf, gape, hurt, t, wilt, droop, pal, k + 1)
 
 
-def _snare_head(r, gape, hurt, stalk, leaf, t, wilt):
+def _snare_head(r, gape, hurt, stalk, leaf, t, wilt, pal=SNARE_LIVING):
     """The ruff of leaves, the two-lipped pod and its crest, from the top of the stalk."""
-    flesh = hit_tint((240, 210, 210)) if hurt else SNARE_FLESH
+    flesh = hit_tint((240, 210, 210)) if hurt else pal.flesh
     # The ruff: broad pointed leaves fanning out and down beneath the pod, stirring.
     for i in range(5):
         a = i * math.tau / 5 + 0.3
         flare = 1.05 + 0.25 * min(gape, 1.0) - 0.5 * wilt + 0.05 * math.sin(t * 2 + i)
         with r.at(0, 0.02, 0, ry=-a), r.at(0, 0, 0, rz=-flare):
             r.part(
-                "blade", 0, 0.34, 0, 0.03, 0.7, 0.36, leaf if i % 2 else SNARE_LEAF_DARK if not hurt else leaf
+                "blade", 0, 0.34, 0, 0.03, 0.7, 0.36, leaf if i % 2 else pal.leaf_dark if not hurt else leaf
             )
-            r.part("cube", 0.016, 0.28, 0, 0.012, 0.5, 0.025, SNARE_RIB)  # midrib
+            r.part("cube", 0.016, 0.28, 0, 0.012, 0.5, 0.025, pal.rib)  # midrib
     r.part("sphere", 0, 0.1, 0, 0.3, 0.22, 0.3, _dim(stalk, 0.85))  # the pod's base
     # The pod: two lips hinged at its back (-X), standing upright, parting sideways (+-Z).
     with r.at(-0.14, 0.55, 0, s=1.2):
         slack = 0.35 * wilt
-        r.part("sphere", 0.02, 0, 0, 0.3, 0.72, 0.18, SNARE_THROAT, glow=gape > 0.6 and wilt < 0.5)  # throat
+        r.part("sphere", 0.02, 0, 0, 0.3, 0.72, 0.18, pal.throat, glow=gape > 0.6 and wilt < 0.5)  # throat
         for side in (1, -1):
             with r.at(0, 0, 0, ry=-side * (gape * 0.55 + slack)):
-                _snare_lip(r, side, stalk, flesh)
-    # The crest: spiky leaves standing up over the pod.
+                _snare_lip(r, side, stalk, flesh, pal)
+    # The crest: spiky leaves standing up over the pod (shrivelled to stubs on a withered bloom).
+    crest = 0.45 if pal is SNARE_WITHERED else 1.0
     for i, (a, h) in enumerate(((0.0, 0.42), (0.5, 0.32), (-0.5, 0.32))):
         with r.at(-0.1, 1.02, 0, rx=a, rz=-0.15 + 0.05 * math.sin(t * 1.5 + i)):
-            r.part("wedge", 0, h / 2, 0, 0.04, h, 0.12, _dim(leaf, 0.95))
+            r.part("wedge", 0, h * crest / 2, 0, 0.04, h * crest, 0.12, _dim(leaf, 0.95))
 
 
-def _snare_lip(r, side, stalk, flesh):
+def _snare_lip(r, side, stalk, flesh, pal=SNARE_LIVING):
     """One lip of the pod on side `side` (+-Z), its hinge at the origin: a ribbed leafy shell, red
     flesh on its inner face and a row of teeth down its front edge pointing across the mouth."""
     z = side * 0.11
     r.part("sphere", 0.17, 0, z, 0.42, 0.86, 0.2, stalk)  # the shell
     r.part("sphere", 0.17, 0, z - side * 0.035, 0.36, 0.78, 0.13, flesh)  # its inner flesh
     for dy in (-0.22, 0.0, 0.22):  # ribs across the shell
-        r.part("cube", 0.17, dy, z + side * 0.09, 0.32, 0.03, 0.02, SNARE_RIB)
-    r.part("cube", 0.17, 0, z + side * 0.1, 0.03, 0.72, 0.02, SNARE_RIB)  # the spine
+        r.part("cube", 0.17, dy, z + side * 0.09, 0.32, 0.03, 0.02, pal.rib)
+    r.part("cube", 0.17, 0, z + side * 0.1, 0.03, 0.72, 0.02, pal.rib)  # the spine
     for k in range(6):  # teeth down the front edge
         y = -0.3 + k * 0.12
-        r.part("cone", 0.36, y, z - side * 0.05, 0.035, 0.09, 0.035, SNARE_TOOTH, rx=-side * math.pi / 2)
+        r.part("cone", 0.36, y, z - side * 0.05, 0.035, 0.09, 0.035, pal.tooth, rx=-side * math.pi / 2)
 
 
 HUSK_BARK = (112, 94, 80)  # grey-brown dead wood

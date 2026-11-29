@@ -24,13 +24,23 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   `--at=24,11,0 --script "forward:0.2"` (its call plate below, refusing while it is still fastened),
   `--at=36,29,-90 --script "forward:0.6 wait:5"` (the warders' lift up to the East Gallery), `--at=9,13,-90
   --script "forward:0.6 wait:5"` (the Keepers' lift up to the Slaughter Hall), `--at=7,6,-90` (the Butcher),
-  `--map harrowmere --at=47,23,0` (the hedged jungle trail past the east gate; `--at=56,27,-90` its dark end at the cave
-  mouth), `--map verdant_hollow`
-  (Mossmouth, the dark cave you arrive in), `--at=15,31,180 --equip left=spell:pyre --script "cast"`
-  (kindle Mossmouth's cold brazier), `--at=6,41,-90` (the Root Caverns), `--at=32,3,180` (the Canopy
-  Walk), `--at=15,20,-90 --script interact` (the barred door, from its wrong side),
-  `--at=14,41,-90 --script "interact wait:2.5 strafe_l:2"` (lower the drawbridge and cross),
-  `--at=49,12,-90` (the Highland log slope), `--at=15,7,-90` (the Loom Mother),
+  the Green Trail past Harrowmere's east gate: `--map harrowmere --at=47,22,0` (the Carters' Road under the
+  open dusk, a milestone in its verge), `--at=58,20,-120` (the dead orchard behind its field wall),
+  `--at=63,20,0` (the Hedgerow, the canopy closing over it), `--at=66,22,0` (the waystone's hint, "Fire answers
+  the green"), `--at=76,21,0` (the Greenwater Ford, the log over its stream), `--at=81,23,135` (a withered snare
+  bloom on the far bank), `--at=88,22,90` (the Trappers' Rest), `--at=87,25,90 --script "wait:0.3 interact"`
+  (Sorrel the trapper's lines), `--at=92,22,0` (the Gorge, shelf fungus on its cliffs) and `--at=101,22,0` (the
+  cave mouth, its lantern on the shoring timbers), `--map verdant_hollow`
+  (Mossmouth, the dark cave you arrive in), `--at=23,46,180 --equip left=spell:pyre --script "cast"`
+  (kindle Mossmouth's cold brazier), `--at=34,46,0 --equip left=spell:pyre --script "cast"` (burn the
+  web on the Veil's cell), `--at=19,31,-90` (the Shrine Glade, the grille door north of it; `--at=17,28,-90
+  --script interact` tries it from its wrong side), `--at=5,42,-90` (the Mire), `--at=6,56,0` (the Root
+  Caverns), `--at=10,55,-90 --script "interact wait:2.5 strafe_l:2"` (lower the drawbridge and cross),
+  `--at=40,30,0` (the Thorn Thicket), `--at=46,43,90` (the jetty out to the Stilt Hut), `--at=48,26,-90`
+  (the ledges over the ravine), `--at=56,13,-90` (the log slope), `--at=42,6,-90 --script "wait:0.3
+  forward:1.2 wait:2.5"` (through the lodge's rotten boards into its cellar, the Briar Key), `--at=31,22,90
+  --script "wait:0.3 forward:1.1 wait:8"` (ride the rim lift down), `--at=34,5,180` (the Canopy Walk),
+  `--at=23,15,180` (the Totem Hollow), `--at=11,11,-90` (the Loom Mother),
   `--at=15,7,-90` (the Ashen Warden in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
@@ -208,7 +218,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
-  Butcher's, `--map verdant_hollow --at=15,11,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`
+  Butcher's, `--map verdant_hollow --at=16,15,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.
 - `--level` only sets the level (for equipment requirements); HP and stats stay at level 1, so judge boss

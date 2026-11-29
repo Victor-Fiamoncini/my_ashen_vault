@@ -102,7 +102,7 @@ def test_a_save_from_before_the_prison_was_renamed_loads_into_it(tmp_path):
         "loot:barrel:sunken_keep:3,4",
         "left:sunken_keep",
         "lever:crypt_winch",
-        "chest:verdant_hollow:3,3",
+        "chest:cinderhold:3,3",
     ]
     with open(s.path, "w", encoding="utf-8") as f:
         json.dump(data, f)
@@ -110,7 +110,7 @@ def test_a_save_from_before_the_prison_was_renamed_loads_into_it(tmp_path):
     start = _start_spot("abandoned_prison")
     assert map_name == "abandoned_prison" and (loaded.x, loaded.z) == (start["x"], start["z"])
     assert loaded.remnant["map"] == "abandoned_prison" and loaded.remnant["gold"] == 12
-    assert flags == {"boss_dead", "lever:crypt_winch", "chest:verdant_hollow:3,3"}
+    assert flags == {"boss_dead", "lever:crypt_winch", "chest:cinderhold:3,3"}
     assert s.summary().map == "abandoned_prison"
 
 
@@ -138,6 +138,24 @@ def test_a_save_from_the_old_prison_wakes_at_the_rebuilt_ones_start(tmp_path):
     assert got == {"boss_dead", "butcher_dead", "quest"}
 
 
+def test_a_save_from_the_old_jungle_wakes_in_mossmouth(tmp_path):
+    """The Verdant Hollow was laid out anew round its Shrine Glade: an older save made there wakes in
+    Mossmouth, the new start; its tile flags go, while its boss, its levers and its key stay."""
+    from ashen_vault.save.save_system import _start_spot
+
+    s = SaveSystem(str(tmp_path / "save.json"))
+    player = Player()
+    player.x, player.z = 37.0, 51.0  # by the old clearing's shrine
+    player.inventory.add("briar_key")
+    flags = ["spider_dead", "lever:root_bridge", "chest:verdant_hollow:41,3", "lift:verdant_hollow:33,15"]
+    _old_save(s, "verdant_hollow", player, flags, 6)
+    map_name, loaded, got = s.load()
+    start = _start_spot("verdant_hollow")
+    assert map_name == "verdant_hollow" and (loaded.x, loaded.z) == (start["x"], start["z"])
+    assert loaded.inventory.has("briar_key")
+    assert got == {"spider_dead", "lever:root_bridge"}
+
+
 def _old_save(s, map_name, player, flags, version):
     s.save(map_name, player, set())
     with open(s.path, encoding="utf-8") as f:
@@ -163,7 +181,7 @@ def test_a_save_from_before_vesperholm_grew_its_crag_wakes_where_it_was_made(tmp
         "slain:vesperholm:21,4",
         "loot:slain:vesperholm:21,4",
         "hint:vesperholm:P",
-        "chest:verdant_hollow:3,3",
+        "chest:cinderhold:3,3",
     ]
     _old_save(s, "vesperholm", player, flags, 2)
     _map, loaded, got = s.load()
@@ -176,7 +194,7 @@ def test_a_save_from_before_vesperholm_grew_its_crag_wakes_where_it_was_made(tmp
         "slain:vesperholm:21,24",
         "loot:slain:vesperholm:21,24",
         "hint:vesperholm:P",
-        "chest:verdant_hollow:3,3",
+        "chest:cinderhold:3,3",
     }
 
 
@@ -188,11 +206,11 @@ def test_a_save_made_since_vesperholm_grew_or_elsewhere_stays_put(tmp_path):
     _map, loaded, got = s.load()
     assert (loaded.x, loaded.z) == (35.0, 183.0) and got == {"chest:vesperholm:40,23"}
     player.x, player.z = 10.0, 20.0
-    player.remnant = {"map": "verdant_hollow", "x": 4.0, "z": 6.0, "gold": 5}
-    _old_save(s, "verdant_hollow", player, ["chest:verdant_hollow:3,3"], 2)
+    player.remnant = {"map": "cinderhold", "x": 4.0, "z": 6.0, "gold": 5}
+    _old_save(s, "cinderhold", player, ["chest:cinderhold:3,3"], 2)
     _map, loaded, got = s.load()
     assert (loaded.x, loaded.z) == (10.0, 20.0) and loaded.remnant["z"] == 6.0
-    assert got == {"chest:verdant_hollow:3,3"}
+    assert got == {"chest:cinderhold:3,3"}
 
 
 def test_a_save_from_the_old_town_wakes_at_the_new_towns_start(tmp_path):

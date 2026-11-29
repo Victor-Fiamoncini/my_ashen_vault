@@ -586,6 +586,17 @@ def test_every_townsperson_in_harrowmere_speaks_and_has_a_look_of_their_own():
     assert len(set(names)) == len(names)
 
 
+def test_sorrel_the_trapper_tells_what_burns_where_the_key_hangs_and_how_the_canopy_is_crossed():
+    """Sorrel came back out of the Hollow: he warns of the silk in the canopy and what walks it, that
+    fire parts it and the green, that the Briar Key hangs in the trappers' lodge on the highland and
+    that the trappers crossed over the Loom on their canopy walk. Once she is dead, he says so."""
+    speaker, said = talk("sorrel", FakeGame())
+    assert speaker == "Sorrel the Trapper"
+    assert all(w in said for w in ("silk", "Fire", "Briar Key", "lodge", "highland", "canopy walk"))
+    _, after = talk("sorrel", FakeGame(flags={"spider_dead"}))
+    assert after != said and "silk" in after
+
+
 def test_the_townsfolks_talk_turns_as_the_roads_out_are_won():
     _, closed = talk("osric", FakeGame())
     _, opened = talk("osric", FakeGame(flags={"gargoyles_dead"}))

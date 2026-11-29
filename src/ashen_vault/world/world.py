@@ -197,8 +197,8 @@ LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer 
 PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once he has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
-    ("verdant_hollow", 33, 15): "rim_lift",
-    ("verdant_hollow", 20, 38): "root_lift",
+    ("verdant_hollow", 31, 24): "rim_lift",
+    ("verdant_hollow", 18, 55): "root_lift",
     ("cinderhold", 19, 24): "smelt_lift",
 }
 
@@ -497,6 +497,15 @@ PROP_TOP = {**PROP_TOP, "founder_altar": 1.1}
 FACING_PROPS = (*FACING_PROPS, "founder_altar")
 LANDMARKS = (*LANDMARKS, "burning_tree")
 STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
+# The Green Trail out of Harrowmere's east gate: the milestones along it (`render/town_models.py`; the
+# hedgerow's waystone is a `milestone carved`, facing the path) and the snare blooms long dead on the
+# far bank of its ford (`models.withered_bloom`), decor that never wakes. Both stand in their tiles and
+# are baked.
+GREEN_TRAIL = ("milestone", "withered_bloom")
+BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
+PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
+FACING_PROPS = (*FACING_PROPS, "milestone")
+STATIC_PROPS = STATIC_PROPS | frozenset(GREEN_TRAIL)
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
 # live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard

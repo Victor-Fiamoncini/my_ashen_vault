@@ -3106,3 +3106,39 @@ def burning_tree(r, t, seed):
         s = (0.8 + u * 2.4) * (1.0 - u * 0.3)
         r.part("cube", crown[0] + u * 4.5 + math.sin(t * 0.4 + j) * 0.4, crown[1] + 0.8 + u * 8,
                crown[2] + (j % 2 - 0.5) * 0.6, s, s * 0.7, s, _dim(SMOKE_DARK, 1.0 - u * 0.3), ry=j + u)  # fmt: skip
+
+
+MILESTONE_STONE = (104, 100, 92)  # weathered grey field stone, out past the town's soot
+MILESTONE_MOSS = (58, 70, 46)
+
+
+def milestone(r, seed, carved=False):
+    """A milestone on the Green Trail, facing +X: a squat post of rough grey stone with a rounded
+    head, leaning in the verge, a worn band of figures cut across its face, moss and dead grass at its
+    foot. `carved` makes the hedgerow's old waystone: taller and older, its head split, a flame cut
+    deep in its face above two lines of letters, the moss climbing higher."""
+    lean = ((seed * 7) % 5 - 2) * 0.04
+    stone = _dim(MILESTONE_STONE, 0.92 + 0.04 * (seed % 3))
+    tall = 1.35 if carved else 0.85
+    cut = _dim(stone, 0.55)
+    r.part("cube", 0, 0.03, 0, 0.9, 0.06, 0.8, _dim(MILESTONE_MOSS, 0.7))  # the tuft it stands in
+    with r.at(0, 0, 0, rz=lean, rx=lean * 0.6):
+        r.part("cube", 0, tall / 2, 0, 0.3, tall, 0.5, stone, tex="rough_stone")
+        r.part("cyl", 0, tall, 0, 0.5, 0.3, 0.5, stone, tex="rough_stone", rz=math.pi / 2)  # its round head
+        if carved:
+            r.part(
+                "cube", 0.02, tall + 0.1, 0.06, 0.26, 0.12, 0.03, _dim(stone, 0.4)
+            )  # the split in its head
+            # The flame: a tongue of fire cut into the face, two lesser ones curling from its foot.
+            r.part("wedge", 0.155, tall * 0.68, 0, 0.01, 0.3, 0.14, cut)
+            for side in (-1, 1):
+                r.part("wedge", 0.155, tall * 0.6, side * 0.07, 0.01, 0.16, 0.07, cut, rx=side * 0.4)
+            for y in (tall * 0.42, tall * 0.33):  # two lines of letters under it
+                r.part("cube", 0.155, y, 0, 0.01, 0.04, 0.34, cut)
+            r.part("cube", 0.0, tall * 0.35, 0.2, 0.32, tall * 0.5, 0.12, MILESTONE_MOSS)  # moss up its side
+        else:
+            r.part("cube", 0.155, tall * 0.6, 0, 0.01, 0.06, 0.3, cut)  # the worn figures
+            r.part("cube", 0.155, tall * 0.48, 0, 0.01, 0.04, 0.2, cut)
+        r.part(
+            "cube", 0.02, 0.12, -0.18, 0.32, 0.18, 0.16, MILESTONE_MOSS
+        )  # moss creeping up from the ground

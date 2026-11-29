@@ -6,31 +6,42 @@ fog_range = 3 22
 sky = jungle
 atlas = verdant_hollow
 torch = 8 0.7 0.78 0.55
-start = 25 33 180
+start = 34 55 180
 default = ,
 edge_top = 6
 edge_tex = vine_wall
 entity_floor = auto
 
+// The jungle through the cave at the end of Harrowmere's green trail, laid out round one hub. You come in
+// by Mossmouth, the dark cave where the Pyre scroll lies by a cold brazier (and, behind a web, the Veil),
+// and climb out into the Shrine Glade under open sky. From the glade three ways lead off, all in sight of
+// the shrine: west the Mire, its bog, rapids and the raft, down the sinkhole into the Root Caverns and up
+// the root lift back into Mossmouth; east the Thorn Thicket, its stilt hut out on the lake, and north of
+// it the ravine: the rim path, the ledges across the chasm, the log slope up to the Highland and the
+// Trappers' Lodge, the Briar Key in its cellar under rotten floorboards. West from the lodge the Canopy
+// Walk runs along the boughs over the Loom, down to the hollow lever; the hollow gate opens on the Totem
+// Hollow, its terraces climbing to the Loom's door. The grille door from the hollow down to the glade
+// is the way back to the boss; the rim lift drops from the west rim to the rim path.
+
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
-B = wall tex=bark top=8 cap=canopy
+b = wall tex=bark top=8 cap=canopy
+a = wall tex=cliff_rock top=9 cap=cliff_rock
+c = wall tex=log_wall top=7.3 cap=roof
+q = wall tex=log_wall top=4.8 cap=roof
 , = floor tex=jungle_floor h=0 side=bark
 . = floor tex=leaf_litter h=0 ceil=4.6 ceil_tex=canopy side=bark
 r = floor tex=leaf_litter h=0.4 ceil=4.6 ceil_tex=canopy side=bark
-R = floor tex=leaf_litter h=0.8 ceil=4.6 ceil_tex=canopy side=bark
+v = floor tex=leaf_litter h=0.8 ceil=5 ceil_tex=canopy side=bark
+y = floor tex=leaf_litter h=1.2 ceil=5.4 ceil_tex=canopy side=bark
 m = floor tex=jungle_floor h=0.4 side=bark
-M = floor tex=jungle_floor h=0.8 side=bark
+n = floor tex=jungle_floor h=0.8 side=bark
 ^ = floor tex=leaf_litter h=1.2 side=bark
 - = floor tex=mud h=-0.2 side=mud slow=0.65
-= = floor tex=wood_plank h=0.05 side=wood_plank
 ~ = water tex=bog h=-0.5 side=mud
 w = floor tex=rapids h=-0.3 side=mud flow=0,0.8 slow=0.8
 * = floor tex=thorns h=0 side=mud hurt=5
 % = floor tex=thorns h=0.4 side=bark hurt=5
-A = wall tex=cliff_rock top=9 cap=cliff_rock
-C = wall tex=log_wall top=7.3 cap=roof
-Q = wall tex=log_wall top=4.8 cap=roof
 g = floor tex=jungle_floor h=3.9 side=cliff_rock
 _ = floor tex=ravine h=-5 side=cliff_rock chasm
 1 = floor tex=cliff_rock h=0.8 side=cliff_rock
@@ -39,13 +50,19 @@ _ = floor tex=ravine h=-5 side=cliff_rock chasm
 4 = floor tex=cliff_rock h=2.3 side=cliff_rock
 5 = floor tex=cliff_rock h=2.85 side=cliff_rock
 6 = floor tex=cliff_rock h=3.4 side=cliff_rock
+p = floor tex=cliff_rock h=0.8 side=cliff_rock chasm
 i = floor tex=wood_plank h=3.9 ceil=6.5 ceil_tex=wood_plank side=log_wall
 e = floor tex=mud h=0.8 ceil=6.5 ceil_tex=wood_plank side=log_wall
 u = floor tex=wood_plank h=1.6 ceil=4.2 ceil_tex=wood_plank side=log_wall
 + = floor tex=wood_plank h=0.8 side=wood_plank
 & = floor tex=wood_plank h=1.2 side=wood_plank
+o = floor tex=jungle_floor h=-1.2 side=bark chasm
+f = floor tex=wood_plank h=3.9 side=log_wall
+h = floor tex=wood_plank h=3.4 side=log_wall
+j = floor tex=wood_plank h=2.85 side=log_wall
+k = floor tex=wood_plank h=2.3 side=log_wall
+l = floor tex=wood_plank h=1.75 side=log_wall
 ! = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.85
-$ = floor tex=rough_stone h=0.4 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.85
 ( = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5
 ) = floor tex=rough_stone h=-4.4 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.85 chasm
 0 = floor tex=leaf_litter h=-0.55 ceil=3.65 ceil_tex=bark side=bark dark=0.37
@@ -58,132 +75,134 @@ $ = floor tex=rough_stone h=0.4 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dar
 > = floor tex=leaf_litter h=-4.4 ceil=-0.2 ceil_tex=bark side=bark dark=0.86
 ? = floor tex=leaf_litter h=-4.4 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9
 @ = floor tex=mud h=-4.6 ceil=0.2 ceil_tex=bark side=mud dark=0.9 slow=0.65
-D = floor tex=thorns h=-4.4 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 hurt=5
-E = floor tex=ravine h=-10.2 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 chasm
-F = floor tex=wood_plank h=3.9 side=log_wall
-G = floor tex=wood_plank h=3.4 side=log_wall
-H = floor tex=wood_plank h=2.85 side=log_wall
-I = floor tex=wood_plank h=2.3 side=log_wall
-J = floor tex=wood_plank h=1.75 side=log_wall
-K = floor tex=jungle_floor h=-1.2 side=bark chasm
-L = floor tex=cliff_rock h=0.8 side=cliff_rock chasm
+d = floor tex=thorns h=-4.4 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 hurt=5
+z = floor tex=ravine h=-10.2 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 chasm
 
 [grid]
-######################################################
-#########T,|,,,,,,,|,T###KTKKKKKAggtCCCCCCCgNN{TggggA#
-########B,f,,,,,,,,,f,B##KKFpFKKAgggCPibbbCggÍggggtgA#
-########,,,,,,,U,,,,,,,#FFFFFFFFFgTgCiibbz2y456gggggA#
-########,t,,,,,,,,,,,t,#GKKVFtKÄAgggCViiiiCgggggggÛgA#
-########|,,,,,,,,,,,,,,#HKKKKKKKAgSgCNiii}CggggghgggA#
-########B,f,,,,,,,,,f,B#IKKKKKKKAÆggCCCiCCCggggggWggA#
-#########T,,,,,,,,,,,T##JKKKKKTKgggtggggggggggggggggA#
-##############,,,#######JKKTKKKKgg______________A6AAA#
-###############[########^KKKKKKKgg______________55AAA#
-###########p.......cÅ###^Å^qÃ###gp______________A4AAA#
-##########........h..rrRR^^^^###gg______________A33AA#
-######p-]-#.tÍ......Å####a######gg____________2d22AAA#
-#-*-www-s-#####.h#######^^^^^t^#gg____________X___AAA#
-#*-*www-]-####p..#######^^h^^^^ggg____________j___AAA#
-#k-*~~~---#####..######pMMMMMMM#AÇ____________j___AAA#
-#-*-~~~--p#####rr######MMMMMBMT#A1____________X___AAA#
-#--slll-]-#####RR######MMMMMMMM#A1222222Z2222d2AAAAAA#
-#*-*~~~---#####rr#####mm%%%%mmm#AmAAAAAAAAAAAAAAAAAAA#
-#-]-~~~--O#####Â######mmBmmhmmmmmmmmpmmmmmmmmmmmnmmmA#
-#-**~~~-]-####p..#####mTmmmmmmm#mTmmmm~~~~~~~~~mmhmmA#
-#o--~~Y---#####..#####t,,,O,,,v#mmmmm~~~QQQQQQ~~mmmmA#
-#-p-~~~-*-#####.t#####,,,,B,,,T#mmmnÍ~~~QNÀ{uQ~~mpmmA#
-#~Í-~~~---#B,t,,,t,B##,,,,,,Í,,#mmmmmm+&uuuuÁQ~~mmmmA#
-#####-]-s-#,Í,,,,,,,##,,,,,,,,x#mTmmm~~~QVu{ÀQ~~mmmmA#
-######.....,,,,,Æ,,T...#########mmmmm~~~QQQQQQ~~mTÍmA#
-######0####,,,,,,,S,############mmmmmm~~~~~~~~~mmtmmA#
-######7####,T,,,,,,,/`##########AAAAAAAAAAAAAAAAAAAAA#
-######Ò########!!#####################################
-######9#######Î!!!####################################
-AAAAAA:AAAAAÌ!!!!!!!!$$!ÌAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAA;AAAAA!Ê!!!!!s!$$!!!!AAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAA<AAAAAË!!!!!!!!!!!((ÐAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAA>AAAAA!!!!!!!!!!!!((ÉAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAÌ?Î?????ÍA!!!!!s!!!!Ï!(((AAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA?????Æ???AA!!!!!Í!!!!Í!!AAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA??@@?????AAA!!!!!!!!!!!AAAAAßAAAAAAAAAAAAAAAAAAAAAAA
-AA??@@?????AAAAAÌ!!!!!!AAAAAAA?AAAAAAAAAAAAAAAAAAAAAAA
-AA?Û???????AAAAAAAAAÑAAAAAAAAAÞAAAAAAAAAAAAAAAAAAAAAAA
-AA???????????E????????????h???ÌAA??AAAAAAAAAAAAAAAAAAA
-AA??????h????EÔ????????????????AA??AAAAAAAAAAAAAAAAAAA
-AA?Ï?????????Ó????Û??????Ú????Ý??s?AAAAAAAAAAAAAAAAAAA
-AA???????????E????????Î????????????AAAAAAAAAAAAAAAAAAA
-AA???????Û???E??Ú???????????Û??AA??AAAAAAAAAAAAAAAAAAA
-AA???O???????E?????????Í?????Ü?AA?ÙAAAAAAAAAAAAAAAAAAA
-AAA??AAAAAAAAAAAAAAAAAAAAAAAAAAAA??AAAAAAAAAAAAAAAAAAA
-AAA??AAAAAAAAAAAAAAAAAAAAAAAAAAAA??AAAAAAAAAAAAAAAAAAA
-AAA??????DDD???????s??@@????Ø??????AAAAAAAAAAAAAAAAAAA
-AAA??????DDD????Ö?????@@???????????AAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+#####################################aaaaaaaaaaaaaaaaaaaaaaaaa
+#####################################cccccccccaaaaagTgggggggga
+####nnnnnnnÅnnnnnnnn#ooooÄoooooooÄooocŒiiÚÚÚZcaaaaaggggggggTga
+####nÅnnFnnnnnnFnnÅn#oooooooooooooooociiiÚÚÚee23Y56gggggggggga
+####nnnnnnnnnnnnnnnn#oQffffffffffffffiiiiÚÚÚecaaaaagggggggggga
+####nnnnnnnnnnnnnnnn#offfffffHfffffffiiiiiiiicggggggggggggÌgga
+####nnbnnnnnnnnnnbnn#ohhoooooogggoooociiiiiiiiggggIgggggggggga
+####nnnnnnnUnnnnnnnn#ÄjjooooÄogggooÄocÕiiiiiicgggggggTggggggga
+####ÅnnnnnnnnnnnnnnÝ#okkoooooogggoooocccccccccgTggggggggWgggga
+####nnnnnnnnnnnnnnnn##ll#####agggaaaaaaaaaaaaaaaaaaaaaa6666aaa
+####nnbnnnnnnnnnnbnn##^^I####agggaaaaaaaaaaaaaaaaaaaaaa5555aaa
+####nnnnnnnnnnnnnnnn##^^A####agggaaaaaaaaaaaaaaaaaaaaaa4444aaa
+####nÅnnnnnnnnnnnnÅn##^^^####aÌggaaaaaaaaaaaaaaaaaaaaaa3333aaa
+################D######G#####aggg_______________I22222222222aa
+######FyyyyyyyyyyyyyyyyyyyyyFaggg_______________222222222222aa
+######yyyJyyyyyyyyyyyJyyyyyyyaggg_______________222222222222aa
+######yyyyyyyyyyyyyyyyyyyyyyyaggg_______________E___________aa
+######yÌyyyyyyyyyyyyyyyyyyyyyaggg_______________E___________aa
+######vvvvvvvvvvvvvvvvvvvvvvvaggg_______________E___________aa
+######vvvvvvHvvvvvvvvvvvvJvvvaggÌ_______________E___________aa
+######vvvvvvvvvvvvvÀvvvvvvvvvaggg_______________E___________aa
+######rrrrrrrrrrrrrrrrrrrrrrraggg_______________E___________aa
+######rrrJrrrrrrrrrrrrrrHrrrraggg_______________E___________aa
+######rrrrrrrrrrrrrrrrrrrrrrraggg_______________E___________aa
+######rrrrrrrÍrrrrrrrrrrrrrrCaaÇa_______________E___________aa
+#################.###########aa122222222I2222222222222222222aa
+#----------######N###########aa12222222222222222222222I22222aa
+#F-------ww######.####################nnnnnnnnnnnnnnnnnnnnnn##
+#--*----Pww##,,,,,,,,,,,,,,,,,,,,,####mmmmmmmmmmmmmmmmmmmmmm##
+#---*----ww##,T,,,,,,,,,,,,,,,,,T,####,,,,,,,,T,,,,,,,,,,,T,##
+#-----*--ww##,,,,,,,,,,,,,,T,,,,,,####,,,,,,,P,,,,,,,,mmmm,,##
+#----M---ww,,,,,,,,S,,,,,,,,,,,,,,,,,,,,mmmm,,,,,,,,,,mnHm,,##
+#--------ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mnHm,,,,,,,,,,mnnm,,##
+#~~~~~~~-ww,,,,,,,,,,,B,,,,,,,,,,,,,,,,,mnnm,À,,mmmmm,mmmm,,##
+#~~~~~R~-ww##,,,,,,,,,,,,,,,,,,,,,####,,mmmm,,,,m%%%m,,,,,,,##
+#--~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,####,P,,,,,,,,mnHnm,,,,,,,##
+#K-LLLLL-ww##,,,Î,,,,,,,,,,,,Í,,,,#,V#,,,,,,****mnnnm,,,,,,,##
+#--~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,Ð,,#,,,,,,****mmmmm,,,,,,,##
+#~~~~~~~-ww##,T,,,,,,,,,,,,,,,,,T,#,,#****,,,,,,,,,,,****,,,##
+#~~~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,####****,,,,,,,,,,,****,,,##
+#~~~~~~~-ww#############(((###########,,,,,,,P,,,,,,P,,,,,,,##
+#--------ww#############!Î!###########T,,,,,,,m,,,,,,,,,,,,X##
+a--M---*-wwaaaaaaaaaaaaa!!!aaaaaaaaaaaaaaaaaaa+aaaaaaaaaaaaaaa
+aÆ*------wwaaaaaaaaË!!!!!!!!!!!!!!!!aaaaaaa~~~+~~~~~~~~~~~~~aa
+a-------Fwwaaaaaaaa!!!!!Ï!!!!!!a!!Ì!aaaaaaa~~~+~~~~~~~~~~~~~aa
+aaaaaa0aaaaaaaaaaaa!!!!!!!!!!!!!!!!!a!!ßaaa~~~+~~~~~~~~~~~~~aa
+aaaaaa7aaaaaaaaaaaa!!Ê!!!!!!!!!!!!!!Þ!!!aaa~~~+~~~~~~~~~~~~~aa
+aaaaaa8aaaaaaaaaaaa!!!!!!!!aa!!!!!!!a!Ï!aaa~~~+~~qqqqqqq~~~~aa
+aaaaaa9aaaaaaaaaaaa!!!!!!!!a!!!!!!!!aaaaaaa~~~+~~quuÕuÁq~~~~aa
+aaaaaa:aaaaaaaaaaaa!!!!!!!!!!!!!!Ý!!aaaaaaa~~~+~~quuuuuq~~~~aa
+aaaaaa;aaaaaaaaaaaa!Ì!!!!M!!!!M!!!!!aaaaaaa~~~+++&uuuuuq~~~~aa
+aaaaaa<aaaaaaaaaaaa!!!!!!!!!!!!!!!!!aaaaaaa~~~~~~quuuuuq~~~~aa
+aaaaaa>aaaaaaaaaaaa!!!!a!!!!!!!!!!!!aaaaaaa~~~~~~qŒuuŒuq~~~~aa
+a????????z????????a!!!!!!!!!!!!!((((aaaaaaa~~~~~~qqqqqqq~~~~aa
+a????Ø???zÔ??Û????a!!!M!!!!!!Ò!!((((aaaaaaa~~~~~~~~~~~~~~~~~aa
+a??Û?????Ó????????Ñ!!!!!!!!!!!!!(((Éaaaaaaa~~~~~~~~~~~~~~~~~aa
+a????????z????O???a!!!!!!!Ì!!!!!((((aaaaaaa~~~~~~~~~~~~~~~~~aa
+a??@@????z?Ö??????aaaaaaaaaaaaaaaaaaaaaaaaa~~~~~~~~~~~~~~~~~aa
+a??@@????z????????aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a?????Û?????dd?Ù??aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aÏ???????????????Üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 [entities]
-v = snare_bloom on=,
+// Mossmouth
+É = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180
+Ë = chest item=scroll_pyre gold=20
+Ê = brazier unlit
+Ò = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse."
+M = mire_slime
+Þ = secret_wall model=web top=3.6
+ß = chest item=scroll_veil gold=120
+Ñ = lift top=0 locked on=)
+// The Shrine Glade
 S = save_statue
-k = chest item=great_iron_hammer
-q = chest item=red_tonic count=3 gold=80 model=worn
-c = chest item=blue_moss count=2 gold=30 model=worn
-x = chest item=red_tonic count=2 model=worn
-s = mire_slime
-Y = raft to=4,21 speed=1.1 on=~
+B = bonfire
+Ð = secret_wall model=vines top=6
+V = chest item=blue_moss count=3 gold=150
+// The Mire, the sinkhole and the Root Caverns
+K = chest item=great_iron_hammer
+L = plank on=~
+R = raft to=6,39 speed=1.1 on=~
+Æ = frog_idol
+Ó = bridge lever=root_bridge hinge=e deck=-4.4 on=z
+Ô = lever id=root_bridge model=wood
+Ü = chest item=scroll_venom gold=40
 O = stump_mimic
-W = log_chute to=49,13 every=2.6 speed=4.5 logs=10
-p = snare_bloom
-P = table
-n = fungus radius=6
-N = crate
-h = bark_husk
-j = ledge deck=1.2
-t = torch radius=7
-l = plank on=~
-o = frog_idol
-f = fungus radius=10
-T = jungle_tree
-U = loom_mother yaw=90
-V = torch radius=6
-b = boards deck=3.9 on=e
-z = chest item=briar_key on=e
-y = stump_mimic item=flamberge on=3
-X = ledge deck=1.2 on=_
-Z = spore_pod every=3.6
-a = gate lever=hollow_lever
-d = torch radius=8
-} = rack
-{ = barrel
-| = cocoon
-/ = secret_wall model=vines top=6
-` = chest item=blue_moss count=3 gold=150
-[ = door key=briar_key boss=spider_dead
-] = fungus radius=5
+Û = giant_mushroom
+Ö = spore_pod every=3.8
+Ø = spore_pod every=4.4 phase=1.5
+Ù = spore_pod every=4
+// The Thorn Thicket and the Stilt Hut
+H = bark_husk
+P = snare_bloom
+X = chest item=red_tonic count=2 model=worn
 À = spore_pod every=4.5
 Á = chest item=red_tonic count=3 gold=90 model=worn
-Â = door from=n on=.
-Ã = lever id=hollow_lever model=wood
-Ä = jungle_tree on=K
-Å = totem
-Æ = bonfire
-Ç = lift top=3.9 start=top locked on=L
-É = exit map=harrowmere at=58,23,180 label=Return_to_Harrowmere model=cave_mouth yaw=180
-Ê = brazier unlit
-Ë = chest item=scroll_pyre gold=20
+Œ = barrel
+Õ = table
+// The ravine, the Highland and the Trappers' Lodge
+E = ledge deck=1.2 on=_
+W = log_chute to=56,13 every=2.6 speed=4.5 logs=10
+Ç = lift top=3.9 start=top locked on=p
+Ú = boards deck=3.9 on=e
+Z = chest item=briar_key on=e
+Y = stump_mimic item=flamberge
+// The Canopy Walk and the Totem Hollow
+Q = chest item=red_tonic count=3 gold=80 model=worn
+Ä = jungle_tree on=o
+A = lever id=hollow_lever model=wood
+G = gate lever=hollow_lever
+J = totem
+C = chest item=blue_moss count=2 gold=30 model=worn
+N = door from=n model=grille on=.
+// The Loom
+D = door key=briar_key boss=spider_dead on=n
+U = loom_mother yaw=90
+Å = cocoon
+// Everywhere
+T = jungle_tree
+F = fungus radius=8
+I = torch radius=7
 Ì = shelf_fungus
 Í = mushrooms
 Î = roots
 Ï = bones
-Ð = torch radius=5 on=(
-Ñ = lift top=0 locked on=)
-Ò = roots on=8
-Ó = bridge lever=root_bridge hinge=e deck=-4.4 on=E
-Ô = lever id=root_bridge model=wood
-Ö = spore_pod every=3.8
-Ø = spore_pod every=4.4 phase=1.5
-Ù = spore_pod every=4
-Ú = bonfire unlit
-Û = giant_mushroom
-Ü = chest item=scroll_venom gold=40
 Ý = cobweb
-Þ = secret_wall model=web top=0.2
-ß = chest item=scroll_veil gold=120

@@ -1411,6 +1411,8 @@ PROP_DRAWERS = {
     "town_debris": lambda view, rig, p, t: town_models.town_debris(
         rig, p.tx * 7 + p.tz * 3, p.props.get("style", "tiles")
     ),
+    "milestone": lambda view, rig, p, t: town_models.milestone(rig, p.tx * 7 + p.tz * 3, "carved" in p.props),
+    "withered_bloom": lambda view, rig, p, t: models.withered_bloom(rig, p.tx * 7 + p.tz * 3),
     "sunken_tower": lambda view, rig, p, t: sunken_models.sunken_tower(
         rig, p.tx * 7 + p.tz * 3, float(p.props.get("height", "18"))
     ),

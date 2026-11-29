@@ -298,6 +298,13 @@ LOOKS = {
         cloth=(70, 66, 60), hair=(150, 100, 60), build="tall", hat="brim", hat_rgb=(44, 40, 36),
         tool="lantern", idle="watch", trousers=(56, 52, 48),
     ),
+    # Sorrel the trapper, out on the Green Trail by his fire: worn leathers under a hooded cloak of
+    # patched hides, a rough beard, his boar spear to hand, forever glancing back up the trail.
+    "sorrel": Look(
+        cloth=(92, 70, 48), hair=(96, 74, 52), skin=(178, 136, 100), build="average", hair_style="short",
+        beard="short", cloak=(84, 72, 54), hood=True, tool="spear", idle="watch", belt=(52, 38, 26),
+        trousers=(62, 54, 42), boots=(44, 34, 26), sleeves="rolled",
+    ),
     # Brother Marrow, the lay brother left in a cell of the Abandoned Prison: a grey, stained robe
     # gone to rags, bare feet, a shaven head and a long beard grown wild in the dark.
     "marrow": Look(
