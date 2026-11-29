@@ -1,5 +1,5 @@
-"""Low ground fog (`mist=<metres>` on a floor in the legend: the Cemetery of Ashes' waking hollow and
-lower field): a thin mist lying over the floor in a few stippled sheets, one over another within that
+"""Low ground fog (`mist=<metres>` on a floor in the legend: the Cemetery of Ashes' waking hollow,
+lower field and the Sexton's yard): a thin mist lying over the floor in a few stippled sheets, one over another within that
 depth, each drifting slowly its own way. It is only drawn (`WorldView._draw_mist`): it hides nothing
 from sight lines and stops nothing.
 

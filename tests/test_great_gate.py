@@ -216,7 +216,9 @@ def test_old_harrowmeres_great_gate_is_drawn_shut_open_and_as_a_fog_twice_as_tal
         return max(q[1] for q in gpu.points)
 
     assert top(gate) == pytest.approx(12.0 + sunken_models.GATE_CROWN)  # up over the walls
-    assert top(rear) < 4.5  # the rear door stays a boss door
+    assert top(rear) == pytest.approx(
+        12.0
+    )  # the rear door stays a boss door, walled up to the walls beside it
     world.flags.add(arena.fog_key)  # you died in there: the fog stands in the great gate's opening
     assert arena.fogged(world.flags)
     fog = BoundsGpu()
@@ -226,3 +228,17 @@ def test_old_harrowmeres_great_gate_is_drawn_shut_open_and_as_a_fog_twice_as_tal
     assert drawn.lights  # lit from out before its facade
     assert max(p[1] for p in drawn.points) == pytest.approx(12.0 + sunken_models.GATE_CROWN)  # its masonry
     assert len(drawn.points) > len(fog.points)
+
+
+def test_a_boss_door_under_the_sky_is_walled_up_to_the_walls_beside_it():
+    """The Sexton's door stands open to the sky between the yard's walls: masonry fills the gap over
+    its lintel up to their top, so no slot of sky shows over it, seen square on or from aside."""
+    world = World(FakeGame(), "ashen_cemetery")
+    (door,) = [p for p in world.props if p.kind == "door" and p.props.get("boss") == "sexton_dead"]
+    tile = world.map[door.tx, door.tz]
+    assert tile.ceil is None
+    rise = great_gate.wall_rise(world.map, door.tx, door.tz, door.axis)
+    assert rise is not None and rise > models.BOSS_DOOR_CLEAR
+    gpu = _LitGpu()
+    world.view._draw_prop(Rig(gpu), door)
+    assert max(q[1] for q in gpu.points) == pytest.approx(rise)

@@ -60,15 +60,17 @@ def _world_at(tx, tz, flags=()):
 # --- ground fog ----------------------------------------------------------------------------------
 
 
-def test_mist_lies_only_over_the_waking_hollow_and_the_lower_field(cemetery):
+def test_mist_lies_only_over_the_waking_hollow_the_lower_field_and_the_sextons_yard(cemetery):
     misted = {(tx, tz): (floor, depth) for tx, tz, floor, depth, _ in ground_fog.tiles(cemetery)}
-    assert HOLLOW in misted and FIELD in misted
-    assert not {LANE, TERRACE, YARD, CHAPEL} & set(misted)
+    assert HOLLOW in misted and FIELD in misted and YARD in misted
+    assert not {LANE, TERRACE, CHAPEL} & set(misted)
     for (tx, tz), (floor, depth) in misted.items():
         tile = cemetery[tx, tz]
         assert not tile.solid and tile.ceil is None and floor == tile.floor and 0 < depth <= 0.6
     hollow = sum(1 for tx, tz in misted if tz > 51)
-    assert hollow > 180 and len(misted) - hollow > 180  # both fields of graves, from wall to wall
+    yard = sum(1 for tx, tz in misted if tz < 11)
+    assert hollow > 180 and len(misted) - hollow - yard > 180  # both fields of graves, from wall to wall
+    assert yard == 18 * 9  # and the Sexton's yard, all of it
 
 
 def test_mist_pools_against_walls_and_thins_where_it_runs_out_onto_clear_ground():
@@ -132,7 +134,12 @@ def test_a_crow_marker_must_stand_before_a_crenellated_wall():
 
 
 def test_the_dead_trees_crows_sit_on_their_limbs(world):
-    trees = [e for e in world.map.entities if e.kind == "tree" and e.props.get("kind") == "dead"]
+    trees = [
+        e
+        for e in world.map.entities
+        if e.kind == "tree" and e.props.get("kind") == "dead" and int(e.props.get("crows", "0"))
+    ]
+    assert trees
     perched = world.crows[-len(trees) :]
     for e, c in zip(trees, perched, strict=True):
         cx, cz = TileMap.center(e.tx, e.tz)

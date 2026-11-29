@@ -526,27 +526,6 @@ def mourning_statue(r, seed):
         r.part("cube", -0.2, 0.5, -0.24, 0.12, 0.3, 0.06, MOSS)
 
 
-def crypt_front(r, seed):
-    """A small crypt's face built out of the wall at local -X: a stepped threshold, two columns
-    under a pediment, a sealed iron door with a ring, and a blank plate where a name was."""
-    stone = _dim(HEADSTONE, 0.88 + 0.05 * (seed % 2))
-    dark = _dim(stone, 0.7)
-    r.part("cube", -0.88, 1.6, 0, 0.24, 3.2, 1.9, dark, tex="rough_stone")  # the face against the wall
-    r.part("cube", -0.74, 0.08, 0, 0.5, 0.16, 1.6, stone, tex="rough_stone")  # the step
-    r.part("cube", -0.76, 1.15, 0, 0.06, 2.0, 1.0, GRAVE_IRON)  # the door, sealed
-    for z in (-0.25, 0.25):
-        r.part("cube", -0.725, 1.15, z, 0.02, 1.9, 0.04, _dim(GRAVE_IRON, 1.3))  # its straps
-    r.part("cyl", -0.71, 1.1, 0.15, 0.12, 0.03, 0.12, RUST, rz=math.pi / 2)  # a ring for a handle
-    for z in (-0.7, 0.7):  # columns, each on a base under a capital
-        r.part("cube", -0.68, 0.24, z, 0.32, 0.16, 0.32, stone, tex="rough_stone")
-        r.part("cyl", -0.68, 1.3, z, 0.22, 2.0, 0.22, stone, tex="rough_stone")
-        r.part("cube", -0.68, 2.36, z, 0.32, 0.14, 0.32, stone, tex="rough_stone")
-    r.part("cube", -0.7, 2.52, 0, 0.4, 0.2, 1.9, stone, tex="rough_stone")  # the lintel
-    r.part("wedge", -0.72, 2.86, 0, 0.34, 0.5, 2.0, dark, tex="rough_stone", rx=math.pi / 2)  # pediment
-    r.part("cube", -0.5, 2.52, 0, 0.02, 0.12, 0.7, _dim(stone, 1.15))  # a blank name plate
-    r.part("cube", -0.62, 0.5, -0.5, 0.1, 0.2, 0.2, MOSS)
-
-
 def grave_railing(r, seed):
     """A family plot fenced in wrought iron: a low stone kerb round a grass-grown grave and a small
     cross at its head, behind spiked iron bars, one of them bent where something forced it."""

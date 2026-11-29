@@ -848,7 +848,10 @@ def _draw_door(view, rig, p, t):
         a = world.arena_at_door(p)
         great = _great_gate(view, rig, p)
         tile = world.map[p.tx, p.tz]
-        frame = (tile.ceil - tile.floor) if tile.ceil is not None and great is None else None
+        frame = None
+        if great is None:  # under the sky its masonry rises to the walls either side, if both are walls
+            rise = great_gate.wall_rise(world.map, p.tx, p.tz, p.axis)
+            frame = (tile.ceil - tile.floor) if tile.ceil is not None else rise
         if a and a.fogged(world.flags):
             height = models.BOSS_DOOR_TOP if great is None else models.GREAT_DOOR_TOP
             if tile.ceil is not None:
@@ -1308,7 +1311,6 @@ PROP_DRAWERS = {
         rig, sentinels=p.props.get("sentinels") != "false"
     ),
     "mourning_statue": lambda view, rig, p, t: cemetery_models.mourning_statue(rig, p.tx * 7 + p.tz * 3),
-    "crypt_front": lambda view, rig, p, t: cemetery_models.crypt_front(rig, p.tx * 7 + p.tz * 3),
     "grave_railing": lambda view, rig, p, t: cemetery_models.grave_railing(rig, p.tx * 7 + p.tz * 3),
     "ash_mound": lambda view, rig, p, t: cemetery_models.ash_mound(rig, p.tx * 7 + p.tz * 3),
     "drain_pipe": lambda view, rig, p, t: sewer_models.drain_pipe(rig, t + p.tx, p.tx * 7 + p.tz * 3),

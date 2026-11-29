@@ -45,8 +45,8 @@ e = floor tex=ash_flagstone h=1.6 side=ash_brick
 5 = floor tex=ash_flagstone h=2.4 side=ash_brick
 6 = floor tex=ash_flagstone h=2.8 side=ash_brick
 f = floor tex=flagstone h=1.6 side=ash_stone
-a = floor tex=ash_flagstone h=1.6 side=ash_stone
-g = floor tex=ash_ground h=1.6 side=ash_stone
+a = floor tex=ash_flagstone h=1.6 side=ash_stone mist=0.5
+g = floor tex=ash_ground h=1.6 side=ash_stone mist=0.5
 
 [grid]
 ########################################
@@ -54,11 +54,11 @@ g = floor tex=ash_ground h=1.6 side=ash_stone
 ########vÐgGÕGaÖVEVÖÙGÕGagÐv############
 ########vggaaaaaaÓaaaaaaaggv############
 ########vaaaZaaaaaaaaaaZaaav############
-########vÔaaaaaaaaaaaaaaaaÔv############
+########vÕGaaaaaaaaaaaaaaGÕv############
 ########vaaaaaaaaJaaaaaaÚaav############
-########vÔaGÕGaaaaaaaGÕGaaÔv############
+########vGØaaaaaaaaaaaaaaØGv############
 ########vaaaaaaaaaaaaaaaaaav############
-########vgØggaaaaZaaaaaggØgv############
+########vgggÕGaaaZaaaGÕggggv############
 ########vÐggÙaØaaaaaÚaagggÐv############
 ########ÝvvvvvvvvFvvvvvvvvvÝ############
 ############uLffffffffLu################
@@ -121,7 +121,7 @@ O = open_grave
 S = save_statue
 Á = hint text="A shrine. Press {E} beside it to pray:|it mends you and records your journey."
 G = gravestone
-Y = tree kind=cypress
+Y = tree kind=dead
 R = urn
 L = torch radius=6
 Û = door from=n model=grille on=,
@@ -172,10 +172,10 @@ T = save_statue
 // The Sexton's pyre yard, and the cemetery's gate out to Harrowmere, shut until its keeper falls.
 F = door boss=sexton_dead on=a
 J = sexton
-// Its yard: stone mourners bowed either side of the gate, crypts set in the walls, fenced family
-// plots, three pyres it rakes its fire from, and heaps of the ash it shovels. Dead trees in the corners.
+// Its yard, ash-grey mist lying over it: stone mourners bowed either side of the gate, fenced family
+// plots along its walls, three pyres it rakes its fire from, and heaps of the ash it shovels. Dead trees
+// in the corners.
 Ö = mourning_statue
-Ô = crypt_front
 Õ = grave_railing
 Ø = ash_mound
 E = exit map=harrowmere at=2,22,0 label=Leave_the_cemetery model=cemetery_gate yaw=90 oneway requires=sexton_dead shut="The gate will not yield while its keeper stands."
