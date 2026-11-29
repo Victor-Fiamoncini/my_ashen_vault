@@ -35,10 +35,16 @@ STEPS = (
 
 def test_every_run_crowns_a_crenellated_wall_over_open_ground_or_a_lower_wall(cemetery):
     runs, corners = crenels.layout(cemetery)
+    bridged = crenels.bridges(cemetery)
     assert len(runs) > 150 and len(corners) > 10
     over_walls = 0
     for c in runs:
         wall, ground = cemetery[c.tx, c.tz], cemetery[c.tx + c.dx, c.tz + c.dz]
+        top = bridged.get((c.tx, c.tz, c.dx, c.dz))
+        if top is not None:  # a doorway walled up to its walls' top carries their parapet across
+            assert not wall.solid and wall.ceil is not None and c.y == top
+            assert top - (ground.top if ground.solid else ground.floor) >= crenels.MIN_HEIGHT
+            continue
         assert crenels.DRESS in wall.dress.split(",") and wall.solid
         if ground.solid:  # a lower wall's top: the face stands clear over it
             below, over_walls = ground.top, over_walls + 1
@@ -144,3 +150,37 @@ def test_the_flame_bolts_scroll_lies_on_the_chapel_altar():
     (altar,) = [p for p in world.props if p.kind == "altar"]
     assert altar.props["model"] == "ash"
     assert world.take_from_altar(altar) == "scroll_flame" and altar.open_t == 1.0
+
+
+CEMETERY_DOORWAYS = {(17, 18), (25, 22), (17, 29), (18, 29), (33, 32), (15, 46)}
+
+
+def test_the_parapet_runs_on_unbroken_over_a_doorway_walled_up_to_its_walls(cemetery):
+    """Over each doorway the cemetery walls up to their top (`walled_lintels`), the parapet goes straight
+    on from the walls either side: no end merlon and no bare stretch over the door."""
+    bridged = crenels.bridges(cemetery)
+    assert {(tx, tz) for tx, tz, _dx, _dz in bridged} == CEMETERY_DOORWAYS
+    runs = {(r.tx, r.tz, r.dx, r.dz): r for r in crenels.layout(cemetery)[0]}
+    for key, top in bridged.items():
+        run = runs[key]
+        assert run.y == top and run.caps == (False, False) and (run.lo, run.hi) == (1.0, 1.0)
+
+
+DOORWAY = (
+    "[meta]\nname = D\nstart = 1 1 0\ndefault = .\n{meta}\n[legend]\n# = wall top=8\n"
+    "H = wall top=8 dress=crenels\n. = floor h=0\nd = floor h=0 ceil=3\n, = floor h=0 ceil=3\n\n"
+    "[grid]\n#######\n#.....#\n#HHdHH#\n#,,,,,#\n#######\n"
+)
+
+
+@pytest.mark.parametrize("walled", [True, False])
+def test_only_a_map_that_walls_up_its_lintels_bridges_its_doorways(walled):
+    m = MapLoader(DOORWAY.format(meta="walled_lintels = true" if walled else ""), name="doorway").parse()
+    runs = {(r.tx, r.tz, r.dx, r.dz): r for r in crenels.layout(m)[0]}
+    if walled:
+        assert crenels.bridges(m) == {(3, 2, 0, -1): 8.0}
+        assert runs[(3, 2, 0, -1)].caps == (False, False)
+        assert not any(runs[(x, 2, 0, -1)].caps[i] for x, i in ((2, 1), (4, 0)))
+    else:
+        assert crenels.bridges(m) == {} and (3, 2, 0, -1) not in runs
+        assert runs[(2, 2, 0, -1)].caps[1] and runs[(4, 2, 0, -1)].caps[0]  # end merlons either side

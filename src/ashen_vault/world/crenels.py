@@ -7,7 +7,9 @@ wall's own top wherever its height changes. A run goes straight on only into a r
 where two of a height meet at an inner corner a square corner merlon fills the gap between them
 (`cemetery_models.crenel_corner`); a run ending against a taller wall butts into its face, and one
 ending anywhere else (at a doorway, at a wall with no parapet of its own) is closed by a square end
-merlon (`Run.caps`), so no parapet stops cut off in the air. Laid out here from the map alone, so no
+merlon (`Run.caps`), so no parapet stops cut off in the air. A doorway cut through such a wall, its
+masonry walled up over the lintel to the wall's top (`[meta] walled_lintels`, `bridges`), carries the
+parapet on across it, so the crown runs unbroken over the door. Laid out here from the map alone, so no
 marker need be placed for them.
 
 A `corner_turret` placed on the wall tile at an inner corner of such a wall (the Sexton's yard) raises
@@ -22,6 +24,7 @@ Pure: `World` turns each run, corner and turret into a static `crenels` / `crene
 import math
 from dataclasses import dataclass, replace
 
+from ashen_vault.world import lintels
 from ashen_vault.world.tile_map import TileMap
 
 T = TileMap.TILE
@@ -161,6 +164,46 @@ def merlons(run):
     return out
 
 
+def bridges(map_):
+    """{(tx, tz, dx, dz): top} of every doorway face walled up to the top of the crenellated walls
+    either side of it (`[meta] walled_lintels`, `lintels.wall_over`): the parapet runs on over it."""
+    if map_.meta.get("walled_lintels") != "true":
+        return {}
+    found = {}
+    for tx, tz, tile in map_.each_tile():
+        if tile.solid or tile.ceil is None:
+            continue
+        for dx, dz in FACES:
+            top = lintels.wall_over(map_, tx, tz, dx, dz)
+            if top is not None:
+                found[(tx, tz, dx, dz)] = top
+
+    def flanked(tx, tz, dx, dz, top):
+        for s in (-1, 1):
+            x, z = tx - dz * s, tz + dx * s
+            side = map_[x, z]
+            dressed = side.solid and side.top == top and DRESS in (side.dress or "").split(",")
+            if not dressed and found.get((x, z, dx, dz)) != top:
+                return False
+        return True
+
+    return {k: top for k, top in found.items() if flanked(*k, top)}
+
+
+def _tops(map_, bridged):
+    """The top of what stands at (tx, tz) for the parapets' sake: a wall's, or a walled-up doorway's;
+    None for open ground."""
+    over = {}
+    for (tx, tz, _dx, _dz), top in bridged.items():
+        over[(tx, tz)] = max(over.get((tx, tz), top), top)
+
+    def top_at(tx, tz):
+        tile = map_[tx, tz]
+        return tile.top if tile.solid else over.get((tx, tz))
+
+    return top_at
+
+
 def _below(map_, tx, tz, clear):
     """The height a wall face looks out over at (tx, tz): the floor of open, sky-lit ground, or the top
     of a lower wall standing there; None for roofed ground or a tile kept `clear`."""
@@ -172,11 +215,15 @@ def _below(map_, tx, tz, clear):
     return ground.floor if ground.ceil is None else None
 
 
-def _faces(map_, clear):
+def _faces(map_, clear, bridged=None):
     """{(tx, tz, dx, dz)} of every dressed wall face that carries a parapet: turned to open ground or
-    to a lower wall, at least `MIN_HEIGHT` under its top."""
+    to a lower wall, at least `MIN_HEIGHT` under its top; and every walled-up doorway's (`bridges`)."""
     taken = {(e.tx, e.tz) for e in map_.entities}
     out = set()
+    for (tx, tz, dx, dz), top in (bridged or {}).items():
+        below = _below(map_, tx + dx, tz + dz, clear)
+        if (tx, tz) not in clear and below is not None and top - below >= MIN_HEIGHT:
+            out.add((tx, tz, dx, dz))
     for tx, tz, tile in map_.each_tile():
         if DRESS not in (tile.dress or "").split(",") or not tile.solid or (tx, tz) in taken:
             continue
@@ -194,16 +241,18 @@ def layout(map_, clear=frozenset(), towers=()):
     between two of them. `clear` holds tiles (walls or ground) whose faces stay bare: a gate's own
     masonry stands there. `towers` (`turrets`) take the place of the corner merlons on their tiles,
     and the runs either side stop inside their drums."""
-    faces = _faces(map_, clear)
+    bridged = bridges(map_)
+    faces = _faces(map_, clear, bridged)
+    top_at = _tops(map_, bridged)
     runs, corners = [], {}
     for tx, tz, dx, dz in sorted(faces):
-        tile = map_[tx, tz]
+        top = top_at(tx, tz)
         ux, uz = -dz, dx  # local +Z, along the face
         reach, caps = {}, {}
         for s in (-1, 1):
             nx, nz = tx + s * ux, tz + s * uz
-            beside = map_[nx, nz]
-            level = beside.solid and beside.top == tile.top  # a wall of the run's own height
+            beside = top_at(nx, nz)
+            level = beside == top  # a wall (or a walled-up doorway) of the run's own height
             reach[s], caps[s] = 1.0, False
             if (nx, nz, dx, dz) in faces and level:
                 continue  # the run goes straight on
@@ -211,11 +260,7 @@ def layout(map_, clear=frozenset(), towers=()):
                 # An outer corner: the face turned across the run's end covers it. The x-facing
                 # face runs out over the other's overhang; the z-facing one stops short at its depth.
                 reach[s] = 1.0 + OVERHANG if dx else 1.0 - DEPTH
-            elif (
-                (nx + dx, nz + dz, -s * ux, -s * uz) in faces
-                and level
-                and map_[nx + dx, nz + dz].top == tile.top
-            ):
+            elif (nx + dx, nz + dz, -s * ux, -s * uz) in faces and level and top_at(nx + dx, nz + dz) == top:
                 # An inner corner: the wall turns toward the open ground. A square merlon fills the
                 # corner on the wall tile between the two runs.
                 px = (tx + 0.5) * T + dx * T / 2 + s * ux * T / 2
@@ -223,8 +268,8 @@ def layout(map_, clear=frozenset(), towers=()):
                 cx = px - dx * DEPTH / 2 + s * ux * DEPTH / 2
                 cz = pz - dz * DEPTH / 2 + s * uz * DEPTH / 2
                 key = (round(px, 3), round(pz, 3))
-                corners.setdefault(key, Corner(x=cx, y=tile.top, z=cz, seed=tx * 7 + tz * 3))
-            elif not (beside.solid and beside.top >= tile.top + MERLON_TOP):
+                corners.setdefault(key, Corner(x=cx, y=top, z=cz, seed=tx * 7 + tz * 3))
+            elif not (beside is not None and beside >= top + MERLON_TOP):
                 # Nothing takes the run on and no wall standing over its merlons covers its end (a
                 # doorway, a wall of its height with no parapet of its own, a lower one): a square
                 # merlon caps it.
@@ -237,7 +282,7 @@ def layout(map_, clear=frozenset(), towers=()):
                 dx=dx,
                 dz=dz,
                 x=cx + dx * T / 2,
-                y=tile.top,
+                y=top,
                 z=cz + dz * T / 2,
                 yaw=math.atan2(dz, dx),
                 lo=reach[-1],
