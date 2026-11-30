@@ -95,6 +95,21 @@ Read the one that covers what you are changing before you start:
   weapon models and the first-person arms, villagers, town and fortress models, fonts.
 - [`docs/dev/smoke-starts.md`](docs/dev/smoke-starts.md): smoke-run starts for every area and fight.
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues (`gh` CLI); external PRs are not a triage surface.
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Rules
 
 - Python 3.11+ syntax; ruff settings in `pyproject.toml` (line length 110, double quotes).
