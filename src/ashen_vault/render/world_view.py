@@ -747,6 +747,10 @@ class WorldView:
             town_models.pew(rig, seed)
         elif k == "window":
             town_models.window(rig, seed)
+            if "pair" in p.props:  # its twin across a one-tile room, mirrored over the tile's middle
+                cx, cz = TileMap.center(p.tx, p.tz)
+                with rig.at(2 * math.hypot(p.x - cx, p.z - cz), 0, 0, ry=math.pi):
+                    town_models.window(rig, seed + 1)
         elif k == "bed":
             town_models.bed(rig, seed)
         elif k == "cupboard":
