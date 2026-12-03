@@ -39,6 +39,8 @@ o = floor tex=dirt h=-3.4 side=stone_brick pit
 m = floor tex=flagstone h=0 ceil=21 side=stone_brick chasm
 Ŕ = floor tex=dirt h=3.6 side=rough_stone
 t = floor tex=dirt h=1.8 side=rough_stone
+ķ = floor tex=flagstone h=6.5 ceil=12 side=stone_brick
+ĸ = floor tex=flagstone h=7 ceil=12 side=stone_brick
 l = floor tex=flagstone h=0 ceil=9.4 side=stone_brick chasm
 p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
 g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
@@ -55,20 +57,20 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 [grid]
 ############################################
 #Ç^^^^^^^^^###=====R===R=====###############
-#^^^^^^^^È^###=O===========O=####*Z*Z*À*Z*Z#
-#^^É^^^^^^^###====P=====P====####****Á*Á***#
-#^^^^Æ^^^^^###Q======N=======####*****Â****#
-#^^^^^^^È^^###==============Q####**YY***YY*#
-#^^^È^^^^^Ê###====P=====P====####**********#
-#^^^^^^^^^^###=O===========O=####**YY***YY*#
-#######C######===============####**********#
-######;;;;;##########A###########**YY***YY*#
-######X;;;ì######,S,,,,,T#ì;;;;;;*****Ã****#
-######;;;;;######,,,,,,,,B;;W;;;;Ä*********#
-#@@@@@@@@D#######UV,,,,,,#;;;;;;X*********Å#
+#^^^^^^^^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
+#^^É^^^^^^^###====P=====P====#####ĸĸĸĸÂĸĸĸĸ#
+#^^^^Æ^^^^^###Q======N=======#####ķķķķķķķķķ#
+#^^^^^^^È^^###==============Q#####*Ľ*****Ľ*#
+#^^^È^^^^^Ê###====P=====P====#####Ŀ*YY*YY*ŀ#
+#^^^^^^^^^^###=O===========O=#####*Ľ**Ä**Ľ*#
+#######C######===============#####Ŀ*YY*YY*ŀ#
+######;;;;;##########A############*Ľ**Ã**ĽÅ#
+######X;;;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
+######;;;;;######,,,,,,,,B;;W;;;;______#####
+#@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
 #~~~~ï~Þ@-Õ##########E########;#############
-#~Ú~~~~~@-----Ð-.............|:#############
-#Þ~~Ü~Û~@--##Ñ-F......Ì.....Ë|:Hâ_##########
+#~Ú~~~~~@--#####Ð............|:#############
+#Þ~~Ü~Û~@------ĵ......Ì.....Ë|:Hâ_##########
 #~~~~~~~~--#####Ï............|ê#############
 #~Üï~~~~@--##ÔÒF..........Î..|äH_á##########
 #~~~~~~~@Ò-#####...Í.........|:#############
@@ -135,11 +137,18 @@ U = crate on=,
 V = barrel on=,
 W = cinder_wisp on=;
 X = torch radius=9 on=;
-Y = pew on=*
-Z = old_idol on=*
-À = altar item=warden_key model=idol on=*
-Á = candles on=*
-Â = light y=3 color=0.8,0.32,0.42 radius=10 on=*
+// The Prison Chapel, laid out on one axis: a door at its foot off a low passage from the gallery,
+// pews either side of its middle aisle facing the altar, pillars and Lyra's idols down its side
+// aisles, each idol turned to the nave, and two more either side of the altar on the raised chancel.
+Y = pew yaw=-90 on=*
+Ŀ = old_idol yaw=0 on=*
+ŀ = old_idol yaw=180 on=*
+Ļ = old_idol yaw=90 on=ĸ
+ļ = candles on=ĸ
+Ľ = pillar on=*
+Ŏ = door on=_
+À = altar item=warden_key model=idol yaw=90 on=ĸ
+Â = light y=3 color=0.8,0.32,0.42 radius=10 on=ĸ
 Ã = light y=4.5 color=0.6,0.28,0.38 radius=9 on=*
 Ä = bone_walker on=*
 Å = cobweb on=*
@@ -153,7 +162,9 @@ Z = old_idol on=*
 Í = hollow_inmate on=.
 Î = gaoler on=.
 Ï = torch radius=9 on=.
-Ð = lever id=west_cells on=-
+Ð = lever id=west_cells on=.
+// The barred door at the yard's end of the corridor into the Keepers' Walk.
+ĵ = door model=grille on=-
 Ñ = hollow_inmate on=-
 Ò = prisoner_remains on=-
 Ó = chest item=cell_key model=worn on=-

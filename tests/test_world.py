@@ -252,19 +252,21 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door
     (north_gate,) = _spec(m, "gate", lever="north_lever")
     (walk_gate,) = _spec(m, "gate", lever="walk_gate")
 
-    start = _reachable(m, (sx, sz))
+    # Doors with no key and no boss open to anyone: the Keepers' Walk's grille, the chapel's door.
+    free = [(s.tx, s.tz) for s in m.entities if s.kind == "door" and not {"key", "boss"} & set(s.props)]
+    start = _reachable(m, (sx, sz), open_tiles=free)
     assert _near(start, west_lever) and not _near(start, cell_key)  # behind the west cells' bars
     assert not _near(start, walk_lever) and not _near(start, marrow_gate)
-    cells = _reachable(m, (sx, sz), open_tiles=west)
+    cells = _reachable(m, (sx, sz), open_tiles=[*free, *west])
     assert _near(cells, cell_key) and not _near(cells, cell_lever) and not _near(cells, altar)
-    warders = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)])
+    warders = _reachable(m, (sx, sz), open_tiles=[*free, *west, (quarters.tx, quarters.tz)])
     assert _near(warders, cell_lever) and _near(warders, marrow_gate)  # spoken to through his bars
     assert _near(warders, walk_lever) and _near(warders, altar) and altar.props["item"] == "warden_key"
     assert not _near(warders, north_lever) and (boss.tx, boss.tz) not in warders
-    down = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)], shortcuts=True)
+    down = _reachable(m, (sx, sz), open_tiles=[*free, *west, (quarters.tx, quarters.tz)], shortcuts=True)
     assert _near(down, north_lever) and _near(down, boss)
     # Both gates open from the far side only: each lever stands beyond its gate from the start.
-    assert _near(_reachable(m, (sx, sz), open_tiles=[(walk_gate.tx, walk_gate.tz)]), altar)
+    assert _near(_reachable(m, (sx, sz), open_tiles=[*free, (walk_gate.tx, walk_gate.tz)]), altar)
     assert _near(down, north_gate) and not _near(start, north_lever)
     assert (marrow.tx, marrow.tz) == (marrow_gate.tx + 1, marrow_gate.tz)  # right behind his cell's bars
     assert float(marrow.props["reach"]) >= 3.3
@@ -274,8 +276,8 @@ def test_abandoned_prison_is_dark_but_for_its_lights():
     """The cell block's aisles lose most of the little light there is; the chapel and the shaft don't."""
     m = _prison()
     assert sum(m.meta["ambient"]) < 0.25
-    (west_lever,) = _spec(m, "lever", id="west_cells")
-    assert m[west_lever.tx + 1, west_lever.tz].dark >= 0.4
+    (grille,) = _spec(m, "door", model="grille")  # the corridor into the Keepers' Walk
+    assert m[grille.tx - 1, grille.tz].dark >= 0.4
     (altar,) = [s for s in m.entities if s.kind == "altar"]
     assert m[altar.tx - 1, altar.tz].dark == 0
 

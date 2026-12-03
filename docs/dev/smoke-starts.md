@@ -13,9 +13,9 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   at the foot of the ladder; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the shaft at the grate;
   `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the ladder back to the gaol yard, beside the grate),
   `--at=22,40,-90 --script "look_down:0.25"` (the Overlook over the south yard), `--at=34,44,0` (the guard hall),
-  `--at=18,21,180` (the north yard, facing the West Range; `--at=14,15,-90 --script "wait:0.2 interact wait:2"`
+  `--at=18,21,180` (the north yard, facing the West Range; `--at=16,15,-90 --script "wait:0.2 interact wait:2"`
   pulls its lever and raises every cell's bars), `--at=30,19,0 --script "forward:0.4 wait:0.2
-  interact"` (Brother Marrow, through his cell's bars), `--at=38,10,-90` (the chapel of the old gods and the
+  interact"` (Brother Marrow, through his cell's bars), `--at=38,9,-90` (the Prison Chapel and the
   Warden's Key on its altar), `--at=14,38,-90` (the West Gallery and its upper cells), `--at=36,51,180` (the
   Punishment Row).
 - Useful starts: `--at=22,30,-90 --script "wait:0.3 forward:1.75 wait:5"` (walk into the Spindle's cage from the
