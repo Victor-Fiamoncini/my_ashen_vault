@@ -142,5 +142,10 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
   enables it once per clone) and CI runs the same check on every pushed commit
   (`tools/check_commits.sh`).
 - Commit only when asked. Don't commit `.idea/`, screenshots outside `docs/`, or coverage files.
+- Pull requests carry no screenshots, in their body or attached: give the evidence as text (test
+  results, `smoke:` lines, diff or layout sketches). This overrides any skill or template that asks
+  for them.
+- Every pull request to `development` needs at least one approving review from a human before it
+  merges. Never approve or merge a pull request yourself.
 - The README screenshots show the HUD and fonts. After changing either, they can be retaken with
   `tools/screenshots.py`, but leave that to the maintainer unless asked.
