@@ -3482,7 +3482,7 @@ def test_a_plain_doors_leaf_swings_toward_the_side_the_world_says():
 def test_every_door_on_every_map_draws_shut_part_way_and_open_from_either_side(name):
     """Every door a map holds goes through `world_view._draw_door` (its choice of style, frame height
     and wall texture) shut, part-way and open, opened from either side, without error."""
-    from ashen_vault.render import world_view
+    from ashen_vault.render import bounds, world_view
     from ashen_vault.world import doors
     from ashen_vault.world.world import World
     from test_prison_world import FakeGame
@@ -3499,3 +3499,12 @@ def test_every_door_on_every_map_draws_shut_part_way_and_open_from_either_side(n
                 gpu = _RecordingGpu()
                 world_view._draw_door(world.view, rig.Rig(gpu), p, 0.0)
                 assert gpu.parts, (name, p.tx, p.tz)
+        if not doors.is_plain(p.props) and not p.props.get("boss") and p.props.get("model", "wood") == "wood":
+            # A locked wooden door is walled up over its lintel, to the ceiling: no gap over its leaf.
+            p.open_t = 0.0
+            tile = world.map[p.tx, p.tz]
+            top = bounds.measure(lambda r, p=p: world_view._draw_door(world.view, r, p, 0.0))[1][1]
+            if tile.ceil is not None:
+                assert top == pytest.approx(tile.ceil - tile.floor), (name, p.tx, p.tz)
+            else:
+                assert top > models.GATE_H, (name, p.tx, p.tz)

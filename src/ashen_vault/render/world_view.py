@@ -907,11 +907,13 @@ def _draw_door(view, rig, p, t):
         style = p.props.get("model", "wood")
         frame = (tile.ceil - tile.floor) if tile.ceil is not None else DOOR_FRAME_SKY
         capped = style == "grille" and tile.ceil is None
-        if capped:  # out under the sky its masonry rises only as high as the walls either side
+        walled = style == "wood"  # a locked wooden door: the wall closed over it, as over a plain one
+        if (capped or walled) and tile.ceil is None:  # under the sky, only as high as the walls either side
             frame = _flank_top(world, p) - tile.floor
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
-        models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped)
+        models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
+                    wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
 
 
 def door_swing(p):

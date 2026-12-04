@@ -189,6 +189,59 @@ def test_each_broken_rail_steps_down_its_heap_of_masonry_to_the_yard():
         assert m.falls(*step, collision.STEP_HEIGHT) == dict.fromkeys(sides | {(dx, 1), (dx, -1)}, 1.8)
 
 
+def _walk(game, world, heading, seconds, dt=1 / 30, until=None):
+    """Walks the player ahead on `heading` (degrees) for `seconds`, or until `until(floor)` holds."""
+    p = game.player
+    p.yaw = math.radians(heading)
+    for _ in range(round(seconds / dt)):
+        if until and until(world.map.floor_at(p.x, p.z)):
+            return
+        p.walk(
+            world.map,
+            1,
+            0,
+            dt,
+            blocked=world.player_blocker,
+            floating=world.terrain.open_to,
+            ground=world.terrain.floor,
+        )
+        p.settle(world.map, dt)
+
+
+@pytest.mark.parametrize(
+    ("gallery_x", "crest", "row", "headings", "yard_heading"),
+    [(61.0, 29, 20, range(100, 251, 10), 180), (29.0, 15, 33, range(-80, 71, 10), 0)],
+    ids=["east", "west"],
+)
+def test_walking_off_a_broken_rail_at_any_angle_never_strands_you_on_its_heap(
+    gallery_x, crest, row, headings, yard_heading
+):
+    """Off a broken rail at a slant, your centre can land on the crest while your body still overlaps
+    the gallery 2.4 m above, beside the rail: that once blocked every way you could move. Wherever you
+    come down, you can walk on down the heap to the yard, but never back up onto the gallery."""
+    game, world = prison()
+    starts = [row * TileMap.TILE - 1.5 + 0.25 * i for i in range(20)]  # along the gallery past both rails
+    for z in starts:
+        for heading in headings:
+            game.player.x, game.player.z = gallery_x, z
+            game.player.y = world.player_floor()
+            _walk(game, world, heading, 3.0)
+            if world.map.floor_at(game.player.x, game.player.z) not in (3.6, 1.8):
+                continue  # still up on the gallery, the rails holding, or on down in the yard
+            where = (game.player.x, game.player.z, heading, z)
+            landed = (game.player.x, game.player.z)
+            for back in range(yard_heading + 120, yard_heading + 241, 30):  # the heap stays one-way
+                game.player.x, game.player.z = landed
+                _walk(game, world, back, 1.0, until=lambda floor: floor == 6.0)
+                assert world.map.floor_at(game.player.x, game.player.z) < 6.0, (*where, back)
+            game.player.x, game.player.z = landed
+            game.player.y = world.player_floor()
+            cx, cz = TileMap.center(crest, row)  # round the rail's slab: make for the crest's middle
+            _walk(game, world, math.degrees(math.atan2(cz - game.player.z, cx - game.player.x)), 0.5)
+            _walk(game, world, yard_heading, 4.0, until=lambda floor: floor == 0.0)
+            assert world.map.floor_at(game.player.x, game.player.z) == 0.0, where
+
+
 def test_the_prison_drops_only_into_its_shafts_its_pit_and_off_its_broken_rails():
     """Walking anywhere, every edge you could step off more than a step lies over a lift's shaft, the
     pit or the heaps of masonry under a broken rail: no gap between a rail and a pier, a cage or a
@@ -758,3 +811,41 @@ def test_a_plain_door_remembers_the_side_it_was_opened_from_across_a_reload(befo
     _, world = prison(flags=game.flags)
     found = next(p for p in world.props if p.key == door.key)
     assert found.open_t == 1.0 and found.opened_from == door.opened_from
+
+
+def test_the_cell_key_door_is_walled_up_over_its_lintel_and_rises_into_that_wall():
+    """A locked door with no `model` keeps its banded leaf, rising as it opens, but over it a block of
+    the passage's own wall closes the opening up to the ceiling, as over a plain door: no dark gap
+    between its leaf and the 4.4 m ceiling of the way from the south yard to the Warders' Quarters."""
+    from ashen_vault.render import bounds, models, rig, world_view
+
+    class _Texes:
+        def __init__(self):
+            self.texes = []
+
+        def to_matrix(self, m):
+            return m
+
+        def draw_part(self, _kind, _matrix, _rgb, tex="white", glow=False):
+            self.texes.append(tex)
+
+    _game, world = prison()
+    door = next(p for p in world.props if p.kind == "door" and p.props.get("key") == "cell_key")
+    assert (door.tx, door.tz) == (29, 33) and not doors.is_plain(door.props)
+    ceiling = world.map[door.tx, door.tz].ceil - world.map[door.tx, door.tz].floor
+    assert ceiling == pytest.approx(4.4)
+
+    def box(open_t):
+        door.open_t = open_t
+        return bounds.measure(lambda r: world_view._draw_door(world.view, r, door, 0.0))
+
+    (lo, hi) = box(0.0)
+    assert hi[1] == pytest.approx(ceiling) and lo[1] == pytest.approx(0.0)  # floor to ceiling, no gap
+    gpu = _Texes()
+    world_view._draw_door(world.view, rig.Rig(gpu), door, 0.0)
+    assert world_view._flank_tex(world, door) in gpu.texes and "door_wood" in gpu.texes
+    # Open, its leaf has risen up into that wall: nothing of it shows through the wall's faces.
+    leaf = bounds.measure(lambda r: models.door(r, 1.0, "x", frame=ceiling))
+    wall = bounds.measure(lambda r: models.door(r, 0.0, "x", frame=ceiling, wall_tex="stone_brick"))
+    assert leaf[0][1] >= models.GATE_LIFT - 0.01 and leaf[0][1] < models.GATE_H  # its foot under the wall
+    assert wall[0][0] <= leaf[0][0] and leaf[1][0] <= wall[1][0]  # within the wall's depth

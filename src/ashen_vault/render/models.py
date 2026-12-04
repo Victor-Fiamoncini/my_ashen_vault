@@ -2477,7 +2477,7 @@ DOOR_FRAME_LIGHT = (88, 80, 80)
 
 def door(
     r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
-    wall_tex="stone_brick",
+    wall_tex=None,
 ):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
@@ -2488,7 +2488,9 @@ def door(
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too;
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
-    -1 along the slab's local X), under a block of `wall_tex` up to `frame`."""
+    -1 along the slab's local X), under a block of `wall_tex` up to `frame`. Any other style is a slab of
+    `tex` rising GATE_LIFT as it opens; given a `wall_tex` (a locked wooden door), a block of that wall
+    closes the opening over it up to `frame`, deeper than the leaf, which rises up into it."""
     lift = open_t * GATE_LIFT
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
@@ -2505,10 +2507,12 @@ def door(
             cell_door(r, open_t, frame)
             return
         if style == "plank":
-            plank_door(r, open_t, frame, swing, wall_tex)
+            plank_door(r, open_t, frame, swing, wall_tex or "stone_brick")
             return
         if style != "iron":
             r.part("cube", 0, GATE_H / 2 + lift, 0, 0.18, GATE_H, 2.0, WHITE, tex=tex)
+            if wall_tex and frame > GATE_H:  # the wall over it, up to the ceiling
+                r.part("cube", 0, (GATE_H + frame) / 2, 0, 0.36, frame - GATE_H, 2.0, WHITE, tex=wall_tex)
             return
         _iron_door_frame(r, frame)
         with r.at(0, lift, 0):

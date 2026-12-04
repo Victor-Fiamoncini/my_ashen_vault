@@ -326,3 +326,43 @@ def test_a_margin_below_a_raised_floor_beside_it_gets_the_floors_step_face():
     face = [t for t in tris if all(p[2] == pytest.approx(8.0) and 4.0 <= p[0] <= 4.8 for p in t)]
     assert face and max(p[1] for t in face for p in t) == pytest.approx(2.0)
     assert min(p[1] for t in face for p in t) == pytest.approx(0.0)
+
+
+# A ledge 3 m up behind a rail with one gap in it, over a yard: a drop of more than a step.
+LEDGE = """[meta]
+name = Ledge
+start = 4 2 0
+
+[legend]
+# = wall tex=stone_brick top=6
+| = wall tex=stone_brick top=4 thin=0.4
+H = floor h=3
+. = floor h=0
+
+[grid]
+#######
+#H|...#
+#H|...#
+#H....#
+#H|...#
+#H|...#
+#######
+"""
+
+
+def test_a_body_overlapping_a_drop_beside_a_rail_can_always_move_away_from_it():
+    """Dropped off a ledge through a gap in its rail, your centre is on the low ground while your body
+    still overlaps the ledge and the rail's margin it lends: a tile you already overlap never blocks
+    you, so every way down off it stays open, and the ledge stays out of reach above."""
+    ledge = MapLoader(LEDGE, name="ledge").parse()
+    for i in range(41):
+        for j in range(5):
+            x, z = 4.0 + 0.01 * j, 6.0 + 0.05 * i  # centre in the gap, the ledge and the rails beside it
+            for deg in range(-80, 81, 10):
+                dx, dz = math.cos(math.radians(deg)) * 0.1, math.sin(math.radians(deg)) * 0.1
+                nx = collision.move(ledge, x, z, dx, dz, radius=0.4)[0]
+                assert nx > x, (x, z, deg)
+    x, z = 4.05, 6.0
+    for _ in range(20):
+        x, z = collision.move(ledge, x, z, -0.1, 0.0, radius=0.4)
+        assert ledge.floor_at(x, z) == 0.0  # no climbing back onto the ledge
