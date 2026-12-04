@@ -36,15 +36,21 @@ _ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.45
 // walls rising out of the yards either side, so the gate stands in its mouth and not out on the walk.
 Ǐ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.35
 Ǎ = wall tex=stone_brick top=11
-* = floor tex=flagstone h=6 ceil=12 side=stone_brick
+// The Prison Chapel: its nave, the five tiles between its two rows of pillars, open up into its own
+// pointed vault (`Ǖ`), its side aisles and the chancel's ends under a flat stone ceiling at the vault's
+// springing, so its pillars hold up the vault's edges.
+* = floor tex=flagstone h=6 ceil=15 side=stone_brick
+Ƕ = floor tex=flagstone h=6 ceil=11 side=stone_brick
 ^ = floor tex=flagstone h=6 ceil=10 side=stone_brick dark=0.2
 s = floor tex=dirt h=6 ceil=18 side=rough_stone
 o = floor tex=dirt h=-3.4 side=stone_brick pit
 m = floor tex=flagstone h=0 ceil=21 side=stone_brick chasm
 Ŕ = floor tex=dirt h=3.6 side=rough_stone
 t = floor tex=dirt h=1.8 side=rough_stone
-ķ = floor tex=flagstone h=6.5 ceil=12 side=stone_brick
-ĸ = floor tex=flagstone h=7 ceil=12 side=stone_brick
+ķ = floor tex=flagstone h=6.5 ceil=15 side=stone_brick
+Ǹ = floor tex=flagstone h=6.5 ceil=11 side=stone_brick
+ĸ = floor tex=flagstone h=7 ceil=15 side=stone_brick
+Ƿ = floor tex=flagstone h=7 ceil=11 side=stone_brick
 l = floor tex=flagstone h=0 ceil=9.4 side=stone_brick chasm
 p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
 g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
@@ -62,13 +68,13 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ############################################
 #Ç^^^^^^^^^###=====R===R=====###############
 #^^^^^^^^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
-#^^É^^^^^^^###====P=====P====#####ĸĸĸĸÂĸĸĸĸ#
-#^^^^Æ^^^^^###Q======N=======#####ķķķķķķķķķ#
-#^^^^^^^È^^###==============Q#####*Ľ*****Ľ*#
-#^^^È^^^^^Ê###====P=====P====#####Ŀ*YY*YY*ŀ#
-#^^^^^^^^^^###=O===========O=#####*Ľ**Ä**Ľ*#
-#######C######===============#####Ŀ*YY*YY*ŀ#
-######;;;;;##########A############*Ľ**Ã**ĽÅ#
+#^^É^^^^^^^###====P=====P====#####ǷǷĸĸÂĸĸǷǷ#
+#^^^^Æ^^^^^###Q======N=======#####ǸǸķķķķķǸǸ#
+#^^^^^^^È^^###==============Q#####ǶĽ**Ǖ**ĽǶ#
+#^^^È^^^^^Ê###====P=====P====#####ĿǶYY*YYǶŀ#
+#^^^^^^^^^^###=O===========O=#####ǶĽ**Ä**ĽǶ#
+#######C######===============#####ĿǶYY*YYǶŀ#
+######;;;;;##########A############ǶĽ**Ã**ĽÅ#
 ######X;;;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
 ######;;;;;######,,,,,,,,B;;W;;;;______#####
 #@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
@@ -145,17 +151,20 @@ X = torch radius=9 on=;
 // pews either side of its middle aisle facing the altar, pillars and Lyra's idols down its side
 // aisles, each idol turned to the nave, and two more either side of the altar on the raised chancel.
 Y = pew yaw=-90 on=*
-Ŀ = old_idol yaw=0 on=*
-ŀ = old_idol yaw=180 on=*
-Ļ = old_idol yaw=90 on=ĸ
-ļ = candles on=ĸ
-Ľ = pillar on=*
+Ŀ = old_idol yaw=0 on=Ƕ
+ŀ = old_idol yaw=180 on=Ƕ
+Ļ = old_idol yaw=90 on=Ƿ
+ļ = candles on=Ƿ
+Ľ = pillar on=Ƕ
 Ŏ = door on=_
 À = altar item=warden_key model=idol yaw=90 on=ĸ
 Â = light y=3 color=0.8,0.32,0.42 radius=10 on=ĸ
 Ã = light y=4.5 color=0.6,0.28,0.38 radius=9 on=*
+// Its vault, the length of the chapel from the door's wall to the altar's down the nave (`yaw=90`), in
+// the prison's own dressed stone, springing from the aisles' ceiling 5 m over the nave's floor.
+Ǖ = stone_vault size=15.6,10 shift=1,0 spring=5 crown=8.6 yaw=90 stone=prison on=*
 Ä = bone_walker on=*
-Å = cobweb on=*
+Å = cobweb on=Ƕ
 Æ = butcher yaw=-90 item=butcher_cleaver on=^
 Ç = chest item=chain_mitts gold=80 model=banded on=^
 È = meat_hooks on=^

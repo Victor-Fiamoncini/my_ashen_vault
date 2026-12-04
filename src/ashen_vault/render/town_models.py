@@ -9,7 +9,7 @@ import itertools
 import math
 import random
 
-from ashen_vault.render.models import garment, gauntlet
+from ashen_vault.render.models import CELL_STONE, garment, gauntlet
 from ashen_vault.render.parts import (
     IRON,
     REALM_CRIMSON,
@@ -2957,12 +2957,19 @@ def vault_arch(half, spring, crown, n=VAULT_SEGMENTS):
     ]
 
 
-def stone_vault(r, length, width, spring=3.4, crown=6.4, ribs=()):
-    """A low pointed barrel vault of the town's sooty ashlar over a nave `length` along X and `width`
-    across, centred on the origin: its web laid in courses along the nave, a moulded rib across it at
-    each local x in `ribs` (a tile's edge), each landing on a carved corbel at the springing, a ridge rib
-    down its crown and a boss where each rib crosses it."""
-    stone = TOWN_STONE
+# The stone a vault is laid in (`stone_vault stone=`): its colour and texture.
+VAULT_STONES = {
+    "town": (TOWN_STONE, STONE_TEX),  # the town's sooty ashlar (the founder's chapel)
+    "prison": (CELL_STONE, "stone_brick"),  # the Abandoned Prison's dressed stone (its chapel)
+}
+
+
+def stone_vault(r, length, width, spring=3.4, crown=6.4, ribs=(), stone="town"):
+    """A low pointed barrel vault of `stone` (a key of VAULT_STONES) over a nave `length` along X and
+    `width` across, centred on the origin: its web laid in courses along the nave, a moulded rib across
+    it at each local x in `ribs` (a tile's edge), each landing on a carved corbel at the springing, a
+    ridge rib down its crown and a boss where each rib crosses it."""
+    stone, stone_tex = VAULT_STONES[stone]
     rib_rgb = _dim(stone, 1.12)
     points = vault_arch(width / 2, spring, crown)
     for side in (-1, 1):
@@ -2975,22 +2982,22 @@ def stone_vault(r, length, width, spring=3.4, crown=6.4, ribs=()):
                 x = (j + 0.5) * length / blocks - length / 2
                 shade = _dim(stone, 0.88 + 0.04 * ((i + j) % 3))
                 r.part("cube", x, mid_y, mid_z, length / blocks + 0.01, VAULT_THICK, chord * 1.04, shade,
-                       tex=STONE_TEX, rx=tilt)  # fmt: skip
+                       tex=stone_tex, rx=tilt)  # fmt: skip
             for x in ribs:  # the ribs, standing proud of the web
-                r.part("cube", x, mid_y, mid_z, 0.3, VAULT_THICK + 0.2, chord * 1.02, rib_rgb, tex=STONE_TEX,
+                r.part("cube", x, mid_y, mid_z, 0.3, VAULT_THICK + 0.2, chord * 1.02, rib_rgb, tex=stone_tex,
                        rx=tilt)  # fmt: skip
         for x in ribs:  # the corbels the ribs land on, each a block over a smaller one
             z = side * (width / 2 - 0.12)
-            r.part("cube", x, spring - 0.12, z, 0.42, 0.3, 0.34, rib_rgb, tex=STONE_TEX)
+            r.part("cube", x, spring - 0.12, z, 0.42, 0.3, 0.34, rib_rgb, tex=stone_tex)
             r.part(
-                "cube", x, spring - 0.42, z + side * 0.04, 0.3, 0.32, 0.24, _dim(stone, 0.95), tex=STONE_TEX
+                "cube", x, spring - 0.42, z + side * 0.04, 0.3, 0.32, 0.24, _dim(stone, 0.95), tex=stone_tex
             )
     blocks = max(1, rround(length / VAULT_BLOCK))
     for j in range(blocks):  # the ridge rib
         x = (j + 0.5) * length / blocks - length / 2
-        r.part("cube", x, crown - 0.08, 0, length / blocks + 0.01, 0.2, 0.26, rib_rgb, tex=STONE_TEX)
+        r.part("cube", x, crown - 0.08, 0, length / blocks + 0.01, 0.2, 0.26, rib_rgb, tex=stone_tex)
     for x in ribs:  # a boss at each crossing
-        r.part("cube", x, crown - 0.14, 0, 0.42, 0.3, 0.42, _dim(stone, 1.2), tex=STONE_TEX)
+        r.part("cube", x, crown - 0.14, 0, 0.42, 0.3, 0.42, _dim(stone, 1.2), tex=stone_tex)
 
 
 EMBER_GLOW = (230, 96, 34)

@@ -656,14 +656,17 @@ class WorldView:
         elif k == "stone_vault":  # `size=` its length and span, `shift=` from its tile to its middle
             length, width = (float(v) for v in p.props["size"].split(","))
             dx, dz = (float(v) for v in p.props.get("shift", "0,0").split(","))
-            cx = p.x + dx
+            # where its middle lies along the nave, which runs along its yaw: tile edges fall on multiples of
+            # TILE whichever way it runs
+            cx = p.x * math.cos(p.yaw) + p.z * math.sin(p.yaw) + dx
             edges = range(
                 math.floor((cx - length / 2) / TileMap.TILE), math.ceil((cx + length / 2) / TileMap.TILE) + 1
             )
             ribs = [e * TileMap.TILE - cx for e in edges if abs(e * TileMap.TILE - cx) < length / 2 - 0.2]
             with rig.at(dx, 0, dz):
                 town_models.stone_vault(rig, length, width, float(p.props.get("spring", "3.4")),
-                                        float(p.props.get("crown", "6.4")), ribs)  # fmt: skip
+                                        float(p.props.get("crown", "6.4")), ribs,
+                                        p.props.get("stone", "town"))  # fmt: skip
         elif k in ("rose_window", "crest_plaque", "shutters", "balcony", "jetty"):  # `rise=`: up the wall
             with rig.at(0, float(p.props.get("rise", RISE[k])), 0):
                 if k == "rose_window":
