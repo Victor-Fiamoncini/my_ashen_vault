@@ -9,13 +9,16 @@ import random
 from ashen_vault.render.parts import (
     BONE,
     CALL_PLATE,
+    CREST_GOLD,
     DARK_IRON,
     IRON,
+    LEATHER,
     WHITE,
     _bar,
     _dim,
     _mix,
     _swing_pose,
+    crest_badge,
     death_fall,
     hand,
     hit_tint,
@@ -254,6 +257,186 @@ def prisoner_remains(r, seed):
     for i in range(2 + seed % 2):  # bones fallen to the floor before it
         a = seed * 1.7 + i * 2.1
         r.part("cube", 0.2 + 0.25 * i, 0.03, math.sin(a) * 0.4, 0.38, 0.05, 0.05, _dim(BONE, 0.9), ry=a)
+
+
+# The Lost Watch: the town watch's gear (as Aldous and Tobin wear it) gone dull and faded in the dark.
+WATCH_TABARD = (96, 42, 38)  # the realm's red, faded
+WATCH_MAIL = (86, 84, 82)
+WATCH_HELM = (104, 104, 108)
+WATCH_SHIELD_PAINT = (56, 62, 80)
+HAFT_WOOD = (84, 62, 40)
+SPLINTER_WOOD = (132, 104, 70)  # the pale wood where a haft snapped
+WATCH_POSES = ("slumped", "face_down", "sat")
+
+
+def watch_pose(seed):
+    """Which way a watchman of the Lost Watch fell, by its tile's seed."""
+    return WATCH_POSES[seed % len(WATCH_POSES)]
+
+
+def _turned(origin, lean, p):
+    """Point p of a frame at `origin` turned `lean` radians about Z, in the frame around it."""
+    c, s = math.cos(lean), math.sin(lean)
+    return (origin[0] + p[0] * c - p[1] * s, origin[1] + p[0] * s + p[1] * c, origin[2] + p[2])
+
+
+def _watch_head(r, helmed=True):
+    """A skull facing +X under the watch's kettle helm, its mail coif fallen over the back of the neck;
+    unless the helm was knocked off (`_kettle_helm` draws it where it rolled)."""
+    skull(r, BONE)
+    if helmed:
+        r.part("cube", -0.06, -0.05, 0, 0.18, 0.2, 0.3, WATCH_MAIL)  # the coif behind the jaw
+        _kettle_helm(r)
+
+
+def _kettle_helm(r):
+    """The watch's kettle helm, crown up, its brim 0.075 m over the origin: a crown, a comb, a broad
+    brim and a band, rust eating at it."""
+    r.part("frustum", -0.01, 0.15, 0, 0.3, 0.16, 0.3, WATCH_HELM)  # the crown
+    r.part("cube", -0.01, 0.235, 0, 0.2, 0.025, 0.035, _dim(WATCH_HELM, 1.15))  # its comb
+    r.part("frustum", -0.01, 0.075, 0, 0.46, 0.035, 0.46, _dim(WATCH_HELM, 0.9))  # the brim
+    r.part("cube", -0.01, 0.1, 0, 0.31, 0.03, 0.31, _dim(WATCH_HELM, 0.65))  # the band
+    r.part("cube", 0.12, 0.08, 0.1, 0.08, 0.02, 0.1, RUST)  # rust eating the brim
+
+
+def _watch_torso(r, seed):
+    """The trunk in a frame at the pelvis, the spine up +Y and the breast to +X: a mail coat over the
+    bones, the faded red tabard over it with the realm's crest on the breast, belted, torn here and
+    there, the collarbones and the neck's bones bare above it."""
+    r.part("cube", 0, 0, 0, 0.16, 0.1, 0.3, BONE)  # the pelvis
+    r.part("cube", 0, -0.02, 0, 0.24, 0.14, 0.4, _dim(WATCH_MAIL, 0.9))  # the coat's skirt
+    r.part("cube", 0, 0.31, 0, 0.24, 0.44, 0.38, WATCH_MAIL)  # the mail coat, hollow but for bone
+    r.part("cube", 0, 0.53, 0, 0.22, 0.05, 0.44, _dim(WATCH_MAIL, 0.8))  # its shoulders
+    r.part("cube", 0.121, 0.22 + 0.04 * (seed // 3 % 3), 0.12, 0.01, 0.1, 0.08, RUST)
+    for side in (1, -1):  # the tabard, front and back
+        r.part("cube", side * 0.128, 0.26, 0, 0.012, 0.5, 0.24, WATCH_TABARD)
+        r.part("cube", side * 0.13, -0.04, 0.02 * side, 0.012, 0.14, 0.2, _dim(WATCH_TABARD, 0.85),
+               rz=side * 0.12)  # fmt: skip
+        for dz in (-1, 1):  # its dark hemmed edges
+            r.part("cube", side * 0.134, 0.26, dz * 0.12, 0.012, 0.5, 0.02, _dim(WATCH_TABARD, 0.6))
+    r.part("cube", 0, 0.545, 0, 0.26, 0.02, 0.24, WATCH_TABARD)  # over the shoulders
+    r.part("cube", 0.137, 0.17, -0.06, 0.006, 0.16, 0.035, _dim(WATCH_MAIL, 0.7), rz=0.3)  # a rent
+    r.part("cube", 0, 0.09, 0, 0.27, 0.05, 0.41, LEATHER)  # the belt
+    r.part("cube", 0.138, 0.09, 0, 0.02, 0.05, 0.05, (150, 132, 84))  # its buckle
+    crest_badge(r, 0.137, 0.36)
+    r.part("cube", 0.02, 0.57, 0, 0.06, 0.03, 0.34, BONE)  # the collarbones
+    _bar(r, (0.0, 0.55, 0), (0.02, 0.68, 0), 0.045, _dim(BONE, 0.9))  # the neck
+
+
+def _watch_limb(r, a, b, c, sleeve=None):
+    """An arm or a leg from a to b to c: bone, the upper part in a mail sleeve when it has one."""
+    _bar(r, a, b, 0.09 if sleeve else 0.055, sleeve or BONE)
+    _bar(r, b, c, 0.045, BONE)
+    r.part("cube", *b, 0.06, 0.06, 0.06, _dim(BONE, 0.9))  # the joint
+
+
+def _watch_hand(r, p, seed):
+    """The small bones of a hand lying at p."""
+    r.part("cube", p[0], p[1], p[2], 0.08, 0.025, 0.07, BONE, ry=seed * 0.7)
+
+
+def _watch_boot(r, p, yaw=0.0):
+    """A rotted boot still on the foot's bones at p."""
+    r.part("cube", p[0] + 0.05 * math.cos(yaw), p[1], p[2] - 0.05 * math.sin(yaw), 0.2, 0.09, 0.09, LEATHER,
+           ry=yaw)  # fmt: skip
+
+
+def _watch_shield(r, face=1):
+    """The watch's kite shield laid in the XZ plane, its point at -X and its boss on the `face` Y side:
+    a faded painted board in a rim, a pale stripe down it and an iron boss."""
+    rim = (78, 72, 66)
+    r.part("cube", 0.06, 0, 0, 0.4, 0.03, 0.36, WATCH_SHIELD_PAINT)  # the board
+    r.part("cube", -0.17, 0, 0, 0.2, 0.03, 0.2, WATCH_SHIELD_PAINT, ry=math.pi / 4)  # its pointed foot
+    r.part("cube", 0.27, 0, 0, 0.03, 0.04, 0.38, rim)  # the rim along its top
+    for dz in (-1, 1):
+        r.part("cube", 0.08, 0, dz * 0.185, 0.38, 0.04, 0.025, rim)
+        r.part("cube", -0.2, 0, dz * 0.09, 0.24, 0.04, 0.025, rim, ry=dz * math.pi / 4)
+    r.part("cube", 0.02, face * 0.018, 0, 0.5, 0.01, 0.06, _dim(CREST_GOLD, 0.75))  # the stripe
+    r.part("frustum", 0.08, face * 0.03, 0, 0.09, 0.04, 0.09, IRON, rx=0 if face > 0 else math.pi)  # the boss
+    r.part("cube", 0.2, face * 0.018, -0.1, 0.06, 0.01, 0.08, RUST)
+
+
+def _halberd_head(r):
+    """The top of a halberd snapped off its haft, lying flat along +X: the splintered stub, the socket,
+    the axe blade, the back hook, the spike and the red tassel's knot."""
+    r.part("cube", 0, 0, 0, 0.6, 0.04, 0.04, HAFT_WOOD)
+    r.part("cube", -0.32, 0, 0.01, 0.07, 0.025, 0.02, SPLINTER_WOOD, ry=0.3)  # the snapped end
+    r.part("cube", 0.36, 0, 0, 0.3, 0.06, 0.06, _dim(IRON, 0.85))  # the socket and langets
+    with r.at(0.66, 0, 0, rz=-math.pi / 2):
+        r.part("lozenge", 0, 0, 0, 0.06, 0.34, 0.025, IRON)  # the spike
+    r.part("cube", 0.42, 0, 0.12, 0.22, 0.016, 0.2, IRON)  # the axe blade
+    r.part("cube", 0.42, 0, 0.225, 0.3, 0.012, 0.03, _dim(IRON, 1.25))  # its edge
+    r.part("cube", 0.44, 0, -0.08, 0.035, 0.016, 0.14, IRON, ry=0.35)  # the back hook
+    r.part("cube", 0.17, 0, 0, 0.07, 0.07, 0.07, _dim(WATCH_TABARD, 0.9))  # the tassel's knot
+
+
+def _halberd_butt(r):
+    """The rest of the broken haft lying along +X: its iron butt and its splintered top."""
+    r.part("cube", 0, 0, 0, 0.9, 0.04, 0.04, HAFT_WOOD)
+    r.part("cube", -0.46, 0, 0, 0.06, 0.05, 0.05, IRON)  # the butt
+    r.part("cube", 0.47, 0, -0.01, 0.07, 0.025, 0.02, SPLINTER_WOOD, ry=-0.4)
+
+
+def watchman_remains(r, seed):
+    """One of the Lost Watch, the squad the town watch sent down after the prison was shut: dry bone in
+    the watch's intact gear (kettle helm, mail, faded red tabard, kite shield), its halberd broken
+    beside it. It fell slumped against the wall behind (-X), on its face, or sat with its head on its
+    knees, by `seed` (`watch_pose`)."""
+    pose = watch_pose(seed)
+    scatter = ((seed * 7) % 5 - 2) * 0.05  # how its arms lie and its gear fell, a little different each time
+    if pose == "slumped":  # slid down the wall, legs out, its head fallen to one side
+        origin, lean = (-0.52, 0.16, 0.0), 0.3
+        head = (_turned(origin, lean, (0.04, 0.8, 0)), lean - 0.45, 0.35)
+        arms = (
+            ((-0.6, 0.18, -0.36), (-0.36, 0.04, -0.44)),
+            ((-0.5, 0.24, 0.34), (-0.3, 0.22, 0.12 + scatter)),
+        )
+        legs = (((-0.28, 0.2, -0.14), (0.1, 0.06, -0.24)), ((-0.26, 0.12, 0.16), (0.14, 0.06, 0.24)))
+        with r.at(-0.86, 0.3, -0.62, rz=math.pi / 2 + 0.2, ry=scatter):
+            _watch_shield(r, -1)
+        with r.at(-0.3, 0.26, 0.02, ry=0.9 + scatter):
+            _halberd_head(r)
+        with r.at(0.45, 0.03, 0.5, ry=0.4 - scatter):
+            _halberd_butt(r)
+    elif pose == "face_down":  # fallen headlong away from the wall, one arm still reaching on
+        origin, lean = (-0.2, 0.13, 0.0), -math.pi / 2
+        head = ((0.6, 0.15, 0.06), -math.pi / 2, 1.2)  # on its cheek, its helm knocked off and rolled away
+        arms = (((0.08, 0.05, -0.36), (0.3, 0.04, -0.44)), ((0.42, 0.05, 0.36), (0.66, 0.04, 0.3 + scatter)))
+        legs = (((-0.58, 0.07, -0.14), (-0.8, 0.05, -0.2)), ((-0.5, 0.06, 0.24), (-0.74, 0.05, 0.42)))
+        with r.at(-0.2, 0.02, -0.66, ry=0.3 + scatter):
+            _watch_shield(r, 1)
+        with r.at(0.1, 0.03, 0.72, ry=0.15 - scatter):
+            _halberd_head(r)
+        with r.at(0.62, 0.0, -0.55, rx=0.25 + scatter, ry=scatter):
+            _kettle_helm(r)
+        with r.at(-0.42, 0.03, 0.62, ry=-0.2 + scatter):
+            _halberd_butt(r)
+    else:  # sat against the wall, knees drawn up, arms folded over them and its head bowed on them
+        origin, lean = (-0.62, 0.16, 0.0), -0.42
+        head = (_turned(origin, lean, (0.06, 0.74, 0)), lean - 1.0, 0.0)
+        arms = (
+            ((-0.2, 0.5, -0.24), (-0.12, 0.5, 0.06)),
+            ((-0.22, 0.46, 0.24), (-0.1, 0.48, -0.08 + scatter)),
+        )
+        legs = (((-0.2, 0.44, -0.14), (0.1, 0.07, -0.18)), ((-0.2, 0.44, 0.14), (0.1, 0.07, 0.18)))
+        with r.at(-0.66, 0.31, 0.5, rz=math.pi / 2 - 0.25, ry=-0.2 + scatter):
+            _watch_shield(r, 1)
+        with r.at(0.15, 0.03, -0.3 + scatter, ry=-0.5):
+            _halberd_head(r)
+        with r.at(0.2, 0.03, 0.55, ry=0.25):
+            _halberd_butt(r)
+    with r.at(*origin, rz=lean):
+        _watch_torso(r, seed)
+    for side, (el, wr) in zip((-1, 1), arms, strict=True):
+        _watch_limb(r, _turned(origin, lean, (0.0, 0.5, side * 0.2)), el, wr, WATCH_MAIL)
+        _watch_hand(r, wr, seed + side)
+    for side, (kn, an) in zip((-1, 1), legs, strict=True):
+        hip = _turned(origin, lean, (0.02, -0.03, side * 0.1))
+        _watch_limb(r, hip, kn, an)
+        _watch_boot(r, an, 0.0 if pose != "face_down" else math.pi)
+    (hx, hy, hz), tilt, roll = head
+    with r.at(hx, hy, hz, rz=tilt, rx=roll):
+        _watch_head(r, helmed=pose != "face_down")
 
 
 def old_idol(r, seed):

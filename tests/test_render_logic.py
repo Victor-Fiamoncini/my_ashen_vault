@@ -2384,6 +2384,32 @@ def test_lyras_colossi_tower_over_the_hall_each_broken_its_own_way_with_nothing_
     assert 3 <= len(statues) <= 5
 
 
+def test_the_lost_watch_lies_in_its_gear_in_every_pose_within_its_tile():
+    """A watchman of the Lost Watch: dry bone in the town watch's kit (kettle helm, mail, red tabard,
+    kite shield, a broken pole-arm), slumped, face down or sat by its tile's seed, each pose its own,
+    lying low on the floor inside its tile with its back to the wall, and nothing on it glowing."""
+    from ashen_vault.render import bounds, prison_models
+
+    poses = {}
+    for seed in range(9):
+        gpu = _GlowGpu()
+        prison_models.watchman_remains(rig.Rig(gpu), seed)
+        assert len(gpu.parts) >= 30, seed  # as armed and armoured a regular as any foe
+        assert gpu.glows == 0, seed
+        colours = {rgb for _, rgb, _ in gpu.looks}
+        assert parts.BONE in colours and parts.CREST_GOLD in colours, seed
+        (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(
+            lambda r, s=seed: prison_models.watchman_remains(r, s)
+        )
+        assert lo_y > -0.05 and hi_y < 1.6, (seed, lo_y, hi_y)
+        assert lo_x >= -1.0 and hi_x <= 1.0 and lo_z >= -1.0 and hi_z <= 1.0, seed
+        poses.setdefault(prison_models.watch_pose(seed), set()).add(tuple(round(y, 2) for _, y in gpu.parts))
+    assert set(poses) == set(prison_models.WATCH_POSES) and len(prison_models.WATCH_POSES) >= 3
+    heights = [next(iter(v)) for v in poses.values()]
+    assert len(set(heights)) == len(heights)  # each pose lays its body out its own way
+    assert all(len(v) > 1 for v in poses.values())  # and repeats of one pose still differ
+
+
 def test_lyras_altar_holds_out_the_argent_sigil_until_it_is_taken_within_its_tile():
     """Vesperholm's altar of Lyra: the old god behind it, six arms out, all of it inside its tile (it
     stands on the end of a bridge one tile wide); what she holds is drawn in her hands until taken,

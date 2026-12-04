@@ -355,6 +355,7 @@ WALL_PROPS = (
     "moon_great_window",
     "moon_oriel",
     "prisoner_remains",
+    "watchman_remains",
     "hand_rack",
 )
 # Props drawn as far as the fog lets you see, however far that is: they make a skyline.
@@ -447,7 +448,7 @@ STATIC_PROPS = frozenset(
             "sunken_hut",
             "stilt_posts",
         ),
-        *("prisoner_remains", "old_idol", "sunken_tower", "lyra_statue"),
+        *("prisoner_remains", "watchman_remains", "old_idol", "sunken_tower", "lyra_statue"),
         *("castle_tower", "hollow_peak", "anatomy_dome", "gate_statue", "dissecting_table"),
         *("specimen_cage", "hand_rack", "lab_bench", "telescope"),
         *("moon_townhouse", "moon_tower", "gorge_buttress", "moon_oriel", "distant_city"),

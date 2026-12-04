@@ -387,6 +387,16 @@ FLAME = (255, 170, 60)
 FLAME_CORE = (255, 235, 150)
 
 REALM_CRIMSON = ((150, 50, 44), (118, 36, 34))  # the realm's banners, everywhere: the city's red
+CREST_GOLD = (196, 160, 70)  # the realm's sun, on the watch's tabards and shields
+CREST_DARK = (40, 34, 36)  # its lone watchtower
+
+
+def crest_badge(r, x, y, k=1.0, side=1):
+    """The realm's crest, small, on a face looking along `side` X: a half-sunk sun behind a dark tower."""
+    r.part("cube", x, y, 0, 0.008, 0.07 * k, 0.15 * k, CREST_GOLD)
+    r.part("cube", x, y + 0.045 * k, 0, 0.008, 0.03 * k, 0.1 * k, CREST_GOLD)
+    r.part("cube", x + side * 0.004, y + 0.02 * k, 0, 0.008, 0.14 * k, 0.035 * k, CREST_DARK)
+    r.part("cube", x + side * 0.004, y + 0.09 * k, 0, 0.008, 0.025 * k, 0.055 * k, CREST_DARK)
 
 
 def _flame(r, x, y, z, size, t):

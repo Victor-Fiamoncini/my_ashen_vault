@@ -277,6 +277,21 @@ def test_new_props_block_their_tiles():
         assert not world.blocked_tile(p.tx, p.tz), kind
 
 
+LOST_WATCH = {(15, 47), (38, 47), (27, 38), (21, 25)}  # gatehouse, guard stair, south yard, the Spindle
+
+
+def test_the_lost_watch_lies_along_the_way_in_blocking_nothing_and_carrying_nothing():
+    """The Lost Watch's four remains: by the breach in the gatehouse, at the guard stair's foot, just
+    inside the south yard's door and at the Spindle's foot, each lying against a wall; scenery only."""
+    _game, world = prison()
+    remains = [p for p in world.props if p.kind == "watchman_remains"]
+    assert {(p.tx, p.tz) for p in remains} == LOST_WATCH
+    for p in remains:
+        assert p.wall, (p.tx, p.tz)
+        assert not world.blocked_tile(p.tx, p.tz), (p.tx, p.tz)
+        assert "item" not in p.props and "gold" not in p.props, (p.tx, p.tz)
+
+
 def test_eruptions_never_rise_inside_a_wall():
     _game, world = prison(at=(14, 4))  # against the hall's west wall
     w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(14, 2))

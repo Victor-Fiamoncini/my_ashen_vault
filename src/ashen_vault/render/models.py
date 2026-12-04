@@ -24,6 +24,7 @@ from ashen_vault.render.parts import (
     BONE,
     BRASS,
     CALL_PLATE,
+    CREST_GOLD,
     DARK_IRON,
     ELBOW_REST,
     EMBER,
@@ -49,6 +50,7 @@ from ashen_vault.render.parts import (
     aim_wrist,
     blade_angle,
     chop_angle,
+    crest_badge,
     death_fall,
     elbow_bend,
     fireball,
@@ -1701,18 +1703,6 @@ def _villager_torso(r, look, ws, seated=False):
         r.part("cube", 0.165, CHEST_TOP - 0.06, 0, 0.03, 0.06, 0.06, (170, 150, 90))  # clasp
 
 
-CREST_GOLD = (196, 160, 70)  # the realm's sun, on the watch's tabards and shields
-CREST_DARK = (40, 34, 36)  # its lone watchtower
-
-
-def _crest_badge(r, x, y, k=1.0, side=1):
-    """The realm's crest, small, on a face looking along `side` X: a half-sunk sun behind a dark tower."""
-    r.part("cube", x, y, 0, 0.008, 0.07 * k, 0.15 * k, CREST_GOLD)
-    r.part("cube", x, y + 0.045 * k, 0, 0.008, 0.03 * k, 0.1 * k, CREST_GOLD)
-    r.part("cube", x + side * 0.004, y + 0.02 * k, 0, 0.008, 0.14 * k, 0.035 * k, CREST_DARK)
-    r.part("cube", x + side * 0.004, y + 0.09 * k, 0, 0.008, 0.025 * k, 0.055 * k, CREST_DARK)
-
-
 def _tabard(r, look, w):
     """The watch's tabard over the mail coat: a panel front and back from the shoulders, belted at the
     waist and hanging past it over the coat's skirt, hemmed dark, the crest on the breast."""
@@ -1727,7 +1717,7 @@ def _tabard(r, look, w):
     r.part("cube", 0, CHEST_TOP + 0.005, 0, 0.3, 0.03, w * 0.6, look.tabard)  # over the shoulders
     r.part("cube", 0, 0.03, 0, 0.32, 0.07, w * 0.96, look.belt)  # the belt cinched over it
     r.part("cube", 0.163, 0.03, 0, 0.02, 0.07, 0.07, (170, 150, 90))
-    _crest_badge(r, 0.156, CHEST_TOP - 0.24)
+    crest_badge(r, 0.156, CHEST_TOP - 0.24)
 
 
 def _kite_shield(r, rgb, side):
