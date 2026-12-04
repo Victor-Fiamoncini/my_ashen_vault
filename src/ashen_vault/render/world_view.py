@@ -53,6 +53,7 @@ LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, a
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
 
 WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates are the jungle's rough timber
+CASTLE_LIFT_MAPS = ("herrans_castle",)  # where a cage lift's call plates bear Herran's hand
 
 FALL_LIP = 0.4  # metres below the vault a waterfall without its own `top` spills from
 
@@ -1257,11 +1258,13 @@ def _draw_waterfall(view, rig, p, t):
 
 
 def draw_call_plate(rig, world, pl, call):
-    """A lift's call plate `call` on one of its landings, by the lift's `model=`: the prison's grate for a
-    `cage`, a rune disc for a `rune`, and otherwise riveted iron (the jungle's planks in
-    `WOODEN_LIFT_MAPS`)."""
+    """A lift's call plate `call` on one of its landings, by the lift's `model=`: for a `cage` the
+    prison's grate (Herran's slate in `CASTLE_LIFT_MAPS`), a rune disc for a `rune`, and otherwise
+    riveted iron (the jungle's planks in `WOODEN_LIFT_MAPS`)."""
     if pl.model == "rune":
         sunken_models.rune_call_plate(rig, call.sink, cold=pl.fastened_at(call.end))
+    elif pl.model == "cage" and world.name in CASTLE_LIFT_MAPS:
+        castle_props.castle_call_plate(rig, call.sink)
     elif pl.model == "cage":
         prison_models.cage_call_plate(rig, call.sink)
     else:

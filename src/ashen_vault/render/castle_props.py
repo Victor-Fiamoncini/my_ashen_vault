@@ -32,7 +32,7 @@ from ashen_vault.render.herran_models import (
     WINDOW_LIT,
     gargoyle_spout,
 )
-from ashen_vault.render.parts import _bar, _dim, _flame, ribcage, skull
+from ashen_vault.render.parts import CALL_PLATE, _bar, _dim, _flame, ribcage, skull
 
 FACE = 1.0  # a wall tile's face, from its centre
 WALL = -1.0  # the wall behind a wall prop, from its tile's centre
@@ -61,6 +61,26 @@ CASTLE_CRACK = (
 )  # cracks in castle stone: rain-dark, a cold glint
 WINDOW_HEAD = 1.7  # metres a window's surround reaches above its `rise`
 BANNER_TOP = 0.3  # and a banner's brackets above its pole
+
+
+def castle_call_plate(r, sink=0.0):
+    """A call plate for the castle's cage lift (`lift model=cage` in Herran's Castle), set flush in the
+    landing's floor just out from the shaft: a slab of black slate in a curb of dressed stone, a lead
+    stud at each of its corners and Herran's open hand (`hand_sigil`) inlaid in gilt across it, its
+    fingers reaching toward the shaft. The slab sinks `sink` metres into its curb under your weight,
+    its hand with it."""
+    half = CALL_PLATE / 2
+    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # the curb
+        r.part("cube", sx * half, 0.015, sz * half, 0.1 if sx else CALL_PLATE + 0.1, 0.03,
+               0.1 if sz else CALL_PLATE + 0.1, DRESSED_DARK, tex="castle_stone")  # fmt: skip
+    y = 0.012 - sink
+    r.part("cube", 0, y, 0, CALL_PLATE - 0.06, 0.03, CALL_PLATE - 0.06, SLATE)  # the slab
+    top = y + 0.015
+    for sx in (-1, 1):  # the lead studs
+        for sz in (-1, 1):
+            r.part("cyl", sx * (half - 0.1), top + 0.005, sz * (half - 0.1), 0.07, 0.012, 0.07, LEAD)
+    with r.at(0.04, top - 0.002, 0, rz=math.pi / 2):  # his hand, lying in the slab, reaching for the shaft
+        hand_sigil(r, 0, 0, 0, 0.56, GILT)
 
 
 def hand_sigil(r, x, y, z, size, rgb, sun=SUN_GOLD, face=1):

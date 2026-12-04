@@ -1743,6 +1743,27 @@ def test_a_prison_call_plate_sinks_its_grate_over_a_dark_pit():
     assert looks.glows == 0
 
 
+def test_a_castle_call_plate_sinks_its_slate_and_bears_herrans_hand():
+    from ashen_vault.render import castle_props
+    from ashen_vault.render.herran_models import GILT
+    from ashen_vault.world.terrain import PLATE_SINK
+
+    up, down = _RecordingGpu(), _RecordingGpu()
+    castle_props.castle_call_plate(rig.Rig(up))
+    castle_props.castle_call_plate(rig.Rig(down), PLATE_SINK)
+    moved = [y for (_, y), (_, y2) in zip(up.parts, down.parts, strict=True) if y != y2]
+    assert 0 < len(moved) < len(up.parts)  # the slab sinks in its curb, the curb stays
+    assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor, its sigil lying flat
+    looks = _GlowGpu()
+    castle_props.castle_call_plate(rig.Rig(looks))
+    assert GILT in {rgb for _, rgb, _ in looks.looks}  # his device, inlaid in gilt
+    prison = _GlowGpu()
+    from ashen_vault.render import prison_models
+
+    prison_models.cage_call_plate(rig.Rig(prison))
+    assert set(looks.looks) != set(prison.looks)
+
+
 def _maps_with_lifts():
     import glob
     import os
@@ -1761,14 +1782,16 @@ def _maps_with_lifts():
 def test_a_cage_lifts_landings_get_the_prison_plate_and_other_lifts_keep_theirs(
     name, lift_models, monkeypatch
 ):
-    """Every lift on every map: a `model=cage` lift's landings get the prison grate, a rune lift's its
-    rune disc, and every other lift keeps its iron plate (the jungle's planks)."""
-    from ashen_vault.render import prison_models, sunken_models, world_view
+    """Every lift on every map: a `model=cage` lift's landings get the prison grate (in Herran's Castle,
+    his slate), a rune lift's its rune disc, and every other lift keeps its iron plate (the jungle's
+    planks)."""
+    from ashen_vault.render import castle_props, prison_models, sunken_models, world_view
     from ashen_vault.world.world import World
     from test_prison_world import FakeGame
 
     drawn = []
-    monkeypatch.setattr(prison_models, "cage_call_plate", lambda r, sink=0.0: drawn.append("cage"))
+    monkeypatch.setattr(prison_models, "cage_call_plate", lambda r, sink=0.0: drawn.append("prison"))
+    monkeypatch.setattr(castle_props, "castle_call_plate", lambda r, sink=0.0: drawn.append("castle"))
     monkeypatch.setattr(
         sunken_models, "rune_call_plate", lambda r, sink=0.0, cold=False: drawn.append("rune")
     )
@@ -1782,9 +1805,10 @@ def test_a_cage_lifts_landings_get_the_prison_plate_and_other_lifts_keep_theirs(
         for c in pl.calls:
             world_view.draw_call_plate(rig.Rig(_RecordingGpu()), world, pl, c)
     plain = "wood" if name == "verdant_hollow" else "iron"
-    assert drawn and set(drawn) == {{"cage": "cage", "rune": "rune"}.get(m, plain) for m in lift_models}
+    cage = "castle" if name == "herrans_castle" else "prison"
+    assert drawn and set(drawn) == {{"cage": cage, "rune": "rune"}.get(m, plain) for m in lift_models}
     if name == "abandoned_prison":
-        assert set(drawn) == {"cage"}  # every one of the prison's lifts
+        assert set(drawn) == {"prison"}  # every one of the prison's lifts
 
 
 def test_the_rune_lift_sleeps_cold_wakes_dim_and_blazes_as_it_rides():
