@@ -32,6 +32,10 @@ walled_lintels = true
 : = floor tex=flagstone h=6 side=stone_brick
 ; = floor tex=flagstone h=6 ceil=9.4 side=stone_brick
 _ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.45
+// The Hanging Walk's east half, from the Walk Gate to the East Gallery: a roofed passage of stone, its
+// walls rising out of the yards either side, so the gate stands in its mouth and not out on the walk.
+Ǐ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.35
+Ǎ = wall tex=stone_brick top=11
 * = floor tex=flagstone h=6 ceil=12 side=stone_brick
 ^ = floor tex=flagstone h=6 ceil=10 side=stone_brick dark=0.2
 s = floor tex=dirt h=6 ceil=18 side=rough_stone
@@ -81,9 +85,9 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ######--G--##Ñ-F............Ï|:H_â##########
 ######ÔÙ#-Ö#####Ë.....Ì......|:#############
 #########--##ÓÒF.............|:Hã_##########
-################|||||!Ă!|||||#å#############
-##############:::::ð::J:K:ð::::;;;;ì;#######
-##############:!|||||!Ă!|||||#######D#######
+################|||||!Ă!ǍǍǍǍǍ#å#############
+##############:::::ð::J:KǏǐǑǏǏ:;;;;ì;#######
+##############:!|||||!Ă!ǍǍǍǍǍ#######D#######
 ###########â__:|........ô....#,,ýø,,,í,#####
 ##############ê|Ï..Í.......Ì.#ù,,,,,,,U#####
 ###########á_Hä|.............#,,,,û,,,û#####
@@ -123,7 +127,7 @@ G = secret_wall on=-
 H = gate lever=none on=_
 I = gate lever=marrow_cell on=_
 J = lift top=6 model=cage on=m
-K = gate lever=walk_gate on=:
+K = gate lever=walk_gate on=Ǐ
 L = door key=cell_key on=,
 M = door on=,
 N = ashen_warden yaw=-90 on==
@@ -162,9 +166,11 @@ Y = pew yaw=-90 on=*
 Í = hollow_inmate on=.
 Î = gaoler on=.
 Ï = torch radius=9 on=.
+// The one torch in the Hanging Walk's passage.
+Ǒ = torch radius=9 on=Ǐ
 Ð = lever id=west_cells on=.
-// The barred door at the yard's end of the corridor into the Keepers' Walk.
-ĵ = door model=grille on=-
+// The barred door at the yard's end of the corridor into the Keepers' Walk: a cell door of strap iron.
+ĵ = door model=cell on=-
 Ñ = hollow_inmate on=-
 Ò = prisoner_remains on=-
 Ó = chest item=cell_key model=worn on=-
@@ -197,6 +203,7 @@ r = scree on=Ŕ
 î = cage on=,
 ï = roots on=~
 ð = cinder_wisp on=:
+ǐ = cinder_wisp on=Ǐ
 ñ = chest item=war_hammer model=banded on=_
 ò = urn on=_
 ó = chest item=scroll_ward gold=20 model=banded on=_

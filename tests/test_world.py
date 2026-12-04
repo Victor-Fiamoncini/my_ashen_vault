@@ -252,7 +252,7 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door
     (north_gate,) = _spec(m, "gate", lever="north_lever")
     (walk_gate,) = _spec(m, "gate", lever="walk_gate")
 
-    # Doors with no key and no boss open to anyone: the Keepers' Walk's grille, the chapel's door.
+    # Doors with no key and no boss open to anyone: the Keepers' Walk's cell door, the chapel's door.
     free = [(s.tx, s.tz) for s in m.entities if s.kind == "door" and not {"key", "boss"} & set(s.props)]
     start = _reachable(m, (sx, sz), open_tiles=free)
     assert _near(start, west_lever) and not _near(start, cell_key)  # behind the west cells' bars
@@ -276,8 +276,8 @@ def test_abandoned_prison_is_dark_but_for_its_lights():
     """The cell block's aisles lose most of the little light there is; the chapel and the shaft don't."""
     m = _prison()
     assert sum(m.meta["ambient"]) < 0.25
-    (grille,) = _spec(m, "door", model="grille")  # the corridor into the Keepers' Walk
-    assert m[grille.tx - 1, grille.tz].dark >= 0.4
+    (cell_door,) = _spec(m, "door", model="cell")  # the corridor into the Keepers' Walk
+    assert m[cell_door.tx - 1, cell_door.tz].dark >= 0.4
     (altar,) = [s for s in m.entities if s.kind == "altar"]
     assert m[altar.tx - 1, altar.tz].dark == 0
 

@@ -2491,7 +2491,8 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
     "stone" is Old Harrowmere's carved slab (`sunken_models.stone_door`), sinking into the floor;
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
-    a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`."""
+    a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
+    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too."""
     lift = open_t * GATE_LIFT
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
@@ -2503,6 +2504,9 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
+            return
+        if style == "cell":
+            cell_door(r, open_t, frame)
             return
         if style != "iron":
             r.part("cube", 0, GATE_H / 2 + lift, 0, 0.18, GATE_H, 2.0, WHITE, tex=tex)
@@ -2557,6 +2561,69 @@ def _iron_door_frame(r, frame):
     if frame > 2.9:
         r.part("cube", 0, (2.9 + frame) / 2, 0, 0.44, frame - 2.9, 1.6, DOOR_FRAME, tex="black_brick")
     r.part("cube", 0, 0.03, 0, 0.6, 0.06, 1.7, DOOR_FRAME_LIGHT)  # the threshold
+
+
+CELL_HALF = 0.72  # half the width of a cell door's opening, jamb to jamb
+CELL_TOP = 2.3  # its lintel's underside: a gaoler stoops a little
+CELL_SWING = 1.6  # how far its leaf swings open (radians), back against the passage's wall
+CELL_STONE = (96, 90, 84)  # the prison's stone, its brick dressed round the doorway
+CELL_IRON = (58, 54, 52)  # strap iron, black with grime
+CELL_RUST = (92, 58, 40)
+
+
+def cell_door(r, open_t, frame):
+    """The Abandoned Prison's cell door (`door model=cell`): one leaf of flat strap iron, plain and
+    heavy, its straps woven into a square lattice riveted through at every crossing, a solid kick plate along
+    its foot, a food hatch shut at waist height and a great box lock on its latch side, hung on two
+    long strap hinges in a deep frame of dressed stone (jambs, a lintel and its masonry filling up to
+    `frame`). It blocks movement along X and swings open away from +X, back against the wall."""
+    stone, dark = CELL_STONE, _dim(CELL_STONE, 0.8)
+    half, top = CELL_HALF, CELL_TOP
+    frame = max(frame, top + 0.4)
+    for z in (-1, 1):  # the jambs, deep enough to show the walls' thickness
+        r.part("cube", 0, frame / 2, z * (half + 0.15), 0.7, frame, 0.3, stone, tex="stone_brick")
+        r.part("cube", 0, 0.12, z * (half + 0.16), 0.76, 0.24, 0.34, dark, tex="stone_brick")  # a plinth
+    r.part("cube", 0, top + 0.2, 0, 0.74, 0.4, 2 * half + 0.6, dark, tex="stone_brick")  # the lintel
+    if frame > top + 0.4:
+        r.part("cube", 0, (top + 0.4 + frame) / 2, 0, 0.6, frame - top - 0.4, 2 * half + 0.3, stone,
+               tex="stone_brick")  # fmt: skip
+    r.part("cube", 0, 0.03, 0, 0.72, 0.06, 2 * half, dark, tex="stone_brick")  # the worn sill
+    for y in (0.35, top - 0.35):  # the pintles it hangs on, leaded into the jamb
+        r.part("cube", 0, y, -half + 0.03, 0.12, 0.1, 0.1, CELL_RUST)
+    k = min(max(open_t, 0.0), 1.0)
+    swing = k * k * (3 - 2 * k)
+    with r.at(0, 0, -half + 0.05, ry=-swing * CELL_SWING):
+        _cell_leaf(r, 2 * half - 0.1, top - 0.08, open_t <= 0.0)
+
+
+def _cell_leaf(r, width, height, shut):
+    """A cell door's leaf, hung at z = 0 and reaching out to +Z by `width`: a frame of flat straps,
+    five upright straps woven through six cross straps riveted through at every crossing, a kick plate, the food hatch, two strap hinges and the box lock with its keyhole, its
+    bolt shot into the jamb while `shut`."""
+    iron, worn = CELL_IRON, _dim(CELL_IRON, 1.25)
+    for z in (0.03, width - 0.03):  # the stiles
+        r.part("cube", 0, height / 2, z, 0.07, height, 0.08, iron)
+    r.part("cube", 0, height - 0.04, width / 2, 0.07, 0.08, width, iron)  # the head rail
+    r.part("cube", 0, 0.2, width / 2, 0.05, 0.38, width, _dim(iron, 0.9), tex="iron_plate")  # kick plate
+    uprights = [(i + 1) * width / 6 for i in range(5)]
+    rails = [0.42 + i * (height - 0.5) / 5 for i in range(6)]
+    for z in uprights:
+        r.part("cube", 0, (0.4 + height) / 2, z, 0.025, height - 0.4, 0.07, iron)
+    for y in rails:
+        r.part("cube", 0, y, width / 2, 0.035, 0.07, width, worn)
+        for z in uprights:  # a rivet through each crossing, its head proud of both faces
+            r.part("cube", 0, y, z, 0.07, 0.035, 0.035, RIVET_IRON)
+    hatch_y = rails[2] + (rails[3] - rails[2]) / 2
+    r.part("cube", 0, hatch_y, width / 2, 0.04, 0.3, 0.42, _dim(iron, 0.85), tex="iron_plate")  # the hatch
+    r.part("cube", 0.03, hatch_y + 0.1, width / 2, 0.02, 0.04, 0.12, RIVET_IRON)  # its little bolt
+    for y in (0.35, height - 0.35):  # the strap hinges, running across the leaf from its pintles
+        for side in (-1, 1):
+            r.part("cube", side * 0.04, y, width * 0.32, 0.02, 0.08, width * 0.62, CELL_RUST)
+    for side in (-1, 1):  # the box lock, a face each side, and its keyhole
+        r.part("cube", side * 0.07, 1.1, width - 0.18, 0.08, 0.3, 0.24, _dim(iron, 1.1), tex="iron_plate")
+        r.part("cube", side * 0.115, 1.06, width - 0.18, 0.01, 0.07, 0.03, (12, 10, 10))
+    if shut:  # the bolt, shot into the jamb
+        r.part("cube", 0, 1.16, width + 0.06, 0.05, 0.06, 0.14, RIVET_IRON)
 
 
 BOSS_DOOR_IRON = (54, 52, 58)

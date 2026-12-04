@@ -3237,6 +3237,34 @@ def test_harrowmeres_market_has_rotted_and_its_banners_are_torn_or_gone():
     assert {"whole", "torn", "bare"} <= styles
 
 
+def test_the_prisons_cell_door_is_its_own_plain_strap_iron_leaf_swinging_on_its_hinges():
+    """The Abandoned Prison's barred door (`door model=cell`) is a cell door of its own, not the
+    cemetery's grille: a leaf of flat strap iron with no spikes or scrollwork, under a lintel a gaoler
+    stoops at, swinging back on its hinges against the wall without rising; the grille is the
+    cemetery's and the Hollow's alone. It is drawn every frame, so it stays lean."""
+    from ashen_vault.render import bounds
+
+    def box(open_t):
+        return bounds.measure(lambda r: models.door(r, open_t, "x", style="cell", frame=3.2))
+
+    (lo, hi), (open_lo, open_hi) = box(0.0), box(1.0)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # swung back into the passage behind it, off the yard
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: models._cell_leaf(r, 1.34, 2.22, True))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= models.CELL_TOP  # under the lintel
+    gpu = _RecordingGpu()
+    models.door(rig.Rig(gpu), 0.0, "x", style="cell", frame=3.2)
+    assert len(gpu.parts) <= 90
+    assert not [k for k, *_ in gpu.parts if k == "cone"]  # no spikes
+    models_by_map = {
+        name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
+        for name in ("abandoned_prison", "ashen_cemetery", "verdant_hollow")
+    }
+    assert "cell" in models_by_map["abandoned_prison"] and "grille" not in models_by_map["abandoned_prison"]
+    assert all("cell" not in v for k, v in models_by_map.items() if k != "abandoned_prison")
+
+
 def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     """The cemetery's wrought-iron door (`door model=grille`) never rises out of its frame as a plain
     door does: opening, its drop-bar swings up and then its leaf swings away from the bar's side, back
