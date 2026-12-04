@@ -51,8 +51,7 @@ agents and humans alike), and the guide in [`docs/dev/`](docs/dev/) for the part
 
 6. **Open a pull request against `development`.** Describe what changed and why, and how you tested it.
    Give the evidence as text (test results, a smoke run's `smoke:` line, a layout sketch): pull requests
-   carry no screenshots. Every pull request needs at least one approving review from a human maintainer
-   before it merges.
+   carry no screenshots.
 
 ### Style
 
