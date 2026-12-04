@@ -418,10 +418,12 @@ K = exit map=verdant_hollow at=34,55,180 label=Enter_the_cave model=cave_mouth y
 x = fungus radius=4 on=c
 ¢ = light y=2 color=1.0,0.72,0.4 radius=4 on=c
 // Four grates down into the Harrow Sewers, one in each corner of the town, each over its own
-// district below. The sewers join up beneath, so each is a short way back to the others.
+// district below. The sewers join up beneath, so each is a short way back to the others. The one
+// behind the founder's chapel sits in the middle of the lane between its south wall and the town wall
+// (`shift=`: a metre north, onto the line between the lane's two rows).
 ? = exit map=harrow_sewers at=2,3,90 label=Descend_into_the_sewers model=sewer_grate
 ! = exit map=harrow_sewers at=43,2,180 label=Descend_into_the_sewers model=sewer_grate
-{ = exit map=harrow_sewers at=3,39,-90 label=Descend_into_the_sewers model=sewer_grate
+{ = exit map=harrow_sewers at=3,39,-90 label=Descend_into_the_sewers model=sewer_grate shift=0,-1
 } = exit map=harrow_sewers at=43,39,180 label=Descend_into_the_sewers model=sewer_grate
 // The Vesper Gate in the north wall's east end: pale stone, standing open on Vesperholm. Nobody in
 // town remembers it shut, or why it was opened. Lamps flank it, so it reads from down the street.

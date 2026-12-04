@@ -533,6 +533,27 @@ def test_harrowmere_lies_flat_but_for_the_cathedral_and_no_step_is_too_tall():
     )
 
 
+def test_the_grate_behind_the_founders_chapel_stands_in_the_middle_of_its_lane():
+    """The lane between the chapel's south wall and the town wall is two tiles wide, so its sewer grate
+    is shifted onto the line between them (`exit shift=`): equally far from either wall, and still taken
+    from whichever row of the lane you stand in."""
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    game = FakeGame()
+    world = World(game, "harrowmere")
+    (grate,) = [p for p in world.props if p.kind == "exit" and p.props.get("at") == "3,39,-90"]
+    tx = grate.tx
+    north = next(z for z in range(grate.tz, -1, -1) if world.map[tx, z].solid)
+    south = next(z for z in range(grate.tz, world.map.depth) if world.map[tx, z].solid)
+    assert south - north - 1 == 2  # a lane two tiles wide
+    assert grate.z == pytest.approx(((north + 1) * TileMap.TILE + south * TileMap.TILE) / 2)
+    for z in range(north + 1, south):  # from the next tile east along the lane, in either row, facing west
+        x, z_mid = TileMap.center(tx + 1, z)
+        game.player.place(x, z_mid, math.pi, world.map)
+        assert world.focus() is grate
+
+
 def test_harrowmere_is_laid_out_as_its_plan_has_it():
     """A walled square of a town, one gate to each road: the north road's in the north wall's west end and
     the Vesper Gate in its east end, the cemetery's in the west wall, the trail's in the east wall and

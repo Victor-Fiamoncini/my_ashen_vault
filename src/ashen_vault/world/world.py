@@ -959,6 +959,9 @@ class World:
                 x, z = self.map.seated(spec.tx, spec.tz, yaw)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
+            if spec.kind == "exit" and "shift" in spec.props:  # set between tiles, as a grate across a lane
+                dx, dz = (float(v) for v in spec.props["shift"].split(","))
+                x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
                 self.hazards.append(self._make_hazard(spec))
             elif not EnemyTypes.has(spec.kind) and spec.kind not in terrain.TERRAIN_KINDS:
