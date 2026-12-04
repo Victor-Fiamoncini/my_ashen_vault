@@ -1727,6 +1727,66 @@ def test_a_lift_shows_its_pressure_plates_sinking():
         assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor
 
 
+def test_a_prison_call_plate_sinks_its_grate_over_a_dark_pit():
+    from ashen_vault.render import prison_models
+    from ashen_vault.world.terrain import PLATE_SINK
+
+    up, down = _RecordingGpu(), _RecordingGpu()
+    prison_models.cage_call_plate(rig.Rig(up))
+    prison_models.cage_call_plate(rig.Rig(down), PLATE_SINK)
+    moved = [y for (_, y), (_, y2) in zip(up.parts, down.parts, strict=True) if y != y2]
+    assert 0 < len(moved) < len(up.parts)  # the grate sinks; its curb and the pit under it stay
+    assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor
+    looks = _GlowGpu()
+    prison_models.cage_call_plate(rig.Rig(looks))
+    assert min(sum(rgb) for _, rgb, _ in looks.looks) < 60  # the black of the pit under the grate
+    assert looks.glows == 0
+
+
+def _maps_with_lifts():
+    import glob
+    import os
+
+    from ashen_vault import MAP_DIR
+
+    found = {}
+    for path in sorted(glob.glob(os.path.join(MAP_DIR, "*.map"))):
+        models_ = {e.props.get("model", "") for e in MapLoader.load_file(path).entities if e.kind == "lift"}
+        if models_:
+            found[os.path.basename(path)[:-4]] = models_
+    return found
+
+
+@pytest.mark.parametrize(("name", "lift_models"), sorted(_maps_with_lifts().items()), ids=str)
+def test_a_cage_lifts_landings_get_the_prison_plate_and_other_lifts_keep_theirs(
+    name, lift_models, monkeypatch
+):
+    """Every lift on every map: a `model=cage` lift's landings get the prison grate, a rune lift's its
+    rune disc, and every other lift keeps its iron plate (the jungle's planks)."""
+    from ashen_vault.render import prison_models, sunken_models, world_view
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    drawn = []
+    monkeypatch.setattr(prison_models, "cage_call_plate", lambda r, sink=0.0: drawn.append("cage"))
+    monkeypatch.setattr(
+        sunken_models, "rune_call_plate", lambda r, sink=0.0, cold=False: drawn.append("rune")
+    )
+    monkeypatch.setattr(
+        models, "call_plate", lambda r, sink=0.0, wood=False: drawn.append("wood" if wood else "iron")
+    )
+    world = World(FakeGame(), name)
+    lifts = [pl for pl in world.terrain.platforms if pl.kind == "lift"]
+    assert lifts
+    for pl in lifts:
+        for c in pl.calls:
+            world_view.draw_call_plate(rig.Rig(_RecordingGpu()), world, pl, c)
+    plain = "wood" if name == "verdant_hollow" else "iron"
+    assert drawn and set(drawn) == {{"cage": "cage", "rune": "rune"}.get(m, plain) for m in lift_models}
+    if name == "abandoned_prison":
+        assert set(drawn) == {"cage"}  # every one of the prison's lifts
+
+
 def test_the_rune_lift_sleeps_cold_wakes_dim_and_blazes_as_it_rides():
     from ashen_vault.render import models, sunken_models
     from ashen_vault.world.terrain import PLATE_SINK

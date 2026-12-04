@@ -364,10 +364,7 @@ class WorldView:
                     models.plank(rig, pl.creaking)
             for c in pl.calls:
                 with rig.entity(c.x, c.floor, c.z, math.atan2(c.z - pl.z, c.x - pl.x)):
-                    if pl.model == "rune":
-                        sunken_models.rune_call_plate(rig, c.sink, cold=pl.fastened_at(c.end))
-                    else:
-                        models.call_plate(rig, c.sink, wood=world.name in WOODEN_LIFT_MAPS)
+                    draw_call_plate(rig, world, pl, c)
         for chute in world.terrain.chutes:
             y = world.map.floor_at(chute.x, chute.z)
             self._model_light(gpu, chute.x, y + 0.8, chute.z)
@@ -1257,6 +1254,18 @@ def _draw_waterfall(view, rig, p, t):
         float(p.props.get("width", "3")),
         float(p.props.get("foot", "0")),
     )
+
+
+def draw_call_plate(rig, world, pl, call):
+    """A lift's call plate `call` on one of its landings, by the lift's `model=`: the prison's grate for a
+    `cage`, a rune disc for a `rune`, and otherwise riveted iron (the jungle's planks in
+    `WOODEN_LIFT_MAPS`)."""
+    if pl.model == "rune":
+        sunken_models.rune_call_plate(rig, call.sink, cold=pl.fastened_at(call.end))
+    elif pl.model == "cage":
+        prison_models.cage_call_plate(rig, call.sink)
+    else:
+        models.call_plate(rig, call.sink, wood=world.name in WOODEN_LIFT_MAPS)
 
 
 # How each kind of prop is drawn: (view, rig, prop, time) -> None. Harrowmere's own (`TOWN_PROPS`) go

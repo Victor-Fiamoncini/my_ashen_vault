@@ -23,6 +23,7 @@ from ashen_vault.render.parts import (
     BLADE_REST,
     BONE,
     BRASS,
+    CALL_PLATE,
     DARK_IRON,
     ELBOW_REST,
     EMBER,
@@ -3253,9 +3254,6 @@ def _lift_plate(r, pressed):
     for i in range(6):  # bolts round its edge
         a = i * math.tau / 6
         r.part("cube", math.cos(a) * 0.38, y + 0.02, math.sin(a) * 0.38, 0.06, 0.03, 0.06, DARK_IRON, ry=a)
-
-
-CALL_PLATE = 0.84  # side of a landing's call plate, in metres
 
 
 def call_plate(r, sink=0.0, wood=False):

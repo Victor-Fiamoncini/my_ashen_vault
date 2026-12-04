@@ -26,6 +26,7 @@ def hit_tint(rgb):
 
 
 WHITE = (255, 255, 255)
+CALL_PLATE = 0.84  # side of a lift landing's call plate, in metres (every style but the rune disc)
 
 
 def strike_angle(e):
