@@ -22,7 +22,7 @@ from ashen_vault.render.rig import Rig
 from ashen_vault.render.sky import SkyPass
 from ashen_vault.render.world_view import WorldView
 from ashen_vault.save import slots
-from ashen_vault.save.save_system import SaveSystem
+from ashen_vault.save.save_system import SaveSystem, parse_flags
 from ashen_vault.save.settings import Settings
 from ashen_vault.screen import (
     COLUMN_H,
@@ -462,7 +462,7 @@ class Game:
         """Starts afresh on `map_name` (at its `start`, or `at`). Debug runs (`--map`) start armed with
         the default kit; the story's start passes a bare `Player.woken()`. `--flags` sets save flags
         before the map loads, as a save would hold them."""
-        self.flags = set(filter(None, (self.opts.get("flags") or "").split(",")))
+        self.flags = parse_flags(self.opts.get("flags"))
         self.player = player or Player()
         self.messages.clear()
         self._load_world(map_name)
