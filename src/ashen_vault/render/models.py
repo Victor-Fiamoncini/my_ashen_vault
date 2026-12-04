@@ -6177,24 +6177,75 @@ def sarcophagus(r, seed):
     r.part("cube", -0.48 + shift, 0.75, 0, 0.04, 0.06, 1.6, (20, 18, 16))  # the dark gap
 
 
-def cage(r, t, seed, ceil_h):
-    """A gibbet cage hanging on a chain from the ceiling, a skull wedged in its bars."""
+CAGE_HEIGHT = 1.4  # a gibbet cage from its floor to its top hoop, under its domed cap
+
+
+def _cage_chain(r, drop):
+    """A chain hanging `drop` metres down from its hook at the origin, link by link."""
+    for i in range(max(int(drop / 0.2), 1)):
+        r.part("cube", 0, -0.1 - i * 0.2, 0, 0.03, 0.22, 0.08, IRON, ry=0 if i % 2 else 1.57)
+
+
+def _cage_body(r):
+    """A gibbet cage standing on its floor at the origin, a skull wedged in its bars."""
+    r.part("cyl", 0, 0.0, 0, 0.8, 0.05, 0.8, DARK_IRON)
+    r.part("cyl", 0, 1.3, 0, 0.8, 0.05, 0.8, DARK_IRON)
+    r.part("cone", 0, 1.38, 0, 0.8, 0.2, 0.8, DARK_IRON)
+    for i in range(8):
+        a = i * math.pi / 4
+        r.part("cube", math.cos(a) * 0.38, 0.65, math.sin(a) * 0.38, 0.03, 1.3, 0.03, IRON)
+    r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
+    r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
+
+
+def cage(r, t, seed, ceil_h, bottom=1.0):
+    """A gibbet cage hanging on a chain from the ceiling, its floor `bottom` metres up, a skull wedged in
+    its bars."""
     sway = math.sin(t * 0.6 + seed) * 0.06
-    bottom = 1.0
     with r.at(0, ceil_h, 0, rz=sway, rx=sway * 0.5):
-        drop = ceil_h - bottom - 1.4
-        links = max(int(drop / 0.2), 1)
-        for i in range(links):
-            r.part("cube", 0, -0.1 - i * 0.2, 0, 0.03, 0.22, 0.08, IRON, ry=0 if i % 2 else 1.57)
-        with r.at(0, -drop - 1.4, 0):
-            r.part("cyl", 0, 0.0, 0, 0.8, 0.05, 0.8, DARK_IRON)
-            r.part("cyl", 0, 1.3, 0, 0.8, 0.05, 0.8, DARK_IRON)
-            r.part("cone", 0, 1.38, 0, 0.8, 0.2, 0.8, DARK_IRON)
-            for i in range(8):
-                a = i * math.pi / 4
-                r.part("cube", math.cos(a) * 0.38, 0.65, math.sin(a) * 0.38, 0.03, 1.3, 0.03, IRON)
-            r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
-            r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
+        drop = ceil_h - bottom - CAGE_HEIGHT
+        _cage_chain(r, drop)
+        with r.at(0, -drop - CAGE_HEIGHT, 0):
+            _cage_body(r)
+
+
+def beam_cage(r, t, seed, beam):
+    """A gibbet cage hung under open sky from a short iron beam (`gibbets.Beam`) out of the wall at local
+    -X, `beam.reach` metres back, its hook `beam.hook` metres up over the origin. Set straight into a tall
+    wall's face on a plate and a brace, or bolted to a post rising from a parapet `beam.parapet` metres
+    high, a brace under the beam and, for a long reach, a tie rod from the post's head out to its end."""
+    reach, hook, post = beam.reach, beam.hook, beam.parapet
+    end = 0.15  # the beam runs a little past its hook
+    if post is None:
+        back = -reach - 0.15  # sunk into the stones
+        r.part("cube", -reach + 0.03, hook - 0.35, 0, 0.06, 1.1, 0.4, DARK_IRON)  # the wall plate
+        for dy in (0.1, -0.8):
+            r.part("cube", -reach + 0.07, hook + dy, 0, 0.04, 0.08, 0.08, IRON)  # its bolts
+        brace_foot = (-reach + 0.05, hook - 0.85)
+    else:
+        back = -reach - 0.35  # past the post, over the parapet's top
+        px = -reach - 0.2
+        r.part("cube", px, post + 0.03, 0, 0.5, 0.06, 0.5, DARK_IRON)  # its foot plate on the parapet
+        r.part("cube", px, (post + hook + 0.5) / 2, 0, 0.16, hook + 0.5 - post, 0.16, DARK_IRON)  # the post
+        r.part("cube", px, hook + 0.55, 0, 0.22, 0.1, 0.22, IRON)  # its cap
+        brace_foot = (px + 0.08, hook - min(0.9, (hook - post) * 0.8))
+        if reach > 2.5:  # a tie rod from the post's head out to the beam's end
+            dx, dy = end - px, -0.45
+            r.part("cube", (px + end) / 2, hook + 0.5 + dy / 2, 0, math.hypot(dx, dy), 0.04, 0.04, IRON,
+                   rz=math.atan2(dy, dx))  # fmt: skip
+    r.part("cube", (back + end) / 2, hook + 0.06, 0, end - back, 0.12, 0.12, DARK_IRON)  # the beam
+    bx, by = brace_foot  # the brace, from low on the wall or post up to the beam's middle
+    dx, dy = min(reach * 0.6, 1.4), hook - by
+    r.part(
+        "cube", bx + dx / 2, by + dy / 2, 0, math.hypot(dx, dy), 0.07, 0.07, DARK_IRON, rz=math.atan2(dy, dx)
+    )
+    r.part("cube", 0, hook - 0.02, 0, 0.1, 0.1, 0.14, IRON)  # the hook's eye
+    sway = math.sin(t * 0.6 + seed) * 0.04
+    drop = 0.6
+    with r.at(0, hook - 0.06, 0, rz=sway, rx=sway * 0.5):
+        _cage_chain(r, drop)
+        with r.at(0, -drop - CAGE_HEIGHT - 0.2, 0, ry=seed * 0.7):
+            _cage_body(r)
 
 
 def cobweb(r, seed):

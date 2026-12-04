@@ -45,6 +45,7 @@ from ashen_vault.world import (
     crows,
     doors,
     elements,
+    gibbets,
     hints,
     loot,
     ramparts,
@@ -91,6 +92,7 @@ class Prop:
     goal: float = 0.0  # the open_t a house door is swinging toward (0 shut, 1 open)
     break_t: float = 1.0  # a smashed container's pieces flying out (0 the blow) and settling (1)
     opened_from: str | None = None  # the side ("n", "s", "e", "w") a door was opened from (`doors.py`)
+    beam: gibbets.Beam | None = None  # a cage under open sky hangs from it (`gibbets.beam`), else its chain
 
 
 @dataclass(eq=False)
@@ -962,7 +964,9 @@ class World:
                 x, z = self.map.seated(spec.tx, spec.tz, yaw)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
-            if spec.kind == "exit" and "shift" in spec.props:  # set between tiles, as a grate across a lane
+            # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a
+            # headsman's block
+            if spec.kind in ("exit", "cage") and "shift" in spec.props:
                 dx, dz = (float(v) for v in spec.props["shift"].split(","))
                 x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
@@ -986,6 +990,10 @@ class World:
                     prop.open_t = 1.0
                 if spec.kind in ("door", "gate"):
                     prop.axis = self._door_axis(spec.tx, spec.tz)
+                if spec.kind == "cage":
+                    prop.beam = gibbets.beam(self.map, spec.tx, spec.tz)
+                    if prop.beam is not None:
+                        prop.yaw = prop.beam.yaw
                 if spec.kind == "door" and prop.open_t > 0:
                     prop.opened_from = doors.remembered_side(key, spec.props, self.flags)
                 if spec.kind == "door_arch" and hinged(spec.props):

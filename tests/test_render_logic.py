@@ -10,7 +10,7 @@ from ashen_vault import map_path, screen
 from ashen_vault.render import models, parts, rig, texture_gen, weapon_models
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.ui import tinyfont
-from ashen_vault.world import winches
+from ashen_vault.world import gibbets, winches
 from ashen_vault.world.map_loader import MapLoader
 
 # Generating every texture takes seconds; the tests only read them, so they share one set.
@@ -606,6 +606,10 @@ def test_keep_props_lift_lever_and_fire_draw():
     models.pillar(r, 3, 4.9)
     models.sarcophagus(r, 2)
     models.cage(r, 0.5, 1, 3.4)
+    models.cage(r, 0.5, 1, 4.0, bottom=1.8)
+    models.beam_cage(r, 0.5, 2, gibbets.Beam(0.0, 1.0, 8.6, None))  # set straight into a tall wall
+    models.beam_cage(r, 0.5, 3, gibbets.Beam(0.0, 5.0, 8.6, 7.0))  # on a parapet's post, a tie rod out
+    models.beam_cage(r, 0.5, 4, gibbets.Beam(0.0, 1.4, 8.6, 7.0))  # a short reach needs no tie rod
     models.cobweb(r, 1)
     models.cobweb(r, 2)
     models.skull_niche(r, 0.5, 3)

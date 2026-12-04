@@ -1320,7 +1320,11 @@ PROP_DRAWERS = {
     "watchman_remains": lambda view, rig, p, t: prison_models.watchman_remains(rig, p.tx + p.tz * 2),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
-    "cage": lambda view, rig, p, t: models.cage(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),
+    "cage": lambda view, rig, p, t: (
+        models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam)
+        if p.beam
+        else models.cage(rig, t, p.tx * 3 + p.tz, view._ceil_h(p), float(p.props.get("bottom", "1.0")))
+    ),
     "cobweb": lambda view, rig, p, t: models.cobweb(rig, p.tx * 7 + p.tz),
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),

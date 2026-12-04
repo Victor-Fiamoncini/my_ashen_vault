@@ -277,6 +277,57 @@ def test_new_props_block_their_tiles():
         assert not world.blocked_tile(p.tx, p.tz), kind
 
 
+# The yards' gibbets: over the West Range's cells, by the North Gate, and beside the pit in the south yard.
+YARD_CAGES = {(16, 18), (20, 14), (21, 31)}
+HALL_CAGES = {
+    (3, 2),
+    (16, 5),
+    (37, 34),
+    (39, 45),
+    (34, 46),
+}  # the Slaughter and Warden's Halls, the guards' rooms
+
+
+def test_gibbet_cages_hang_from_beams_in_the_open_yards_and_on_chains_under_a_ceiling():
+    """Under open sky a cage hangs 6-8 m up from a short iron beam set into the wall beside it (on a post
+    over a gallery's parapet, else straight into a taller wall), never 20 m down from the vault; under a
+    ceiling it keeps its chain."""
+    _game, world = prison()
+    cages = {(p.tx, p.tz): p for p in world.props if p.kind == "cage"}
+    assert set(cages) == YARD_CAGES | HALL_CAGES
+    for at in YARD_CAGES:
+        beam = cages[at].beam
+        assert beam is not None, at
+        assert beam.hook - 2.0 >= 6.0 and beam.hook <= 9.0, at  # the cage itself between 6 and 8 m up
+        # the beam comes out of the first wall behind the cage, at most three tiles back
+        dx, dz = round(-math.cos(cages[at].yaw)), round(-math.sin(cages[at].yaw))
+        back = next(k for k in range(1, 4) if world.map[at[0] + dx * k, at[1] + dz * k].solid)
+        assert (back - 1) * TileMap.TILE < beam.reach <= back * TileMap.TILE, at
+    assert cages[(16, 18)].beam.parapet is None  # set into the West Range's wall, 20 m tall
+    assert cages[(21, 31)].beam.parapet == pytest.approx(7.0)  # on a post over the Hanging Walk's parapet
+    for at in HALL_CAGES:
+        assert cages[at].beam is None, at
+    block = next(p for p in world.props if p.kind == "headsman_block")
+    butchers = cages[(3, 2)]
+    assert (butchers.x, butchers.z) == (block.x, block.z)  # hung right over the headsman's block
+
+
+def test_a_yard_cage_is_drawn_6_to_8_m_up_on_a_beam_reaching_back_to_its_wall():
+    from ashen_vault.render import bounds, world_view
+
+    _game, world = prison()
+    for p in world.props:
+        if p.kind != "cage":
+            continue
+        lo, hi = bounds.measure(lambda r, p=p: world_view.PROP_DRAWERS["cage"](world.view, r, p, 0.5))
+        if p.beam is None:  # on its chain, from the ceiling down to its bottom
+            ceil = world.map[p.tx, p.tz].ceil - p.y
+            assert hi[1] == pytest.approx(ceil, abs=0.15) and lo[1] < 2.0, (p.tx, p.tz)
+            continue
+        assert lo[1] >= 5.8 and hi[1] <= 9.3, (p.tx, p.tz)  # hung 6-8 m up, its beam (and post) over it
+        assert lo[0] <= -p.beam.reach, (p.tx, p.tz)  # the beam runs back into its wall
+
+
 LOST_WATCH = {(15, 47), (38, 47), (27, 38), (21, 25)}  # gatehouse, guard stair, south yard, the Spindle
 
 
