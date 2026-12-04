@@ -42,6 +42,14 @@ _Avoid_: chain elevator, middle lift
 The barred gate at the west mouth of the Hanging Walk's roofed half, raised by a lever on the East Gallery.
 _Avoid_: floating gate
 
+**East Gallery** / **West Gallery**:
+The walkways round the Well on the prison's upper floor, behind its rails; each has one broken rail over a Masonry Heap.
+_Avoid_: upper corridors
+
+**Masonry Heap**:
+The stepped heap of fallen stone under each broken rail of the Well's galleries: a one-way drop to the yard, a few HP.
+_Avoid_: stony stairs, rubble stairs
+
 **Keepers' Walk**:
 The dark passage behind the West Range's cells, entered down a walled corridor through a barred cell door.
 
