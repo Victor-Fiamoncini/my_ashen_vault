@@ -2935,6 +2935,64 @@ WAX = (206, 192, 158)
 PITCH = (34, 26, 20)  # pitch-soaked rag round a torch's head
 SCORCH = (26, 22, 20)  # bark burnt black
 SMOKE_DARK = (44, 42, 44)
+VAULT_THICK = 0.24  # how thick a vault's web of stone is
+VAULT_SEGMENTS = 7  # the straight courses each half of a vault's arch is laid in
+VAULT_BLOCK = 1.2  # metres along the nave each block of a course runs
+
+
+def vault_arch(half, spring, crown, n=VAULT_SEGMENTS):
+    """The intrados of a low pointed vault `2 * half` across, springing at `spring` and meeting at
+    `crown`, as the points (z, y) of one half's courses from its springing at z = `half` to its crown at
+    z = 0: an arc whose centre lies a third past the middle and below the springing, so the vault rises
+    gently from the walls (a low roof's slope leaves no room for one that springs straight up)."""
+    rise = crown - spring
+    reach = half * 4 / 3  # from the wall to the arc's centre, across the middle
+    sink = (reach * reach - (reach - half) ** 2 - rise * rise) / (2 * rise)  # the centre under the springing
+    radius = math.hypot(reach, sink)
+    cz, cy = half - reach, spring - sink
+    a0, a1 = math.atan2(sink, reach), math.atan2(rise + sink, reach - half)
+    return [
+        (cz + radius * math.cos(a0 + (a1 - a0) * i / n), cy + radius * math.sin(a0 + (a1 - a0) * i / n))
+        for i in range(n + 1)
+    ]
+
+
+def stone_vault(r, length, width, spring=3.4, crown=6.4, ribs=()):
+    """A low pointed barrel vault of the town's sooty ashlar over a nave `length` along X and `width`
+    across, centred on the origin: its web laid in courses along the nave, a moulded rib across it at
+    each local x in `ribs` (a tile's edge), each landing on a carved corbel at the springing, a ridge rib
+    down its crown and a boss where each rib crosses it."""
+    stone = TOWN_STONE
+    rib_rgb = _dim(stone, 1.12)
+    points = vault_arch(width / 2, spring, crown)
+    for side in (-1, 1):
+        for i, ((z0, y0), (z1, y1)) in enumerate(itertools.pairwise(points)):
+            chord = math.hypot(z1 - z0, y1 - y0)
+            tilt = side * math.atan2(y1 - y0, abs(z1 - z0))
+            mid_z, mid_y = side * (z0 + z1) / 2, (y0 + y1) / 2
+            blocks = max(1, rround(length / VAULT_BLOCK))  # in short blocks, so the stone keeps its scale
+            for j in range(blocks):
+                x = (j + 0.5) * length / blocks - length / 2
+                shade = _dim(stone, 0.88 + 0.04 * ((i + j) % 3))
+                r.part("cube", x, mid_y, mid_z, length / blocks + 0.01, VAULT_THICK, chord * 1.04, shade,
+                       tex=STONE_TEX, rx=tilt)  # fmt: skip
+            for x in ribs:  # the ribs, standing proud of the web
+                r.part("cube", x, mid_y, mid_z, 0.3, VAULT_THICK + 0.2, chord * 1.02, rib_rgb, tex=STONE_TEX,
+                       rx=tilt)  # fmt: skip
+        for x in ribs:  # the corbels the ribs land on, each a block over a smaller one
+            z = side * (width / 2 - 0.12)
+            r.part("cube", x, spring - 0.12, z, 0.42, 0.3, 0.34, rib_rgb, tex=STONE_TEX)
+            r.part(
+                "cube", x, spring - 0.42, z + side * 0.04, 0.3, 0.32, 0.24, _dim(stone, 0.95), tex=STONE_TEX
+            )
+    blocks = max(1, rround(length / VAULT_BLOCK))
+    for j in range(blocks):  # the ridge rib
+        x = (j + 0.5) * length / blocks - length / 2
+        r.part("cube", x, crown - 0.08, 0, length / blocks + 0.01, 0.2, 0.26, rib_rgb, tex=STONE_TEX)
+    for x in ribs:  # a boss at each crossing
+        r.part("cube", x, crown - 0.14, 0, 0.42, 0.3, 0.42, _dim(stone, 1.2), tex=STONE_TEX)
+
+
 EMBER_GLOW = (230, 96, 34)
 
 

@@ -3043,7 +3043,7 @@ def test_harrowmeres_founder_stands_in_his_chapel_against_the_wall_he_raised():
         assert m[s.tx, s.tz].ceil is not None and m[s.tx, s.tz].ceil >= 4.4, s.kind  # roofed, and high
     (door,) = [e for e in m.entities if e.kind == "door_arch" and e.tz == statue.tz and e.tx < 10]
     assert all(m[x, statue.tz].walkable for x in range(altar.tx + 1, door.tx + 2))  # the aisle to it
-    roofs = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 1)]
+    roofs = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 2)]
     assert roofs and all(
         r.tx <= s.tx < r.tx + int(r.props["span"].split(",")[0])
         and r.tz <= s.tz < r.tz + int(r.props["span"].split(",")[1])
@@ -3053,30 +3053,44 @@ def test_harrowmeres_founder_stands_in_his_chapel_against_the_wall_he_raised():
 
 
 def test_the_founders_chapel_is_small_with_a_bell_tower_over_its_door_and_lancets_down_its_sides():
-    """The chapel is five tiles deep and one across inside, laid out in a line down its middle (the
-    door, Berthe's pew facing the altar, the altar, the statue), and the south-west sewer grate left in
-    open ground beside it; its bell tower stands over the door, rising out of the roof's front well over
-    its ridge, its face flush with the facade so it stands no further out into the street; and tall
-    stained-glass lancets pierce both side walls facing each other, glowing within and set in stone
-    without."""
+    """The chapel is five tiles deep and three across inside, a clear aisle down its middle from the
+    door to the altar and the statue, so you can walk up to the altar; Berthe prays in a pew to one
+    side of the aisle facing it, an empty pew across from hers, and the south-west sewer grate stands in
+    the open street clear of it; its bell tower stands over the door, rising out of the roof's front
+    well over its ridge, its face flush with the facade so it stands no further out into the street;
+    and tall stained-glass lancets pierce both side walls facing each other, glowing within and set in
+    stone without."""
     from ashen_vault.render import bounds, town_models
+    from ashen_vault.world.world import BLOCKING_PROPS
 
     m = MapLoader.load_file(map_path("harrowmere"))
     statue = next(e for e in m.entities if e.kind == "town_statue")
-    (roof,) = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 1)]
+    (roof,) = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 2)]
     w, d = (int(v) for v in roof.props["span"].split(","))
-    assert (w, d) == (5, 3)
+    assert (w, d) == (5, 5)
     (door,) = [e for e in m.entities if e.kind == "door_arch" and e.tz == statue.tz and e.tx < 10]
     assert door.tx == roof.tx + w - 1  # in the front wall
+    aisle = {(x, statue.tz) for x in range(statue.tx + 2, door.tx + 1)}
+    assert all(m[x, z].walkable for x, z in aisle)
+    in_the_way = [
+        e for e in m.entities if (e.tx, e.tz) in aisle and (e.kind in BLOCKING_PROPS or e.kind == "npc")
+    ]
+    assert not in_the_way  # nothing between the door and the altar's step
+    pews = [e for e in m.entities if e.kind == "pew" and e.tx < 10]
     (berthe,) = [e for e in m.entities if e.kind == "npc" and e.props.get("id") == "berthe"]
-    assert not [e for e in m.entities if e.kind == "pew" and e.tx < 10]  # hers is the only pew
     assert "pew" in berthe.props and berthe.props["yaw"] == "180"  # facing the altar
-    assert (berthe.tx, berthe.tz) == (statue.tx + 2, statue.tz)  # on the line from the door
-    assert all(m[x, statue.tz + dz].solid for x in range(roof.tx, door.tx + 1) for dz in (-1, 1))
-    (grate,) = [e for e in m.entities if e.kind == "exit" and (e.tx, e.tz) == (3, 39)]
+    assert len(pews) == 1 and pews[0].props["yaw"] == "180"  # the empty one, facing it too
+    (pew,) = pews
+    assert pew.tx == berthe.tx and {pew.tz, berthe.tz} == {statue.tz - 1, statue.tz + 1}  # either side
+    for x in range(roof.tx, door.tx + 1):
+        assert m[x, roof.tz].solid and m[x, roof.tz + d - 1].solid  # the side walls
+        assert all(m[x, statue.tz + dz].walkable for dz in (-1, 0, 1)) or x == door.tx  # the nave
+    (grate,) = [e for e in m.entities if e.kind == "exit" and e.props.get("model") == "sewer_grate" and e.tx < 10
+                and e.tz > 30]  # fmt: skip
+    assert grate.tz > roof.tz + d - 1  # south of the chapel
     assert all(
-        m[grate.tx + dx, grate.tz + dz].walkable for dx in (-1, 0, 1) for dz in (-1, 0, 1)
-    )  # in the open street
+        m[grate.tx + dx, grate.tz + dz].walkable for dx in (-1, 0, 1) for dz in (-1, 0)
+    )  # in the street
     (tower,) = [e for e in m.entities if e.kind == "chapel_tower"]
     dx, dz = (float(v) for v in tower.props["shift"].split(","))
     assert m[tower.tx, tower.tz].solid and (tower.tx + dx / 2, tower.tz + dz / 2) == (door.tx, door.tz)
@@ -3089,11 +3103,11 @@ def test_the_founders_chapel_is_small_with_a_bell_tower_over_its_door_and_lancet
     low = [x for x, y in gpu.parts if y < town_models.CHAPEL_DOOR_CLEAR]  # at the street, by the door
     assert low and max(low) < 1.1  # no further out than the facade's doorstep
     assert hi_y > float(roof.props["top"]) + float(roof.props["pitch"]) + 6
-    inside = [e for e in m.entities if e.kind == "window" and e.tz == statue.tz and e.tx < 10]
-    assert inside and all("pair" in e.props and berthe.tx < e.tx < door.tx for e in inside)  # both walls
-    lancets = sorted(e.tx for e in inside)
+    inside = [e for e in m.entities if e.kind == "window" and e.tx < 10 and abs(e.tz - statue.tz) == 1]
     outside = {(e.tx, e.tz) for e in m.entities if e.kind == "stained_window" and e.tx < 10}
     for wall, step in ((roof.tz, 1), (roof.tz + d - 1, -1)):  # the north wall, then the south
+        lancets = sorted(e.tx for e in inside if e.tz == wall + step)
+        assert lancets and all(berthe.tx < x < door.tx for x in lancets)  # behind the pews
         assert sorted(x for x, z in outside if z == wall - step) == lancets  # the same glass without
         assert all(m[x, wall].solid for x in lancets)
 

@@ -413,6 +413,7 @@ LANDMARKS = (
 STATIC_PROPS = frozenset(
     {
         *("roof", "cathedral_spire", "cathedral_tower", "chapel_tower", "flying_buttress", "door_arch"),
+        "stone_vault",
         "shutters",
         *("balcony", "window", "stained_window", "rose_window", "crest_plaque", "pew", "shelf"),
         *("bed", "cupboard", "fence", "bench", "hand_cart", "hay_wagon", "cargo", "tree"),
@@ -541,6 +542,7 @@ TOWN_PROPS = (
     "door_arch",
     "cathedral_tower",
     "chapel_tower",
+    "stone_vault",
     "flying_buttress",
     "stained_window",
     "rose_window",
