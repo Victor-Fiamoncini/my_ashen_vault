@@ -623,6 +623,7 @@ def test_a_door_found_open_swings_away_from_its_barred_side_or_a_set_way():
     """Loaded already open, nobody opened it just now: a one-way door could only have been opened from
     its barred side; any other swings its own fixed way."""
     assert doors.swings_toward("x", None) in ("e", "w") and doors.swings_toward("z", None) in ("n", "s")
+    assert doors.swings_toward("z", "w") in ("n", "s")  # a side it has no face on: its own way
     _, world = prison()
     door = next(p for p in _plain_doors(world) if "from" not in p.props)
     _, world = prison(flags=(door.key,))

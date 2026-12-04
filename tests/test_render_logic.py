@@ -3349,3 +3349,39 @@ def test_a_plain_doors_leaf_swings_toward_the_side_the_world_says():
     assert world_view.door_swing(door("z", "s")) == 1  # opened from the south: swings north, +X
     assert world_view.door_swing(door("z", "n")) == -1
     assert world_view.door_swing(door("x", None)) in (-1, 1)
+
+
+@pytest.mark.parametrize(
+    "name",
+    (
+        "abandoned_prison",
+        "harrow_sewers",
+        "ashen_cemetery",
+        "verdant_hollow",
+        "cinderhold",
+        "cinder_keep",
+        "old_harrowmere",
+        "vesperholm",
+        "herrans_castle",
+    ),
+)
+def test_every_door_on_every_map_draws_shut_part_way_and_open_from_either_side(name):
+    """Every door a map holds goes through `world_view._draw_door` (its choice of style, frame height
+    and wall texture) shut, part-way and open, opened from either side, without error."""
+    from ashen_vault.render import world_view
+    from ashen_vault.world import doors
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    world = World(FakeGame(), name)
+    world.view._model_light = lambda *_a, **_k: None
+    found = [p for p in world.props if p.kind == "door"]
+    assert found
+    for p in found:
+        for side in doors.SIDES:
+            p.opened_from = side
+            for open_t in (0.0, 0.5, 1.0):
+                p.open_t = open_t
+                gpu = _RecordingGpu()
+                world_view._draw_door(world.view, rig.Rig(gpu), p, 0.0)
+                assert gpu.parts, (name, p.tx, p.tz)

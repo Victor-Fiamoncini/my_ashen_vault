@@ -9,6 +9,7 @@ OPPOSITE = {"n": "s", "s": "n", "e": "w", "w": "e"}
 # Which way a plain door found already open swings, with nobody to have opened it: "x" doors (blocking
 # travel along X) toward the east, "z" doors toward the south.
 SWING_DEFAULT = {"x": "e", "z": "s"}
+AXIS_SIDES = {"x": ("e", "w"), "z": ("n", "s")}  # the two faces of a door blocking travel along the axis
 
 
 def opens_from(side, door_x, door_z, px, pz):
@@ -53,7 +54,8 @@ def remembered_side(key, props, flags):
 
 def swings_toward(axis, opened_from):
     """The side a plain door's leaf swings into: away from the side it was opened from, or its own
-    fixed way (`SWING_DEFAULT`) when nobody is known to have opened it."""
-    if opened_from in SIDES:
+    fixed way (`SWING_DEFAULT`) when nobody is known to have opened it, or the side is not one of its
+    two faces."""
+    if opened_from in AXIS_SIDES[axis]:
         return OPPOSITE[opened_from]
     return SWING_DEFAULT[axis]
