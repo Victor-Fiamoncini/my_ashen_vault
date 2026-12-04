@@ -457,40 +457,7 @@ How `.map` files work and what can stand on a tile.
   cracks sear it to ash and it crumbles top-down into falling ash and embers over about 1.4 s
   (`models.secret_wall`), letting you through at once (`model=vines top=6` matches the jungle's vine walls; `model=web` is a sheet of
   silk that blades can't cut and only fire burns: Pyre, a fiery art, or a Flame Bolt that strikes it;
-  it burns away over about two seconds, `models.burning_web`, but lets you through at once). `door boss=<dead_flag>` is a boss's great door
-  (`models.boss_door`, dressed for its boss by `BOSS_DOORS` / `DOOR_ARCHES` / `DOOR_LEAVES`, keyed by
-  the `dead_flag`; a new boss door needs an entry in each; under a vault higher than its lintel,
-  `models.boss_door_infill` walls the opening up to the ceiling, though a tall vault is better lowered in
-  the map, as the mesh then builds that wall lit like the rest): the arena behind it seals once you are inside with its boss awake, opens when
-  the boss dies, and after you die in there becomes a fog gate (`models.fog_gate`) the boss walks
-  through freely and you cross with interact: you walk through it slowly (`World.fog_walk`, `FOG_WALK_SPEED`), never jump. Each arena must stay closed behind its one door
-  (`tests/test_arena.py`). `door boss=<dead_flag> great=n|s|e|w` makes it the boss's great gate
-  (`models.GREAT_GATES`, only the Keystone's has one: `sunken_models.great_keystone_gate`), its facade
-  turned to the side named, the way you come to it (`world/great_gate.py`): twice a boss door's height
-  (`models.GREAT_DOOR_TOP`, and the fog as tall), its masonry built up to the walls either side of its
-  tile (`wall_rise`), and, if the opening runs on between walls (`porch`, Old Harrowmere's notch in the
-  court's wall), a ceiling over that porch and the facade at its mouth: buttresses rising from below,
-  a stone giant before each bearing up its capital, a round arch, a tympanum carved round the teal core,
-  a pediment over the walls' top. It takes its light from out before its facade. Only its look changes:
-  it fills its one tile, blocks, seals, opens and fogs as any boss door (`tests/test_great_gate.py`). `door from=n|s|e|w` is barred on that side: it
-  only opens from there. `door model=iron` is the Cinderhold's riveted iron door, set in a stone frame
-  that rises to the passage's ceiling (`world_view.DOOR_FRAME_SKY` under the open sky); `door model=stone`
-  is Old Harrowmere's (`sunken_models.stone_door`): a carved sandstone slab with a small teal glyph on
-  each face, set in a frame of `sunken_brick` with a lintel and keystone, that sinks into the floor as it
-  opens. `door model=grille` is the cemetery's (`cemetery_models.grille_door`): a wrought-iron leaf of
-  spiked uprights in a grave-stone frame that swings on its hinges instead of rising; a one-way door's
-  drop-bar (`world_view.DOOR_BARS`) lies across it on the barred side and swings up first, then the leaf
-  swings away from it. Under the open sky its masonry rises only to the walls either side, coped.
-  `door model=cell` is the Abandoned Prison's (`models.cell_door`): a plain leaf of riveted strap iron,
-  a food hatch and a box lock, in a deep frame of `stone_brick`, swinging back on its hinges away from
-  the slab's +X side. A plain `door` (no `key`, `boss`, `seal` or `model`; the prison's and the sewers') is
-  a leaf of oak boards hung on one jamb in a dark timber frame, two posts and a lintel beam
-  (`models.plank_door`): it swings open away from whoever opened it, never into them (`World.open_door`
-  keeps the side and saves it in a flag beside the door's, `doors.opened_flag`; `doors.swings_toward`;
-  a one-way door found open with none swings away from its barred side, any other east or south), and over its beam a block of the passage's own wall
-  (`world_view._flank_tex`) closes the opening up to the ceiling, or under the sky to the walls either
-  side. A locked plain door (`key=`) still rises into the masonry. Each of them opens, shuts and blocks
-  exactly as the plain wooden door does. A `gate lever=<id>` (iron bars) rises
+  it burns away over about two seconds, `models.burning_web`, but lets you through at once). A `gate lever=<id>` (iron bars) rises
   into the masonry over its tile as its lever opens it, so give it a `ceil` (and the wall over it,
   `walled_lintels`); one left under the open sky stands in an iron frame and sinks into its sill
   instead (`models.sky_gate`), never hanging in the air (`test_no_raised_gate_shows_over_its_wall`).
@@ -509,5 +476,45 @@ How `.map` files work and what can stand on a tile.
   the sword before any foe, the scroll before the silk, the gate only behind the Sexton, and no way
   back from town). Their tiles are lowercase letters, digits and punctuation and
   their entity markers uppercase or Latin-1, so the two never collide; keep it that way.
+- Doors (`door`): every style below opens, shuts and blocks alike; only its look and who may open it
+  differ.
+  - Plain (no `key`, `boss`, `seal` or `model`; the prison's and the sewers'): a leaf of oak boards hung
+    on one jamb in a dark timber frame, two posts and a lintel beam (`models.plank_door`). It swings
+    open away from whoever opened it, never into them: `World.open_door` keeps the side and saves it in
+    a flag beside the door's (`doors.opened_flag`), and `doors.swings_toward` turns it into a swing; a
+    one-way door found open with none swings away from its barred side, any other east or south. Over
+    its beam a block of the passage's own wall (`world_view._flank_tex`) closes the opening up to the
+    ceiling, or under the sky to the walls either side. A locked one (`key=`) still rises into the
+    masonry.
+  - `from=n|s|e|w` is barred on that side: it only opens from there.
+  - `model=iron` is the Cinderhold's riveted iron door, set in a stone frame that rises to the passage's
+    ceiling (`world_view.DOOR_FRAME_SKY` under the open sky).
+  - `model=stone` is Old Harrowmere's (`sunken_models.stone_door`): a carved sandstone slab with a small
+    teal glyph on each face, set in a frame of `sunken_brick` with a lintel and keystone, that sinks into
+    the floor as it opens.
+  - `model=grille` is the cemetery's (`cemetery_models.grille_door`): a wrought-iron leaf of spiked
+    uprights in a grave-stone frame that swings on its hinges instead of rising; a one-way door's
+    drop-bar (`world_view.DOOR_BARS`) lies across it on the barred side and swings up first, then the
+    leaf swings away from it. Under the open sky its masonry rises only to the walls either side, coped.
+  - `model=cell` is the Abandoned Prison's (`models.cell_door`): a plain leaf of riveted strap iron, a
+    food hatch and a box lock, in a deep frame of `stone_brick`, swinging back on its hinges away from
+    the slab's +X side.
+  - `boss=<dead_flag>` is a boss's great door (`models.boss_door`, dressed for its boss by `BOSS_DOORS` /
+    `DOOR_ARCHES` / `DOOR_LEAVES`, keyed by the `dead_flag`; a new boss door needs an entry in each;
+    under a vault higher than its lintel, `models.boss_door_infill` walls the opening up to the ceiling,
+    though a tall vault is better lowered in the map, as the mesh then builds that wall lit like the
+    rest): the arena behind it seals once you are inside with its boss awake, opens when the boss dies,
+    and after you die in there becomes a fog gate (`models.fog_gate`) the boss walks through freely and
+    you cross with interact: you walk through it slowly (`World.fog_walk`, `FOG_WALK_SPEED`), never
+    jump. Each arena must stay closed behind its one door (`tests/test_arena.py`).
+  - `boss=<dead_flag> great=n|s|e|w` makes it the boss's great gate (`models.GREAT_GATES`, only the
+    Keystone's has one: `sunken_models.great_keystone_gate`), its facade turned to the side named, the
+    way you come to it (`world/great_gate.py`): twice a boss door's height (`models.GREAT_DOOR_TOP`, and
+    the fog as tall), its masonry built up to the walls either side of its tile (`wall_rise`), and, if
+    the opening runs on between walls (`porch`, Old Harrowmere's notch in the court's wall), a ceiling
+    over that porch and the facade at its mouth: buttresses rising from below, a stone giant before each
+    bearing up its capital, a round arch, a tympanum carved round the teal core, a pediment over the
+    walls' top. It takes its light from out before its facade. Only its look changes: it fills its one
+    tile, blocks, seals, opens and fogs as any boss door (`tests/test_great_gate.py`).
 - Shots stop at a blocking prop only below its top (`world.PROP_TOP`, `shots.clears`): a bolt flies
   over tables, caskets and barrels. A low prop not listed there counts as full height.
