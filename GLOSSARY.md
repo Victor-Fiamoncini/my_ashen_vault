@@ -27,3 +27,20 @@ _Avoid_: Vesperholm chapel
 **Lyra the Embracer**:
 The faceless, many-armed old god the first city worshipped, mother of Herran; the Prison Chapel's idols and Lyra's altar are both hers.
 _Avoid_: the old gods
+
+### The Abandoned Prison
+
+**Hanging Walk**:
+The causeway across the Well on the prison's upper floor, splitting its yard in two; its east half runs roofed in stone to the East Gallery, the Walk Gate at its mouth.
+_Avoid_: bridge, causeway
+
+**Spindle**:
+The chain-hung cage lift in the one gap at the Hanging Walk's middle, joining the two yards below or the walk's two halves above.
+_Avoid_: chain elevator, middle lift
+
+**Walk Gate**:
+The barred gate at the west mouth of the Hanging Walk's roofed half, raised by a lever on the East Gallery.
+_Avoid_: floating gate
+
+**Keepers' Walk**:
+The dark passage behind the West Range's cells, entered down a walled corridor through a barred cell door.
