@@ -368,6 +368,26 @@ def test_every_rack_in_the_prison_stands_against_a_wall():
         assert world.map[p.tx + back_x, p.tz + back_z].solid, (p.tx, p.tz)
 
 
+WARDENS_HALL_BRAZIERS = {(15, 2), (27, 2), (15, 7), (27, 7)}  # the boss arena's, left as they are
+SOUTH_YARD_TORCH, GUARD_HALL_SCONCE = (17, 36), (36, 47)
+SCONCE_CLEARANCE = 3  # tiles: no fire stands free nearer a sconce than this
+
+
+def test_the_prisons_free_standing_fires_are_planted_torches_clear_of_its_sconces():
+    """Outside the Warden's Hall no fire stands free within 3 tiles of a sconce, and every one that
+    stands free is a planted torch: the one on the south yard's open floor."""
+    _game, world = prison()
+    fires = [p for p in world.props if p.kind in ("torch", "brazier", "ground_torch")]
+    sconces = [(p.tx, p.tz) for p in fires if p.kind == "torch" and p.wall]
+    free = [p for p in fires if not p.wall and (p.tx, p.tz) not in WARDENS_HALL_BRAZIERS]
+    assert {(p.tx, p.tz) for p in free} == {SOUTH_YARD_TORCH}
+    for p in free:
+        assert p.kind == "ground_torch", (p.tx, p.tz)
+        assert all(math.hypot(p.tx - sx, p.tz - sz) > SCONCE_CLEARANCE for sx, sz in sconces), (p.tx, p.tz)
+    assert {(p.tx, p.tz) for p in fires if p.kind == "brazier"} == WARDENS_HALL_BRAZIERS
+    assert GUARD_HALL_SCONCE in sconces  # hung on the guard hall's wall
+
+
 def test_eruptions_never_rise_inside_a_wall():
     _game, world = prison(at=(14, 4))  # against the hall's west wall
     w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(14, 2))
