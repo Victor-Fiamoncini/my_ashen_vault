@@ -1356,7 +1356,7 @@ class Game:
         if key and not self.player.inventory.has(key):
             self.message(f"It is locked. You need the {Items.get(key).name}.")
             return
-        self.world.open_prop(prop)
+        self.world.open_door(prop)
         self.sfx("door")
         if prop.props.get("boss") in self.flags:  # its boss has fallen: nothing waits beyond it now
             self.message("The great door groans open.")

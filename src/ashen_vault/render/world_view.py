@@ -21,7 +21,18 @@ from ashen_vault.render import (
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
-from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers, winches
+from ashen_vault.world import (
+    doors,
+    fences,
+    great_gate,
+    ground_fog,
+    sea,
+    sky,
+    terrain,
+    vault,
+    villagers,
+    winches,
+)
 from ashen_vault.world.ash import death_phases, rise_phases
 from ashen_vault.world.collision import STEP_HEIGHT
 from ashen_vault.world.hazards import CrumbleFloor, FlameJet, MagmaVent, SpikeTrap
@@ -888,6 +899,11 @@ def _draw_door(view, rig, p, t):
         if frame is not None and frame > models.BOSS_DOOR_TOP:  # the wall over it, up to the ceiling
             _infill_light(view, rig, p, frame)
             models.boss_door_infill(rig, p.axis, p.props["boss"], frame, t, lit)
+    elif doors.is_plain(p.props):  # hinged, swinging away from its opener, the wall closed over it
+        tile = world.map[p.tx, p.tz]
+        frame = (tile.ceil - tile.floor) if tile.ceil is not None else _flank_top(world, p) - tile.floor
+        models.door(rig, p.open_t, p.axis, style="plank", frame=frame, swing=door_swing(p),
+                    wall_tex=_flank_tex(world, p))  # fmt: skip
     else:
         tile = world.map[p.tx, p.tz]
         style = p.props.get("model", "wood")
@@ -900,16 +916,33 @@ def _draw_door(view, rig, p, t):
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped)
 
 
+def door_swing(p):
+    """Which way along its slab's local X a plain door's leaf swings: toward the side the world says
+    (`doors.swings_toward`), away from whoever opened it."""
+    return DOOR_BARS[p.axis, doors.swings_toward(p.axis, p.opened_from)]
+
+
 # A one-way door's barred side (`door from=`) along its slab's local X: an "x" door's X is the world's,
 # a "z" door's is turned a quarter, so its +X faces north (-Z).
 DOOR_BARS = {("x", "e"): 1, ("x", "w"): -1, ("z", "n"): 1, ("z", "s"): -1}
 
 
+def _flanks(world, p):
+    """The wall tiles a door stands between."""
+    pair = ((p.tx, p.tz - 1), (p.tx, p.tz + 1)) if p.axis == "x" else ((p.tx - 1, p.tz), (p.tx + 1, p.tz))
+    return [world.map[x, z] for x, z in pair if world.map[x, z].solid]
+
+
 def _flank_top(world, p):
     """The lower top of the two walls a door stands between, or DOOR_FRAME_SKY over its floor."""
-    pair = ((p.tx, p.tz - 1), (p.tx, p.tz + 1)) if p.axis == "x" else ((p.tx - 1, p.tz), (p.tx + 1, p.tz))
-    tops = [world.map[x, z].top for x, z in pair if world.map[x, z].solid and world.map[x, z].top is not None]
+    tops = [w.top for w in _flanks(world, p) if w.top is not None]
     return min(tops) if tops else world.map[p.tx, p.tz].floor + DOOR_FRAME_SKY
+
+
+def _flank_tex(world, p):
+    """The texture of the walls a door stands between, for the masonry over it."""
+    texes = [w.wall_tex for w in _flanks(world, p) if w.wall_tex]
+    return texes[0] if texes else world.map[p.tx, p.tz].wall_tex or "stone_brick"
 
 
 def _infill_light(view, rig, p, frame):

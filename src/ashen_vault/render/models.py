@@ -2484,7 +2484,10 @@ DOOR_FRAME = (70, 64, 66)  # the dark dressed stone round an iron door
 DOOR_FRAME_LIGHT = (88, 80, 80)
 
 
-def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False):
+def door(
+    r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
+    wall_tex="stone_brick",
+):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
     frame of dark stone (jambs and a lintel `frame` metres up, the passage's ceiling) that stays put;
@@ -2492,7 +2495,9 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
-    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too."""
+    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too;
+    "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
+    -1 along the slab's local X), under a block of `wall_tex` up to `frame`."""
     lift = open_t * GATE_LIFT
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
@@ -2507,6 +2512,9 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
             return
         if style == "cell":
             cell_door(r, open_t, frame)
+            return
+        if style == "plank":
+            plank_door(r, open_t, frame, swing, wall_tex)
             return
         if style != "iron":
             r.part("cube", 0, GATE_H / 2 + lift, 0, 0.18, GATE_H, 2.0, WHITE, tex=tex)
@@ -2624,6 +2632,53 @@ def _cell_leaf(r, width, height, shut):
         r.part("cube", side * 0.115, 1.06, width - 0.18, 0.01, 0.07, 0.03, (12, 10, 10))
     if shut:  # the bolt, shot into the jamb
         r.part("cube", 0, 1.16, width + 0.06, 0.05, 0.06, 0.14, RIVET_IRON)
+
+
+PLANK_HALF = 0.8  # half the width of a plain wooden door's opening, post to post
+PLANK_TOP = 2.4  # the underside of its lintel beam
+PLANK_BEAM = 0.24  # the lintel beam's depth, top to bottom
+PLANK_SWING = 1.6  # how far its leaf swings open (radians), back against the passage's wall
+PLANK_OAK = (78, 58, 40)  # the leaf's boards
+FRAME_OAK = (42, 32, 26)  # the dark timber of its posts and lintel
+
+
+def plank_door(r, open_t, frame, swing, wall_tex):
+    """The plain wooden door (`door` with no key, boss, seal or model): a leaf of oak boards hung on
+    one jamb in a dark timber frame (two posts and a lintel beam), swinging open toward `swing` (+1 or
+    -1 along local X: away from whoever opened it, `world/doors.py`), back against the passage's wall.
+    Over the beam a block of the passage's own wall (`wall_tex`) closes the opening up to `frame`, the
+    ceiling, so no dark gap shows over the door. It blocks movement along X."""
+    half, top = PLANK_HALF, PLANK_TOP
+    side = (1.0 - half) / 2  # each post fills the jamb out to the passage's wall, a tile's edge
+    for z in (-1, 1):
+        r.part("cube", 0, top / 2, z * (half + side), 0.36, top, 2 * side, FRAME_OAK, tex="timber")
+    beam = top + PLANK_BEAM
+    r.part("cube", 0, top + PLANK_BEAM / 2, 0, 0.4, PLANK_BEAM, 2.0, FRAME_OAK, tex="timber")  # the lintel
+    if frame > beam:  # the wall over it, up to the ceiling
+        r.part("cube", 0, (beam + frame) / 2, 0, 0.36, frame - beam, 2.0, WHITE, tex=wall_tex)
+    r.part("cube", 0, 0.03, 0, 0.4, 0.06, 2 * half, _dim(FRAME_OAK, 0.85), tex="timber")  # the sill
+    for y in (0.4, top - 0.4):  # the pintles it hangs on, driven into the post
+        r.part("cube", swing * 0.06, y, -half + 0.02, 0.08, 0.08, 0.06, DARK_IRON)
+    k = min(max(open_t, 0.0), 1.0)
+    turn = k * k * (3 - 2 * k)
+    with r.at(swing * 0.06, 0, -half + 0.02, ry=swing * turn * PLANK_SWING), r.at(-swing * 0.06, 0, 0):
+        _plank_leaf(r, 2 * half - 0.04, top - 0.04)  # its pintles on the side it swings to, clear of the post
+
+
+def _plank_leaf(r, width, height):
+    """A plain door's leaf, hung at z = 0 and reaching out to +Z by `width`: upright oak boards, a
+    ledge across it top and bottom and a brace between them on each face, two long strap hinges and a
+    ring pull on each face by its latch."""
+    r.part("cube", 0, height / 2, width / 2, 0.08, height, width, PLANK_OAK, tex="door_wood")
+    for face in (-1, 1):
+        fx = face * 0.05
+        for y in (0.42, height - 0.42):  # the ledges
+            r.part("cube", fx, y, width / 2, 0.03, 0.16, width - 0.1, _dim(PLANK_OAK, 0.8), tex="door_wood")
+        r.part("cube", fx, height / 2, width / 2, 0.03, 0.14, math.hypot(width - 0.3, height - 1.0) - 0.1,
+               _dim(PLANK_OAK, 0.8), tex="door_wood", rx=-math.atan2(height - 1.0, width - 0.3))  # fmt: skip
+        for y in (0.42, height - 0.42):  # the strap hinges, along the ledges from the pintles
+            r.part("cube", fx + face * 0.02, y, width * 0.3, 0.015, 0.07, width * 0.58, DARK_IRON)
+        r.part("cyl", fx + face * 0.04, 1.05, width - 0.2, 0.14, 0.025, 0.14, DARK_IRON, rz=math.pi / 2)
 
 
 BOSS_DOOR_IRON = (54, 52, 58)

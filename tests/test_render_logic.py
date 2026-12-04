@@ -3289,3 +3289,63 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     (leaf_lo, leaf_hi) = bounds.measure(lambda r: cemetery_models._grille_leaf(r, 1.44, 2.52, True))
     assert leaf_lo[1] >= 0 and leaf_hi[1] <= cemetery_models.GRILLE_TOP  # under the lintel
     assert parts_drawn(0) < parts_drawn(1) <= 90
+
+
+def test_a_plain_wooden_door_swings_on_its_hinge_under_a_wall_of_the_passages_stone():
+    """A plain wooden door (`style="plank"`) never rises into the masonry: one leaf hung on one jamb
+    swings away from the side it was opened from (`swing`, along the slab's local X), in a dark timber
+    frame, and over its lintel a block of the passage's own wall closes the opening up to the ceiling.
+    It draws closed, part-way and open from either side, and stays lean: it is drawn every frame."""
+    from ashen_vault.render import bounds
+
+    def box(open_t, swing, frame=4.4):
+        return bounds.measure(
+            lambda r: models.door(
+                r, open_t, "x", style="plank", frame=frame, swing=swing, wall_tex="stone_brick"
+            )
+        )
+
+    for swing in (-1, 1):
+        for open_t in (0.0, 0.5, 1.0):
+            gpu = _RecordingGpu()
+            models.door(
+                rig.Rig(gpu), open_t, "x", style="plank", frame=4.4, swing=swing, wall_tex="stone_brick"
+            )
+            assert 0 < len(gpu.parts) <= 60
+    (lo, hi) = box(0.0, 1)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert hi[1] == pytest.approx(4.4)  # the wall over it reaches the ceiling: no gap
+    assert lo[2] >= -1.01 and hi[2] <= 1.01  # between the passage's walls
+    open_lo, open_hi = box(1.0, 1)
+    assert open_hi[0] > 1.2 and open_lo[0] > -0.4  # swung into the +X side, away from its opener
+    open_lo, open_hi = box(1.0, -1)
+    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # and the other way round
+    assert box(1.0, 1)[1][1] == pytest.approx(hi[1])  # nothing rises
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: models._plank_leaf(r, 1.6, models.PLANK_TOP - 0.04))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= models.PLANK_TOP  # under the lintel
+
+    class _TexGpu(_RecordingGpu):
+        def draw_part(self, kind, matrix, rgb, tex="white", glow=False):
+            super().draw_part(kind, matrix, rgb, tex, glow)
+            self.texes = [*getattr(self, "texes", []), tex]
+
+    gpu = _TexGpu()
+    models.door(rig.Rig(gpu), 0.0, "z", style="plank", frame=3.2, swing=-1, wall_tex="black_brick")
+    assert "black_brick" in gpu.texes and "door_wood" in gpu.texes
+
+
+def test_a_plain_doors_leaf_swings_toward_the_side_the_world_says():
+    """`world_view.door_swing` turns the world's compass side into the slab's local X (an "x" door's
+    X is the world's; a "z" door's +X faces north), the same sense as a one-way door's bar."""
+    from types import SimpleNamespace
+
+    from ashen_vault.render import world_view
+
+    def door(axis, opened_from):
+        return SimpleNamespace(axis=axis, opened_from=opened_from)
+
+    assert world_view.door_swing(door("x", "w")) == 1  # opened from the west: swings east, +X
+    assert world_view.door_swing(door("x", "e")) == -1
+    assert world_view.door_swing(door("z", "s")) == 1  # opened from the south: swings north, +X
+    assert world_view.door_swing(door("z", "n")) == -1
+    assert world_view.door_swing(door("x", None)) in (-1, 1)

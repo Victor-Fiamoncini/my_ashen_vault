@@ -185,7 +185,7 @@ How `.map` files work and what can stand on a tile.
 | `src/ashen_vault/world/winches.py` | The lift winches: a `winch` (a wall prop) works the nearest lift within `REACH` (`World.winches`, built once the props are spawned). Its drum's turn, the chain wound on it and the links sliding along its chain all follow the deck's height (`drum_turn`, `wound`, `chain_links`), so it turns only while its lift moves, one way going up and the other coming down. Its chain (`cable`) rises from the front of the drum to a sheave on the wall over it and runs on under the ceilings, square to the walls (along x then z, or z then x, whichever is clear), to the pulley beam at the head of the shaft (`pulley_height`, which the lift's own chain hangs from too); where no clear way runs there (a winch on the floor below the beam, under a lower ceiling) it rises into an iron collar in the ceiling. Place a winch on a landing beside the shaft it works, its back to a wall; `tests/test_winches.py` checks every prison winch |
 | `src/ashen_vault/world/sea.py` | The open sea (`[meta] open_sea = true`, Harrowmere only): the deep water and its far reaches past the grid's south edge (`far_cells`, bands of cells doubling in size out to `FAR`) go into the mesh builder's own `sea` batch, which `World._draw_sea` draws under a fog `SEA_REACH` times thinner than the land's, so it runs on to the horizon; the sun lays a twinkling path of glints on it (`glitter`, the cut-out `glitter` texture, coloured by `sky.sun_color`) |
 | `src/ashen_vault/world/darkness.py` | Dark tiles: how your light and the fog close in, Lumen and the Veil of Mist |
-| `src/ashen_vault/world/doors.py` | One-way doors (`door from=`): which side lifts the bar |
+| `src/ashen_vault/world/doors.py` | One-way doors (`door from=`): which side lifts the bar; plain wooden doors (`is_plain`): which side one was opened from (`Prop.opened_from`, set by `World.open_door`) and which way it swings (`swings_toward`) |
 | `src/ashen_vault/world/arena.py` | Boss arenas behind a `door boss=<dead_flag>`: the flood-filled lair, the fight that seals the great door, and the fog (`fog:<map>:<tx>,<tz>`) left after you die in there |
 | `src/ashen_vault/world/hints.py` | Tutorial hints (`hint text="...\|..."`): shown once, the first time you step onto any of its marker's tiles (`hint:<map>:<marker>` flag); `World._update_hints` fires them |
 | `src/ashen_vault/world/regions.py` | Named regions within a map (`region name="..."`): markers in a band either side of a border; stepping onto one of another region raises its name as the area card (`World._update_regions`, `Game.announce_region`), and on arrival the nearest marker names the region you are in (`World.region_at`) |
@@ -483,7 +483,14 @@ How `.map` files work and what can stand on a tile.
   swings away from it. Under the open sky its masonry rises only to the walls either side, coped.
   `door model=cell` is the Abandoned Prison's (`models.cell_door`): a plain leaf of riveted strap iron,
   a food hatch and a box lock, in a deep frame of `stone_brick`, swinging back on its hinges away from
-  the slab's +X side. Each of them opens, shuts and blocks exactly as the plain wooden door does. A `gate lever=<id>` (iron bars) rises
+  the slab's +X side. A plain `door` (no `key`, `boss`, `seal` or `model`; the prison's and the sewers') is
+  a leaf of oak boards hung on one jamb in a dark timber frame, two posts and a lintel beam
+  (`models.plank_door`): it swings open away from whoever opened it, never into them (`World.open_door`
+  keeps the side and saves it in a flag beside the door's, `doors.opened_flag`; `doors.swings_toward`;
+  a one-way door found open with none swings away from its barred side, any other east or south), and over its beam a block of the passage's own wall
+  (`world_view._flank_tex`) closes the opening up to the ceiling, or under the sky to the walls either
+  side. A locked plain door (`key=`) still rises into the masonry. Each of them opens, shuts and blocks
+  exactly as the plain wooden door does. A `gate lever=<id>` (iron bars) rises
   into the masonry over its tile as its lever opens it, so give it a `ceil` (and the wall over it,
   `walled_lintels`); one left under the open sky stands in an iron frame and sinks into its sill
   instead (`models.sky_gate`), never hanging in the air (`test_no_raised_gate_shows_over_its_wall`).

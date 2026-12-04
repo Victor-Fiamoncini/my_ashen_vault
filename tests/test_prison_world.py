@@ -9,7 +9,7 @@ from ashen_vault.ai.enemy import Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.player.player import Player
 from ashen_vault.render.world_view import WorldView
-from ashen_vault.world import collision
+from ashen_vault.world import collision, doors
 from ashen_vault.world.hazards import Eruption
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import LIFT_LOCKED, Prop, World, stair_footprint
@@ -582,3 +582,67 @@ def test_the_west_cells_lever_raises_every_cell_front_at_once():
     for _ in range(60):
         world.update(0.05)
     assert not any(world.blocked_tile(g.tx, g.tz) for g in gates)
+
+
+def _plain_doors(world):
+    return [p for p in world.props if p.kind == "door" and doors.is_plain(p.props)]
+
+
+@pytest.mark.parametrize("before", (-1, 1))
+def test_a_plain_wooden_door_swings_open_away_from_whoever_opens_it(before):
+    """Every plain wooden door in the prison opens on its hinge, toward the side you are not
+    standing on: the side it was opened from is the world's to keep, not the renderer's guess."""
+    game, world = prison()
+    plain = _plain_doors(world)
+    assert len(plain) >= 2
+    for door in plain:
+        x, z = (
+            (door.x + before * TileMap.TILE, door.z)
+            if door.axis == "x"
+            else (door.x, door.z + before * TileMap.TILE)
+        )
+        game.player.x, game.player.z = x, z
+        world.open_door(door)
+        near = {("x", -1): "w", ("x", 1): "e", ("z", -1): "n", ("z", 1): "s"}[door.axis, before]
+        assert door.open_t > 0 and door.opened_from == near
+        assert doors.swings_toward(door.axis, door.opened_from) == doors.OPPOSITE[near]
+
+
+def test_only_the_unlocked_wooden_doors_are_plain():
+    """Locked doors, boss doors and the other styles keep their own look and are not hinged."""
+    assert doors.is_plain({}) and doors.is_plain({"from": "n"}) and doors.is_plain({"model": "wood"})
+    for props in ({"key": "cell_key"}, {"boss": "boss_dead"}, {"model": "cell"}, {"model": "iron"},
+                  {"model": "grille"}, {"model": "stone"}, {"seal": "gate", "model": "sealed"}):  # fmt: skip
+        assert not doors.is_plain(props)
+    _, world = prison()
+    keyed = next(p for p in world.props if p.kind == "door" and p.props.get("key") == "cell_key")
+    assert keyed not in _plain_doors(world)
+
+
+def test_a_door_found_open_swings_away_from_its_barred_side_or_a_set_way():
+    """Loaded already open, nobody opened it just now: a one-way door could only have been opened from
+    its barred side; any other swings its own fixed way."""
+    assert doors.swings_toward("x", None) in ("e", "w") and doors.swings_toward("z", None) in ("n", "s")
+    _, world = prison()
+    door = next(p for p in _plain_doors(world) if "from" not in p.props)
+    _, world = prison(flags=(door.key,))
+    found = next(p for p in world.props if p.key == door.key)
+    assert found.open_t == 1.0 and found.opened_from is None
+
+
+@pytest.mark.parametrize("before", (-1, 1))
+def test_a_plain_door_remembers_the_side_it_was_opened_from_across_a_reload(before):
+    """The side a door was opened from is saved with it, so after a reload (or a trip out and back)
+    its leaf still lies on the far side from where you stood, never flipped onto yours."""
+    game, world = prison()
+    door = next(p for p in _plain_doors(world) if "from" not in p.props)
+    x, z = (
+        (door.x + before * TileMap.TILE, door.z)
+        if door.axis == "x"
+        else (door.x, door.z + before * TileMap.TILE)
+    )
+    game.player.x, game.player.z = x, z
+    world.open_door(door)
+    _, world = prison(flags=game.flags)
+    found = next(p for p in world.props if p.key == door.key)
+    assert found.open_t == 1.0 and found.opened_from == door.opened_from

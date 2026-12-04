@@ -5,7 +5,7 @@ import math
 
 from ashen_vault.ai.enemy import MOVES
 from ashen_vault.ai.enemy_types import EnemyTypes
-from ashen_vault.world import collision, relics
+from ashen_vault.world import collision, doors, relics
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import World
 from test_verdant_world import JungleGame, foe
@@ -251,3 +251,15 @@ def test_the_pall_sloughs_off_clots_that_crawl_at_you_but_only_so_many():
     world.shed(pall)  # no room: nothing more
     assert sum(e.type.id == "pall_clot" for e in world.enemies) == SHED_MAX
     assert not world.can_shed(foe(world, "rat_matron", (41, 9)))  # she has no clots to shed
+
+
+def test_the_sewers_one_way_door_found_open_was_opened_from_its_barred_side():
+    """The barred door up from the sluices (`door from=n`) can only ever have been opened from the
+    north, so loaded open it swings away south."""
+    _, world = sewers()
+    door = next(p for p in world.props if p.kind == "door" and p.props.get("from") == "n")
+    game = JungleGame(flags=(door.key,))
+    world = World(game, "harrow_sewers")
+    found = next(p for p in world.props if p.key == door.key)
+    assert found.open_t == 1.0 and found.opened_from == "n"
+    assert doors.swings_toward(found.axis, found.opened_from) == "s"

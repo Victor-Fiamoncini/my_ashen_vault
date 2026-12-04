@@ -43,6 +43,7 @@ from ashen_vault.world import (
     collision,
     crenels,
     crows,
+    doors,
     elements,
     hints,
     loot,
@@ -89,6 +90,7 @@ class Prop:
     wall: bool = False  # hung on the wall behind it (at local -X)
     goal: float = 0.0  # the open_t a house door is swinging toward (0 shut, 1 open)
     break_t: float = 1.0  # a smashed container's pieces flying out (0 the blow) and settling (1)
+    opened_from: str | None = None  # the side ("n", "s", "e", "w") a door was opened from (`doors.py`)
 
 
 @dataclass(eq=False)
@@ -983,6 +985,8 @@ class World:
                     prop.open_t = 1.0
                 if spec.kind in ("door", "gate"):
                     prop.axis = self._door_axis(spec.tx, spec.tz)
+                if spec.kind == "door" and prop.open_t > 0:
+                    prop.opened_from = doors.remembered_side(key, spec.props, self.flags)
                 if spec.kind == "door_arch" and hinged(spec.props):
                     self.props.append(
                         Prop(
@@ -3293,6 +3297,13 @@ class World:
     def open_prop(self, p):
         p.open_t = 0.01
         self.flags.add(p.key)
+
+    def open_door(self, p):
+        """Opens a door from where you stand, remembering that side: a plain wooden door swings away
+        from it (`doors.swings_toward`)."""
+        p.opened_from = doors.side_of(p.axis, p.x, p.z, self.player.x, self.player.z)
+        self.open_prop(p)
+        self.flags.add(doors.opened_flag(p.key, p.opened_from))  # so a reload swings it the same way
 
     def seal_eyes(self, p):
         """How many eyes still burn on a sealed door (`door seal=`): one for each guardian still standing."""
