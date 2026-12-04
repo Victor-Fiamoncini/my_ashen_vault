@@ -343,6 +343,31 @@ def test_the_lost_watch_lies_along_the_way_in_blocking_nothing_and_carrying_noth
         assert "item" not in p.props and "gold" not in p.props, (p.tx, p.tz)
 
 
+# The chained prisoners added along the prison's dark ways, beside those already in their cells: the
+# Keepers' Walk, the Ossuary Cells, the guard hall, Punishment Row by the iron maiden, the Slaughter Hall.
+CHAINED_PRISONERS = {(10, 22), (5, 20), (39, 41), (25, 51), (1, 6)}
+
+
+def test_the_prisons_chained_dead_hang_against_walls_along_its_dark_ways():
+    _game, world = prison()
+    remains = {(p.tx, p.tz): p for p in world.props if p.kind == "prisoner_remains"}
+    assert set(remains) >= CHAINED_PRISONERS
+    for at, p in remains.items():
+        assert p.wall, at
+        assert not world.blocked_tile(*at), at
+
+
+def test_every_rack_in_the_prison_stands_against_a_wall():
+    """The guards' spear racks stand where racks stand, two to each guard room, each backed by its wall."""
+    _game, world = prison()
+    racks = [p for p in world.props if p.kind == "rack"]
+    assert {(p.tx, p.tz) for p in racks} == {(38, 31), (38, 33), (41, 44), (41, 46)}
+    for p in racks:
+        assert world.map.wall_yaw(p.tx, p.tz) is not None, (p.tx, p.tz)
+        back_x, back_z = round(-math.cos(p.yaw)), round(-math.sin(p.yaw))
+        assert world.map[p.tx + back_x, p.tz + back_z].solid, (p.tx, p.tz)
+
+
 def test_eruptions_never_rise_inside_a_wall():
     _game, world = prison(at=(14, 4))  # against the hall's west wall
     w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(14, 2))
