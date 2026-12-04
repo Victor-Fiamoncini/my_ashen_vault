@@ -44,3 +44,7 @@ _Avoid_: floating gate
 
 **Keepers' Walk**:
 The dark passage behind the West Range's cells, entered down a walled corridor through a barred cell door.
+
+**Lost Watch**:
+The squad Harrowmere's town watch sent down into the Abandoned Prison after it was shut, who never came back; their remains lie along the way in, each fallen further than the last.
+_Avoid_: dead guards, guard corpses
