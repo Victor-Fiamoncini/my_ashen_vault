@@ -335,6 +335,9 @@ def test_new_props_block_their_tiles():
 # and over its south end by the Hanging Walk, beside the pit in the south yard and under the Hanging Walk's
 # wall at its east end, clear of the drop.
 YARD_CAGES = {(16, 18), (20, 14), (26, 14), (19, 24), (21, 31), (26, 30)}
+# More round the yards' walls: the north yard's north wall and east parapet, and every side of the south
+# yard.
+YARD_CAGES |= {(23, 14), (28, 15), (28, 21), (17, 29), (16, 34), (28, 34), (24, 38)}
 HALL_CAGES = {
     (3, 2),
     (16, 5),
@@ -1007,3 +1010,30 @@ def test_every_cell_door_stands_in_the_walls_own_brick_up_to_the_ceiling():
         assert not gpu.texes & {"door_wood", "wood_plank", "timber"}, (door.tx, door.tz)
         (_lo, hi) = bounds.measure(lambda r, d=door: world_view._draw_door(world.view, r, d, 0.0))
         assert hi[1] == pytest.approx(tile.ceil - tile.floor), (door.tx, door.tz)
+
+
+def test_the_prisons_dead_gaolers_are_each_dressed_their_own_way():
+    """No two of the gaolers the Butcher cut down wear the same coat in the same colour."""
+    from ashen_vault.render import prison_models
+
+    _game, world = prison()
+    dresses = [
+        prison_models.gaoler_dress(p.tx * 5 + p.tz * 7) for p in world.props if p.kind == "gaoler_remains"
+    ]
+    assert len(dresses) >= 8
+    assert len({(d.coat, d.cloth) for d in dresses}) == len(dresses)
+    assert {d.head for d in dresses} == set(prison_models.GAOLER_HEADS)
+
+
+def test_the_ossuary_cells_are_crowded_with_stone_coffins():
+    _game, world = prison()
+    coffins = [p for p in world.props if p.kind == "sarcophagus" and 1 <= p.tx <= 7 and 13 <= p.tz <= 20]
+    assert len(coffins) == 6
+    for p in coffins:
+        assert world.blocked_tile(p.tx, p.tz)
+
+
+def test_the_prisons_walls_are_its_own_banded_brick():
+    _game, world = prison()
+    walls = {world.map[tx, tz].wall_tex for tx in range(world.map.width) for tz in range(world.map.depth)}
+    assert "prison_brick" in walls and "stone_brick" not in walls

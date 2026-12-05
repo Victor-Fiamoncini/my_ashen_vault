@@ -10,6 +10,7 @@ SIZE = 64
 def all_textures():
     return {
         "stone_brick": stone_brick(),
+        "prison_brick": prison_brick(),
         "flagstone": flagstone(),
         "cathedral_floor": cathedral_floor(),
         "rough_stone": rough_stone(),
@@ -179,6 +180,44 @@ def bricks(base, mortar, seed, rows=4, cols=2):
 
 def stone_brick():
     return bricks([118, 110, 100], [48, 44, 40], 11)
+
+
+def prison_brick():
+    """The Abandoned Prison's walls, laid in two kinds of brick: a course of big grey-brown dressed
+    blocks, then a band of two courses of thin bricks of the same grey stone, the two repeating up the wall; damp
+    darkening the bricks here and there and the odd block cracked."""
+
+    def px(x, y):
+        n = fbm(x, y, 171)
+        band = y % 32
+        if band < 16:  # a course of the big dressed blocks
+            row = y // 32
+            ox = (x + (16 if row % 2 else 0)) % SIZE
+            col = ox // 32
+            if band == 0 or ox % 32 == 0:
+                return tint([40, 36, 34], 0.85 + n * 0.3)  # the mortar
+            block = hash_(col, row, 172)
+            k = 0.74 + block * 0.24 + (n - 0.5) * 0.3
+            if band == 15 or ox % 32 == 31:
+                k *= 0.8
+            if block > 0.8 and abs((ox % 32) - 8 - (band - 2) * 0.9) < 0.6:
+                k *= 0.55  # a crack across the block
+            return tint([112, 106, 98], k)
+        # The band of thin fired bricks: two courses of short bricks, half-lapped.
+        course = (band - 16) // 8
+        ox = (x + (6 if course else 0)) % SIZE
+        col = ox // 16
+        if (band - 16) % 8 == 0 or ox % 16 == 0:
+            return tint([34, 30, 28], 0.85 + n * 0.3)
+        brick = hash_(col, course + (y // 32) * 2, 173)
+        k = 0.66 + brick * 0.3 + (n - 0.5) * 0.3
+        if (band - 16) % 8 == 7 or ox % 16 == 15:
+            k *= 0.8
+        if noise(x, y, 16, 174) > 0.66:
+            k *= 0.78  # damp soaked into the brick
+        return tint([112, 106, 98], k)
+
+    return build(px)
 
 
 def flagstone():

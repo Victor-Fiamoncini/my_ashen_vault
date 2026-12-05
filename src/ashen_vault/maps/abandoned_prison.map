@@ -11,6 +11,7 @@ edge_top = 20
 vault = 22
 vault_tex = rough_stone
 walled_lintels = true
+edge_tex = prison_brick
 
 // Two floors 6 m apart round one great Well of cells. A causeway, the Hanging Walk, splits its yard in
 // two; the Spindle's cage hangs in the gap at its middle, so the yards join through the cage when it is
@@ -19,53 +20,53 @@ walled_lintels = true
 // The Ossuary Cells' skulls line only their own walls (`lining=`); the North Gate's passage (g) is roofed,
 // so its bars rise into the wall over it.
 [legend]
-# = wall tex=stone_brick top=20
+# = wall tex=prison_brick top=20
 \ = wall tex=rough_stone top=18
-@ = wall tex=stone_brick top=20
-| = wall tex=stone_brick top=7 thin=0.4
-! = wall tex=stone_brick top=7
-. = floor tex=flagstone h=0 side=stone_brick
-- = floor tex=flagstone h=0 ceil=3.2 side=stone_brick dark=0.45
-, = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
-~ = floor tex=dirt h=0 ceil=3.4 side=stone_brick dark=0.3 lining=ossuary
-= = floor tex=flagstone h=0 ceil=12 side=stone_brick
-: = floor tex=flagstone h=6 side=stone_brick
-; = floor tex=flagstone h=6 ceil=9.4 side=stone_brick
-_ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.45
+@ = wall tex=prison_brick top=20
+| = wall tex=prison_brick top=7 thin=0.4
+! = wall tex=prison_brick top=7
+. = floor tex=flagstone h=0 side=prison_brick
+- = floor tex=flagstone h=0 ceil=3.2 side=prison_brick dark=0.45
+, = floor tex=flagstone h=0 ceil=4.4 side=prison_brick
+~ = floor tex=dirt h=0 ceil=3.4 side=prison_brick dark=0.3 lining=ossuary
+= = floor tex=flagstone h=0 ceil=12 side=prison_brick
+: = floor tex=flagstone h=6 side=prison_brick
+; = floor tex=flagstone h=6 ceil=9.4 side=prison_brick
+_ = floor tex=flagstone h=6 ceil=9.2 side=prison_brick dark=0.45
 // The Hanging Walk's east half, from the Walk Gate to the East Gallery: a roofed passage of stone, its
 // walls rising out of the yards either side, so the gate stands in its mouth and not out on the walk.
-Ǐ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.35
-Ǎ = wall tex=stone_brick top=11
+Ǐ = floor tex=flagstone h=6 ceil=9.2 side=prison_brick dark=0.35
+Ǎ = wall tex=prison_brick top=11
 // The piers either side of the Walk Gate, standing higher than the passage's walls: its bars rise
 // their whole height into the masonry over its ceiling, all of it hidden behind them.
-Ĝ = wall tex=stone_brick top=13
+Ĝ = wall tex=prison_brick top=13
 // The Prison Chapel: its nave, the five tiles between its two rows of pillars, open up into its own
 // pointed vault (`Ǖ`), its side aisles and the chancel's ends under a flat stone ceiling at the vault's
 // springing, so its pillars hold up the vault's edges.
-* = floor tex=flagstone h=6 ceil=15 side=stone_brick
-Ƕ = floor tex=flagstone h=6 ceil=11 side=stone_brick
-^ = floor tex=flagstone h=6 ceil=10 side=stone_brick dark=0.2
+* = floor tex=flagstone h=6 ceil=15 side=prison_brick
+Ƕ = floor tex=flagstone h=6 ceil=11 side=prison_brick
+^ = floor tex=flagstone h=6 ceil=10 side=prison_brick dark=0.2
 s = floor tex=dirt h=6 ceil=18 side=rough_stone
-o = floor tex=dirt h=-3.4 side=stone_brick pit
-m = floor tex=flagstone h=0 ceil=21 side=stone_brick chasm
+o = floor tex=dirt h=-3.4 side=prison_brick pit
+m = floor tex=flagstone h=0 ceil=21 side=prison_brick chasm
 Ŕ = floor tex=dirt h=3.6 side=rough_stone
 t = floor tex=dirt h=1.8 side=rough_stone
-ķ = floor tex=flagstone h=6.5 ceil=15 side=stone_brick
-Ǹ = floor tex=flagstone h=6.5 ceil=11 side=stone_brick
-ĸ = floor tex=flagstone h=7 ceil=15 side=stone_brick
-Ƿ = floor tex=flagstone h=7 ceil=11 side=stone_brick
-l = floor tex=flagstone h=0 ceil=9.4 side=stone_brick chasm
-p = floor tex=flagstone h=0 ceil=4.4 side=stone_brick
-g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
-1 = floor tex=flagstone h=5.4 ceil=8.8 side=stone_brick
-2 = floor tex=flagstone h=4.8 ceil=8.8 side=stone_brick
-3 = floor tex=flagstone h=4.2 ceil=8.2 side=stone_brick
-4 = floor tex=flagstone h=3.6 ceil=7.6 side=stone_brick
-5 = floor tex=flagstone h=3 ceil=7 side=stone_brick
-6 = floor tex=flagstone h=2.4 ceil=6.4 side=stone_brick
-7 = floor tex=flagstone h=1.8 ceil=5.8 side=stone_brick
-8 = floor tex=flagstone h=1.2 ceil=5.2 side=stone_brick
-9 = floor tex=flagstone h=0.6 ceil=4.6 side=stone_brick
+ķ = floor tex=flagstone h=6.5 ceil=15 side=prison_brick
+Ǹ = floor tex=flagstone h=6.5 ceil=11 side=prison_brick
+ĸ = floor tex=flagstone h=7 ceil=15 side=prison_brick
+Ƿ = floor tex=flagstone h=7 ceil=11 side=prison_brick
+l = floor tex=flagstone h=0 ceil=9.4 side=prison_brick chasm
+p = floor tex=flagstone h=0 ceil=4.4 side=prison_brick
+g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
+1 = floor tex=flagstone h=5.4 ceil=8.8 side=prison_brick
+2 = floor tex=flagstone h=4.8 ceil=8.8 side=prison_brick
+3 = floor tex=flagstone h=4.2 ceil=8.2 side=prison_brick
+4 = floor tex=flagstone h=3.6 ceil=7.6 side=prison_brick
+5 = floor tex=flagstone h=3 ceil=7 side=prison_brick
+6 = floor tex=flagstone h=2.4 ceil=6.4 side=prison_brick
+7 = floor tex=flagstone h=1.8 ceil=5.8 side=prison_brick
+8 = floor tex=flagstone h=1.2 ceil=5.2 side=prison_brick
+9 = floor tex=flagstone h=0.6 ceil=4.6 side=prison_brick
 
 [grid]
 ############################################
@@ -81,15 +82,15 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ######X;Ĥ;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
 ######ĥĨĩ;ĥ######,,,,,,,,B;;W;;;;______#####
 #@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
-#~~~~ï~Þ@-Õ##########E########;#############
-#ǤÚ~~~~~@-Ò#####Ð...Ɔ....ÏĆ..|:#############
-#Þ~~Ü~Û~@------ĵ......Ì......|:Hâ_##########
+#~~~~ïÜÞ@-Õ##########E########;#############
+#ǤÚ~~~~~@-Ò#####Ð...Ɔ..Ǫ.ÏĆ..|:#############
+#Þ~~Ü~Û~@------ĵ......Ì.....ǫ|:Hâ_##########
 #~~~~~ĕ~~--#####Ï............|ê#############
-#~Üï~~~~@--##ÔÒF........ē.Î..|äH_á##########
+#~ÜïÜ~~~@--##ÔÒF........ē.Î..|äH_á##########
 #~~~~~Û~@Ò-#####Ɔ..Í........Ï|Ė#############
-#Ý~~Û~~~@--##ÑÔF......è......|:Iàá##########
-#~~ß~Ǥ~~@--#####............ær:#############
-#@@@@@@@@--##ÔÒF.............|:H_â##########
+#Ý~~Û~Ü~@--##ÑÔF......è......|:Iàá##########
+#~Üß~Ǥ~~@--#####............ær:#############
+#@@@@@@@@--##ÔÒF............Ǭ|:H_â##########
 ######Ø-#-Ò#####Ï........Í...|ê#############
 ######--G--##ÑÔF............Ï|:H_â##########
 ######ÔÙ#-Ö#####...Ɔ..Ì......|:#############
@@ -97,16 +98,16 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ################|||||!Ă!ĜǍǍǍǍ#å#############
 ##############:::::ð::J:KǏǐǑǏǏ:;;;;ì;#######
 ##############:!|||||!Ă!ĜǍǍǍǍ#######D#######
-###########âė_:|....Ï...ô....#,,ýø,,,í,#####
+###########âė_:|.ǭ..Ï...ô....#,,ýø,,,í,#####
 ##############ê|Ï..Í......ĐÌ.#ù,,,,,,,U#####
 ###########á_Hä|.....Ɔ......Ï#,Ē,,,,,,û#####
 ##############:|....ƋoƏƍ.....#,,,,,,,,ý#####
 ###########_ò_:ræ...ooéƎ.....L,,,,,ü,,û#####
-##############:|....ƍƌoo.....#,,,,ú,,î,#####
+##############:|Ǫ...ƍƌoo....Ǫ#,,,,ú,,î,#####
 ###########ñ_H:|.....öö......#V,,,,,,,,#####
 ##############ê|.ç........Í.Ï#,ú,,ý,,,,#####
 ###########ó__Ė|.Ì.ē.........###############
-##############:|õ.....Ï....Ƃ.M,,############
+##############:|õ.....Ï.ǫ..Ƃ.M,,############
 ##############:!|||||||||||||##,############
 ##############ë::::::::::::::##,############
 ##############;;;;;;;;;;;;;;;##,U,,,ý,,ǥ,,##
@@ -198,6 +199,7 @@ Y = pew yaw=-90 on=*
 Ù = chest item=zweihander gold=60 on=-
 Ú = gaoler on=~
 Û = bone_crawler on=~
+// Stone coffins of the cells' dead, six of them crowding the charnel floor.
 Ü = sarcophagus on=~
 Ý = chest item=kite_shield gold=40 model=worn on=~
 Þ = skull_niche on=~
@@ -259,6 +261,13 @@ r = scree on=Ŕ
 Đ = cage state=empty on=.
 đ = cage state=broken on=,
 Ē = cage state=empty on=,
+// Yet more round the yards' walls, so a gibbet hangs over every stretch of them: on the north yard's
+// north wall by the North Gate, over its east parapet twice, and over the south yard's parapets to the
+// north, west and south and set into its east wall; two of them empty, one broken open.
+Ǫ = cage on=.
+ǫ = cage state=empty on=.
+Ǭ = cage state=broken on=.
+ǭ = cage on=.
 // Loose bones lying on the floors: in the yards, on Punishment Row and in the Ossuary Cells (the cells'
 // use `Ô`).
 ē = bones on=.

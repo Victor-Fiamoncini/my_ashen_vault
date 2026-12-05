@@ -401,27 +401,98 @@ def _watch_gear(r, pose, scatter):
             _halberd_butt(r)
 
 
-# A gaoler the Butcher caught: the prison's own turnkeys, in the riveted leather jerkin and sackcloth hood
-# the living ones still wear (`models.gaoler`), hacked open and left where they fell.
+# A gaoler the Butcher caught: the prison's own turnkeys and warders, each dressed as he was when the
+# Butcher found him (`gaoler_dress`): a coat of one cut and one colour, something on his head or nothing,
+# hacked open across the breast and left where he fell. The first dress is the living gaolers' own: the
+# riveted leather jerkin and the sackcloth hood (`models.gaoler`).
 GAOLER_JERKIN = LEATHER
 SACKCLOTH = (110, 96, 72)
 GAOLER_KEYS = (150, 130, 80)  # brass, as on the living gaolers' rings
-GASH = (38, 30, 24)  # the jerkin's leather split open, dark inside
+GASH = (38, 30, 24)  # the coat split open, dark inside
+GAOLER_COATS = ("jerkin", "gambeson", "long_coat", "tabard")
+GAOLER_CLOTHS = (
+    GAOLER_JERKIN,
+    (88, 44, 36),  # oxblood
+    (72, 78, 60),  # a faded green
+    (120, 100, 68),  # dun
+    (56, 54, 58),  # charcoal
+    (64, 70, 86),  # a washed-out blue
+)
+GAOLER_HEADS = ("sack_hood", "skullcap", "coif", "bare")
+GAOLER_HEADCLOTHS = (SACKCLOTH, (76, 60, 44), (98, 92, 82), (70, 46, 40))
+SHIRT = (150, 138, 112)  # the undyed linen under a tabard
 
 
-def _gaoler_torso(r, seed):
-    """The trunk in a frame at the pelvis, the spine up +Y and the breast to +X: the riveted leather
-    jerkin over the bones, split by a great cleaver's wound across it, belted with the ring of keys
-    still at the hip, the collarbones and neck bare above it."""
+class GaolerDress(NamedTuple):
+    """What a dead gaoler wears: his coat's cut (one of GAOLER_COATS) and colour, the thing on his head
+    (one of GAOLER_HEADS) and its colour."""
+
+    coat: str
+    cloth: tuple
+    head: str
+    headcloth: tuple
+
+
+def gaoler_dress(seed):
+    """How the gaoler at `seed` is dressed: seed 0 in the living gaolers' jerkin and hood, any other
+    in a coat, a colour and headgear of its own."""
+    if seed == 0:
+        return GaolerDress("jerkin", GAOLER_JERKIN, "sack_hood", SACKCLOTH)
+    rng = random.Random(seed * 7919 + 406)  # salted so the prison's ten dead gaolers all differ
+    return GaolerDress(
+        rng.choice(GAOLER_COATS),
+        rng.choice(GAOLER_CLOTHS),
+        rng.choice(GAOLER_HEADS),
+        rng.choice(GAOLER_HEADCLOTHS),
+    )
+
+
+def _coat(r, dress):
+    """The coat's body in a frame at the pelvis, the spine up +Y and the breast to +X, by its cut: the
+    riveted jerkin, the quilted gambeson with its stand collar, the long coat buttoned down its front
+    with its skirts flared over the hips, or the linen shirt under a sleeveless tabard and a baldric.
+    Returns how far its breast stands out of the spine, for the gash cut across it."""
+    cloth = dress.cloth
+    if dress.coat == "jerkin":
+        r.part("cube", 0, 0.3, 0, 0.26, 0.5, 0.4, cloth)  # hollow but for bone
+        for y in (0.16, 0.32, 0.46):  # its rivets
+            for dz in (-0.12, 0.12):
+                r.part("cube", 0.132, y, dz, 0.02, 0.03, 0.03, _dim(IRON, 0.8))
+        return 0.134
+    if dress.coat == "gambeson":
+        r.part("cube", 0, 0.29, 0, 0.3, 0.54, 0.44, cloth)  # thick with padding
+        for y in (0.08, 0.2, 0.32, 0.44):  # the quilting sewn across it
+            r.part("cube", 0.151, y, 0, 0.01, 0.018, 0.42, _dim(cloth, 0.62))
+        r.part("cube", 0, 0.58, 0, 0.22, 0.07, 0.3, _dim(cloth, 0.9))  # the stand collar
+        r.part("cube", 0, -0.04, 0, 0.3, 0.1, 0.44, _dim(cloth, 0.85))  # its skirt
+        return 0.156
+    if dress.coat == "long_coat":
+        r.part("cube", 0, 0.3, 0, 0.25, 0.52, 0.4, cloth)
+        for side in (-1, 1):  # the lapels, turned back, and the skirts flaring over the hips
+            r.part("cube", 0.13, 0.46, side * 0.07, 0.02, 0.16, 0.08, _dim(cloth, 1.18), rx=side * 0.3)
+            r.part("cube", 0.02, -0.06, side * 0.2, 0.3, 0.14, 0.1, _dim(cloth, 0.86), rx=side * 0.35)
+        for y in (0.1, 0.2, 0.3):  # the buttons down its front
+            r.part("cube", 0.132, y, 0, 0.02, 0.03, 0.03, GAOLER_KEYS)
+        r.part("cube", 0, 0.57, 0, 0.27, 0.05, 0.42, _dim(cloth, 0.8))  # the collar round the shoulders
+        return 0.13
+    r.part("cube", 0, 0.3, 0, 0.24, 0.5, 0.38, SHIRT)  # the shirt
+    for side in (1, -1):  # the tabard, front and back, open at the sides
+        r.part("cube", side * 0.126, 0.24, 0, 0.012, 0.56, 0.26, cloth)
+    r.part("cube", 0, 0.545, 0, 0.26, 0.02, 0.26, cloth)  # over the shoulders
+    r.part("cube", 0.14, 0.32, 0, 0.012, 0.06, 0.5, _dim(LEATHER, 0.8), rx=-0.7)  # the baldric
+    return 0.134
+
+
+def _gaoler_torso(r, seed, dress):
+    """The trunk in a frame at the pelvis, the spine up +Y and the breast to +X: his coat over the bones,
+    split by a great cleaver's wound across it, belted with the ring of keys still at the hip, the
+    collarbones and neck bare above it."""
     r.part("cube", 0, 0, 0, 0.16, 0.1, 0.3, BONE)  # the pelvis
-    r.part("cube", 0, 0.3, 0, 0.26, 0.5, 0.4, GAOLER_JERKIN)  # the jerkin, hollow but for bone
-    for y in (0.16, 0.32, 0.46):  # its rivets
-        for dz in (-0.12, 0.12):
-            r.part("cube", 0.132, y, dz, 0.02, 0.03, 0.03, _dim(IRON, 0.8))
+    front = _coat(r, dress)
     tilt = 0.5 + 0.1 * (seed % 3)
-    r.part("cube", 0.134, 0.3, 0, 0.02, 0.06, 0.44, GASH, rx=tilt)  # the gash, hacked across it
-    r.part("cube", 0.136, 0.3, 0.02, 0.012, 0.03, 0.3, _dim(BONE, 0.8), rx=tilt)  # the ribs it laid bare
-    r.part("cube", 0, 0.07, 0, 0.29, 0.06, 0.42, _dim(LEATHER, 0.7))  # the belt
+    r.part("cube", front, 0.3, 0, 0.02, 0.06, 0.44, GASH, rx=tilt)  # the gash, hacked across it
+    r.part("cube", front + 0.002, 0.3, 0.02, 0.012, 0.03, 0.3, _dim(BONE, 0.8), rx=tilt)  # ribs laid bare
+    r.part("cube", 0, 0.07, 0, 2 * front + 0.03, 0.06, 0.42, _dim(LEATHER, 0.7))  # the belt
     r.part("cyl", 0.08, 0.02, -0.22, 0.14, 0.02, 0.14, GAOLER_KEYS, rx=math.pi / 2)  # the ring of keys
     for i in range(3):
         r.part("cube", 0.08 - 0.04 * (i - 1), -0.06, -0.23, 0.025, 0.12, 0.02, GAOLER_KEYS, rz=0.2 * (i - 1))
@@ -429,20 +500,36 @@ def _gaoler_torso(r, seed):
     _bar(r, (0.0, 0.55, 0), (0.02, 0.68, 0), 0.045, _dim(BONE, 0.9))  # the neck
 
 
-def _sack_hood(r):
-    """A gaoler's sackcloth hood, its crown 0.3 m over the origin and its face turned to +X: a peaked
-    bag of coarse cloth over the back of the head, its cape falling behind."""
-    r.part("sphere", -0.05, 0.06, 0, 0.3, 0.3, 0.3, SACKCLOTH)  # over the crown and the back
-    r.part("cone", -0.1, 0.24, 0, 0.16, 0.16, 0.16, SACKCLOTH, rz=0.5)  # its peak, flopped back
-    r.part("cube", -0.12, -0.16, 0, 0.12, 0.18, 0.34, _dim(SACKCLOTH, 0.85))  # the cape
+def _headgear(r, dress):
+    """What he wore on his head, its crown 0.3 m over the origin and its face turned to +X: the peaked
+    sackcloth hood with its cape, a leather skullcap with flaps over the ears, a cloth coif close round
+    the skull and down over the neck, or nothing."""
+    cloth = dress.headcloth
+    if dress.head == "sack_hood":
+        r.part("sphere", -0.05, 0.06, 0, 0.3, 0.3, 0.3, cloth)  # over the crown and the back
+        r.part("cone", -0.1, 0.24, 0, 0.16, 0.16, 0.16, cloth, rz=0.5)  # its peak, flopped back
+        r.part("cube", -0.12, -0.16, 0, 0.12, 0.18, 0.34, _dim(cloth, 0.85))  # the cape
+    elif dress.head == "skullcap":
+        r.part("sphere", -0.02, 0.1, 0, 0.27, 0.16, 0.26, cloth)  # the cap over the crown
+        r.part("cube", -0.02, 0.07, 0, 0.27, 0.03, 0.27, _dim(cloth, 0.75))  # its stitched band
+        for side in (-1, 1):  # the ear flaps
+            r.part("cube", -0.03, -0.02, side * 0.12, 0.1, 0.14, 0.03, _dim(cloth, 0.9))
+    elif dress.head == "coif":
+        r.part("sphere", -0.04, 0.04, 0, 0.28, 0.28, 0.28, cloth)
+        r.part("cube", -0.08, -0.14, 0, 0.18, 0.16, 0.3, _dim(cloth, 0.88))  # down over the neck
+        r.part("cube", 0.0, -0.21, 0, 0.26, 0.04, 0.34, _dim(cloth, 0.8))  # its hem on the shoulders
 
 
-def _gaoler_head(r, helmed=True):
-    """A skull facing +X, the sackcloth hood still over it unless it was torn off (`_gaoler_gear` lays
-    it where it fell)."""
-    skull(r, BONE, jaw=0.2)
-    if helmed:
-        _sack_hood(r)
+def _gaoler_head(dress):
+    """`head(r, helmed)` for a gaoler in `dress`: a skull facing +X, his headgear still on it unless it
+    was knocked off (`_gaoler_gear` lays it where it fell)."""
+
+    def head(r, helmed=True):
+        skull(r, BONE, jaw=0.2)
+        if helmed:
+            _headgear(r, dress)
+
+    return head
 
 
 def _cudgel(r):
@@ -454,20 +541,25 @@ def _cudgel(r):
     r.part("cube", 0.42, 0.06, 0, 0.03, 0.03, 0.03, RUST)  # a nail's head
 
 
-def _gaoler_gear(r, pose, scatter):
-    """What the gaoler dropped: his cudgel, his hood too when it was torn off."""
+def _gaoler_gear(dress):
+    """`gear(r, pose, scatter)` for a gaoler in `dress`: his cudgel dropped by him, and his headgear
+    too when it was knocked off."""
     spots = {
         "slumped": (0.35, 0.03, -0.55, 0.6),
         "face_down": (0.1, 0.03, 0.7, -0.2),
         "sprawled": (0.45, 0.03, -0.62, 0.3),
         "sat": (0.3, 0.03, 0.55, -0.4),
     }
-    x, y, z, yaw = spots[pose]
-    with r.at(x, y, z, ry=yaw + scatter):
-        _cudgel(r)
-    if pose == "face_down":
-        with r.at(0.55, 0.15, -0.55, rz=-1.4, ry=scatter):
-            _sack_hood(r)
+
+    def gear(r, pose, scatter):
+        x, y, z, yaw = spots[pose]
+        with r.at(x, y, z, ry=yaw + scatter):
+            _cudgel(r)
+        if pose == "face_down":
+            with r.at(0.55, 0.15, -0.55, rz=-1.4, ry=scatter):
+                _headgear(r, dress)
+
+    return gear
 
 
 def _bare_torso(r, seed):
@@ -515,7 +607,18 @@ class _Kit(NamedTuple):
 
 
 WATCH_KIT = _Kit(_watch_torso, _watch_head, WATCH_MAIL, _watch_boot, _watch_gear)
-GAOLER_KIT = _Kit(_gaoler_torso, _gaoler_head, GAOLER_JERKIN, _watch_boot, _gaoler_gear)
+
+
+def gaoler_kit(seed):
+    """The `_Kit` of the gaoler at `seed`, dressed as `gaoler_dress` has him: his coat's sleeves on his
+    arms (the tabard's linen shirt under it)."""
+    dress = gaoler_dress(seed)
+    sleeve = SHIRT if dress.coat == "tabard" else dress.cloth
+    return _Kit(
+        lambda r, s: _gaoler_torso(r, s, dress), _gaoler_head(dress), sleeve, _watch_boot, _gaoler_gear(dress)
+    )
+
+
 BARE_KIT = _Kit(_bare_torso, _bare_head, None, _bare_foot, _bare_gear)
 
 
@@ -586,11 +689,11 @@ REMAINS_POSES = (*WATCH_POSES, "sprawled")
 
 
 def gaoler_remains(r, seed, pose=None):
-    """One of the prison's gaolers, cut down by the Butcher: bone in the riveted leather jerkin hacked
-    open across the breast, the ring of keys still at his belt, the sackcloth hood over his skull, his
-    cudgel dropped beside him. He lies in `pose` (one of REMAINS_POSES), or as
+    """One of the prison's gaolers, cut down by the Butcher: bone in the coat he wore (`gaoler_dress`:
+    each dressed his own way) hacked open across the breast, the ring of keys still at his belt, his
+    hood or cap on his skull if he had one, his cudgel dropped beside him. He lies in `pose` (one of REMAINS_POSES), or as
     `seed` has a watchman lie (`watch_pose`); slumped or sat, his back is to the wall behind (-X)."""
-    _remains(r, seed, GAOLER_KIT, pose or watch_pose(seed))
+    _remains(r, seed, gaoler_kit(seed), pose or watch_pose(seed))
 
 
 def skeleton(r, seed, pose="sprawled"):

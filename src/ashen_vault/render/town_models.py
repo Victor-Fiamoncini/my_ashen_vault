@@ -2960,7 +2960,7 @@ def vault_arch(half, spring, crown, n=VAULT_SEGMENTS):
 # The stone a vault is laid in (`stone_vault stone=`): its colour and texture.
 VAULT_STONES = {
     "town": (TOWN_STONE, STONE_TEX),  # the town's sooty ashlar (the founder's chapel)
-    "prison": (CELL_STONE, "stone_brick"),  # the Abandoned Prison's dressed stone (its chapel)
+    "prison": (CELL_STONE, "prison_brick"),  # the Abandoned Prison's banded brick (its chapel)
 }
 
 

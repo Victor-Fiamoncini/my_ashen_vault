@@ -2454,8 +2454,8 @@ def _bloody(rgb):
 
 
 def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_in_every_pose_with_no_blood():
-    """A dead gaoler (`gaoler_remains`): bone in the riveted leather jerkin hacked open, his brass keys and
-    sackcloth hood, his cudgel by him, in any pose a body lies in (slumped, face down, sat or sprawled),
+    """A dead gaoler (`gaoler_remains`): bone in the coat he wore hacked open, his brass keys and his
+    hood or cap, his cudgel by him, in any pose a body lies in (slumped, face down, sat or sprawled),
     low on the floor inside his tile; nothing on him glows, and no blood is spilt round him."""
     from ashen_vault.render import prison_models
 
@@ -2466,10 +2466,12 @@ def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_in_every_pose_with_no_bl
             prison_models.gaoler_remains(rig.Rig(gpu), seed, pose)
             assert gpu.glows == 0, pose
             colours = {rgb for _, rgb, _ in gpu.looks}
-            want = {parts.BONE, prison_models.GAOLER_JERKIN, prison_models.GAOLER_KEYS, prison_models.GASH}
+            dress = prison_models.gaoler_dress(seed)
+            want = {parts.BONE, dress.cloth, prison_models.GAOLER_KEYS, prison_models.GASH}
             assert want <= colours, (pose, want - colours)
             assert not any(_bloody(rgb) for rgb in colours), pose
-            assert prison_models.SACKCLOTH in colours, pose  # on his head, or torn off beside him
+            if dress.head != "bare":
+                assert dress.headcloth in colours, pose  # on his head, or knocked off beside him
             _within_tile_and_low(lambda r, s=seed, p=pose: prison_models.gaoler_remains(r, s, p), 1.6)
             looks.setdefault(pose, set()).add(tuple(round(y, 2) for _, y in gpu.parts))
     assert set(looks) == {"slumped", "face_down", "sat", "sprawled"}
@@ -2479,6 +2481,25 @@ def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_in_every_pose_with_no_bl
     posed = _GlowGpu()
     prison_models.gaoler_remains(rig.Rig(posed), 1, prison_models.watch_pose(1))
     assert seeded.parts == posed.parts
+
+
+def test_the_gaolers_are_each_dressed_their_own_way():
+    """Seed 0 wears the living gaolers' jerkin and sackcloth hood; the rest are dressed by their seed in
+    every cut of coat, colour and headgear, and two dresses draw two different bodies."""
+    from ashen_vault.render import prison_models
+
+    first = prison_models.gaoler_dress(0)
+    assert (first.coat, first.cloth, first.head) == ("jerkin", prison_models.GAOLER_JERKIN, "sack_hood")
+    dresses = [prison_models.gaoler_dress(seed) for seed in range(1, 200)]
+    assert {d.coat for d in dresses} == set(prison_models.GAOLER_COATS)
+    assert {d.head for d in dresses} == set(prison_models.GAOLER_HEADS)
+    assert {d.cloth for d in dresses} == set(prison_models.GAOLER_CLOTHS)
+    drawn = {}
+    for seed in range(1, 40):
+        gpu = _GlowGpu()
+        prison_models.gaoler_remains(rig.Rig(gpu), seed, "sat")
+        drawn.setdefault(prison_models.gaoler_dress(seed)[:3], set()).add(tuple(gpu.looks))
+    assert len({next(iter(v)) for v in drawn.values()}) == len(drawn)
 
 
 def test_a_skeleton_sprawls_on_its_back_all_bare_bone_flat_on_the_floor():
