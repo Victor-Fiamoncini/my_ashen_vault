@@ -294,7 +294,6 @@ def test_a_save_made_in_the_new_castle_stays_put(tmp_path):
 
 
 SHUT_IN_V2 = [
-    "vesperholm",
     "cinderhold",
     "verdant_hollow",
     "cinder_keep",
@@ -327,11 +326,12 @@ def test_v2_wakes_a_save_left_on_a_shut_map_at_harrowmere_shrine_keeping_all_it_
         assert saves.summary().map == "harrowmere"  # the slot chooser names where it will wake
 
 
-def test_v2_leaves_a_save_on_its_own_maps_where_it_was(tmp_path):
-    saves = _saved_on(tmp_path, "old_harrowmere")
+@pytest.mark.parametrize("map_name", ["old_harrowmere", "vesperholm"])
+def test_v2_leaves_a_save_on_its_own_maps_where_it_was(tmp_path, map_name):
+    saves = _saved_on(tmp_path, map_name)
     with edition.chosen("v2"):
         name, player, _ = saves.load()
-    assert (name, player.x, player.z) == ("old_harrowmere", 41.0, 77.0)
+    assert (name, player.x, player.z) == (map_name, 41.0, 77.0)
 
 
 @pytest.mark.parametrize("map_name", SHUT_IN_V2)

@@ -158,8 +158,9 @@ def hud(game):
     left = vx + VITAL_NUM_X + tinyfont.width("100")
     right = bx + VITALS_W - HUD_PAD - 1
     target = game.world.boss_bearing() if game.world else None
+    ashes = game.world.remnant_bearing() if game.world else None
     cy = by + VITALS_TOP + (VITALS_SPAN - COMPASS_SPAN) // 2 + COMPASS_R + 2
-    compass(p.heading, (left + right + 1) // 2, cy, COMPASS_R, target)
+    compass(p.heading, (left + right + 1) // 2, cy, COMPASS_R, target, ashes)
 
     # Bottom right: a mouse whose buttons show what Primary and Secondary hold, the quick item
     # on its wheel.
@@ -1324,10 +1325,13 @@ def spell_icon(id_, cx, cy, t, alpha=255):
 COMPASS_TILT = 0.5  # how far we look down onto the ball (radians)
 
 
-def compass(heading, cx, cy, r=17, target=None):
+def compass(heading, cx, cy, r=17, target=None, remnant=None):
     """Compass ball that rolls with your heading; the facing sits at the front-center. `target` is
     the heading (degrees) of the nearest living boss's door: an ember marks it on the ball's equator,
-    or pinned dim to the rim on the side to turn toward while it is behind you."""
+    or pinned dim to the rim on the side to turn toward while it is behind you. `remnant` is
+    (heading, "heap" or "exit") toward the ashes you left (`World.remnant_bearing`): a gold coin for
+    the heap, a hollow gold ring for the way out toward it, placed by the same rule. The ember is drawn
+    over it, the gold still showing round it."""
     pr.draw_circle(cx, cy, r + 2, color(0, 0, 0, 210))
     # Fake sphere shading: stacked discs drifting toward the light (upper left).
     for i in range(7):
@@ -1378,6 +1382,10 @@ def compass(heading, cx, cy, r=17, target=None):
         for rx, ry, rw, rh in runs:
             pr.draw_rectangle(rx, ry, rw, rh, color(*rgb, alpha))
 
+    if target is not None:  # the ember's glow under the gold, its diamond over it
+        boss_glow(project, heading, target, cx, cy, r)
+    if remnant is not None:
+        remnant_marker(project, heading, *remnant, cx, cy, r)
     if target is not None:
         boss_marker(project, heading, target, cx, cy, r)
 
@@ -1388,25 +1396,60 @@ def compass(heading, cx, cy, r=17, target=None):
 
 
 BOSS_MARK_RGB = (255, 110, 40)
+MARK_EDGE = (40, 22, 10)  # the dark edge round every compass mark, so it stands off the brass ball
+
+
+def _mark_spot(project, heading, target, cx, cy, r):
+    """Where a compass mark toward `target` sits: (x, y, behind, ahead). On the ball's equator while
+    it lies ahead of you (`ahead` 1 straight on, 0 from 30 degrees off); pinned to the rim on the side
+    to turn toward while it lies behind you."""
+    off = (target - heading + 180) % 360 - 180  # -180..180, positive to your right
+    px, py, depth = project(target, 0)
+    if depth < 0.05:
+        return cx + (1 if off > 0 else -1) * (r + 1), cy, True, 0.0
+    return rround(px), rround(py), False, clamp(1 - abs(off) / 30, 0, 1)
+
+
+def remnant_marker(project, heading, target, kind, cx, cy, r):
+    """The gold mark toward your ashes: a solid coin when they lie on this map, a hollow ring at the
+    way out toward them. Dim on the rim while behind you, like the boss's ember, and a size larger,
+    so the ember drawn over it leaves the gold showing round it."""
+    x, y, behind, ahead = _mark_spot(project, heading, target, cx, cy, r)
+    gold = color(*GOLD_RGB, 150 if behind else rround(200 + 55 * ahead))
+    edge = color(*MARK_EDGE, 200 if behind else 230)
+    v = pr.Vector2(x, y)
+    if kind == "heap":
+        pr.draw_circle(x, y, 3.5, edge)
+        pr.draw_circle(x, y, 2.6, gold)
+        if not behind:
+            pr.draw_rectangle(x - 1, y - 1, 1, 1, color(255, 240, 190))  # the coin's glint
+    else:
+        pr.draw_ring(v, 1.2, 3.6, 0, 360, 24, edge)
+        pr.draw_ring(v, 1.8, 2.9, 0, 360, 24, gold)
+
+
+def _boss_pulse(ahead):
+    return 0.5 + 0.5 * math.sin(pr.get_time() * (4 + 6 * ahead))
+
+
+def boss_glow(project, heading, target, cx, cy, r):
+    """The ember's glow, drawn under the Remnant's mark: it pulses faster the straighter you face it."""
+    x, y, behind, ahead = _mark_spot(project, heading, target, cx, cy, r)
+    if not behind:
+        pulse = _boss_pulse(ahead)
+        pr.draw_circle(x, y, 3 + ahead, color(*BOSS_MARK_RGB, rround(60 + 80 * pulse * (0.4 + 0.6 * ahead))))
 
 
 def boss_marker(project, heading, target, cx, cy, r):
     """The ember on the compass toward the boss: it glows hotter the straighter you face it."""
-    off = (target - heading + 180) % 360 - 180  # -180..180, positive to your right
-    px, py, depth = project(target, 0)
-    t = pr.get_time()
-    if depth < 0.05:  # behind you: a dim ember on the rim, on the side to turn toward
-        side = 1 if off > 0 else -1
-        x, y = cx + side * (r + 1), cy
-        pr.draw_circle(x, y, 2, color(0, 0, 0, 200))
+    x, y, behind, ahead = _mark_spot(project, heading, target, cx, cy, r)
+    if behind:  # a dim ember on the rim, on the side to turn toward
+        pr.draw_circle(x, y, 2, color(*MARK_EDGE, 200))
         pr.draw_circle(x, y, 1.2, color(*BOSS_MARK_RGB, 150))
         return
-    ahead = clamp(1 - abs(off) / 30, 0, 1)
-    pulse = 0.5 + 0.5 * math.sin(t * (4 + 6 * ahead))
-    x, y = rround(px), rround(py)
-    pr.draw_circle(x, y, 3 + ahead, color(*BOSS_MARK_RGB, rround(60 + 80 * pulse * (0.4 + 0.6 * ahead))))
+    pulse = _boss_pulse(ahead)
     pts = (pr.Vector2(x, y - 3), pr.Vector2(x - 2, y), pr.Vector2(x, y + 3), pr.Vector2(x + 2, y))
-    dark = color(60, 16, 6)
+    dark = color(*MARK_EDGE)
     pr.draw_triangle(pts[0], pts[1], pts[2], dark)
     pr.draw_triangle(pts[0], pts[2], pts[3], dark)
     core = color(255, rround(150 + 90 * ahead), rround(60 + 120 * ahead * pulse))

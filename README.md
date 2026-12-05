@@ -18,8 +18,10 @@ Green Trail beyond its east gate. Beneath the grate in the old gaol's yard, the 
 Abandoned Prison have begun to stir, and in the Warden's Hall Jonathan, Royal Executioner, still keeps
 the Ember Sigil. Under the town the Harrow Sewers run down past the Sodden Pall's cistern to Old
 Harrowmere, the drowned first city, and to the Vigil Chapel, where the Vesper Moonbrand stands in the
-altar. The other seals lie beyond gates that will not open yet. Take up a rusted sword, bring the Ember
-Sigil home and let the bell ring again.
+altar. In the town's north wall the Vesper Gate stands open on Vesperholm, a city drowned in the light of
+a full moon that never sets, where Duchess Ilvane keeps the Argent Sigil past her cathedral, in the
+chapel of her mother, the old god Lyra. The other seals lie beyond ways that will not open yet. Take up a
+rusted sword, bring the Ember and Argent sigils home and let the bell ring again.
 
 ### Inspiration
 
@@ -81,6 +83,14 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
     <td align="center"><sub>Old Harrowmere, from the Breach Landing</sub></td>
     <td align="center"><sub>The Vigil Chapel, the one hall the fall never reached</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/vesperholm.png" alt="Looking out from a cave's mouth down a great stair between tall lamps into a moonlit city, the cathedral's spires rising beyond it under a huge moon, a spiked club and round shield in hand"></td>
+    <td><img src="docs/screenshots/lyras_chapel.png" alt="A moonstone chapel's apse, Lyra's altar before a tall pointed arch filled with silver light, between two stained-glass windows"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Vesperholm, the Moonbound City, from the Glimmering Cave's mouth</sub></td>
+    <td align="center"><sub>Lyra's Chapel, the portal open behind her altar</sub></td>
+  </tr>
 </table>
 
 ## Features
@@ -106,8 +116,9 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
   shrug off fire; stone ones crack under blunt weapons.
 - **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the great axe of Jonathan,
   Royal Executioner, catches fire at half health, the Butcher swings his cleaver among the meat hooks,
-  Mother Gnawl and the Sodden Pall rule the sewers, and the Keystone, the giant the first city stood on,
-  rises in its sunken court. Die in an arena and only fog remains at its door.
+  Mother Gnawl and the Sodden Pall rule the sewers, the Keystone, the giant the first city stood on,
+  rises in its sunken court, and Duchess Ilvane, the Moonwed, calls the moon down on you in her
+  cathedral. Die in an arena and only fog remains at its door.
 - **Hand-built areas**:
   - the Cemetery of Ashes where you wake, a short first level that teaches as you go;
   - Harrowmere, a walled town of stone and half-timbered houses under clay-tile roofs, climbing in
@@ -119,15 +130,19 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
     bars, a chapel to faceless old gods, a skull-walled ossuary and a row of traps;
   - the Harrow Sewers under its streets, four grates down to rats, slimes that split, the drowned and
     leeches in the sludge;
-  - and Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
+  - Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
     chasm, a rift of daylight far overhead, stone golems that stand like statues and bell-keepers
-    whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel.
+    whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel;
+  - and Vesperholm, the Moonbound City behind the Vesper Gate in the town's north wall:
+    moonlit streets drowned in the light of a moon that never sets, a glass bridge over a gorge,
+    a castle where the dead keep watch as pale shades, and Lyra's Chapel on the crag above it.
 - **Shortcuts and secrets**: barred doors, fastened lifts and drawbridges fold each area back onto its
   shrine; some walls aren't walls and some chests aren't chests.
 - **Dark places**: caves swallow your light until you burn Lumen or kindle the cold braziers, which
   stay lit for good.
 - **Save shrines**: rest to heal and record your journey (the fallen rise again when you do), and use
-  the shrine store shared by every shrine. Die and your gold stays in a heap of ash where you fell.
+  the shrine store shared by every shrine. Die and your gold stays in a heap of ash where you fell,
+  and a gold mark on the compass leads you back to it, across maps if it must.
 - **Everything procedural**: textures, low-poly models and sound effects are all generated at startup.
   The game itself ships no image or audio files.
 
@@ -338,6 +353,8 @@ ASHEN_VAULT_SAVE=/tmp/test_save.json \
 - `--script "..."` drives input: `action` presses once, `action:1.5` holds for 1.5 s, `wait:1` pauses.
 - `--equip primary=katana,secondary=buckler,body=brigandine` starts with that gear, and `--level N` at
   that level (for equipment requirements only).
+- `--remnant MAP,TX,TZ` starts with your ashes (and 100 gold) left on that tile, to see the compass's
+  gold mark.
 - `--edition v2` plays the cut of the realm the v2 release ships; without it you play every area.
 - Set `ASHEN_VAULT_SAVE` to a throwaway path to keep test runs away from your real save.
 

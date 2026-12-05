@@ -442,7 +442,10 @@ How `.map` files work and what can stand on a tile.
   from inside it. `exit requires=<flag> shut="..."` stays shut
   (saying `shut=`) until that flag is set (`World.shut_line`, which `World.exit_open` asks); an exit
   to a map the current edition shuts stays shut whatever its `requires=`, saying the edition's line for
-  that map (`world/edition.py`), and `exit oneway` never leads back: going
+  that map (`world/edition.py`; v2 shuts the cave, the north road and Lyra's portal), and `exit hidden
+  requires=<flag>` is not there at all until its flag is set (`World.exit_revealed`), edition or not.
+  The compass's Remnant mark routes over exits by the same rules (`world/routes.py`), so a new exit is a
+  new way back to the player's ashes. `exit oneway` never leads back: going
   through records the journey on the far side at once, so you wake by its shrines, and sets `left:<map>`
   (`Game._take_exit`). `hint text="Line one.|Line two."` is a tutorial hint, not a prop (`world/hints.py`):
   put its marker on every tile of the way past it, keep it to two lines that fit the screen

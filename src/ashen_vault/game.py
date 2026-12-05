@@ -241,12 +241,17 @@ class Game:
             if self.world
             else ""
         )
+        boss = self.world.boss_bearing() if self.world else None
+        ashes = self.world.remnant_bearing() if self.world else None
+        marks = f"boss:{rround(boss) if boss is not None else '-'}"
+        marks += f",remnant:{ashes[1]}:{rround(ashes[0])}" if ashes else ",remnant:-"
+        said = self.messages[-1][0] if self.messages else ""
         print(
             f"smoke: {self._frames} frames, fps={pr.get_fps()}, map={self.world.name if self.world else None}, "
             f"pos={round(p.x, 2)},{round(p.z, 2)} y={round(p.y, 2)} hp={p.stats.hp} lv={p.stats.level} exp={p.stats.exp} "
             f"gold={inv.gold} scene={self.scene} flags={','.join(sorted(self.flags))} items={inv.counts} "
             f"equip={inv.slots} st={round(p.stamina.value, 2)} attack={p.attack.name} "
-            f"enemies={enemies} shot={shot}",
+            f"enemies={enemies} compass={marks} heading={rround(p.heading)} said={said!r} shot={shot}",
             flush=True,
         )
         self._running = False
@@ -475,7 +480,7 @@ class Game:
         self.message("A bell tolls, far off. The ash in you stirs.")
 
     def _debug_setup(self):
-        """--level, --equip (slot=id pairs) and --afflict for smoke runs; gear is added to the pack
+        """--level, --equip (slot=id pairs), --afflict and --remnant for smoke runs; gear is added to the pack
         first, `spell:<id>` teaches that spell and readies it, and each --afflict ailment takes hold at
         once, as a foe's blows would make it (bleed and frost hurt, corrosion wears your gear)."""
         p = self.player
@@ -497,6 +502,13 @@ class Game:
             p.inventory.equip(id_, slot if slot in (RIGHT, LEFT) else None)
         for kind in filter(None, (self.opts.get("afflict") or "").split(",")):
             self.world.afflict_player(kind, ailments.FULL)
+        if self.opts.get("remnant"):  # MAP,TX,TZ: a heap of 100 gold left on that tile
+            name, tx, tz = self.opts["remnant"].split(",")
+            x, z = TileMap.center(int(tx), int(tz))
+            p.inventory.gold, gold = 100, p.inventory.gold
+            remnant.leave(p, name, x, z)
+            p.inventory.gold = gold
+            self.world.lay_remnant()
 
     def continue_game(self):
         loaded = self._saves.load()
@@ -2460,7 +2472,10 @@ class Game:
 
     def _draw_ending(self):
         pr.draw_rectangle(0, 0, W, H, ui.color(0, 0, 0, rround(min(self._ending_t * 100, 230))))
-        for i, l in enumerate(edition.current().ending):
-            ui.text_centered(l, W // 2, 70 + i * 14)
+        lines = edition.current().ending
+        # A short ending starts at y 70 with the prompt at 190; a longer one is centred above the prompt.
+        top = min(70, (H - len(lines) * 14 - 24) // 2)
+        for i, l in enumerate(lines):
+            ui.text_centered(l, W // 2, top + i * 14)
         if self._ending_t > 2:
-            ui.text_centered("Press Enter", W // 2, 190, ui.DIM)
+            ui.text_centered("Press Enter", W // 2, max(190, top + len(lines) * 14 + 10), ui.DIM)

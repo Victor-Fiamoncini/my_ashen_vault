@@ -9,7 +9,7 @@ Each shot is a smoke run with its own throwaway save, so the player's real save 
 Every shot is taken in the edition the release ships (`EDITION`), so the gallery shows only areas a
 player of that release can reach. The gear in each shot is gear the player could hold by then: the
 --level and --equip follow the game's progression (cemetery, town and its Green Trail, prison, sewers,
-Old Harrowmere).
+Old Harrowmere, Vesperholm).
 """
 
 import argparse
@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screenshots"
 EDITION = "v2"  # the release the README describes (docs/adr/0001)
+VESPER_GEAR = "--level 7 --equip primary=spiked_club,secondary=round_shield,body=ringmail,hands=chain_mitts"
 PRISON_GEAR = "--level 4 --equip primary=spiked_club,secondary=round_shield,body=ringmail,hands=chain_mitts"
 
 
@@ -109,6 +110,21 @@ SHOTS = [
         "The Vigil Chapel, the one hall the fall never reached",
         "A dim moonstone nave, a red runner between dark pews leading to a faint glow on the altar, "
         "tall pillars either side",
+    ),
+    Shot(
+        "vesperholm",
+        f"--map vesperholm --at=21,92,-90 {VESPER_GEAR} --smoke 60",
+        "Vesperholm, the Moonbound City, from the Glimmering Cave's mouth",
+        "Looking out from a cave's mouth down a great stair between tall lamps into a moonlit city, "
+        "the cathedral's spires rising beyond it under a huge moon, a spiked club and round shield in hand",
+    ),
+    Shot(
+        "lyras_chapel",
+        f"--map vesperholm --at=21,9,-90 {VESPER_GEAR} --flags duchess_dead,argent_sigil_taken "
+        '--smoke 60 --script "look_up:0.1"',
+        "Lyra's Chapel, the portal open behind her altar",
+        "A moonstone chapel's apse, Lyra's altar before a tall pointed arch filled with silver light, "
+        "between two stained-glass windows",
     ),
 ]
 

@@ -55,13 +55,17 @@ ASHEN_VAULT_SAVE=/tmp/ashen_test_save.json \
   also work; `none` empties a slot, `left=spell:pyre` learns and readies Pyre) and `--level 6`, which
   only sets the level for equipment requirements: HP and stats stay at level 1. `--flags a,b` starts
   with those save flags set before the map loads (a boss's dead flag, a taken sigil), as a save would
-  hold them: `--flags sigil_taken,verdant_sigil_taken,iron_sigil_taken` opens the Vesper Gate. A tile's
+  hold them: `--flags duchess_dead,argent_sigil_taken` shows Lyra's portal. A tile's
   flag keeps its comma (`--flags door:abandoned_prison:29,38` starts with that door open).
   `--afflict poison,toxic` starts with those ailments taking hold (bleed and frost hurt, corrosion wears
   your gear), to check their screen borders.
-- `--edition v2` plays the cut of the realm the v2 release ships (docs/adr/0001): the ways out to shut
-  areas stay shut and the Ember Sigil alone rings the Silent Bell. Without it you play the full game.
-  `--map` starts on any map whatever the edition.
+- `--edition v2` plays the cut of the realm the v2 release ships (docs/adr/0001): Vesperholm opens
+  through the Vesper Gate, but the cave, the north road and Lyra's portal to Herran's Castle stay shut
+  with their own lines, and the Ember and Argent sigils ring the Silent Bell. Without it you play the
+  full game. `--map` starts on any map whatever the edition.
+- `--remnant MAP,TX,TZ` starts with your ashes (100 gold) left on that tile, to see the compass's gold
+  mark; the `smoke:` line's `compass=` gives both marks' headings (`remnant:heap:90` or
+  `remnant:exit:249`, `-` for none) beside `heading=`, and `said=` the last message on screen.
 - A `--map` start skips the area's title card, so screenshots stay clear. To see the card, walk
   through an exit (or start a New Game or load a save without `--map`).
 - Combat rolls are random, so HP can vary between runs; positions, scenes, flags and items do not.

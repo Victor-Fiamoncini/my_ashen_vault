@@ -1,7 +1,8 @@
 """The edition: a release switch that lets the player into only part of the realm (ADR 0001). The full
-edition opens every map; v2 shuts Harrowmere's ways out to the Verdant Hollow, the Cinderhold and
-Vesperholm, each with its own line."""
+edition opens every map; v2 shuts Harrowmere's ways out to the Verdant Hollow and the Cinderhold, and
+Lyra's portal to Herran's Castle, each with its own line."""
 
+import math
 import os
 
 import pytest
@@ -9,21 +10,22 @@ import pytest
 from ashen_vault import map_path
 from ashen_vault.world import edition
 from ashen_vault.world.map_loader import MapLoader
+from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import World
 from test_verdant_world import JungleGame
 
 V2_SHUT = {
     "verdant_hollow": "The cave has fallen in. Its stones will not shift.",
-    "vesperholm": "The gate's three sockets are dark. It will not open.",
     "cinderhold": "Rockfall chokes the north road.",
 }
+PORTAL_SHUT = "The moonlight gutters at the threshold and will not carry you."
 
 
 def _exits(world):
     return [p for p in world.props if p.kind == "exit"]
 
 
-def test_v2_shuts_harrowmere_three_outer_ways_each_with_its_own_line():
+def test_v2_shuts_harrowmere_cave_and_north_road_each_with_its_own_line():
     with edition.chosen("v2"):
         world = World(JungleGame(), "harrowmere")
         for p in _exits(world):
@@ -31,11 +33,57 @@ def test_v2_shuts_harrowmere_three_outer_ways_each_with_its_own_line():
             if dest in V2_SHUT:
                 assert not world.exit_open(p)
                 assert world.shut_line(p) == V2_SHUT[dest]
-            else:  # the gaol grate, the four sewer grates
+            else:  # the gaol grate, the four sewer grates, the Vesper Gate
                 assert world.exit_open(p), dest
                 assert world.shut_line(p) is None
-        assert {p.props["map"] for p in _exits(world)} >= {*V2_SHUT, "abandoned_prison", "harrow_sewers"}
+        assert {p.props["map"] for p in _exits(world)} >= {
+            *V2_SHUT,
+            "abandoned_prison",
+            "harrow_sewers",
+            "vesperholm",
+        }
         assert sum(p.props["map"] == "harrow_sewers" for p in _exits(world)) == 4
+
+
+def test_v2_opens_the_vesper_gate_with_no_sigil_taken_and_the_way_back_from_vesperholm():
+    with edition.chosen("v2"):
+        world = World(JungleGame(), "harrowmere")
+        (gate,) = [p for p in _exits(world) if p.props["map"] == "vesperholm"]
+        assert world.exit_open(gate) and world.shut_line(gate) is None
+        city = World(JungleGame(), "vesperholm")
+        (back,) = [p for p in _exits(city) if p.props["map"] == "harrowmere"]
+        assert city.exit_open(back)
+
+
+def _face(game, world, prop):
+    """Stands on the tile south of `prop` (the portal, at the head of Lyra's apse), facing it."""
+    game.player.place(*TileMap.center(prop.tx, prop.tz + 1), -math.pi / 2, world.map)
+
+
+def _portal(world):
+    (portal,) = [p for p in _exits(world) if p.props["map"] == "herrans_castle"]
+    return portal
+
+
+def test_v2_shows_lyras_portal_once_the_argent_sigil_is_taken_but_it_will_not_carry_you():
+    with edition.chosen("v2"):
+        game = JungleGame()
+        world = World(game, "vesperholm")
+        portal = _portal(world)
+        _face(game, world, portal)
+        assert not world.exit_revealed(portal) and world.focus() is not portal
+        game.flags.add("argent_sigil_taken")
+        assert world.exit_revealed(portal) and world.focus() is portal  # you can step up to it
+        assert not world.exit_open(portal)
+        assert world.shut_line(portal) == PORTAL_SHUT
+
+
+def test_the_full_edition_opens_lyras_portal_once_the_argent_sigil_is_taken():
+    with edition.chosen("full"):
+        game = JungleGame(flags={"argent_sigil_taken"})
+        world = World(game, "vesperholm")
+        portal = _portal(world)
+        assert world.exit_revealed(portal) and world.exit_open(portal)
 
 
 def test_the_full_edition_opens_every_way_out_of_harrowmere():
