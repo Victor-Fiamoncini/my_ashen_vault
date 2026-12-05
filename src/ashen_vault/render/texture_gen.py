@@ -849,37 +849,88 @@ def log_wall():
     return build(px)
 
 
+def _charnel(x, y):
+    """The dead packed behind the Ossuary Cells' walls: courses of small skulls between courses of long
+    bones stacked end-on, all grey-yellow with age, in dark mortar."""
+    n = fbm(x, y, 51)
+    course = y // 8
+    if course % 2 == 0:  # a course of skulls
+        off = 4 if course % 4 == 0 else 0
+        cx = (x + off) % 8 - 3.5
+        cy = y % 8 - 3.5
+        if (cx / 3.4) ** 2 + (cy / 3.2) ** 2 > 1.0:
+            return tint([34, 31, 28], 0.8 + n * 0.4)
+        if cy in (-1.5, -0.5) and abs(cx) in (1.5, 2.5):
+            return tint([22, 18, 15], 1.0)  # deep eye sockets
+        if cy == 1.5 and abs(cx) <= 0.5:
+            return tint([40, 34, 28], 1.0)  # the nose hole
+        if cy == 2.5 and abs(cx) <= 2.5 and (x % 2 == 0):
+            return tint([50, 44, 36], 1.0)  # gaps between the teeth
+        k = hash_((x + off) // 8, course, 9)
+        return tint([150, 138, 112], 0.6 + k * 0.3 + (n - 0.5) * 0.3 - max(cy, 0) * 0.04)
+    # A course of long bones seen end-on and side-on: pale bars with knobbed ends.
+    seg = hash_(x // 16, course, 4)
+    start = rround(seg * 6)
+    local = (x - start) % 16
+    if y % 8 in (0, 7) or local in (0, 15):
+        return tint([34, 31, 28], 0.8 + n * 0.4)
+    knob = local in (1, 2, 13, 14)
+    if not knob and y % 8 in (1, 6):
+        return tint([34, 31, 28], 0.8 + n * 0.4)
+    return tint([140, 128, 104], 0.62 + hash_(x // 16, course, 7) * 0.25 + (n - 0.5) * 0.3)
+
+
+BREACH = 0.6  # where `ossuary_breach` passes this, the brick has fallen out of an ossuary wall
+
+
+def ossuary_breach(x, y):
+    """How far gone the Ossuary Cells' brick is at (x, y): past BREACH it has fallen out, a hole."""
+    return noise(x, y, 16, 916) * 0.62 + noise(x, y, 8, 917) * 0.26 + noise(x, y, 4, 918) * 0.12
+
+
 def ossuary():
-    """A charnel wall: courses of small skulls between courses of long bones stacked end-on,
-    all grey-yellow with age, packed in dark mortar."""
+    """The Ossuary Cells' walls: the prison's own banded brick, broken. Whole patches of it have fallen
+    away, their ragged edges chipped pale, and through each hole the dead packed in behind show, skulls
+    and long bones deep in shadow under the brick that still overhangs them. Cracks run out from the
+    holes across the sound brick, and thin roots creep down out of the joints."""
+    brick = prison_brick()
+    breach = ossuary_breach
+
+    def root(x, y):
+        """Whether (x, y) lies on one of the two thin roots wandering down the tile."""
+        for i in range(2):
+            top = rround(hash_(i, 0, 885) * 30)
+            length = 22 + rround(hash_(i, 1, 885) * 30)
+            dy = (y - top) % SIZE
+            if dy > length:
+                continue
+            cx = 10 + i * 34 + rround(hash_(i, 2, 885) * 12)
+            rx = cx + rround(math.sin(dy * 0.21 + i * 2.3) * 2.5 + math.sin(dy * 0.07 + i) * 3)
+            if (x - rx) % SIZE == 0 or (dy < length - 8 and (x - rx - 1) % SIZE == 0):
+                return True  # thicker near its top, thinning to a single strand
+        return False
 
     def px(x, y):
-        n = fbm(x, y, 51)
-        course = y // 8
-        if course % 2 == 0:  # a course of skulls
-            off = 4 if course % 4 == 0 else 0
-            cx = (x + off) % 8 - 3.5
-            cy = y % 8 - 3.5
-            if (cx / 3.4) ** 2 + (cy / 3.2) ** 2 > 1.0:
-                return tint([34, 31, 28], 0.8 + n * 0.4)
-            if cy in (-1.5, -0.5) and abs(cx) in (1.5, 2.5):
-                return tint([22, 18, 15], 1.0)  # deep eye sockets
-            if cy == 1.5 and abs(cx) <= 0.5:
-                return tint([40, 34, 28], 1.0)  # the nose hole
-            if cy == 2.5 and abs(cx) <= 2.5 and (x % 2 == 0):
-                return tint([50, 44, 36], 1.0)  # gaps between the teeth
-            k = hash_((x + off) // 8, course, 9)
-            return tint([150, 138, 112], 0.6 + k * 0.3 + (n - 0.5) * 0.3 - max(cy, 0) * 0.04)
-        # A course of long bones seen end-on and side-on: pale bars with knobbed ends.
-        seg = hash_(x // 16, course, 4)
-        start = rround(seg * 6)
-        local = (x - start) % 16
-        if y % 8 in (0, 7) or local in (0, 15):
-            return tint([34, 31, 28], 0.8 + n * 0.4)
-        knob = local in (1, 2, 13, 14)
-        if not knob and y % 8 in (1, 6):
-            return tint([34, 31, 28], 0.8 + n * 0.4)
-        return tint([140, 128, 104], 0.62 + hash_(x // 16, course, 7) * 0.25 + (n - 0.5) * 0.3)
+        b = breach(x, y)
+        if b > BREACH:  # through the hole: the dead behind, darker the deeper under the brick above
+            shade = 0.6 + min(b - BREACH, 0.1) * 2.5
+            for up in (1, 2, 3):
+                if breach(x, (y - up) % SIZE) <= BREACH:
+                    shade *= 0.3 + up * 0.18  # the overhang's shadow
+                    break
+            return tint(_charnel(x, y), shade)
+        if root(x, y):
+            return tint([138, 112, 80], 0.8 + noise(x, y, 4, 886) * 0.35)
+        c = _rgb_at(brick, x, y)
+        if b > BREACH - 0.035:  # the hole's broken edge: raw stone chipped pale, or crumbled dark
+            if hash_(x, y, 884) > 0.45:
+                return tint([128, 120, 108], 0.8 + hash_(x, y, 887) * 0.3)
+            return tint(c, 0.55)
+        if b > BREACH - 0.2 and abs(noise(x, y, 8, 888) - 0.5) < 0.022:
+            return tint(c, 0.4)  # a crack running out from a hole
+        if b > BREACH - 0.09:
+            return tint(c, 0.86)  # loosened brick round a hole, a little sunken
+        return c
 
     return build(px)
 

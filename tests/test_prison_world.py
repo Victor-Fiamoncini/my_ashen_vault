@@ -265,25 +265,65 @@ def test_the_prison_drops_only_into_its_shafts_its_pit_and_off_its_broken_rails(
     assert drops == set()
 
 
+def _reel(world, seconds=0.6, dt=1 / 60):
+    for _ in range(round(seconds / dt)):
+        world.update(dt)
+
+
 def test_gaoler_hook_drags_you_toward_him():
     game, world = prison(at=(18, 21))
     g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(22, 21), rng=random.Random(1))
     before = math.hypot(g.x - game.player.x, g.z - game.player.z)
     world.hook(g, 0.4, 2.5)
+    assert game.wounds and world.hooked
+    _reel(world)
     after = math.hypot(g.x - game.player.x, g.z - game.player.z)
-    assert game.wounds and after == pytest.approx(before - 2.5, abs=0.05)
+    assert after == pytest.approx(before - 2.5, abs=0.05)
+    assert not world.hooked and g.reel == 0.0
     assert any("hook" in m for m in game.messages)
+
+
+def test_gaoler_hook_hauls_you_in_smoothly_over_a_moment_not_at_once():
+    game, world = prison(at=(18, 21))
+    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(22, 21), rng=random.Random(1))
+    start = game.player.x
+    world.hook(g, 0.4, 2.5)
+    assert game.player.x == start  # the chain bites first; the haul follows frame by frame
+    steps = []
+    while world.hooked:
+        x = game.player.x
+        world.update(1 / 60)
+        steps.append(game.player.x - x)
+        assert g.reel > 0 or not world.hooked  # the chain stays taut out to you while it hauls
+    assert len(steps) >= 20  # a third of a second or more, not a blink
+    assert max(steps) < 0.25  # no single frame jumps you
+    assert steps[0] > steps[-1]  # a yank that eases off as you come in
+    assert game.player.x - start == pytest.approx(2.5, abs=0.05)
+
+
+def test_a_hooks_haul_lets_go_when_the_gaoler_falls():
+    game, world = prison(at=(18, 21))
+    g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(22, 21), rng=random.Random(1))
+    world.hook(g, 0.4, 2.5)
+    world.update(1 / 60)
+    g.state = "dead"
+    x = game.player.x
+    world.update(1 / 60)
+    assert not world.hooked and game.player.x == x
 
 
 def test_gaoler_hook_never_drags_you_into_him_or_off_a_lift():
     game, world = prison(at=(18, 21))
     g = Enemy(EnemyTypes.get("gaoler"), *TileMap.center(19, 21), rng=random.Random(1))
     world.hook(g, 0.4, 2.5)
+    _reel(world)
     gap = math.hypot(g.x - game.player.x, g.z - game.player.z)
     assert gap >= g.radius + Player.RADIUS
     game.player.y += 3.0  # riding a lift above him: the chain only bites
     x = game.player.x
     world.hook(g, 0.4, 2.5)
+    assert not world.hooked
+    _reel(world)
     assert game.player.x == x
 
 
@@ -1031,6 +1071,23 @@ def test_the_ossuary_cells_are_crowded_with_stone_coffins():
     assert len(coffins) == 6
     for p in coffins:
         assert world.blocked_tile(p.tx, p.tz)
+
+
+def test_roots_break_into_the_ossuary_cells_through_their_walls_and_ceiling():
+    from ashen_vault.world.world import WALL_PROPS
+
+    _game, world = prison()
+
+    def cells(kind):
+        return [p for p in world.props if p.kind == kind and 1 <= p.tx <= 7 and 13 <= p.tz <= 20]
+
+    assert "wall_roots" in WALL_PROPS
+    assert len(cells("roots")) >= 6
+    wall = cells("wall_roots")
+    assert len(wall) >= 5
+    for p in wall:
+        assert world.map.wall_yaw(p.tx, p.tz) is not None, (p.tx, p.tz)  # each creeps down a wall
+        assert not world.blocked_tile(p.tx, p.tz)
 
 
 def test_the_prisons_walls_are_its_own_banded_brick():

@@ -414,6 +414,7 @@ class Enemy:
         self.guard_t = 0.0  # counts down after a heavy weapon staggers it (`EnemyType.heavy_stagger`)
         self._wander_dir = None
         self._struck = False
+        self.reel = 0.0  # metres of chain out to you while the world hauls you in on its hook (`HookDrag`)
         # "melee", "shot", "bite" or a boss move: what the current windup will turn into.
         self.attack_kind = None
         # Boss moves start part-way cooled down so a fight doesn't open with all of them.

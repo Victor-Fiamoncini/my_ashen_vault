@@ -31,7 +31,8 @@ Behaviour flags, special moves, bosses and the rules every enemy model must keep
   method its blow calls or whether it fires a shot); its place in `MOVE_SPECS` is its place in the
   random pick, so add it at the end to keep seeded fights as they were. A chain of swings joins `COMBOS` (swings, gap, last blow), a leap at where you stood `LEAPS`, a
   dash `LUNGES`; any other move holds its pose for its `ATTACK_TIMES` entry. Any type picks special attacks from `moves` (see `MOVES` in
-  `ai/enemy.py`: `sweep`, `web`, `pounce`, `cinders`, `combo`, `slam`, `eruption`, `hook`, `breath`
+  `ai/enemy.py`: `sweep`, `web`, `pounce`, `cinders`, `combo`, `slam`, `eruption`, `hook` (a chain that
+  hauls you in over `HookDrag.DRAG_TIME`, walking locked, its links drawn taut to you from `Enemy.reel`), `breath`
   (a line of `Eruption`s raking toward you and past), `dive` (a swoop through where you stood), and the
   Ashen Sexton's own, all of ash: `exhale` (a cone of grave dust breathed `EXHALE_REACH` ahead, a `Gout`
   of style "ash"), `ashfall` (an urn of ashes dashed down: it hurts all round within `ASHFALL_RADIUS`, a

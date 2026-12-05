@@ -123,6 +123,25 @@ class Projectile:
 
 
 @dataclass(eq=False)
+class HookDrag:
+    """A gaoler's hooked chain reeling you in: over DRAG_TIME you are hauled `pull` metres along (dx, dz)
+    toward him, fast as the chain bites and slowing as you come in, rather than all at once."""
+
+    enemy: object
+    dx: float  # unit direction toward the thrower
+    dz: float
+    pull: float  # metres the whole haul carries you, at most
+    age: float = 0.0
+    done: float = 0.0  # metres hauled so far
+    DRAG_TIME = 0.5  # seconds the haul takes
+
+    def share(self, age):
+        """How much of the haul is done `age` seconds in: the chain snaps taut and yanks, easing off."""
+        u = min(age / self.DRAG_TIME, 1.0)
+        return 1.0 - (1.0 - u) ** 2
+
+
+@dataclass(eq=False)
 class Gout:
     """Pyre's gout of fire, only for show: from your hand along where you aimed, it rushes out to
     its full reach, roils there, then gutters."""
@@ -331,6 +350,7 @@ WALL_PROPS = (
     "lever",
     "cobweb",
     "skull_niche",
+    "wall_roots",
     "winch",
     "shelf_fungus",
     "shelf",
@@ -856,6 +876,7 @@ class World:
         self._thorns = {(tx, tz): 0.0 for tx, tz, tile in self.map.each_tile() if tile.hurt}
         self.arenas = []
         self.fog_walk = None  # (x, z) you walk to while pushing through a fog, input locked
+        self.hook_drag = None  # a HookDrag hauling you in on a chain, input locked till it ends
         self.hints = hints.build(self.map)
         self.regions = regions.build(self.map)
         self.region = None  # the named part of the map you are in (`regions`), settled on the first update
@@ -1115,6 +1136,7 @@ class World:
         ]
         self.enemies = bosses + twins + spawn_enemies(self.map, self.flags, bosses=False)
         self.starve_bosses()
+        self._let_go()
         self.projectiles = []
         self.gouts = []
         self.eruptions = []
@@ -1722,8 +1744,53 @@ class World:
         room = d - enemy.radius - Player.RADIUS - 0.3  # never drags you into its body
         step = min(pull, room)
         if d > 0 and step > 0:
-            self._knock_player(dx / d * step, dz / d * step)
+            player.cancel_lunge()
+            self.hook_drag = HookDrag(enemy, dx / d, dz / d, step)
+            enemy.reel = d
             self.game.message(f"The {enemy.name}'s hook drags you in!")
+
+    @property
+    def hooked(self):
+        """Whether a chain is hauling you in this moment (walking is locked till it lets go)."""
+        return self.hook_drag is not None
+
+    def _update_hook_drag(self, dt):
+        """Hauls you on along the chain by this frame's share of the drag, in small steps so a wall stops
+        you, never past the thrower's reach; it lets go at the end, when he falls, or when you die."""
+        drag = self.hook_drag
+        if drag is None:
+            return
+        player, enemy = self.player, drag.enemy
+        if not player.alive or not enemy.alive or self.fog_walk is not None or self.terrain.plunging:
+            return self._let_go()
+        drag.age += dt
+        want = drag.pull * drag.share(drag.age) - drag.done
+        room = math.hypot(enemy.x - player.x, enemy.z - player.z) - enemy.radius - Player.RADIUS - 0.3
+        want = min(want, room)
+        if want > 0:
+            ox, oz = player.x, player.z
+            for _ in range(4):
+                player.x, player.z = collision.move(
+                    self.map,
+                    player.x,
+                    player.z,
+                    drag.dx * want / 4,
+                    drag.dz * want / 4,
+                    radius=Player.RADIUS,
+                    blocked=self.blocker,
+                )
+            got = math.hypot(player.x - ox, player.z - oz)
+            drag.done += want
+            if got < want * 0.5:  # caught on a wall: the chain can haul you no further
+                return self._let_go()
+        enemy.reel = math.hypot(enemy.x - player.x, enemy.z - player.z)
+        if drag.age >= drag.DRAG_TIME or room <= 0:
+            self._let_go()
+
+    def _let_go(self):
+        if self.hook_drag is not None:
+            self.hook_drag.enemy.reel = 0.0
+        self.hook_drag = None
 
     def enemy_fire(self, enemy, kind="shot"):
         if kind == "cinders":
@@ -2490,6 +2557,7 @@ class World:
             if not e.alive:
                 self._shed_ash(e, dt)
         self.enemies = [e for e in self.enemies if not e.gone]
+        self._update_hook_drag(dt)
         self._update_core(dt)
         self.ash.update(dt)
         for p in self.props:

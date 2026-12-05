@@ -1353,6 +1353,7 @@ PROP_DRAWERS = {
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),
     "roots": lambda view, rig, p, t: models.roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
+    "wall_roots": lambda view, rig, p, t: models.wall_roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
     "winch": _draw_winch,
     "headsman_block": lambda view, rig, p, t: models.headsman_block(rig, p.tx + p.tz),
     "meat_hooks": lambda view, rig, p, t: models.meat_hooks(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),

@@ -564,7 +564,8 @@ def gaoler(r, e, t):
     kneel = death_fall(e, 0.5)
     pitch = death_fall(e, 1.2)
     dead = e.state == "dead"
-    hooking = e.attack_kind == "hook" and e.state in ("windup", "attack")
+    reeling = getattr(e, "reel", 0.0) > 0 and not dead  # hauling you in: the chain taut out to you
+    hooking = (e.attack_kind == "hook" and e.state in ("windup", "attack")) or reeling
     k = min(e.state_t / max(e.windup_time, 1e-3), 1) if e.state == "windup" else 1.0
     skin = hit_tint((240, 220, 200)) if e.flashing else (150, 120, 100)
     with r.at(0, 0.45 - 0.4 * kneel, 0, rz=-1.25 * pitch), r.at(0, -0.45, 0):
@@ -634,8 +635,10 @@ def gaoler(r, e, t):
                         )
         # The chain arm: upper arm, elbow, forearm and hand. The hook circles overhead on the windup
         # and flies out on the throw.
-        if hooking and e.state == "windup":
+        if hooking and e.state == "windup" and not reeling:
             arm, whirl = -2.6, t * 14
+        elif reeling:  # the arm hauls back on the chain
+            arm, whirl = 0.5, None
         elif hooking:
             arm, whirl = -2.6 + 3.4 * min(e.state_t / 0.12, 1), None
         else:
@@ -652,7 +655,7 @@ def gaoler(r, e, t):
                         r.part("cube", 0, 0, 0.15 + i * 0.15, 0.05, 0.05, 0.12, IRON, rx=i * 1.2)
                     r.part("cone", 0, 0, 0.95, 0.18, 0.3, 0.06, STEEL, rx=math.pi / 2)
             elif hooking:
-                reach = 6.0 * min(e.state_t / 0.12, 1) * k
+                reach = max(e.reel - 0.4, 0.3) if reeling else 6.0 * min(e.state_t / 0.12, 1) * k
                 with r.at(0, -0.85, 0, rz=math.pi / 2 - arm):  # the chain flies level, straight out
                     n = max(int(reach / 0.25), 1)
                     for i in range(n):
@@ -6325,7 +6328,7 @@ def grate(r, t):
 
 
 def roots(r, t, seed, ceil_h):
-    """Pale roots pushed down through the ceiling, hanging in tangles."""
+    """Pale roots pushed down through the ceiling, hanging in tangles (`wall_roots` for a wall's)."""
     for i in range(4 + seed % 3):
         a = i * 1.9 + seed
         x, z = math.cos(a) * (0.3 + (i % 3) * 0.2), math.sin(a) * (0.3 + (i % 3) * 0.2)
@@ -6336,6 +6339,45 @@ def roots(r, t, seed, ceil_h):
                 seg = length / 3
                 r.part("cube", (k % 2) * 0.04, -seg * (k + 0.5), 0, 0.06 - k * 0.012, seg, 0.06 - k * 0.012,
                        (170, 150, 116), rz=0.15 * (1 if k % 2 else -1))  # fmt: skip
+
+
+ROOT = (170, 150, 116)
+ROOT_DARK = (118, 98, 72)
+
+
+def wall_roots(r, t, seed, ceil_h):
+    """Roots broken in through the wall at local -X: a dark rent under the ceiling where they force the
+    brick apart, a knot of them bunched there, and from it a few thick roots creeping down the wall's
+    face, wandering, branching and thinning, their last lengths peeled off the brick to hang free and
+    sway."""
+    wall = -0.97
+    top = ceil_h - 0.08
+    r.part("cube", wall, top - 0.32, 0.05, 0.03, 0.5, 0.9, (16, 13, 11))  # the rent they came through
+    for k in range(4):  # the brick they shouldered out, jutting from the rent's lips above and below
+        z = -0.3 + k * 0.22
+        y = top - 0.05 if k % 2 else top - 0.6
+        r.part("cube", wall + 0.04, y, z, 0.08, 0.09, 0.18, (78, 72, 66), ry=0.15 * (k - 1.5))
+    # the old root they all grow from, lying along the rent, swelling where it humps out of the dark
+    _bar(r, (wall + 0.03, top - 0.22, -0.42), (wall + 0.06, top - 0.3, 0.05), 0.1, ROOT_DARK)
+    _bar(r, (wall + 0.06, top - 0.3, 0.05), (wall + 0.03, top - 0.2, 0.48), 0.08, ROOT_DARK)
+    for i in range(3 + seed % 2):
+        z = -0.5 + i * (1.0 / (2 + seed % 2)) + ((seed * 7 + i * 3) % 5 - 2) * 0.04
+        length = 1.3 + ((seed * 3 + i * 5) % 4) * 0.3
+        segs = max(int(length / 0.3), 3)
+        x, y = wall + 0.05, top - 0.25
+        thick = 0.075
+        for k in range(segs):
+            free = k >= segs - 2  # the last lengths peel off the wall and hang
+            sway = math.sin(t * 0.8 + i * 1.7 + k) * 0.05 if free else 0.0
+            nx = x + (0.09 if free else 0.0)
+            ny = y - length / segs
+            nz = z + math.sin(k * 0.7 + i * 2.1 + seed) * 0.06 + sway
+            _bar(r, (x, y, z), (nx, ny, nz), thick, ROOT if k % 2 else ROOT_DARK)
+            if k % 2 == 1 and not free:  # a rootlet branching off along the brick
+                side = 1 if (i + k) % 2 else -1
+                _bar(r, (nx, ny, nz), (wall + 0.04, ny - 0.22, nz + side * 0.26), thick * 0.5, ROOT)
+            x, y, z = nx, ny, nz
+            thick = max(thick * 0.8, 0.025)
 
 
 WINCH_LINK = (104, 102, 108)  # the winch's chain, a little brighter than its iron so it reads

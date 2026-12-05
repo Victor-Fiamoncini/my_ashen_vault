@@ -615,6 +615,8 @@ def test_keep_props_lift_lever_and_fire_draw():
     models.skull_niche(r, 0.5, 3)
     models.grate(r, 0.5)
     models.roots(r, 0.5, 2, 3.4)
+    models.wall_roots(r, 0.5, 2, 3.4)
+    models.wall_roots(r, 1.5, 7, 4.0)
     models.winch(r)  # no lift in reach: a slack length of chain
     run = winches.Cable(
         ((-0.55, 0.95, 0.0), (-0.55, 3.2, 0.0), (2.0, 3.2, 0.0), (2.0, 3.2, -4.0)), ceilings=(3.4,) * 4
@@ -636,6 +638,19 @@ def test_ossuary_texture_is_built():
 
     tex = _all_textures()
     assert "ossuary" in tex and len(tex["ossuary"]) == len(tex["stone_brick"])
+
+
+def test_the_ossuary_wall_is_broken_prison_brick_with_the_dead_showing_through_its_holes():
+    from ashen_vault.render import texture_gen as tg
+
+    tex = _all_textures()
+    size = tg.SIZE
+    cells = [(x, y) for y in range(size) for x in range(size)]
+    holes = [(x, y) for x, y in cells if tg.ossuary_breach(x, y) > tg.BREACH]
+    assert 0.1 < len(holes) / len(cells) < 0.35  # broken in places, mostly still standing
+    brick, wall = tex["prison_brick"], tex["ossuary"]
+    same = sum(tg._rgb_at(wall, x, y) == tg._rgb_at(brick, x, y) for x, y in cells)
+    assert same / len(cells) > 0.4  # the sound brick between the holes is the prison's own
 
 
 def test_jungle_fires_mushrooms_bridge_and_wooden_lever_draw():

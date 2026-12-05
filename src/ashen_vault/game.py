@@ -574,8 +574,9 @@ class Game:
                 p.look(-md.y * 0.0032)
         # Scripted smoke runs tilt the view with held look_up / look_down steps.
         p.look((inp.down("look_up") - inp.down("look_down")) * 1.5 * dt)
-        # Over the brink there is nothing to walk on; in the fog you are already walking.
-        falling = self.world.terrain.plunging or self.world.fog_walk is not None
+        # Over the brink there is nothing to walk on; in the fog you are already walking; on a hook's
+        # chain you are hauled along.
+        falling = self.world.terrain.plunging or self.world.fog_walk is not None or self.world.hooked
         moved = not falling and p.walk(
             self.world.map,
             self._axis("forward", "back"),
