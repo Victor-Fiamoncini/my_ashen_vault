@@ -9,9 +9,10 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
 - Ailment borders: `--map abandoned_prison --at 18,21,180 --smoke 60 --afflict
   bleed,corrosion,poison,toxic,rot,frost` shows them all combined; bleed's and corrosion's last only
   `ailments.FLARE_TIME` (2.5 s), so keep `--smoke` under 150 frames for those.
-- The Abandoned Prison (`abandoned_prison`): `--map abandoned_prison` (its `start`, in the gaol's shaft
-  at the foot of the ladder; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the shaft at the grate;
-  `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the ladder back to the gaol yard, beside the grate),
+- The Abandoned Prison (`abandoned_prison`): `--map abandoned_prison` (its `start`, in the Breach
+  at the foot of the iron stair; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the stair at the
+  hatch in the roof; `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the stair back to the gaol
+  yard, beside the grate),
   `--at=22,40,-90 --script "look_down:0.25"` (the Overlook over the south yard), `--at=34,44,0` (the guard hall),
   `--at=18,21,180` (the north yard, facing the West Range; `--at=16,15,-90 --script "wait:0.2 interact wait:2"`
   pulls its lever and raises every cell's bars), `--at=30,19,0 --script "forward:0.4 wait:0.2

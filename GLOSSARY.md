@@ -57,6 +57,26 @@ _Avoid_: stony stairs, rubble stairs
 **Keepers' Walk**:
 The dark passage behind the West Range's cells, entered down a walled corridor through a barred cell door.
 
+**Breach**:
+The cave the gaolers hewed out of the rock under Harrowmere's gaol yard, where its grate drops you into the prison; an iron stair climbs from it up through a hatch in its roof back to the yard. Not Old Harrowmere's Breach Landing, nor the breach in the Sodden Pall's cistern.
+_Avoid_: gaol shaft, cave, ladder shaft
+
+**Hold**:
+The pit in the south yard, where the prison's dead were thrown down.
+_Avoid_: south pit, corpse pit
+
+**Punishment Row**:
+The three-lane gauntlet of spikes and swinging blades south of the guard hall, off the way, strewn with the dead.
+_Avoid_: trap corridor, trap row
+
+**Ossuary Cells**:
+The cells lined in the prison's brick broken open, the skulls and bones packed behind it showing through its holes, their floor crowded with stone coffins.
+_Avoid_: bone room, skull cells
+
+**Jonathan, Royal Executioner**:
+The prison's boss, the king's headsman, who fights with a great axe in the Warden's Hall and guards the Ember Sigil; the Warden's Key, the Warden's Hall and the Warden's lift keep their names.
+_Avoid_: Ashen Warden, the Warden (for him)
+
 **Lost Watch**:
 The squad Harrowmere's town watch sent down into the Abandoned Prison after it was shut, who never came back; their remains lie along the way in, each fallen further than the last.
 _Avoid_: dead guards, guard corpses
