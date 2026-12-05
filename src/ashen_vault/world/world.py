@@ -52,6 +52,7 @@ from ashen_vault.world import (
     ramparts,
     regions,
     relics,
+    routes,
     seals,
     shots,
     terrain,
@@ -1225,10 +1226,44 @@ class World:
     def boss_bearing(self):
         """The compass heading (degrees, like `Player.heading`) toward `boss_target`, or None."""
         target = self.boss_target()
-        if target is None:
-            return None
+        return None if target is None else self._bearing(target)
+
+    def _bearing(self, target):
         p = self.player
         return (math.degrees(math.atan2(target[1] - p.z, target[0] - p.x)) + 90) % 360
+
+    def remnant_target(self):
+        """Where the compass's Remnant marker points, and at what: ((x, z), "heap") when your heap of
+        ashes lies on this map; ((x, z), "exit") at the way out that starts the route to its map with
+        the fewest map changes (`routes.next_maps`), counting only ways you can take now. Among several
+        such exits: the one that comes out nearest the heap when it leads onto the heap's map, else the
+        one nearest you. None with no heap, or no route to it."""
+        heap = remnant.lies_on(self.player, self.name)
+        if heap:
+            return heap, "heap"
+        r = self.player.remnant
+        if not r:
+            return None
+        hops = routes.next_maps(self.name, r["map"], self.flags)
+        ways = [q for q in self.props if q.kind == "exit" and q.props["map"] in hops and self.exit_open(q)]
+        if not ways:
+            return None
+        p = self.player
+
+        def from_arrival_to_heap(q):
+            ax, az = TileMap.center(*(int(v) for v in q.props["at"].split(",")[:2]))
+            return math.hypot(ax - r["x"], az - r["z"])
+
+        def from_you(q):
+            return math.hypot(q.x - p.x, q.z - p.z)
+
+        best = min(ways, key=from_arrival_to_heap if r["map"] in hops else from_you)
+        return (best.x, best.z), "exit"
+
+    def remnant_bearing(self):
+        """(heading, "heap" or "exit") toward `remnant_target`, for the compass, or None."""
+        target = self.remnant_target()
+        return None if target is None else (self._bearing(target[0]), target[1])
 
     def arena_at_door(self, prop):
         return next((a for a in self.arenas if a.door is prop), None)
@@ -3303,13 +3338,18 @@ class World:
         line = edition.current().shut_line(p.props["map"])
         if line:
             return line
-        need = p.props.get("requires")
-        if need and need not in self.flags:
+        if not routes.unlocked(p.props, self.flags):
             return p.props.get("shut", "It will not open.").replace("_", " ")
         return None
 
+    def exit_revealed(self, p):
+        """Whether an exit is there to be seen: always, unless it is `hidden` and its `requires=` flag
+        is not yet set (Lyra's portal, until the Argent Sigil is taken). The edition never hides one:
+        a revealed way to a map it shuts stands there and says its shut line."""
+        return "hidden" not in p.props or routes.unlocked(p.props, self.flags)
+
     def _interactable(self, p):
-        if p.kind == "exit" and "hidden" in p.props and not self.exit_open(p):
+        if p.kind == "exit" and not self.exit_revealed(p):
             return False  # a way that is not there yet (`exit hidden requires=`)
         if p.kind in (
             "npc",

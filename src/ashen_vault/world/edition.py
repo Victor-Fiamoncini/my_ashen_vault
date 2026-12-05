@@ -57,15 +57,18 @@ FULL = Edition(
 
 V2 = Edition(
     name="v2",
-    bell_relics=("ember_sigil",),
+    bell_relics=("ember_sigil", "argent_sigil"),
     ending=(
         "The bell of Harrowmere rings once.",
-        "Its note rolls down the grates into the drowned halls",
-        "and fades among the cells of the old gaol.",
+        "Its note rolls down the grates into the drowned halls,",
+        "through the cells of the old gaol,",
+        "and over Vesperholm, where the moon sinks a little lower.",
         "On the hill, the stone king stirs upon his throne,",
         "but the stone holds him still.",
         "The other seals lie beyond the shut gates.",
         "",
+        "The rest of the realm is still being forged:",
+        "Ashen Vault is a work in progress.",
         "Thank you for playing Ashen Vault.",
     ),
     maps=frozenset(
@@ -76,12 +79,13 @@ V2 = Edition(
             "harrow_sewers",
             "old_harrowmere",
             "vigil_chapel",
+            "vesperholm",  # with Lyra's Chapel, which lies on its map
         }
     ),
     shut={
         "verdant_hollow": "The cave has fallen in. Its stones will not shift.",
-        "vesperholm": "The gate's three sockets are dark. It will not open.",
         "cinderhold": "Rockfall chokes the north road.",
+        "herrans_castle": "The moonlight gutters at the threshold and will not carry you.",
     },
 )
 

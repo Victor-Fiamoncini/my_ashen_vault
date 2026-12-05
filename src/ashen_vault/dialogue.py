@@ -2,6 +2,7 @@
 is an optional callable run with the game when the conversation closes."""
 
 from ashen_vault.player import stash
+from ashen_vault.player.items import Items
 from ashen_vault.world import edition, loot, relics
 
 SHOPS = {
@@ -181,20 +182,21 @@ def _sigil_lines(flags, held):
 
 
 # Set once Odrin has seen every sigil the edition asks for in your hands (all five of the prophecy in
-# the full game, the Ember Sigil alone in v2): the Silent Bell is unsealed, and ringing it (`bell`)
+# the full game, the Ember and Argent sigils in v2): the Silent Bell is unsealed, and ringing it (`bell`)
 # ends the game. You keep the sigils until then: the Enthroned and Odrin both count
 # the ones you carry. TODO(story): the descent below the bell will take the ending's place.
 BELL_UNSEALED = "bell_unsealed"
 
 
-# What the bell says in each edition once unsealed: as it rings out, and when you lack its sigils.
+# What the bell says in each edition once unsealed: as it rings out, and when you lack its sigils
+# (`{sigils}` names the ones it still wants).
 BELL_RINGS = {
     "full": "The sigils burn in your hands, and the cracked bronze swings at your touch.",
-    "v2": "The sigil burns in your hand, and the cracked bronze swings at your touch.",
+    "v2": "Ember and silver burn in your hands, and the cracked bronze swings at your touch.",
 }
 BELL_WANTS = {
     "full": "The bell will not swing. It wants every sigil in the hand that rings it.",
-    "v2": "The bell will not swing. It wants the Ember Sigil in the hand that rings it.",
+    "v2": "The bell will not swing. It still wants the {sigils} in the hand that rings it.",
 }
 
 
@@ -205,7 +207,8 @@ def bell(flags, held):
     if BELL_UNSEALED in flags and all(i in held for i in ed.bell_relics):
         return [BELL_RINGS[ed.name]], True
     if BELL_UNSEALED in flags:
-        return [BELL_WANTS[ed.name]], False
+        lacking = [Items.get(i).name for i in ed.bell_relics if i not in held]
+        return [BELL_WANTS[ed.name].format(sigils=" and the ".join(lacking))], False
     return [
         "The cracked bronze is cold, yet it hums under your palm.",
         "A whisper rises from the stones: {the secret lies below}.",
@@ -227,17 +230,18 @@ ODRIN_UNSEALS = {
         "Go down to the plaza and ring the Silent Bell with the sigils in your hand.",
     ],
     "v2": [
-        "The Ember Sigil. Warm as a hearthstone... and listen: the bell on the plaza is humming.",
-        "The prophecy names five sigils: ember, leaf, iron, silver and gold. One is in your hand.",
-        "The others lie past the fallen cave, the choked road and the dark gate. Their time is not yet.",
-        "But the ember was the first seal ever set on that bell, and the bell still answers to it.",
-        "Keep it. The prophecy never said to give it to me.",
-        "Go down to the plaza and ring the Silent Bell with the sigil in your hand.",
+        "Ember and silver, hearth-warm and moon-cold, side by side. Listen: the bell on the plaza is humming.",
+        "And over Vesperholm the moon has slipped a little lower. I felt it in my knees on the stair.",
+        "The prophecy names five sigils: ember, leaf, iron, silver and gold. Two of them are in your hand.",
+        "The rest lie past the fallen cave and the choked road, and past the moonlight that will not carry you.",
+        "But the ember was the first seal set on that bell, and the silver the last. It answers to the two.",
+        "Keep them. The prophecy never said to give them to me.",
+        "Go down to the plaza and ring the Silent Bell with the sigils in your hand.",
     ],
 }
 ODRIN_WAITING = {
     "full": "Go on, Ashen. The bell is waiting on the plaza. Ring it with the sigils in your hand.",
-    "v2": "Go on, Ashen. The bell is waiting on the plaza. Ring it with the Ember Sigil in your hand.",
+    "v2": "Go on, Ashen. The bell is waiting on the plaza. Ring it with the Ember and Argent sigils.",
 }
 ODRIN_SENDS = {
     "full": [
@@ -254,8 +258,10 @@ ODRIN_SENDS = {
     "v2": [
         "Deep in the Abandoned Prison the Ember Sigil sits in the Warden's hall. That is one.",
         "Climb down through the grate in the gaol yard, off the west avenue.",
-        "The other four lie past ways the town can no longer use. The cave has fallen in, the road is choked,",
-        "and the Vesper Gate has gone dark. Perhaps they will open in time. I cannot say.",
+        "The other is the Argent Sigil. At the head of the Vesper street the Vesper Gate stands open.",
+        "Beyond it lies Vesperholm, the Moonbound City. Lyra's altar there holds the sigil, up past the choir.",
+        "The last three lie past ways the town can no longer use. The cave has fallen in, the road is choked,",
+        "and the portal behind Lyra's altar will carry no one. Perhaps they will open in time. I cannot say.",
         "Under the streets the sewers run down to stones older than the town. There are grates in every corner.",
         "What waits below them, I do not know. You need not go. But none of it is asleep.",
     ],
@@ -269,6 +275,7 @@ ODRIN_GUIDES = {
     ],
     "v2": [
         "The grate in the gaol yard leads down into the old prison. The Ember Sigil waits in the Warden's hall.",
+        "The Vesper street runs up to the Vesper Gate. It stands open on Vesperholm, under the moon.",
         "The sewer grates in the town's corners lead down into the sewers, and below them, older halls still.",
     ],
 }
@@ -399,8 +406,9 @@ def west_gate_lines(flags):
 
 
 def vesper_gate_lines(flags):
-    """Corporal Wynn, at the Vesper Gate: the cold road beyond it, and how many of the three
-    sigils this side of the wall you have won back."""
+    """Corporal Wynn, at the Vesper Gate: the cold road beyond it, and how many of the sigils the
+    edition holds you have won back (the three this side of the wall in the full game; in v2 the Ember
+    Sigil and the Argent beyond)."""
     if "duchess_dead" in flags:
         return [
             "No frost on the gate's sill tonight. First time in all my watches I've not had to chip it off.",
@@ -410,24 +418,47 @@ def vesper_gate_lines(flags):
         "The Vesper Gate. Nobody in the watch remembers it shut, and nobody remembers who opened it.",
         "The road past it runs cold all the way to Vesperholm. The moon hangs over that city and never sets.",
     ]
+    return lines + WYNN_SENDS[edition.current().name](flags)
+
+
+def _wynn_full(flags):
+    """Wynn in the full game: how many of the three sigils this side of the wall you have won back."""
     won = sum(relics.RELICS[i].taken_flag in flags for i in relics.FIRST_THREE)
     if won == len(relics.FIRST_THREE):
-        lines += [
+        return [
             "Three sockets in its lintel, and you've won back all three sigils this side of the wall.",
             "Then the fourth's the one beyond. Mind the frost on that road. It takes your legs first.",
         ]
-    elif won:
-        lines += [
+    if won:
+        return [
             "You've a sigil or two on you, by the look of you. There are three to win this side of the wall.",
             "The fourth lies past this gate. I'd bring the others home before you go after it.",
         ]
-    else:
-        lines += [
-            "Three sockets in its lintel, one for each sigil this side of the wall. The fourth lies beyond it.",
-            "Win the three first. The cold over there has stopped better than you, and it never sleeps.",
-        ]
-    return lines
+    return [
+        "Three sockets in its lintel, one for each sigil this side of the wall. The fourth lies beyond it.",
+        "Win the three first. The cold over there has stopped better than you, and it never sleeps.",
+    ]
 
+
+def _wynn_v2(flags):
+    """Wynn in v2, where only the Ember and Argent sigils can be won: which of the two to go after."""
+    if relics.RELICS["argent_sigil"].taken_flag in flags:
+        return [
+            "You've been over and come back with the moon's own sigil. Not many in the watch would believe it.",
+            "Take it to Odrin. If the bell has a voice left in it, that'll wake it.",
+        ]
+    if relics.RELICS["ember_sigil"].taken_flag in flags:
+        return [
+            "That's the Ember Sigil on you, from the gaol. Then the other's the one beyond, in the chapel above the city.",
+            "Mind the frost on that road. It takes your legs first.",
+        ]
+    return [
+        "Odrin's after two sigils. One's in the old gaol under the yard. The other's past this gate, in a chapel above the city.",
+        "Take the gaol first, if you'll have my advice. The cold over there has stopped better than you, and it never sleeps.",
+    ]
+
+
+WYNN_SENDS = {"full": _wynn_full, "v2": _wynn_v2}  # what Wynn says of the sigils, by edition
 
 WATCH = {  # the town watch at its gates: (name, lines)
     "aldous": ("Sergeant Aldous", north_gate_lines),

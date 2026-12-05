@@ -58,7 +58,13 @@ Equipment, combat, spells, shops, saves and the story.
   box and window is `hud.hud_box` (or `panel`), drawn in whole pixels with `HUD_RADIUS` corners
   (`HUD_INNER_RADIUS` for a well inside a box); never pass another radius
   (`test_every_hud_box_shares_the_named_corner_radii`). The
-  compass marks the nearest great door whose boss lives (`World.boss_bearing`), never a `rear` one. A mouse action must never share a name with
+  compass marks the nearest great door whose boss lives (`World.boss_bearing`), never a `rear` one,
+  with an orange ember (`hud.boss_marker`). Your Remnant gets a gold mark under it
+  (`World.remnant_bearing`, `hud.remnant_marker`): a solid coin at the heap on this map, else a hollow
+  ring at the exit that starts the route to its map with the fewest map changes (`world/routes.py`,
+  which reads every map's exits once), counting only exits you can take now (the edition opens their
+  map and their `requires=` flag is set); among several, the one coming out nearest the heap if it leads
+  onto its map, else the one nearest you. No route, no mark. Both pin dim to the rim while behind you. A mouse action must never share a name with
   a movement key (`tests/test_input.py`): `"back"` once did, and a raised shield walked you backward. Items carry a `level` requirement: buying is
   allowed, equipping is not (`Inventory.equip_error`). The first-person arms (`models.weapon_view`)
   take their sleeve and glove looks from `SLEEVES` / `GLOVES`, so new armor needs an entry there (the player is one of the Ashen: bare, the forearm is grey ash, `models.ASH_ARM` with the `ash_skin` texture, and the hands `models.ASHEN`; a hand on a weapon holds it in a handshake grip, `models.GRIP_TURN`: knuckles toward the edge, which leads every swing, and the forearm bends to follow it (`arm`'s `heel`), swinging with the hand so the wrist never bends past `models.WRIST_BEND` (`test_wrists_bend_only_so_far_through_every_swing`); a bare fist is held the same way, closed on nothing (and lands only `compare.BARE_HANDED` of a blow
@@ -217,10 +223,13 @@ Equipment, combat, spells, shops, saves and the story.
 - The edition (`world/edition.py`, docs/adr/0001) is the release switch. The full edition, the default,
   is the story above. In v2 (`--edition v2`; the release build's `packaging/entry.py` selects it) only
   the Cemetery of Ashes, Harrowmere (with the Green Trail), the Abandoned Prison, the Harrow Sewers, Old
-  Harrowmere and the Vigil Chapel open. An exit to any other map stays shut with the edition's line for
-  that map (`World.shut_line`), whatever its `requires=`. The edition's `bell_relics` replace all five
-  in Odrin's lines and at the bell: in v2 the Ember Sigil alone unseals and rings it, Odrin's text comes
-  from the `ODRIN_*` and `BELL_*` tables keyed by edition, and the ending plays the edition's lines and
+  Harrowmere, the Vigil Chapel and Vesperholm (with Lyra's Chapel) open. An exit to any other map stays
+  shut with the edition's line for that map (`World.shut_line`), whatever its `requires=`; a `hidden`
+  one still shows once its flag is set (`World.exit_revealed`), so Lyra's portal stands lit in v2 and
+  says the moonlight will not carry you. The edition's `bell_relics` replace all five in Odrin's lines
+  and at the bell: in v2 the Ember and Argent sigils unseal and ring it (the bell names the ones it
+  lacks), Odrin's text comes from the `ODRIN_*` and `BELL_*` tables keyed by edition, Corporal Wynn
+  sends you after those two (`dialogue._wynn_v2`), and the ending plays the edition's lines and
   takes only its sigils. A save left on a shut map wakes beside Harrowmere's first shrine
   (`save_system.wake_on`), keeping its flags and items. New lines for a cut-down edition need an entry in
   each of those tables.

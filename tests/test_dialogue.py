@@ -1,3 +1,5 @@
+import pytest
+
 from ashen_vault import dialogue
 from ashen_vault.player.player import Player
 from ashen_vault.world import edition
@@ -610,52 +612,117 @@ def test_the_townsfolks_talk_turns_as_the_roads_out_are_won():
     assert "north" in crying and "sleep" in sleeping
 
 
-# The v2 edition (ADR 0001): only the Ember Sigil can be won, so it alone unseals and rings the bell.
-UNREACHABLE = ("green trail", "north road", "Vesper street", "Herran's castle", "Hollow Peak", "Lyra's")
+# The v2 edition (ADR 0001): the Ember and Argent sigils can be won, so they alone unseal and ring the
+# bell. The cave, the north road and the mountain beyond Lyra's portal stay shut.
+UNREACHABLE = ("green trail", "north road", "Herran's castle", "Hollow Peak", "Cinderhold")
+V2_SIGILS = ["ember_sigil", "argent_sigil"]
+V2_TAKEN = {"sigil_taken", "argent_sigil_taken"}
 
 
 def test_v2_odrin_greets_with_the_prophecy_of_five_but_sends_you_only_where_you_can_go():
     with edition.chosen("v2"):
         g = FakeGame()
         _, text = talk("odrin", g)
-    assert "prophecy" in text and "five sigils" in text and "Ember Sigil" in text
-    assert "gaol" in text and "sewers" in text
+    assert "prophecy" in text and "five sigils" in text
+    assert "Ember Sigil" in text and "Argent Sigil" in text
+    assert "gaol" in text and "Vesper Gate" in text and "Lyra's altar" in text and "sewers" in text
     assert not any(place in text for place in UNREACHABLE)
     assert "quest" in g.flags and g.player.inventory.gold == 60
 
 
-def test_v2_odrin_before_the_ember_sigil_points_to_the_gaol_and_the_sewers():
+def test_v2_odrin_before_any_sigil_points_to_the_gaol_the_vesper_gate_and_the_sewers():
     with edition.chosen("v2"):
         _, text = talk("odrin", FakeGame(flags={"quest"}))
-    assert "gaol" in text and "sewers" in text
+    assert "gaol" in text and "Vesper Gate" in text and "sewers" in text
     assert not any(place in text for place in UNREACHABLE)
 
 
-def test_v2_odrin_shown_the_ember_sigil_unseals_the_bell_and_keeps_the_prophecy_of_five():
+@pytest.mark.parametrize(
+    ("held", "wanted", "not_wanted"),
+    [("ember_sigil", "Vesper street", "gaol's grate"), ("argent_sigil", "gaol's grate", "Vesper Gate")],
+)
+def test_v2_odrin_with_one_sigil_sends_you_for_the_other_and_keeps_the_bell_sealed(held, wanted, not_wanted):
     with edition.chosen("v2"):
-        g = FakeGame(flags={"quest", "sigil_taken"}, items=["ember_sigil"])
+        g = FakeGame(flags={"quest"}, items=[held])
+        _, text = talk("odrin", g)
+    assert wanted in text and not_wanted not in text
+    assert dialogue.BELL_UNSEALED not in g.flags
+    assert not any(place in text for place in UNREACHABLE)
+
+
+def test_v2_odrin_shown_both_sigils_unseals_the_bell_and_keeps_the_prophecy_of_five():
+    with edition.chosen("v2"):
+        g = FakeGame(flags={"quest", *V2_TAKEN}, items=V2_SIGILS)
         _, text = talk("odrin", g)
         assert dialogue.BELL_UNSEALED in g.flags and not g.finished
-        assert g.player.inventory.has("ember_sigil")
+        assert all(g.player.inventory.has(i) for i in V2_SIGILS)
         assert "five" in text and "ring the Silent Bell" in text
+        assert not any(place in text for place in UNREACHABLE)
         _, again = talk("odrin", g)
-        assert "bell" in again and again != text
+        assert "bell" in again and "Ember" in again and "Argent" in again and again != text
 
 
-def test_v2_odrin_after_the_executioner_falls_sends_you_for_the_ember_sigil():
+@pytest.mark.parametrize(
+    ("flag", "says"), [("boss_dead", "Executioner has fallen"), ("duchess_dead", "Duchess has fallen")]
+)
+def test_v2_odrin_after_a_keeper_falls_sends_you_for_its_sigil(flag, says):
     with edition.chosen("v2"):
-        _, text = talk("odrin", FakeGame(flags={"quest", "boss_dead"}))
-    assert "Executioner has fallen" in text
+        _, text = talk("odrin", FakeGame(flags={"quest", flag}))
+    assert says in text
 
 
-def test_v2_the_bell_rings_out_with_the_ember_sigil_alone_and_refuses_without_it():
+def test_v2_the_bell_rings_out_with_the_ember_and_argent_sigils_and_names_the_ones_it_lacks():
     with edition.chosen("v2"):
-        lines, ends = dialogue.bell(set(), ["ember_sigil"])  # Odrin has not seen it yet
+        lines, ends = dialogue.bell(set(), V2_SIGILS)  # Odrin has not seen them yet
         assert not ends
-        lines, ends = dialogue.bell({dialogue.BELL_UNSEALED}, [])
-        assert not ends and "Ember Sigil" in " ".join(lines)
-        lines, ends = dialogue.bell({dialogue.BELL_UNSEALED}, ["ember_sigil"])
+        unsealed = {dialogue.BELL_UNSEALED}
+        lines, ends = dialogue.bell(unsealed, [])
+        assert not ends and "Ember Sigil" in " ".join(lines) and "Argent Sigil" in " ".join(lines)
+        lines, ends = dialogue.bell(unsealed, ["ember_sigil"])
+        assert not ends and "Argent Sigil" in " ".join(lines) and "Ember" not in " ".join(lines)
+        lines, ends = dialogue.bell(unsealed, ["argent_sigil"])
+        assert not ends and "Ember Sigil" in " ".join(lines) and "Argent" not in " ".join(lines)
+        lines, ends = dialogue.bell(unsealed, V2_SIGILS)
         assert ends and lines
+
+
+def test_every_line_the_v2_bell_can_say_fits_two_rows_of_the_box():
+    from ashen_vault.ui import hud
+
+    width = hud.DIALOGUE_W - 2 * hud.PANEL_PAD
+    unsealed = {dialogue.BELL_UNSEALED}
+    with edition.chosen("v2"):
+        for held in ([], ["ember_sigil"], ["argent_sigil"], V2_SIGILS):
+            for line in dialogue.bell(unsealed, held)[0]:
+                assert len(hud.wrap(line, width)) <= 2, line
+
+
+def test_v2_ending_covers_vesperholm_and_says_the_game_is_a_work_in_progress():
+    ending = " ".join(edition.EDITIONS["v2"].ending)
+    assert "Vesperholm" in ending and "Ashen Vault is a work in progress." in ending
+    assert "work in progress" not in " ".join(edition.EDITIONS["full"].ending)
+
+
+def test_v2_wynn_sends_you_after_the_two_sigils_this_release_holds_never_three():
+    with edition.chosen("v2"):
+        none = talk("wynn", FakeGame())[1]
+        ember = talk("wynn", FakeGame(flags={"sigil_taken"}))[1]
+        argent = talk("wynn", FakeGame(flags={"argent_sigil_taken"}))[1]
+        both = talk("wynn", FakeGame(flags=V2_TAKEN))[1]
+        dead = talk("wynn", FakeGame(flags={"duchess_dead", *V2_TAKEN}))[1]
+    for text in (none, ember, argent):
+        assert text.startswith("The Vesper Gate. Nobody in the watch remembers it shut")
+    assert "two sigils" in none and "gaol" in none and "Take the gaol first" in none
+    assert "That's the Ember Sigil on you" in ember and "Mind the frost" in ember
+    assert "the moon's own sigil" in argent and "Take it to Odrin" in argent and both == argent
+    assert "No frost on the gate's sill tonight" in dead
+    assert all("three" not in t.lower() and "fourth" not in t for t in (none, ember, argent, dead))
+
+
+def test_the_full_edition_keeps_wynns_lines():
+    with edition.chosen("full"):
+        assert "Three sockets in its lintel" in talk("wynn", FakeGame())[1]
+        assert "all three sigils" in talk("wynn", FakeGame(flags=TAKEN))[1]
 
 
 def test_the_full_edition_still_wants_all_five_sigils_at_the_bell():
@@ -675,5 +742,6 @@ def test_every_edition_has_its_own_bell_and_odrin_lines():
         dialogue.ODRIN_WAITING,
         dialogue.ODRIN_SENDS,
         dialogue.ODRIN_GUIDES,
+        dialogue.WYNN_SENDS,
     ):
         assert set(table) == set(edition.EDITIONS)
