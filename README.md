@@ -115,8 +115,8 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
 - **Spells taught by scrolls**: Flame Bolt, Mend, Lumen, Ashen Ward, Venom Dart, Veil of Mist, Pyre,
   Thunder Spear and Arcane Motes, found in chests or sold in town. Iron foes conduct lightning and
   shrug off fire; stone ones crack under blunt weapons.
-- **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the Ashen Warden's blade
-  catches fire at half health, the Butcher swings his cleaver among the meat hooks, Mother Gnawl and
+- **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the Royal Executioner's
+  great axe catches fire at half health, the Butcher swings his cleaver among the meat hooks, Mother Gnawl and
   the Sodden Pall rule the sewers, the Keystone, the giant the first city stood on, rises in its sunken court, the Loom Mother calls her brood, the Mire Tyrant wallows on its island in the fen, two iron gargoyles take turns on
   the keep's roof, Duchess Ilvane, the Moonwed, calls the moon down on you in her cathedral, and
   two stone sentinels guard Herran's keep, where Herran, the Many-Handed, rakes you with eight grafted arms

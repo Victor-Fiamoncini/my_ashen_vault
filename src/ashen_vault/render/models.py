@@ -23,6 +23,8 @@ from ashen_vault.render.parts import (
     BLADE_REST,
     BONE,
     BRASS,
+    CALL_PLATE,
+    CREST_GOLD,
     DARK_IRON,
     ELBOW_REST,
     EMBER,
@@ -48,8 +50,10 @@ from ashen_vault.render.parts import (
     aim_wrist,
     blade_angle,
     chop_angle,
+    crest_badge,
     death_fall,
     elbow_bend,
+    executioner_arms,
     fireball,
     hand,
     held,
@@ -92,7 +96,7 @@ def enemy(r, e):
         "bone_walker": bone_walker,
         "mire_slime": mire_slime,
         "cinder_wisp": cinder_wisp,
-        "ashen_warden": ashen_warden,
+        "royal_executioner": royal_executioner,
         "mimic": mimic,
         "snare_bloom": snare_bloom,
         "bark_husk": bark_husk,
@@ -359,13 +363,49 @@ PLATE_DARK = (58, 56, 56)
 PLATE_EDGE = (124, 118, 112)
 TABARD = (74, 68, 62)
 COLD_EMBER = (70, 40, 30)
+HOOD = (34, 30, 30)  # the headsman's black hood
+HAFT = (66, 48, 34)
+AXE_REACH = 1.2  # how far out from the fist the axe's head sits: as far as the old greatsword reached
 
 
-def ashen_warden(r, e, t):
-    """The prison's warden: a giant in soot-black plate under a ragged ash-grey tabard and cape, a crested
-    great-helm with an ember burning behind its visor, a sigil smouldering on his breastplate and a
-    greatsword in his fist. In his second phase the plate cracks open on the fire inside and his blade
-    burns. Slain, he sinks to his knees, braced on his blade, slumps, and every fire goes out."""
+def executioner_axe(r, steel, glow=False, dead=False):
+    """The headsman's great axe in a `held` frame: a long oak haft along +X, its butt behind the fist
+    where the second hand takes it, bound in leather at both grips and in iron langets below the head.
+    The broad bearded bit hangs off the haft's -Y side (the side a chop falls toward, so its edge
+    leads), its flat facing +-Z, with a riveted socket, a back lug and a short spike on top. `glow`
+    lights the edge; the bit is still stained from the block."""
+    r.part("cube", 0.3, 0, 0, 1.8, 0.075, 0.075, HAFT)  # the haft
+    r.part("cube", -0.62, 0, 0, 0.1, 0.1, 0.1, PLATE_DARK)  # the butt-cap
+    for x in (0.0, -0.4):  # the leather at each grip
+        r.part("cube", x, 0, 0, 0.18, 0.09, 0.09, LEATHER)
+        for dx in (-0.06, 0.0, 0.06):
+            r.part("cube", x + dx, 0, 0, 0.015, 0.095, 0.095, _dim(LEATHER, 0.7))  # its turns
+    for dz in (-0.04, 0.04):  # the langets
+        r.part("cube", AXE_REACH - 0.26, 0, dz, 0.4, 0.04, 0.012, PLATE_DARK)
+    head = AXE_REACH
+    r.part("cube", head, 0, 0, 0.26, 0.15, 0.13, steel, tex="iron_plate")  # the socket
+    for dx in (-0.07, 0.07):
+        for dz in (-0.068, 0.068):
+            r.part("cube", head + dx, 0.03, dz, 0.03, 0.03, 0.01, PLATE_EDGE)  # its rivets
+    r.part("cube", head, 0.1, 0, 0.12, 0.08, 0.06, steel)  # the back lug
+    r.part("cone", head + 0.18, 0, 0, 0.06, 0.12, 0.06, steel, rz=-math.pi / 2)  # the spike on top
+    # The bit: a neck off the socket, then the blade widening into a beard at both ends.
+    r.part("cube", head, -0.15, 0, 0.2, 0.16, 0.04, steel)
+    r.part("cube", head, -0.34, 0, 0.42, 0.24, 0.035, steel)
+    for side in (-1, 1):  # the horns of the crescent
+        r.part("cube", head + side * 0.24, -0.4, 0, 0.1, 0.18, 0.033, steel, rz=side * 0.35)
+    edge = EMBER if glow and not dead else (196, 192, 186)
+    r.part("cube", head, -0.48, 0, 0.6, 0.05, 0.02, edge, glow=glow and not dead)  # the edge
+    r.part("cube", head - 0.08, -0.36, 0.02, 0.16, 0.12, 0.01, (90, 30, 26))  # the block's stain
+
+
+def royal_executioner(r, e, t):
+    """Jonathan, the king's Royal Executioner, who kept the prison's gallows: a giant in soot-black
+    plate under a ragged ash-grey tabard and cape, a black headsman's hood with an ember burning behind
+    each eye-hole, a sigil smouldering on his breastplate and a great axe in both fists. In his second
+    phase the plate cracks open on the fire inside and his axe glows like a bar from the forge. Slain,
+    he sinks to his knees, braced on the haft with the axe's head on the floor, slumps, and every fire
+    goes out."""
     swing = walk_cycle(e, t) * 0.7
     kneel = death_fall(e, 0.6)
     slump = death_fall(e, 1.6)
@@ -373,7 +413,7 @@ def ashen_warden(r, e, t):
     # Boss moves share the spider's timing: a sweep coils then spins him round, a leap crouches
     # then arcs him through the air. Embers: the free hand rises glowing, then flings forward.
     lift, spin, _, _ = _spider_move(e, t, 0.0, 1.0)
-    hit, free, blade, elbow, twist, crouch, glow = _warden_arms(e, t)
+    hit, free, blade, elbow, twist, crouch, glow, grip = executioner_arms(e, t)
     cinders = e.attack_kind == "cinders" and e.state in ("windup", "attack")
     k = min(e.state_t / max(e.windup_time, 1e-3), 1) if e.state == "windup" else 1.0
     if cinders:
@@ -465,25 +505,24 @@ def ashen_warden(r, e, t):
                 0.38 - i * 0.04,
                 PLATE_DARK if i % 2 else PLATE,
             )
-        # The great-helm: a squared bucket with a faceted brow, a ridged bevor down its face, a visor slot
-        # with three bars over the ember behind it, rivets at the temples and a stepped comb on top.
+        # The headsman's hood: black cloth drawn over the head to a slouched peak, a seam over the crown,
+        # folds down each side, two eye-holes with an ember burning behind each (white-hot in his
+        # rage), its skirt spread over the shoulders front and back, and a ring of mail at the throat.
+        eye = (255, 214, 150) if burning else fire
         with r.at(0.02, 1.92, 0):
-            r.part("cube", 0, 0, 0, 0.32, 0.34, 0.3, PLATE)
-            r.part("wedge", 0, 0.24, 0, 0.32, 0.16, 0.3, PLATE_DARK, ry=math.pi / 2)  # the point
-            r.part("cube", 0.15, 0.1, 0, 0.04, 0.04, 0.31, PLATE_EDGE)  # brow
-            r.part("lozenge", 0.17, -0.1, 0, 0.05, 0.16, 0.06, PLATE_EDGE)  # bevor ridge
-            r.part("cube", 0.16, 0.03, 0, 0.02, 0.05, 0.22, fire, glow=not dead)  # the ember behind the slit
-            bar = fire if burning else PLATE_DARK
-            for z in (-0.07, 0.0, 0.07):
-                r.part("cube", 0.17, 0.03, z, 0.02, 0.07, 0.018, bar, glow=burning)  # visor bars
-            for z in (-0.06, 0.06):
-                r.part("cube", 0.165, -0.11, z, 0.02, 0.08, 0.015, PLATE_DARK)  # breaths
+            r.part("cyl", 0, -0.27, 0, 0.42, 0.05, 0.42, PLATE_EDGE, tex="iron_plate")  # the mail
+            r.part("cyl", 0, -0.2, 0, 0.5, 0.12, 0.52, HOOD)  # the skirt
+            for x, a in ((0.15, -0.35), (-0.15, 0.35)):  # its lappets, front and back
+                r.part("cube", x, -0.3, 0, 0.04, 0.22, 0.34, _dim(HOOD, 0.9), rz=a)
+            r.part("sphere", 0, 0.02, 0, 0.36, 0.42, 0.34, HOOD)
+            with r.at(-0.03, 0.2, 0, rz=0.35):  # the slouched peak, falling back
+                r.part("cone", 0, 0.08, 0, 0.24, 0.26, 0.22, HOOD)
+            r.part("cube", 0, 0.04, 0, 0.37, 0.4, 0.015, _dim(HOOD, 0.7))  # the seam over the crown
             for side in (-1, 1):
-                r.part("cube", 0.04, 0.03, side * 0.155, 0.04, 0.04, 0.02, PLATE_EDGE)  # temple rivets
-                r.part("cube", -0.02, -0.04, side * 0.152, 0.26, 0.02, 0.01, seam(PLATE_DARK), glow=burning)
-            for i in range(3):  # the comb, stepping down toward the back
-                r.part("wedge", 0.06 - i * 0.12, 0.33 - i * 0.03, 0, 0.13, 0.16 - i * 0.03, 0.04, PLATE_EDGE)
-            r.part("cone", 0.02, 0.42, 0, 0.07, 0.16, 0.07, PLATE_DARK)
+                r.part("cube", 0.02, -0.06, side * 0.165, 0.24, 0.24, 0.02, _dim(HOOD, 0.85))  # a fold
+                r.part("cube", 0.165, 0.04, side * 0.07, 0.03, 0.05, 0.075, (14, 10, 10))  # an eye-hole
+                r.part("cube", 0.17, 0.04, side * 0.07, 0.02, 0.03, 0.04, eye, glow=not dead)  # its ember
+                r.part("cube", 0.172, 0.075, side * 0.07, 0.015, 0.012, 0.09, _dim(HOOD, 0.55))  # its hem
         # Pauldrons: three angular lames over each shoulder, a trimmed edge, and a haute-piece standing
         # up beside the neck.
         for side in (-1, 1):
@@ -494,12 +533,13 @@ def ashen_warden(r, e, t):
                 r.part("cube", 0.0, 0.07, -side * 0.02, 0.06, 0.05, 0.3, PLATE_EDGE)
                 r.part("cube", 0.17, -0.06, side * 0.04, 0.02, 0.2, 0.3, seam(PLATE_EDGE), glow=burning)
                 r.part("cube", 0, 0.11, -side * 0.13, 0.3, 0.14, 0.03, PLATE_DARK)  # haute-piece
-        # The free arm: upper arm, vambrace, and a gauntlet; embers gather in it for a throw.
-        with r.at(0, 1.6, -0.47, rz=free - 0.3 * kneel):
+        # The free arm: upper arm, vambrace, and a gauntlet, swung across the chest onto the haft as
+        # `grip` closes; embers gather in it for a throw.
+        with r.at(0, 1.6, -0.47, rz=free - 0.3 * kneel), r.at(0, 0, 0, rx=-0.9 * grip):
             r.part("cube", 0, -0.17, 0, 0.16, 0.36, 0.16, PLATE)
             r.part("lozenge", 0, -0.36, 0, 0.15, 0.13, 0.15, PLATE_EDGE, rx=math.pi / 2)  # couter
             r.part("wedge", -0.06, -0.36, 0, 0.1, 0.12, 0.12, PLATE_DARK, rz=math.pi / 2)  # its fan
-            with r.at(0, -0.36, 0, rz=0.25):
+            with r.at(0, -0.36, 0, rz=_mix(0.25, elbow, grip)):
                 r.part("cube", 0, -0.17, 0, 0.15, 0.34, 0.15, PLATE_DARK)
                 r.part("cube", 0.08, -0.17, 0, 0.02, 0.3, 0.05, PLATE_EDGE)  # the vambrace's ridge
                 with r.at(0, -0.36, 0):
@@ -507,9 +547,10 @@ def ashen_warden(r, e, t):
                     if cinders and e.state == "windup":
                         with r.at(0.05, -0.12, 0):
                             fireball(r, EMBER, t, k)
-        # The sword arm: upper arm, forearm bent at the elbow, and a gauntlet round the hilt. Slain, he
-        # leans on the sword, its point on the floor.
-        with r.at(0, 1.6, 0.47, rz=hit - 0.5 * kneel):
+        # The axe arm: upper arm, forearm bent at the elbow, and a gauntlet round the haft, drawn in a
+        # little to meet the other hand as `grip` closes. Slain, he leans on the haft, the axe's head
+        # on the floor.
+        with r.at(0, 1.6, 0.47, rz=hit - 0.5 * kneel), r.at(0, 0, 0, rx=0.3 * grip):
             r.part("cube", 0, -0.19, 0, 0.17, 0.38, 0.17, PLATE)
             r.part("lozenge", 0, -0.38, 0, 0.15, 0.13, 0.15, PLATE_EDGE, rx=math.pi / 2)  # couter
             r.part("wedge", -0.06, -0.38, 0, 0.1, 0.12, 0.12, PLATE_DARK, rz=math.pi / 2)
@@ -518,18 +559,19 @@ def ashen_warden(r, e, t):
                 r.part("cube", 0, -0.17, 0, 0.15, 0.36, 0.15, PLATE_DARK)
                 r.part("cube", 0.08, -0.17, 0, 0.02, 0.3, 0.05, PLATE_EDGE)
                 r.part("cube", 0, -0.3, 0, 0.18, 0.06, 0.18, PLATE_EDGE)  # the gauntlet's cuff
-                # Slain, he leans on the sword, its point on the floor ahead (the body slumps forward by
-                # 0.45 * slump, so that is undone to keep the point where it rests).
+                # Slain, he leans on the haft, the axe's head lying flat on the floor ahead (the body
+                # slumps forward by 0.45 * slump, so that is undone to keep the head where it rests).
                 point = _mix(blade, -0.42 + 0.45 * slump, kneel)
                 wrist = aim_wrist(point, hit - 0.5 * kneel + elbow)
-                with r.at(0, -0.38, 0), held(r, wrist, PLATE, size=0.17, splay=0.3):
+                with (
+                    r.at(0, -0.38, 0),
+                    held(r, wrist, PLATE, size=0.17, splay=0.3 * (1 - grip)),
+                    r.at(0, 0, 0, rx=math.pi / 2 * kneel),  # kneeling, the axe rolls onto its flat
+                ):
                     lit = burning or (glow and not dead)
-                    sword_parts(
-                        r, 1.55, 0.16, steel, grip=(54, 36, 26), guard=PLATE_DARK, glow=lit,
-                        pommel="wheel", ricasso=0.1, ricasso_rgb=PLATE_DARK,
-                    )  # fmt: skip
-                    if lit:
-                        _flame(r, 1.0, 0.0, 0, 0.12 + (0.06 if burning else 0.0), t)
+                    executioner_axe(r, steel, glow=lit, dead=dead)
+                    if lit and not burning:  # in his second phase the axe glows alone, no flame on it
+                        _flame(r, AXE_REACH, -0.3, 0, 0.12, t)
 
 
 SACKCLOTH = (124, 108, 82)
@@ -561,7 +603,8 @@ def gaoler(r, e, t):
     kneel = death_fall(e, 0.5)
     pitch = death_fall(e, 1.2)
     dead = e.state == "dead"
-    hooking = e.attack_kind == "hook" and e.state in ("windup", "attack")
+    reeling = getattr(e, "reel", 0.0) > 0 and not dead  # hauling you in: the chain taut out to you
+    hooking = (e.attack_kind == "hook" and e.state in ("windup", "attack")) or reeling
     k = min(e.state_t / max(e.windup_time, 1e-3), 1) if e.state == "windup" else 1.0
     skin = hit_tint((240, 220, 200)) if e.flashing else (150, 120, 100)
     with r.at(0, 0.45 - 0.4 * kneel, 0, rz=-1.25 * pitch), r.at(0, -0.45, 0):
@@ -631,8 +674,10 @@ def gaoler(r, e, t):
                         )
         # The chain arm: upper arm, elbow, forearm and hand. The hook circles overhead on the windup
         # and flies out on the throw.
-        if hooking and e.state == "windup":
+        if hooking and e.state == "windup" and not reeling:
             arm, whirl = -2.6, t * 14
+        elif reeling:  # the arm hauls back on the chain
+            arm, whirl = 0.5, None
         elif hooking:
             arm, whirl = -2.6 + 3.4 * min(e.state_t / 0.12, 1), None
         else:
@@ -649,7 +694,7 @@ def gaoler(r, e, t):
                         r.part("cube", 0, 0, 0.15 + i * 0.15, 0.05, 0.05, 0.12, IRON, rx=i * 1.2)
                     r.part("cone", 0, 0, 0.95, 0.18, 0.3, 0.06, STEEL, rx=math.pi / 2)
             elif hooking:
-                reach = 6.0 * min(e.state_t / 0.12, 1) * k
+                reach = max(e.reel - 0.4, 0.3) if reeling else 6.0 * min(e.state_t / 0.12, 1) * k
                 with r.at(0, -0.85, 0, rz=math.pi / 2 - arm):  # the chain flies level, straight out
                     n = max(int(reach / 0.25), 1)
                     for i in range(n):
@@ -1700,18 +1745,6 @@ def _villager_torso(r, look, ws, seated=False):
         r.part("cube", 0.165, CHEST_TOP - 0.06, 0, 0.03, 0.06, 0.06, (170, 150, 90))  # clasp
 
 
-CREST_GOLD = (196, 160, 70)  # the realm's sun, on the watch's tabards and shields
-CREST_DARK = (40, 34, 36)  # its lone watchtower
-
-
-def _crest_badge(r, x, y, k=1.0, side=1):
-    """The realm's crest, small, on a face looking along `side` X: a half-sunk sun behind a dark tower."""
-    r.part("cube", x, y, 0, 0.008, 0.07 * k, 0.15 * k, CREST_GOLD)
-    r.part("cube", x, y + 0.045 * k, 0, 0.008, 0.03 * k, 0.1 * k, CREST_GOLD)
-    r.part("cube", x + side * 0.004, y + 0.02 * k, 0, 0.008, 0.14 * k, 0.035 * k, CREST_DARK)
-    r.part("cube", x + side * 0.004, y + 0.09 * k, 0, 0.008, 0.025 * k, 0.055 * k, CREST_DARK)
-
-
 def _tabard(r, look, w):
     """The watch's tabard over the mail coat: a panel front and back from the shoulders, belted at the
     waist and hanging past it over the coat's skirt, hemmed dark, the crest on the breast."""
@@ -1726,7 +1759,7 @@ def _tabard(r, look, w):
     r.part("cube", 0, CHEST_TOP + 0.005, 0, 0.3, 0.03, w * 0.6, look.tabard)  # over the shoulders
     r.part("cube", 0, 0.03, 0, 0.32, 0.07, w * 0.96, look.belt)  # the belt cinched over it
     r.part("cube", 0.163, 0.03, 0, 0.02, 0.07, 0.07, (170, 150, 90))
-    _crest_badge(r, 0.156, CHEST_TOP - 0.24)
+    crest_badge(r, 0.156, CHEST_TOP - 0.24)
 
 
 def _kite_shield(r, rgb, side):
@@ -2484,14 +2517,23 @@ DOOR_FRAME = (70, 64, 66)  # the dark dressed stone round an iron door
 DOOR_FRAME_LIGHT = (88, 80, 80)
 
 
-def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False):
+def door(
+    r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
+    wall_tex=None,
+):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
     frame of dark stone (jambs and a lintel `frame` metres up, the passage's ceiling) that stays put;
     "stone" is Old Harrowmere's carved slab (`sunken_models.stone_door`), sinking into the floor;
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
-    a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`."""
+    a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
+    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
+    `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
+    "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
+    -1 along the slab's local X), under a block of `wall_tex` up to `frame`. Any other style is a slab of
+    `tex` rising GATE_LIFT as it opens; given a `wall_tex` (a locked wooden door), a block of that wall
+    closes the opening over it up to `frame`, deeper than the leaf, which rises up into it."""
     lift = open_t * GATE_LIFT
     ry = 0 if axis == "x" else math.pi / 2
     with r.at(0, 0, 0, ry=ry):
@@ -2504,8 +2546,16 @@ def door(r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
             return
+        if style == "cell":
+            cell_door(r, open_t, frame, wall_tex or "stone_brick", swing)
+            return
+        if style == "plank":
+            plank_door(r, open_t, frame, swing, wall_tex or "stone_brick")
+            return
         if style != "iron":
             r.part("cube", 0, GATE_H / 2 + lift, 0, 0.18, GATE_H, 2.0, WHITE, tex=tex)
+            if wall_tex and frame > GATE_H:  # the wall over it, up to the ceiling
+                r.part("cube", 0, (GATE_H + frame) / 2, 0, 0.36, frame - GATE_H, 2.0, WHITE, tex=wall_tex)
             return
         _iron_door_frame(r, frame)
         with r.at(0, lift, 0):
@@ -2528,6 +2578,14 @@ GATE_H = 2.5  # a barred gate's leaf, floor to top
 GATE_LIFT = 2.4  # how far it rises into the masonry over it as it opens
 GATE_FRAME_H = 2.62  # the head beam over a gate standing under the open sky
 GATE_SINK = GATE_H + 0.04  # how far such a gate drops into its sill, out of sight below the floor
+
+
+def gate(r, open_t, axis, height):
+    """A barred gate under a ceiling `height` metres over its floor: its leaf of iron bars fills the
+    tile from the floor to that ceiling, so no gap shows over it, and rises its whole height as it
+    opens, up into the masonry over the ceiling, leaving nothing hanging in the passage."""
+    with r.at(0, 0, 0, ry=0 if axis == "x" else math.pi / 2):
+        r.part("cube", 0, height / 2 + open_t * height, 0, 0.18, height, 2.0, WHITE, tex="iron_bars")
 
 
 def sky_gate(r, open_t, axis):
@@ -2559,6 +2617,116 @@ def _iron_door_frame(r, frame):
     r.part("cube", 0, 0.03, 0, 0.6, 0.06, 1.7, DOOR_FRAME_LIGHT)  # the threshold
 
 
+CELL_HALF = 0.72  # half the width of a cell door's opening, jamb to jamb
+CELL_TOP = 2.3  # its lintel's underside: a gaoler stoops a little
+CELL_SWING = 1.6  # how far its leaf swings open (radians), back against the passage's wall
+CELL_STONE = (96, 90, 84)  # the prison's dressed stone (its chapel's vault)
+CELL_IRON = (58, 54, 52)  # strap iron, black with grime
+
+
+def cell_door(r, open_t, frame, wall_tex="stone_brick", swing=-1):
+    """The Abandoned Prison's cell door (`door model=cell`): one leaf of flat strap iron, plain and
+    heavy, its straps woven into a square lattice riveted through at every crossing, a solid kick plate along
+    its foot, a food hatch shut at waist height and a great box lock on its latch side, hung on two
+    long strap hinges of the same black iron. It stands in plain wall: jambs, a lintel, plinths, a sill
+    and the masonry over it up to `frame` (the ceiling), all of the walls' own brick (`wall_tex`) in
+    their own tint. It blocks movement along X and swings open toward `swing` (+1 or -1 along X: away
+    from whoever opened it, `world/doors.py`), back against the passage's wall."""
+    half, top = CELL_HALF, CELL_TOP
+    frame = max(frame, top + 0.4)
+    for z in (-1, 1):  # the jambs, deep enough to show the walls' thickness
+        r.part("cube", 0, frame / 2, z * (half + 0.15), 0.7, frame, 0.3, WHITE, tex=wall_tex)
+        r.part("cube", 0, 0.12, z * (half + 0.16), 0.76, 0.24, 0.34, WHITE, tex=wall_tex)  # a plinth
+    r.part("cube", 0, top + 0.2, 0, 0.74, 0.4, 2 * half + 0.6, WHITE, tex=wall_tex)  # the lintel
+    if frame > top + 0.4:
+        r.part("cube", 0, (top + 0.4 + frame) / 2, 0, 0.6, frame - top - 0.4, 2 * half + 0.3, WHITE,
+               tex=wall_tex)  # fmt: skip
+    r.part("cube", 0, 0.03, 0, 0.72, 0.06, 2 * half, WHITE, tex=wall_tex)  # the worn sill
+    for y in (0.35, top - 0.35):  # the pintles it hangs on, leaded into the jamb
+        r.part("cube", 0, y, -half + 0.03, 0.12, 0.1, 0.1, CELL_IRON)
+    k = min(max(open_t, 0.0), 1.0)
+    turn = k * k * (3 - 2 * k)
+    with r.at(0, 0, -half + 0.05, ry=swing * turn * CELL_SWING):
+        _cell_leaf(r, 2 * half - 0.1, top - 0.08, open_t <= 0.0)
+
+
+def _cell_leaf(r, width, height, shut):
+    """A cell door's leaf, hung at z = 0 and reaching out to +Z by `width`: a frame of flat straps,
+    five upright straps woven through six cross straps riveted through at every crossing, a kick plate, the food hatch, two strap hinges and the box lock with its keyhole, its
+    bolt shot into the jamb while `shut`."""
+    iron, worn = CELL_IRON, _dim(CELL_IRON, 1.25)
+    for z in (0.03, width - 0.03):  # the stiles
+        r.part("cube", 0, height / 2, z, 0.07, height, 0.08, iron)
+    r.part("cube", 0, height - 0.04, width / 2, 0.07, 0.08, width, iron)  # the head rail
+    r.part("cube", 0, 0.2, width / 2, 0.05, 0.38, width, _dim(iron, 0.9), tex="iron_plate")  # kick plate
+    uprights = [(i + 1) * width / 6 for i in range(5)]
+    rails = [0.42 + i * (height - 0.5) / 5 for i in range(6)]
+    for z in uprights:
+        r.part("cube", 0, (0.4 + height) / 2, z, 0.025, height - 0.4, 0.07, iron)
+    for y in rails:
+        r.part("cube", 0, y, width / 2, 0.035, 0.07, width, worn)
+        for z in uprights:  # a rivet through each crossing, its head proud of both faces
+            r.part("cube", 0, y, z, 0.07, 0.035, 0.035, RIVET_IRON)
+    hatch_y = rails[2] + (rails[3] - rails[2]) / 2
+    r.part("cube", 0, hatch_y, width / 2, 0.04, 0.3, 0.42, _dim(iron, 0.85), tex="iron_plate")  # the hatch
+    r.part("cube", 0.03, hatch_y + 0.1, width / 2, 0.02, 0.04, 0.12, RIVET_IRON)  # its little bolt
+    for y in (0.35, height - 0.35):  # the strap hinges, running across the leaf from its pintles
+        for side in (-1, 1):
+            r.part("cube", side * 0.04, y, width * 0.32, 0.02, 0.08, width * 0.62, iron)
+    for side in (-1, 1):  # the box lock, a face each side, and its keyhole
+        r.part("cube", side * 0.07, 1.1, width - 0.18, 0.08, 0.3, 0.24, _dim(iron, 1.1), tex="iron_plate")
+        r.part("cube", side * 0.115, 1.06, width - 0.18, 0.01, 0.07, 0.03, (12, 10, 10))
+    if shut:  # the bolt, shot into the jamb
+        r.part("cube", 0, 1.16, width + 0.06, 0.05, 0.06, 0.14, RIVET_IRON)
+
+
+PLANK_HALF = 0.8  # half the width of a plain wooden door's opening, post to post
+PLANK_TOP = 2.4  # the underside of its lintel beam
+PLANK_BEAM = 0.24  # the lintel beam's depth, top to bottom
+PLANK_SWING = 1.6  # how far its leaf swings open (radians), back against the passage's wall
+PLANK_OAK = (78, 58, 40)  # the leaf's boards
+FRAME_OAK = (42, 32, 26)  # the dark timber of its posts and lintel
+
+
+def plank_door(r, open_t, frame, swing, wall_tex):
+    """The plain wooden door (`door` with no key, boss, seal or model): a leaf of oak boards hung on
+    one jamb in a dark timber frame (two posts and a lintel beam), swinging open toward `swing` (+1 or
+    -1 along local X: away from whoever opened it, `world/doors.py`), back against the passage's wall.
+    Over the beam a block of the passage's own wall (`wall_tex`) closes the opening up to `frame`, the
+    ceiling, so no dark gap shows over the door. It blocks movement along X."""
+    half, top = PLANK_HALF, PLANK_TOP
+    side = (1.0 - half) / 2  # each post fills the jamb out to the passage's wall, a tile's edge
+    for z in (-1, 1):
+        r.part("cube", 0, top / 2, z * (half + side), 0.36, top, 2 * side, FRAME_OAK, tex="timber")
+    beam = top + PLANK_BEAM
+    r.part("cube", 0, top + PLANK_BEAM / 2, 0, 0.4, PLANK_BEAM, 2.0, FRAME_OAK, tex="timber")  # the lintel
+    if frame > beam:  # the wall over it, up to the ceiling
+        r.part("cube", 0, (beam + frame) / 2, 0, 0.36, frame - beam, 2.0, WHITE, tex=wall_tex)
+    r.part("cube", 0, 0.03, 0, 0.4, 0.06, 2 * half, _dim(FRAME_OAK, 0.85), tex="timber")  # the sill
+    for y in (0.4, top - 0.4):  # the pintles it hangs on, driven into the post
+        r.part("cube", swing * 0.06, y, -half + 0.02, 0.08, 0.08, 0.06, DARK_IRON)
+    k = min(max(open_t, 0.0), 1.0)
+    turn = k * k * (3 - 2 * k)
+    with r.at(swing * 0.06, 0, -half + 0.02, ry=swing * turn * PLANK_SWING), r.at(-swing * 0.06, 0, 0):
+        _plank_leaf(r, 2 * half - 0.04, top - 0.04)  # its pintles on the side it swings to, clear of the post
+
+
+def _plank_leaf(r, width, height):
+    """A plain door's leaf, hung at z = 0 and reaching out to +Z by `width`: upright oak boards, a
+    ledge across it top and bottom and a brace between them on each face, two long strap hinges and a
+    ring pull on each face by its latch."""
+    r.part("cube", 0, height / 2, width / 2, 0.08, height, width, PLANK_OAK, tex="door_wood")
+    for face in (-1, 1):
+        fx = face * 0.05
+        for y in (0.42, height - 0.42):  # the ledges
+            r.part("cube", fx, y, width / 2, 0.03, 0.16, width - 0.1, _dim(PLANK_OAK, 0.8), tex="door_wood")
+        r.part("cube", fx, height / 2, width / 2, 0.03, 0.14, math.hypot(width - 0.3, height - 1.0) - 0.1,
+               _dim(PLANK_OAK, 0.8), tex="door_wood", rx=-math.atan2(height - 1.0, width - 0.3))  # fmt: skip
+        for y in (0.42, height - 0.42):  # the strap hinges, along the ledges from the pintles
+            r.part("cube", fx + face * 0.02, y, width * 0.3, 0.015, 0.07, width * 0.58, DARK_IRON)
+        r.part("cyl", fx + face * 0.04, 1.05, width - 0.2, 0.14, 0.025, 0.14, DARK_IRON, rz=math.pi / 2)
+
+
 BOSS_DOOR_IRON = (54, 52, 58)
 BOSS_DOOR_STONE = (104, 100, 96)
 BLOOD = (110, 18, 16)
@@ -2583,7 +2751,7 @@ class DoorStyle:
 
 # Each boss's door, keyed by the boss's `dead_flag` (the door's `boss=`).
 BOSS_DOORS = {
-    # The Ashen Warden: charred, ash-grey oak cracked with embers, under a crowned keystone.
+    # The Royal Executioner: charred, ash-grey oak cracked with embers, under a crowned keystone.
     "boss_dead": DoorStyle(
         (96, 82, 72), "door_wood", BOSS_DOOR_IRON, BOSS_DOOR_STONE, "rough_stone", "ember"
     ),
@@ -3131,9 +3299,6 @@ def _lift_plate(r, pressed):
     for i in range(6):  # bolts round its edge
         a = i * math.tau / 6
         r.part("cube", math.cos(a) * 0.38, y + 0.02, math.sin(a) * 0.38, 0.06, 0.03, 0.06, DARK_IRON, ry=a)
-
-
-CALL_PLATE = 0.84  # side of a landing's call plate, in metres
 
 
 def call_plate(r, sink=0.0, wood=False):
@@ -4531,7 +4696,7 @@ def urn(r, seed, broken=False, t=1.0):
 
 
 def warden_altar(r, taken, t, style="warden"):
-    """A stepped altar before a stone statue of the Ashen Warden, who offers a floating key above his
+    """A stepped altar before a stone statue of the prison's warden, who offers a floating key above his
     cupped hands. Faces +X; the statue stands at the back of the tile. `style` "idol" is the prison
     chapel's: one of its faceless old gods stands behind the altar instead, palms raised to the key."""
     r.part("cube", 0, 0.08, 0, 1.95, 0.16, 1.95, WHITE, tex="rough_stone")  # dais
@@ -6014,7 +6179,7 @@ def _sigil_device(r, device, core, y, t):
 
 
 def eruption(r, glow, flame, t, radius=1.0):
-    """The Warden's fire from below: a glowing ring of cracks on the floor, then a column of flame,
+    """The Executioner's fire from below: a glowing ring of cracks on the floor, then a column of flame,
     as wide as the burst's `radius` (1 m for most; the Keystone's torch strikes wider and taller)."""
     k = radius
     if glow > 0:
@@ -6067,24 +6232,96 @@ def sarcophagus(r, seed):
     r.part("cube", -0.48 + shift, 0.75, 0, 0.04, 0.06, 1.6, (20, 18, 16))  # the dark gap
 
 
-def cage(r, t, seed, ceil_h):
-    """A gibbet cage hanging on a chain from the ceiling, a skull wedged in its bars."""
+CAGE_HEIGHT = 1.4  # a gibbet cage from its floor to its top hoop, under its domed cap
+
+
+def _cage_chain(r, drop):
+    """A chain hanging `drop` metres down from its hook at the origin, link by link."""
+    for i in range(max(int(drop / 0.2), 1)):
+        r.part("cube", 0, -0.1 - i * 0.2, 0, 0.03, 0.22, 0.08, IRON, ry=0 if i % 2 else 1.57)
+
+
+CAGE_STATES = (None, "empty", "broken")  # a cage's `state=`: its dead in it, empty, or broken open
+CAGE_GAP = (0, 1)  # the bars a broken cage has lost, by their place round its hoops
+CAGE_DOOR_SWING = math.pi / 4  # how far a broken cage's door hangs out, turned off its hinge
+CAGE_DOOR_W = 0.42  # its width, out from the hinge
+
+
+def _cage_body(r, state=None):
+    """A gibbet cage standing on its floor at the origin: by default a skull wedged in its bars and a bone
+    beside it; `empty` holds nothing; `broken` holds nothing either, two of its bars torn out and its
+    door hanging out from it on its last hinge, sagging."""
+    r.part("cyl", 0, 0.0, 0, 0.8, 0.05, 0.8, DARK_IRON)
+    r.part("cyl", 0, 1.3, 0, 0.8, 0.05, 0.8, DARK_IRON)
+    r.part("cone", 0, 1.38, 0, 0.8, 0.2, 0.8, DARK_IRON)
+    for i in range(8):
+        a = i * math.pi / 4
+        x, z = math.cos(a) * 0.38, math.sin(a) * 0.38
+        if state == "broken" and i in CAGE_GAP:
+            for y in (0.1, 1.2):  # the stubs left on its hoops
+                r.part("cube", x, y, z, 0.03, 0.16, 0.03, IRON)
+            continue
+        r.part("cube", x, 0.65, z, 0.03, 1.3, 0.03, IRON)
+    if state == "broken":
+        a = -math.pi / 4  # its hinge, on the bar beside the gap
+        with r.at(math.cos(a) * 0.38, 0.1, math.sin(a) * 0.38, ry=-a - CAGE_DOOR_SWING, rz=-0.25):
+            for x in (0.04, CAGE_DOOR_W / 2, CAGE_DOOR_W - 0.04):  # its bars
+                r.part("cube", x, 0.55, 0, 0.03, 1.1, 0.03, IRON)
+            for y in (0.0, 1.1):  # its rails
+                r.part("cube", CAGE_DOOR_W / 2, y, 0, CAGE_DOOR_W, 0.04, 0.04, DARK_IRON)
+    elif state is None:
+        r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
+        r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
+
+
+def cage(r, t, seed, ceil_h, bottom=1.0, state=None):
+    """A gibbet cage hanging on a chain from the ceiling, its floor `bottom` metres up, holding its dead
+    or, by `state` (`CAGE_STATES`), empty or broken open."""
     sway = math.sin(t * 0.6 + seed) * 0.06
-    bottom = 1.0
     with r.at(0, ceil_h, 0, rz=sway, rx=sway * 0.5):
-        drop = ceil_h - bottom - 1.4
-        links = max(int(drop / 0.2), 1)
-        for i in range(links):
-            r.part("cube", 0, -0.1 - i * 0.2, 0, 0.03, 0.22, 0.08, IRON, ry=0 if i % 2 else 1.57)
-        with r.at(0, -drop - 1.4, 0):
-            r.part("cyl", 0, 0.0, 0, 0.8, 0.05, 0.8, DARK_IRON)
-            r.part("cyl", 0, 1.3, 0, 0.8, 0.05, 0.8, DARK_IRON)
-            r.part("cone", 0, 1.38, 0, 0.8, 0.2, 0.8, DARK_IRON)
-            for i in range(8):
-                a = i * math.pi / 4
-                r.part("cube", math.cos(a) * 0.38, 0.65, math.sin(a) * 0.38, 0.03, 1.3, 0.03, IRON)
-            r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
-            r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
+        drop = ceil_h - bottom - CAGE_HEIGHT
+        _cage_chain(r, drop)
+        with r.at(0, -drop - CAGE_HEIGHT, 0):
+            _cage_body(r, state)
+
+
+def beam_cage(r, t, seed, beam, state=None):
+    """A gibbet cage hung under open sky from a short iron beam (`gibbets.Beam`) out of the wall at local
+    -X, `beam.reach` metres back, its hook `beam.hook` metres up over the origin. Set straight into a tall
+    wall's face on a plate and a brace, or bolted to a post rising from a parapet `beam.parapet` metres
+    high, a brace under the beam and, for a long reach, a tie rod from the post's head out to its end."""
+    reach, hook, post = beam.reach, beam.hook, beam.parapet
+    end = 0.15  # the beam runs a little past its hook
+    if post is None:
+        back = -reach - 0.15  # sunk into the stones
+        r.part("cube", -reach + 0.03, hook - 0.35, 0, 0.06, 1.1, 0.4, DARK_IRON)  # the wall plate
+        for dy in (0.1, -0.8):
+            r.part("cube", -reach + 0.07, hook + dy, 0, 0.04, 0.08, 0.08, IRON)  # its bolts
+        brace_foot = (-reach + 0.05, hook - 0.85)
+    else:
+        back = -reach - 0.35  # past the post, over the parapet's top
+        px = -reach - 0.2
+        r.part("cube", px, post + 0.03, 0, 0.5, 0.06, 0.5, DARK_IRON)  # its foot plate on the parapet
+        r.part("cube", px, (post + hook + 0.5) / 2, 0, 0.16, hook + 0.5 - post, 0.16, DARK_IRON)  # the post
+        r.part("cube", px, hook + 0.55, 0, 0.22, 0.1, 0.22, IRON)  # its cap
+        brace_foot = (px + 0.08, hook - min(0.9, (hook - post) * 0.8))
+        if reach > 2.5:  # a tie rod from the post's head out to the beam's end
+            dx, dy = end - px, -0.45
+            r.part("cube", (px + end) / 2, hook + 0.5 + dy / 2, 0, math.hypot(dx, dy), 0.04, 0.04, IRON,
+                   rz=math.atan2(dy, dx))  # fmt: skip
+    r.part("cube", (back + end) / 2, hook + 0.06, 0, end - back, 0.12, 0.12, DARK_IRON)  # the beam
+    bx, by = brace_foot  # the brace, from low on the wall or post up to the beam's middle
+    dx, dy = min(reach * 0.6, 1.4), hook - by
+    r.part(
+        "cube", bx + dx / 2, by + dy / 2, 0, math.hypot(dx, dy), 0.07, 0.07, DARK_IRON, rz=math.atan2(dy, dx)
+    )
+    r.part("cube", 0, hook - 0.02, 0, 0.1, 0.1, 0.14, IRON)  # the hook's eye
+    sway = math.sin(t * 0.6 + seed) * 0.04
+    drop = 0.6
+    with r.at(0, hook - 0.06, 0, rz=sway, rx=sway * 0.5):
+        _cage_chain(r, drop)
+        with r.at(0, -drop - CAGE_HEIGHT - 0.2, 0, ry=seed * 0.7):
+            _cage_body(r, state)
 
 
 def cobweb(r, seed):
@@ -6130,7 +6367,7 @@ def grate(r, t):
 
 
 def roots(r, t, seed, ceil_h):
-    """Pale roots pushed down through the ceiling, hanging in tangles."""
+    """Pale roots pushed down through the ceiling, hanging in tangles (`wall_roots` for a wall's)."""
     for i in range(4 + seed % 3):
         a = i * 1.9 + seed
         x, z = math.cos(a) * (0.3 + (i % 3) * 0.2), math.sin(a) * (0.3 + (i % 3) * 0.2)
@@ -6141,6 +6378,91 @@ def roots(r, t, seed, ceil_h):
                 seg = length / 3
                 r.part("cube", (k % 2) * 0.04, -seg * (k + 0.5), 0, 0.06 - k * 0.012, seg, 0.06 - k * 0.012,
                        (170, 150, 116), rz=0.15 * (1 if k % 2 else -1))  # fmt: skip
+
+
+ROOT = (170, 150, 116)
+ROOT_DARK = (118, 98, 72)
+
+
+def wall_roots(r, t, seed, ceil_h):
+    """Roots broken in through the wall at local -X: a dark rent under the ceiling where they force the
+    brick apart, a knot of them bunched there, and from it a few thick roots creeping down the wall's
+    face, wandering, branching and thinning, their last lengths peeled off the brick to hang free and
+    sway."""
+    wall = -0.97
+    top = ceil_h - 0.08
+    r.part("cube", wall, top - 0.32, 0.05, 0.03, 0.5, 0.9, (16, 13, 11))  # the rent they came through
+    for k in range(4):  # the brick they shouldered out, jutting from the rent's lips above and below
+        z = -0.3 + k * 0.22
+        y = top - 0.05 if k % 2 else top - 0.6
+        r.part("cube", wall + 0.04, y, z, 0.08, 0.09, 0.18, (78, 72, 66), ry=0.15 * (k - 1.5))
+    # the old root they all grow from, lying along the rent, swelling where it humps out of the dark
+    _bar(r, (wall + 0.03, top - 0.22, -0.42), (wall + 0.06, top - 0.3, 0.05), 0.1, ROOT_DARK)
+    _bar(r, (wall + 0.06, top - 0.3, 0.05), (wall + 0.03, top - 0.2, 0.48), 0.08, ROOT_DARK)
+    for i in range(3 + seed % 2):
+        z = -0.5 + i * (1.0 / (2 + seed % 2)) + ((seed * 7 + i * 3) % 5 - 2) * 0.04
+        length = 1.3 + ((seed * 3 + i * 5) % 4) * 0.3
+        segs = max(int(length / 0.3), 3)
+        x, y = wall + 0.05, top - 0.25
+        thick = 0.075
+        for k in range(segs):
+            free = k >= segs - 2  # the last lengths peel off the wall and hang
+            sway = math.sin(t * 0.8 + i * 1.7 + k) * 0.05 if free else 0.0
+            nx = x + (0.09 if free else 0.0)
+            ny = y - length / segs
+            nz = z + math.sin(k * 0.7 + i * 2.1 + seed) * 0.06 + sway
+            _bar(r, (x, y, z), (nx, ny, nz), thick, ROOT if k % 2 else ROOT_DARK)
+            if k % 2 == 1 and not free:  # a rootlet branching off along the brick
+                side = 1 if (i + k) % 2 else -1
+                _bar(r, (nx, ny, nz), (wall + 0.04, ny - 0.22, nz + side * 0.26), thick * 0.5, ROOT)
+            x, y, z = nx, ny, nz
+            thick = max(thick * 0.8, 0.025)
+
+
+ROOT_SOIL = (96, 78, 58)  # a root's length still caked in the earth it heaved up through
+HEAVED_EARTH = (64, 50, 38)
+
+
+def ground_roots(r, seed):
+    """Old roots heaved up through the ground at the foot of the wall behind (-X): a hump of broken
+    earth where they force their way out, clods thrown off it, and from it a few thick roots snaking
+    out over the floor, arching up and diving back under, thinning as they go, rootlets clawing into
+    the ground off them; one climbs a little way up the wall's foot and one snapped stub juts up."""
+    r.part("sphere", -0.62, 0.0, 0.0, 1.1, 0.34, 1.6, HEAVED_EARTH)  # the heave
+    for k in range(5):  # clods thrown off it
+        a = k * 1.3 + seed
+        r.part("cube", -0.5 + math.cos(a) * 0.5, 0.04, math.sin(a) * 0.7, 0.14, 0.08, 0.12, HEAVED_EARTH,
+               ry=a)  # fmt: skip
+    count = 4 + seed % 2
+    for i in range(count):  # fanning out from the heave, low over the floor, and diving back under
+        z0 = -0.7 + i * 1.4 / (count - 1) + ((seed * 5 + i * 3) % 5 - 2) * 0.04
+        fan = (i - (count - 1) / 2) * 0.32 + ((seed + i) % 3 - 1) * 0.1
+        reach = 1.5 + ((seed + i * 7) % 4) * 0.18
+        hump = 0.12 + ((seed * 3 + i) % 3) * 0.07
+        twice = (seed + i) % 3 == 0  # it surfaces twice, an arch and then another
+        segs = 10
+        thick = 0.2 - i % 2 * 0.05
+        prev = (-0.9, 0.14, z0)
+        for k in range(1, segs + 1):
+            u = k / segs
+            d = u * reach
+            arch = abs(math.sin(math.pi * u * 2)) if twice else math.sin(math.pi * u)
+            pt = (-0.9 + math.cos(fan) * d, 0.14 * (1 - u) + hump * arch - 0.05 * u,
+                  z0 + math.sin(fan) * d + math.sin(u * 4.0 + i * 1.7 + seed) * 0.07)  # fmt: skip
+            _bar(r, prev, pt, thick, ROOT_SOIL if k in (1, segs) else ROOT_DARK if k % 3 else ROOT)
+            if k in (4, 7):  # a rootlet off it, clawing into the earth
+                side = 1 if (i + k) % 2 else -1
+                _bar(r, pt, (pt[0] + 0.06, 0.0, pt[2] + side * 0.16), max(thick * 0.3, 0.025), ROOT_SOIL)
+            prev = pt
+            thick = max(thick * 0.9, 0.045)
+    z = ((seed * 7) % 5 - 2) * 0.15
+    _bar(r, (-0.97, 0.05, z), (-0.93, 0.7, z + 0.15), 0.14, ROOT_DARK)  # up the wall's foot
+    _bar(r, (-0.93, 0.7, z + 0.15), (-0.95, 1.3, z - 0.05), 0.09, ROOT)
+    _bar(r, (-0.95, 1.3, z - 0.05), (-0.96, 1.7, z + 0.1), 0.05, ROOT)
+    _bar(r, (-0.93, 0.7, z + 0.15), (-0.95, 1.0, z + 0.5), 0.05, ROOT_DARK)  # a rootlet off it
+    sz = -z * 0.8
+    _bar(r, (-0.4, 0.0, sz), (-0.25, 0.65, sz + 0.1), 0.16, ROOT_DARK)  # the snapped stub
+    r.part("cube", -0.25, 0.67, sz + 0.1, 0.14, 0.05, 0.14, (196, 178, 140))  # its pale broken end
 
 
 WINCH_LINK = (104, 102, 108)  # the winch's chain, a little brighter than its iron so it reads

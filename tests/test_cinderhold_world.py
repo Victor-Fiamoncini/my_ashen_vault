@@ -417,7 +417,7 @@ def test_the_pair_falls_together_one_relic_one_flag():
     assert not relics.boss_falls(brand.type, world.enemies)  # Bellows fights on
     bellows.kill()
     assert relics.boss_falls(bellows.type, world.enemies)
-    assert relics.boss_falls(EnemyTypes.get("ashen_warden"), [])
+    assert relics.boss_falls(EnemyTypes.get("royal_executioner"), [])
     # Back on the map later, one Iron Sigil waits on the roof, not two.
     drops = relics.pending_drops(world.map, {"gargoyles_dead"}, lambda _i: False)
     assert [d[0] for d in drops] == ["iron_sigil"]

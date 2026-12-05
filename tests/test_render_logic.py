@@ -10,7 +10,7 @@ from ashen_vault import map_path, screen
 from ashen_vault.render import models, parts, rig, texture_gen, weapon_models
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.ui import tinyfont
-from ashen_vault.world import winches
+from ashen_vault.world import gibbets, winches
 from ashen_vault.world.map_loader import MapLoader
 
 # Generating every texture takes seconds; the tests only read them, so they share one set.
@@ -265,7 +265,7 @@ def test_dead_glowing_enemies_go_dark():
     for type_id in (
         "loom_mother",
         "bark_husk",
-        "ashen_warden",
+        "royal_executioner",
         "mimic",
         "cinder_wisp",
         "sewer_rat",
@@ -482,19 +482,19 @@ def test_every_special_move_has_a_pose():
                 e.phase2 = move in type_.phase_moves
                 models.enemy(rig.Rig(gpu), e)
                 assert len(gpu.parts) >= 4, (type_.id, move, state)
-                if type_.id in ("ashen_warden", "gaoler"):
+                if type_.id in ("royal_executioner", "gaoler"):
                     assert min(y for _, y in gpu.parts) > -0.3, (type_.id, move, state)
         assert set(type_.moves) <= set(MOVES), type_.id
 
 
-def test_the_wardens_blade_burns_in_his_second_phase():
+def test_the_executioners_axe_burns_in_his_second_phase():
     import random
 
     from ashen_vault.ai.enemy import Enemy
     from ashen_vault.ai.enemy_types import EnemyTypes
     from ashen_vault.render import models
 
-    e = Enemy(EnemyTypes.get("ashen_warden"), 0, 0, rng=random.Random(0))
+    e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
     e.state, e.anim_t = "chase", 1.0
     calm, burning = _ExtentGpu(), _ExtentGpu()
     models.enemy(rig.Rig(calm), e)
@@ -521,7 +521,7 @@ def _drawn(type_id, phase2=False, state="chase"):
 
 def test_bosses_have_boss_level_detail():
     bosses = (
-        "ashen_warden",
+        "royal_executioner",
         "butcher",
         "brand",
         "bellows",
@@ -574,7 +574,7 @@ def test_bosses_have_boss_level_detail():
 
 def test_phase_two_changes_how_each_boss_looks():
     for boss in (
-        *("ashen_warden", "butcher", "brand", "bellows", "sexton", "rat_matron", "sodden_pall"),
+        *("royal_executioner", "butcher", "brand", "bellows", "sexton", "rat_matron", "sodden_pall"),
         "moon_duchess",
         "keystone",
         "bulwark_sentinel",
@@ -606,11 +606,19 @@ def test_keep_props_lift_lever_and_fire_draw():
     models.pillar(r, 3, 4.9)
     models.sarcophagus(r, 2)
     models.cage(r, 0.5, 1, 3.4)
+    models.cage(r, 0.5, 1, 4.0, bottom=1.8)
+    models.beam_cage(r, 0.5, 2, gibbets.Beam(0.0, 1.0, 8.6, None))  # set straight into a tall wall
+    models.beam_cage(r, 0.5, 3, gibbets.Beam(0.0, 5.0, 8.6, 7.0))  # on a parapet's post, a tie rod out
+    models.beam_cage(r, 0.5, 4, gibbets.Beam(0.0, 1.4, 8.6, 7.0))  # a short reach needs no tie rod
     models.cobweb(r, 1)
     models.cobweb(r, 2)
     models.skull_niche(r, 0.5, 3)
     models.grate(r, 0.5)
     models.roots(r, 0.5, 2, 3.4)
+    models.wall_roots(r, 0.5, 2, 3.4)
+    models.wall_roots(r, 1.5, 7, 4.0)
+    models.ground_roots(r, 3)
+    models.ground_roots(r, 8)
     models.winch(r)  # no lift in reach: a slack length of chain
     run = winches.Cable(
         ((-0.55, 0.95, 0.0), (-0.55, 3.2, 0.0), (2.0, 3.2, 0.0), (2.0, 3.2, -4.0)), ceilings=(3.4,) * 4
@@ -632,6 +640,19 @@ def test_ossuary_texture_is_built():
 
     tex = _all_textures()
     assert "ossuary" in tex and len(tex["ossuary"]) == len(tex["stone_brick"])
+
+
+def test_the_ossuary_wall_is_broken_prison_brick_with_the_dead_showing_through_its_holes():
+    from ashen_vault.render import texture_gen as tg
+
+    tex = _all_textures()
+    size = tg.SIZE
+    cells = [(x, y) for y in range(size) for x in range(size)]
+    holes = [(x, y) for x, y in cells if tg.ossuary_breach(x, y) > tg.BREACH]
+    assert 0.1 < len(holes) / len(cells) < 0.35  # broken in places, mostly still standing
+    brick, wall = tex["prison_brick"], tex["ossuary"]
+    same = sum(tg._rgb_at(wall, x, y) == tg._rgb_at(brick, x, y) for x, y in cells)
+    assert same / len(cells) > 0.4  # the sound brick between the holes is the prison's own
 
 
 def test_jungle_fires_mushrooms_bridge_and_wooden_lever_draw():
@@ -967,21 +988,46 @@ def test_armed_foes_hold_weapons_out_from_the_fist_through_a_chop():
     assert raised > parts.chop_angle(e) > 0  # down from overhead, landing in front
 
 
-def test_the_wardens_blade_never_folds_back_in_any_move():
+def test_the_executioners_axe_never_folds_back_in_any_move():
     import random
 
     from ashen_vault.ai.enemy import COMBO_GAP, Enemy
     from ashen_vault.ai.enemy_types import EnemyTypes
 
-    type_ = EnemyTypes.get("ashen_warden")
+    type_ = EnemyTypes.get("royal_executioner")
     for move in (None, *type_.moves, *type_.phase_moves, "kindle"):
         for state in ("chase", "windup", "attack", "recover"):
             for t in (0.0, 0.1, 0.3, COMBO_GAP * 1.2, COMBO_GAP * 2.5):
                 e = Enemy(type_, 0, 0, rng=random.Random(0))
                 e.state, e.state_t, e.attack_kind = state, t, move
-                hit, _, blade, elbow, *_ = parts._warden_arms(e, 1.3)
+                hit, _, blade, elbow, *_ = parts.executioner_arms(e, 1.3)
                 wrist = parts.aim_wrist(blade, hit + elbow)
                 assert _off_forearm(wrist) <= 150, (move, state, t)
+
+
+def test_the_executioner_swings_his_axe_in_both_hands():
+    import random
+
+    from ashen_vault.ai.enemy import Enemy
+    from ashen_vault.ai.enemy_types import EnemyTypes
+
+    def arms(state, t, move):
+        e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
+        e.state, e.state_t, e.attack_kind = state, t, move
+        return parts.executioner_arms(e, 1.3)
+
+    for move in (None, "combo", "slam", "eruption", "kindle"):
+        hit, free, *_, grip = arms("attack", 0.05, move)
+        assert grip == 1.0 and free == pytest.approx(hit), move  # the free hand is on the haft
+    hit, free, *_, grip = arms("windup", 5.0, None)
+    assert grip == 1.0 and free == pytest.approx(hit)  # it has taken hold by the top of the windup
+    for move in ("sweep", "cinders"):
+        assert arms("attack", 0.05, move)[-1] == 0.0, move  # one hand on the haft, the other free
+    assert arms("chase", 0.5, None)[-1] == 0.0  # at rest the axe hangs in one fist
+    # A headsman's stroke falls lower than the Butcher's cleaver, which shares the sword poses.
+    e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
+    e.state, e.state_t, e.attack_kind = "attack", 5.0, None
+    assert parts.executioner_arms(e, 1.3)[2] < parts._warden_arms(e, 1.3)[2]
 
 
 def test_the_sextons_spade_never_folds_back_in_any_move():
@@ -1727,6 +1773,112 @@ def test_a_lift_shows_its_pressure_plates_sinking():
         assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor
 
 
+class _PlateGpu:
+    """Records each part's kind, colour, height and whether it lies level (no tilt off the floor)."""
+
+    def __init__(self):
+        self.parts = []
+
+    def to_matrix(self, m):
+        return m
+
+    def draw_part(self, kind, m, rgb, tex="white", glow=False):
+        level = abs(m[4]) < 1e-6 and abs(m[6]) < 1e-6
+        self.parts.append((kind, tuple(rgb), m[7], level))
+
+
+def test_a_prison_call_plate_is_a_plain_round_iron_plate_with_rust_that_sinks_in_its_stone_ring():
+    """The Call Plate at a cage lift's landing reads at a glance as an iron plate to step on: a round
+    plate in a ring of stone over a dark recess, rust blotched on its face, nothing on it, no chain or
+    shackle lying across it. It sinks by the plate's depth under your weight; its ring stays put."""
+    from ashen_vault.render import prison_models
+    from ashen_vault.world.terrain import PLATE_SINK
+
+    up, down = _PlateGpu(), _PlateGpu()
+    prison_models.cage_call_plate(rig.Rig(up))
+    prison_models.cage_call_plate(rig.Rig(down), PLATE_SINK)
+    pairs = list(zip(up.parts, down.parts, strict=True))
+    moved = [u for u, d in pairs if u[2] != d[2]]
+    assert 0 < len(moved) < len(up.parts)  # the plate sinks; its ring and the recess under it stay
+    assert all(u[2] - d[2] == pytest.approx(PLATE_SINK) for u, d in pairs if u[2] != d[2])
+    assert all(-0.05 < y < 0.08 for _, _, y, _ in up.parts)  # flush with the floor
+    assert all(level for *_, level in up.parts), "it lies flat: no chain or shackle across it"
+    assert "cyl" in {kind for kind, *_ in moved}  # a round plate
+    assert any(r > g * 1.3 and r > b * 1.5 for _, (r, g, b), _, _ in moved), "rust on its face"
+    assert min(sum(rgb) for _, rgb, _, _ in up.parts) < 60  # the dark recess under it
+    looks = _GlowGpu()
+    prison_models.cage_call_plate(rig.Rig(looks))
+    assert looks.glows == 0
+
+
+def test_a_castle_call_plate_sinks_its_slate_and_bears_herrans_hand():
+    from ashen_vault.render import castle_props
+    from ashen_vault.render.herran_models import GILT
+    from ashen_vault.world.terrain import PLATE_SINK
+
+    up, down = _RecordingGpu(), _RecordingGpu()
+    castle_props.castle_call_plate(rig.Rig(up))
+    castle_props.castle_call_plate(rig.Rig(down), PLATE_SINK)
+    moved = [y for (_, y), (_, y2) in zip(up.parts, down.parts, strict=True) if y != y2]
+    assert 0 < len(moved) < len(up.parts)  # the slab sinks in its curb, the curb stays
+    assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor, its sigil lying flat
+    looks = _GlowGpu()
+    castle_props.castle_call_plate(rig.Rig(looks))
+    assert GILT in {rgb for _, rgb, _ in looks.looks}  # his device, inlaid in gilt
+    prison = _GlowGpu()
+    from ashen_vault.render import prison_models
+
+    prison_models.cage_call_plate(rig.Rig(prison))
+    assert set(looks.looks) != set(prison.looks)
+
+
+def _maps_with_lifts():
+    import glob
+    import os
+
+    from ashen_vault import MAP_DIR
+
+    found = {}
+    for path in sorted(glob.glob(os.path.join(MAP_DIR, "*.map"))):
+        models_ = {e.props.get("model", "") for e in MapLoader.load_file(path).entities if e.kind == "lift"}
+        if models_:
+            found[os.path.basename(path)[:-4]] = models_
+    return found
+
+
+@pytest.mark.parametrize(("name", "lift_models"), sorted(_maps_with_lifts().items()), ids=str)
+def test_a_cage_lifts_landings_get_the_prison_plate_and_other_lifts_keep_theirs(
+    name, lift_models, monkeypatch
+):
+    """Every lift on every map: a `model=cage` lift's landings get the prison grate (in Herran's Castle,
+    his slate), a rune lift's its rune disc, and every other lift keeps its iron plate (the jungle's
+    planks)."""
+    from ashen_vault.render import castle_props, prison_models, sunken_models, world_view
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    drawn = []
+    monkeypatch.setattr(prison_models, "cage_call_plate", lambda r, sink=0.0: drawn.append("prison"))
+    monkeypatch.setattr(castle_props, "castle_call_plate", lambda r, sink=0.0: drawn.append("castle"))
+    monkeypatch.setattr(
+        sunken_models, "rune_call_plate", lambda r, sink=0.0, cold=False: drawn.append("rune")
+    )
+    monkeypatch.setattr(
+        models, "call_plate", lambda r, sink=0.0, wood=False: drawn.append("wood" if wood else "iron")
+    )
+    world = World(FakeGame(), name)
+    lifts = [pl for pl in world.terrain.platforms if pl.kind == "lift"]
+    assert lifts
+    for pl in lifts:
+        for c in pl.calls:
+            world_view.draw_call_plate(rig.Rig(_RecordingGpu()), world, pl, c)
+    plain = "wood" if name == "verdant_hollow" else "iron"
+    cage = "castle" if name == "herrans_castle" else "prison"
+    assert drawn and set(drawn) == {{"cage": cage, "rune": "rune"}.get(m, plain) for m in lift_models}
+    if name == "abandoned_prison":
+        assert set(drawn) == {"prison"}  # every one of the prison's lifts
+
+
 def test_the_rune_lift_sleeps_cold_wakes_dim_and_blazes_as_it_rides():
     from ashen_vault.render import models, sunken_models
     from ashen_vault.world.terrain import PLATE_SINK
@@ -2211,6 +2363,7 @@ def test_every_way_between_maps_is_built_in_detail():
         forge_models,
         models,
         moon_models,
+        prison_models,
         sewer_models,
         sunken_models,
         town_models,
@@ -2231,6 +2384,7 @@ def test_every_way_between_maps_is_built_in_detail():
         "sewer_grate": lambda r: sewer_models.sewer_grate(r, 0.3),
         "gaol_grate": lambda r: town_models.gaol_grate(r, 0.3),
         "sewer_ladder": lambda r: sewer_models.sewer_ladder(r, 0.3),
+        "iron_stair": lambda r: prison_models.iron_stair(r),
         "vesper_gate": lambda r: moon_models.vesper_gate(r, 0.0, 0.3),
         "vesper_gate open": lambda r: moon_models.vesper_gate(r, 1.0, 0.3),
         "cistern_breach": lambda r: sunken_models.cistern_breach(r, 0.3),
@@ -2270,6 +2424,35 @@ def test_a_sewer_ladder_climbs_into_the_dark_not_a_glow():
         assert y == pytest.approx(height - 0.02) and rgb == parts.PASSAGE_DARK, height
 
 
+def test_the_prisons_iron_stair_climbs_over_the_tile_behind_up_through_a_hatch_in_the_roof():
+    """The flight rises from its own tile's +X side back over the tile behind (-X) into a black hatch
+    in the roof against the wall, whatever the roof's height; nothing of it glows, leaves the two tiles
+    or rises through the roof."""
+    from ashen_vault.render import prison_models
+
+    class Gpu:
+        def __init__(self):
+            self.parts = []
+
+        def to_matrix(self, m):
+            return m
+
+        def draw_part(self, kind, m, rgb, tex="white", glow=False):
+            self.parts.append((m[3], m[7], rgb, glow))
+
+    for height in (4.0, 5.4, 7.0):
+        gpu = Gpu()
+        prison_models.iron_stair(rig.Rig(gpu), height)
+        assert not any(glow for *_, glow in gpu.parts)
+        assert min(x for x, *_ in gpu.parts) > prison_models.STAIR_WALL - 0.05
+        assert max(x for x, *_ in gpu.parts) < 1.0  # inside its own tile's +X edge
+        assert min(y for _, y, *_ in gpu.parts) > -0.1
+        assert max(y for _, y, *_ in gpu.parts) <= height
+        (hatch,) = [(x, y) for x, y, rgb, _ in gpu.parts if rgb == parts.PASSAGE_DARK]
+        assert hatch[1] == pytest.approx(height, abs=0.05)
+        assert prison_models.STAIR_WALL < hatch[0] < prison_models.STAIR_HATCH
+
+
 def test_town_and_fortress_statues_and_carts_are_detailed():
     from ashen_vault.render import fortress_props, town_models
 
@@ -2298,6 +2481,133 @@ def test_lyras_colossi_tower_over_the_hall_each_broken_its_own_way_with_nothing_
     assert len(looks) >= 4  # arms and heads break differently from statue to statue
     statues = [e for e in MapLoader.load_file(map_path("old_harrowmere")).entities if e.kind == "lyra_statue"]
     assert 3 <= len(statues) <= 5
+
+
+def test_the_lost_watch_lies_in_its_gear_in_every_pose_within_its_tile():
+    """A watchman of the Lost Watch: dry bone in the town watch's kit (kettle helm, mail, red tabard,
+    kite shield, a broken pole-arm), slumped, face down or sat by its tile's seed, each pose its own,
+    lying low on the floor inside its tile with its back to the wall, and nothing on it glowing."""
+    from ashen_vault.render import bounds, prison_models
+
+    poses = {}
+    for seed in range(9):
+        gpu = _GlowGpu()
+        prison_models.watchman_remains(rig.Rig(gpu), seed)
+        assert len(gpu.parts) >= 30, seed  # as armed and armoured a regular as any foe
+        assert gpu.glows == 0, seed
+        colours = {rgb for _, rgb, _ in gpu.looks}
+        assert parts.BONE in colours and parts.CREST_GOLD in colours, seed
+        (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(
+            lambda r, s=seed: prison_models.watchman_remains(r, s)
+        )
+        assert lo_y > -0.05 and hi_y < 1.6, (seed, lo_y, hi_y)
+        assert lo_x >= -1.0 and hi_x <= 1.0 and lo_z >= -1.0 and hi_z <= 1.0, seed
+        poses.setdefault(prison_models.watch_pose(seed), set()).add(tuple(round(y, 2) for _, y in gpu.parts))
+    assert set(poses) == set(prison_models.WATCH_POSES) and len(prison_models.WATCH_POSES) >= 3
+    heights = [next(iter(v)) for v in poses.values()]
+    assert len(set(heights)) == len(heights)  # each pose lays its body out its own way
+    assert all(len(v) > 1 for v in poses.values())  # and repeats of one pose still differ
+
+
+def _within_tile_and_low(draw, top):
+    from ashen_vault.render import bounds
+
+    (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(draw)
+    assert lo_y > -0.05 and hi_y < top, (lo_y, hi_y)
+    assert lo_x >= -1.0 and hi_x <= 1.0 and lo_z >= -1.0 and hi_z <= 1.0, (lo_x, hi_x, lo_z, hi_z)
+
+
+def _bloody(rgb):
+    """Whether a colour reads as spilt blood: deep red with little green or blue in it, other than the
+    Butcher's raw meat itself."""
+    from ashen_vault.render import prison_models
+
+    r, g, b = rgb
+    return rgb not in (prison_models.MEAT, prison_models.MEAT_DARK) and r > 60 and r > 3 * g and r > 3 * b
+
+
+def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_in_every_pose_with_no_blood():
+    """A dead gaoler (`gaoler_remains`): bone in the coat he wore hacked open, his brass keys and his
+    hood or cap, his cudgel by him, in any pose a body lies in (slumped, face down, sat or sprawled),
+    low on the floor inside his tile; nothing on him glows, and no blood is spilt round him."""
+    from ashen_vault.render import prison_models
+
+    looks = {}
+    for pose in prison_models.REMAINS_POSES:
+        for seed in range(3):
+            gpu = _GlowGpu()
+            prison_models.gaoler_remains(rig.Rig(gpu), seed, pose)
+            assert gpu.glows == 0, pose
+            colours = {rgb for _, rgb, _ in gpu.looks}
+            dress = prison_models.gaoler_dress(seed)
+            want = {parts.BONE, dress.cloth, prison_models.GAOLER_KEYS, prison_models.GASH}
+            assert want <= colours, (pose, want - colours)
+            assert not any(_bloody(rgb) for rgb in colours), pose
+            if dress.head != "bare":
+                assert dress.headcloth in colours, pose  # on his head, or knocked off beside him
+            _within_tile_and_low(lambda r, s=seed, p=pose: prison_models.gaoler_remains(r, s, p), 1.6)
+            looks.setdefault(pose, set()).add(tuple(round(y, 2) for _, y in gpu.parts))
+    assert set(looks) == {"slumped", "face_down", "sat", "sprawled"}
+    assert len({min(v) for v in looks.values()}) == len(looks)  # each pose lays him out its own way
+    seeded = _GlowGpu()
+    prison_models.gaoler_remains(rig.Rig(seeded), 1)  # with no pose, as his seed has a watchman lie
+    posed = _GlowGpu()
+    prison_models.gaoler_remains(rig.Rig(posed), 1, prison_models.watch_pose(1))
+    assert seeded.parts == posed.parts
+
+
+def test_the_gaolers_are_each_dressed_their_own_way():
+    """Seed 0 wears the living gaolers' jerkin and sackcloth hood; the rest are dressed by their seed in
+    every cut of coat, colour and headgear, and two dresses draw two different bodies."""
+    from ashen_vault.render import prison_models
+
+    first = prison_models.gaoler_dress(0)
+    assert (first.coat, first.cloth, first.head) == ("jerkin", prison_models.GAOLER_JERKIN, "sack_hood")
+    dresses = [prison_models.gaoler_dress(seed) for seed in range(1, 200)]
+    assert {d.coat for d in dresses} == set(prison_models.GAOLER_COATS)
+    assert {d.head for d in dresses} == set(prison_models.GAOLER_HEADS)
+    assert {d.cloth for d in dresses} == set(prison_models.GAOLER_CLOTHS)
+    drawn = {}
+    for seed in range(1, 40):
+        gpu = _GlowGpu()
+        prison_models.gaoler_remains(rig.Rig(gpu), seed, "sat")
+        drawn.setdefault(prison_models.gaoler_dress(seed)[:3], set()).add(tuple(gpu.looks))
+    assert len({next(iter(v)) for v in drawn.values()}) == len(drawn)
+
+
+def test_a_skeleton_sprawls_on_its_back_all_bare_bone_flat_on_the_floor():
+    """A whole skeleton (`skeleton`): only bone, nothing worn, sprawled flat on its back by default, arms
+    and legs flung wide, inside its tile."""
+    from ashen_vault.render import bounds, prison_models
+
+    for seed in range(4):
+        gpu = _GlowGpu()
+        prison_models.skeleton(rig.Rig(gpu), seed)
+        assert gpu.glows == 0
+        bone = {parts.BONE, parts._dim(parts.BONE, 0.9), parts._dim(parts.BONE, 0.92)}
+        bone |= {parts._dim(parts.BONE, 0.95), parts._dim(parts.BONE, 0.85), parts._dim(parts.BONE, 0.78)}
+        others = {rgb for _, rgb, _ in gpu.looks} - bone
+        assert all(max(rgb) < 60 or rgb[0] > 150 for rgb in others), others  # bone, or its dark hollows
+        _within_tile_and_low(lambda r, s=seed: prison_models.skeleton(r, s), 0.45)  # flat: lying down
+        (lo, hi) = bounds.measure(lambda r, s=seed: prison_models.skeleton(r, s))
+        assert hi[2] - lo[2] > 1.2, seed  # its arms flung wide
+
+
+def test_the_butchers_carcasses_lie_inside_their_tile_as_ribs_or_joints_with_no_blood_round_them():
+    """The Butcher's leavings (`carcass`): raw meat, a split side of ribs or a heap of hacked joints by
+    seed, low on the floor inside its tile, with no pool of blood under it."""
+    from ashen_vault.render import prison_models
+
+    cuts = {}
+    for seed in range(4):
+        gpu = _GlowGpu()
+        prison_models.carcass(rig.Rig(gpu), seed)
+        colours = {rgb for _, rgb, _ in gpu.looks}
+        assert {prison_models.MEAT, parts.BONE} <= colours, seed
+        assert not any(_bloody(rgb) for rgb in colours), seed
+        _within_tile_and_low(lambda r, s=seed: prison_models.carcass(r, s), 0.6)
+        cuts.setdefault(prison_models.carcass_cut(seed), set()).add(len(gpu.parts))
+    assert set(cuts) == set(prison_models.CARCASS_CUTS) and len(prison_models.CARCASS_CUTS) >= 2
 
 
 def test_lyras_altar_holds_out_the_argent_sigil_until_it_is_taken_within_its_tile():
@@ -3053,28 +3363,44 @@ def test_harrowmeres_founder_stands_in_his_chapel_against_the_wall_he_raised():
 
 
 def test_the_founders_chapel_is_small_with_a_bell_tower_over_its_door_and_lancets_down_its_sides():
-    """The chapel is five tiles deep and only four across, its two pews one behind the other beside the
-    aisle, facing the altar, and the south-west sewer grate left in open ground beside it; its bell
-    tower stands over the door, rising out of the roof's front well over its ridge, its face flush with
-    the facade so it stands no further out into the street; and tall stained-glass lancets pierce both
-    side walls, glowing within and set in stone without."""
+    """The chapel is five tiles deep and three across inside, a clear aisle down its middle from the
+    door to the altar and the statue, so you can walk up to the altar; Berthe prays in a pew to one
+    side of the aisle facing it, an empty pew across from hers, and the south-west sewer grate stands in
+    the open street clear of it; its bell tower stands over the door, rising out of the roof's front
+    well over its ridge, its face flush with the facade so it stands no further out into the street;
+    and tall stained-glass lancets pierce both side walls facing each other, glowing within and set in
+    stone without."""
     from ashen_vault.render import bounds, town_models
+    from ashen_vault.world.world import BLOCKING_PROPS
 
     m = MapLoader.load_file(map_path("harrowmere"))
     statue = next(e for e in m.entities if e.kind == "town_statue")
     (roof,) = [e for e in m.entities if e.kind == "roof" and (e.tx, e.tz) == (statue.tx, statue.tz - 2)]
     w, d = (int(v) for v in roof.props["span"].split(","))
-    assert (w, d) == (5, 4)
+    assert (w, d) == (5, 5)
     (door,) = [e for e in m.entities if e.kind == "door_arch" and e.tz == statue.tz and e.tx < 10]
     assert door.tx == roof.tx + w - 1  # in the front wall
+    aisle = {(x, statue.tz) for x in range(statue.tx + 2, door.tx + 1)}
+    assert all(m[x, z].walkable for x, z in aisle)
+    in_the_way = [
+        e for e in m.entities if (e.tx, e.tz) in aisle and (e.kind in BLOCKING_PROPS or e.kind == "npc")
+    ]
+    assert not in_the_way  # nothing between the door and the altar's step
+    pews = [e for e in m.entities if e.kind == "pew" and e.tx < 10]
     (berthe,) = [e for e in m.entities if e.kind == "npc" and e.props.get("id") == "berthe"]
-    (pew,) = [e for e in m.entities if e.kind == "pew" and e.tx < 10]
-    assert (pew.tx, pew.tz) == (berthe.tx + 1, berthe.tz) and berthe.tz != statue.tz  # one behind her
-    assert pew.props["yaw"] == berthe.props["yaw"] == "180"  # both facing the altar
-    (grate,) = [e for e in m.entities if e.kind == "exit" and (e.tx, e.tz) == (3, 39)]
+    assert "pew" in berthe.props and berthe.props["yaw"] == "180"  # facing the altar
+    assert len(pews) == 1 and pews[0].props["yaw"] == "180"  # the empty one, facing it too
+    (pew,) = pews
+    assert pew.tx == berthe.tx and {pew.tz, berthe.tz} == {statue.tz - 1, statue.tz + 1}  # either side
+    for x in range(roof.tx, door.tx + 1):
+        assert m[x, roof.tz].solid and m[x, roof.tz + d - 1].solid  # the side walls
+        assert all(m[x, statue.tz + dz].walkable for dz in (-1, 0, 1)) or x == door.tx  # the nave
+    (grate,) = [e for e in m.entities if e.kind == "exit" and e.props.get("model") == "sewer_grate" and e.tx < 10
+                and e.tz > 30]  # fmt: skip
+    assert grate.tz > roof.tz + d - 1  # south of the chapel
     assert all(
-        m[grate.tx + dx, grate.tz + dz].walkable for dx in (-1, 0, 1) for dz in (-1, 0, 1)
-    )  # in the open street
+        m[grate.tx + dx, grate.tz + dz].walkable for dx in (-1, 0, 1) for dz in (-1, 0)
+    )  # in the street
     (tower,) = [e for e in m.entities if e.kind == "chapel_tower"]
     dx, dz = (float(v) for v in tower.props["shift"].split(","))
     assert m[tower.tx, tower.tz].solid and (tower.tx + dx / 2, tower.tz + dz / 2) == (door.tx, door.tz)
@@ -3087,11 +3413,11 @@ def test_the_founders_chapel_is_small_with_a_bell_tower_over_its_door_and_lancet
     low = [x for x, y in gpu.parts if y < town_models.CHAPEL_DOOR_CLEAR]  # at the street, by the door
     assert low and max(low) < 1.1  # no further out than the facade's doorstep
     assert hi_y > float(roof.props["top"]) + float(roof.props["pitch"]) + 6
-    inside = {(e.tx, e.tz) for e in m.entities if e.kind == "window"}
+    inside = [e for e in m.entities if e.kind == "window" and e.tx < 10 and abs(e.tz - statue.tz) == 1]
     outside = {(e.tx, e.tz) for e in m.entities if e.kind == "stained_window" and e.tx < 10}
     for wall, step in ((roof.tz, 1), (roof.tz + d - 1, -1)):  # the north wall, then the south
-        lancets = sorted(x for x, z in inside if z == wall + step)
-        assert lancets and all(roof.tx < x < door.tx for x in lancets)
+        lancets = sorted(e.tx for e in inside if e.tz == wall + step)
+        assert lancets and all(berthe.tx < x < door.tx for x in lancets)  # behind the pews
         assert sorted(x for x, z in outside if z == wall - step) == lancets  # the same glass without
         assert all(m[x, wall].solid for x in lancets)
 
@@ -3221,6 +3547,71 @@ def test_harrowmeres_market_has_rotted_and_its_banners_are_torn_or_gone():
     assert {"whole", "torn", "bare"} <= styles
 
 
+class _TintGpu:
+    """Records each part's tint, texture and how high and low it reaches."""
+
+    def __init__(self):
+        self.parts = []
+
+    def to_matrix(self, m):
+        return m
+
+    def draw_part(self, kind, m, rgb, tex="white", glow=False):
+        ys = [
+            m[4] * cx + m[5] * cy + m[6] * cz + m[7]
+            for cx in (-0.5, 0.5)
+            for cy in (-0.5, 0.5)
+            for cz in (-0.5, 0.5)
+        ]
+        self.parts.append((tuple(rgb), tex, min(ys), max(ys)))
+
+
+def test_the_prisons_cell_door_stands_in_plain_wall_up_to_the_ceiling_with_black_hinges():
+    """The cell door's jambs, lintel, plinths, sill and the masonry over it are the walls round it: the
+    walls' own brick in the walls' own tint, no darker bands, up to the ceiling. Its hinges and pintles
+    are the leaf's black strap iron: nothing on it is rust-red."""
+    gpu = _TintGpu()
+    models.door(rig.Rig(gpu), 0.0, "x", style="cell", frame=4.4, wall_tex="black_brick")
+    masonry = [p for p in gpu.parts if p[1] == "black_brick"]
+    assert len(masonry) >= 5  # two jambs, a lintel, the masonry over it and the sill at the least
+    assert all(rgb == models.WHITE for rgb, *_ in masonry), "in the walls' own tint"
+    assert max(hi for *_, hi in masonry) == pytest.approx(4.4)  # up to the ceiling
+    assert not [p for p in gpu.parts if p[1] == "stone_brick"], "no brick of its own"
+    assert not [p for p in gpu.parts if p[0] == (92, 58, 40)], "no rust-red hinges or pintles"
+    for keep in ("iron_plate",):  # its kick plate, hatch and box lock stay
+        assert [p for p in gpu.parts if p[1] == keep]
+
+
+def test_the_prisons_cell_door_is_its_own_plain_strap_iron_leaf_swinging_on_its_hinges():
+    """The Abandoned Prison's barred door (`door model=cell`) is a cell door of its own, not the
+    cemetery's grille: a leaf of flat strap iron with no spikes or scrollwork, under a lintel a gaoler
+    stoops at, swinging back on its hinges against the wall without rising; the grille is the
+    cemetery's and the Hollow's alone. It is drawn every frame, so it stays lean."""
+    from ashen_vault.render import bounds
+
+    def box(open_t, swing=-1):
+        return bounds.measure(lambda r: models.door(r, open_t, "x", style="cell", frame=3.2, swing=swing))
+
+    (lo, hi), (open_lo, open_hi) = box(0.0), box(1.0)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # swung back to -X, against the passage's wall
+    (other_lo, other_hi) = box(1.0, swing=1)
+    assert other_hi[0] > 1.2 and other_lo[0] > -0.4  # or the other way: away from whoever opened it
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: models._cell_leaf(r, 1.34, 2.22, True))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= models.CELL_TOP  # under the lintel
+    gpu = _RecordingGpu()
+    models.door(rig.Rig(gpu), 0.0, "x", style="cell", frame=3.2)
+    assert len(gpu.parts) <= 90
+    assert not [k for k, *_ in gpu.parts if k == "cone"]  # no spikes
+    models_by_map = {
+        name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
+        for name in ("abandoned_prison", "ashen_cemetery", "verdant_hollow")
+    }
+    assert "cell" in models_by_map["abandoned_prison"] and "grille" not in models_by_map["abandoned_prison"]
+    assert all("cell" not in v for k, v in models_by_map.items() if k != "abandoned_prison")
+
+
 def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     """The cemetery's wrought-iron door (`door model=grille`) never rises out of its frame as a plain
     door does: opening, its drop-bar swings up and then its leaf swings away from the bar's side, back
@@ -3245,3 +3636,132 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     (leaf_lo, leaf_hi) = bounds.measure(lambda r: cemetery_models._grille_leaf(r, 1.44, 2.52, True))
     assert leaf_lo[1] >= 0 and leaf_hi[1] <= cemetery_models.GRILLE_TOP  # under the lintel
     assert parts_drawn(0) < parts_drawn(1) <= 90
+
+
+def test_a_plain_wooden_door_swings_on_its_hinge_under_a_wall_of_the_passages_stone():
+    """A plain wooden door (`style="plank"`) never rises into the masonry: one leaf hung on one jamb
+    swings away from the side it was opened from (`swing`, along the slab's local X), in a dark timber
+    frame, and over its lintel a block of the passage's own wall closes the opening up to the ceiling.
+    It draws closed, part-way and open from either side, and stays lean: it is drawn every frame."""
+    from ashen_vault.render import bounds
+
+    def box(open_t, swing, frame=4.4):
+        return bounds.measure(
+            lambda r: models.door(
+                r, open_t, "x", style="plank", frame=frame, swing=swing, wall_tex="stone_brick"
+            )
+        )
+
+    for swing in (-1, 1):
+        for open_t in (0.0, 0.5, 1.0):
+            gpu = _RecordingGpu()
+            models.door(
+                rig.Rig(gpu), open_t, "x", style="plank", frame=4.4, swing=swing, wall_tex="stone_brick"
+            )
+            assert 0 < len(gpu.parts) <= 60
+    (lo, hi) = box(0.0, 1)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert hi[1] == pytest.approx(4.4)  # the wall over it reaches the ceiling: no gap
+    assert lo[2] >= -1.01 and hi[2] <= 1.01  # between the passage's walls
+    open_lo, open_hi = box(1.0, 1)
+    assert open_hi[0] > 1.2 and open_lo[0] > -0.4  # swung into the +X side, away from its opener
+    open_lo, open_hi = box(1.0, -1)
+    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # and the other way round
+    assert box(1.0, 1)[1][1] == pytest.approx(hi[1])  # nothing rises
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: models._plank_leaf(r, 1.6, models.PLANK_TOP - 0.04))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= models.PLANK_TOP  # under the lintel
+
+    class _TexGpu(_RecordingGpu):
+        def draw_part(self, kind, matrix, rgb, tex="white", glow=False):
+            super().draw_part(kind, matrix, rgb, tex, glow)
+            self.texes = [*getattr(self, "texes", []), tex]
+
+    gpu = _TexGpu()
+    models.door(rig.Rig(gpu), 0.0, "z", style="plank", frame=3.2, swing=-1, wall_tex="black_brick")
+    assert "black_brick" in gpu.texes and "door_wood" in gpu.texes
+
+
+def test_a_plain_doors_leaf_swings_toward_the_side_the_world_says():
+    """`world_view.door_swing` turns the world's compass side into the slab's local X (an "x" door's
+    X is the world's; a "z" door's +X faces north), the same sense as a one-way door's bar."""
+    from types import SimpleNamespace
+
+    from ashen_vault.render import world_view
+
+    def door(axis, opened_from):
+        return SimpleNamespace(axis=axis, opened_from=opened_from)
+
+    assert world_view.door_swing(door("x", "w")) == 1  # opened from the west: swings east, +X
+    assert world_view.door_swing(door("x", "e")) == -1
+    assert world_view.door_swing(door("z", "s")) == 1  # opened from the south: swings north, +X
+    assert world_view.door_swing(door("z", "n")) == -1
+    assert world_view.door_swing(door("x", None)) in (-1, 1)
+
+
+@pytest.mark.parametrize(
+    "name",
+    (
+        "abandoned_prison",
+        "harrow_sewers",
+        "ashen_cemetery",
+        "verdant_hollow",
+        "cinderhold",
+        "cinder_keep",
+        "old_harrowmere",
+        "vesperholm",
+        "herrans_castle",
+    ),
+)
+def test_every_door_on_every_map_draws_shut_part_way_and_open_from_either_side(name):
+    """Every door a map holds goes through `world_view._draw_door` (its choice of style, frame height
+    and wall texture) shut, part-way and open, opened from either side, without error."""
+    from ashen_vault.render import bounds, world_view
+    from ashen_vault.world import doors
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    world = World(FakeGame(), name)
+    world.view._model_light = lambda *_a, **_k: None
+    found = [p for p in world.props if p.kind == "door"]
+    assert found
+    for p in found:
+        for side in doors.SIDES:
+            p.opened_from = side
+            for open_t in (0.0, 0.5, 1.0):
+                p.open_t = open_t
+                gpu = _RecordingGpu()
+                world_view._draw_door(world.view, rig.Rig(gpu), p, 0.0)
+                assert gpu.parts, (name, p.tx, p.tz)
+        if not doors.is_plain(p.props) and not p.props.get("boss") and p.props.get("model", "wood") == "wood":
+            # A locked wooden door is walled up over its lintel, to the ceiling: no gap over its leaf.
+            p.open_t = 0.0
+            tile = world.map[p.tx, p.tz]
+            top = bounds.measure(lambda r, p=p: world_view._draw_door(world.view, r, p, 0.0))[1][1]
+            if tile.ceil is not None:
+                assert top == pytest.approx(tile.ceil - tile.floor), (name, p.tx, p.tz)
+            else:
+                assert top > models.GATE_H, (name, p.tx, p.tz)
+
+
+def test_a_gibbet_cage_holds_its_dead_or_hangs_empty_or_broken_open():
+    """A cage's `state=`: by default a skull and bones lie in it; `empty` holds nothing; `broken` holds
+    nothing either, its door torn open and hanging out from it, two of its bars gone."""
+    from ashen_vault.render import bounds
+    from ashen_vault.render.parts import BONE
+
+    def looks(state):
+        gpu = _GlowGpu()
+        models.cage(rig.Rig(gpu), 0.0, 0, 4.4, state=state)
+        return gpu
+
+    full, empty, broken = looks(None), looks("empty"), looks("broken")
+    assert BONE in {rgb for _, rgb, _ in full.looks}
+    assert BONE not in {rgb for _, rgb, _ in empty.looks}
+    assert BONE not in {rgb for _, rgb, _ in broken.looks}
+
+    def reach(state):
+        lo, hi = bounds.measure(lambda r: models.cage(r, 0.0, 0, 4.4, state=state))
+        return max(hi[0], -lo[0], hi[2], -lo[2])
+
+    assert reach("broken") > reach("empty") + 0.2  # its door hangs out from the cage
+    assert reach("empty") == pytest.approx(reach(None), abs=0.05)

@@ -39,7 +39,8 @@ def _slide(map_, x, z, dx, dz, radius, from_floor, blocked, floating=None):
     nx = x + dx
     nz = z + dz
     home = (TileMap.tile_coord(x), TileMap.tile_coord(z))
-    if circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating):
+    held = _overlapped(map_, x, z, radius)
+    if circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating, held):
         return nx, nz
 
     t = TileMap.TILE
@@ -47,54 +48,89 @@ def _slide(map_, x, z, dx, dz, radius, from_floor, blocked, floating=None):
     tc = TileMap.tile_coord
     if dx != 0:
         nx = ((tc(x + radius) + 1) * t - radius - eps) if dx > 0 else (tc(x - radius) * t + radius + eps)
-        if not circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating):
-            nx = _closest(map_, x, z, dx, 0, radius, from_floor, blocked, home, floating)[0]
+        if not circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating, held):
+            nx = _closest(map_, x, z, dx, 0, radius, from_floor, blocked, home, floating, held)[0]
     else:
         nz = ((tc(z + radius) + 1) * t - radius - eps) if dz > 0 else (tc(z - radius) * t + radius + eps)
-        if not circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating):
-            nz = _closest(map_, x, z, 0, dz, radius, from_floor, blocked, home, floating)[1]
+        if not circle_clear(map_, nx, nz, radius, from_floor, blocked, home, floating, held):
+            nz = _closest(map_, x, z, 0, dz, radius, from_floor, blocked, home, floating, held)[1]
     return nx, nz
 
 
-def _closest(map_, x, z, dx, dz, radius, from_floor, blocked, home, floating, steps=6):
+def _closest(map_, x, z, dx, dz, radius, from_floor, blocked, home, floating, held, steps=6):
     """How far along (dx, dz) the circle gets before it touches something that does not lie on a tile
     edge (a thin wall's slab): halves the step until it fits."""
     lo, hi = 0.0, 1.0
     for _ in range(steps):
         mid = (lo + hi) / 2
-        if circle_clear(map_, x + dx * mid, z + dz * mid, radius, from_floor, blocked, home, floating):
+        if circle_clear(map_, x + dx * mid, z + dz * mid, radius, from_floor, blocked, home, floating, held):
             lo = mid
         else:
             hi = mid
     return x + dx * lo, z + dz * lo
 
 
-def circle_clear(map_, x, z, radius, from_floor, blocked, home=None, floating=None):
+def circle_clear(map_, x, z, radius, from_floor, blocked, home=None, floating=None, held=frozenset()):
     """Treats the circle as its bounding box against the tile grid.
-    The tile we started in never counts as blocking, so a body can't get trapped."""
+    The tile we started in never counts as blocking, so a body can't get trapped. Nor does a tile in
+    `held`, one the body already overlaps (its edge over a drop, say), unless the centre moves onto it:
+    you can always step away from a ledge you came down from, never back up onto it."""
     tc = TileMap.tile_coord
+    if held:
+        held = held - {_ground_tile(map_, x, z)}
     for tx in range(tc(x - radius), tc(x + radius) + 1):
         for tz in range(tc(z - radius), tc(z + radius) + 1):
             if map_[tx, tz].thin:
-                if not _thin_clear(map_, tx, tz, x, z, radius, from_floor, blocked, home, floating):
+                if not _thin_clear(map_, tx, tz, x, z, radius, from_floor, blocked, home, floating, held):
                     return False
-            elif (tx, tz) != home and not passable(map_, tx, tz, from_floor, blocked, floating):
+            elif (
+                (tx, tz) != home
+                and (tx, tz) not in held
+                and not passable(map_, tx, tz, from_floor, blocked, floating)
+            ):
                 return False
     return True
 
 
-def _thin_clear(map_, tx, tz, x, z, radius, from_floor, blocked, home, floating):
-    """A circle over a thin wall's tile: clear of the slab, and every margin it touches is ground it
-    could stand on (the tile lending that margin is). The slab always blocks, even for a body that
-    started on this tile, since you can stand in its margins."""
-    lay = map_.layout(tx, tz)
+def _ground_tile(map_, x, z):
+    """The tile whose floor lies at world point (x, z): a thin wall's margin is its owner's, and inside
+    the slab there is none."""
+    tx, tz = TileMap.tile_coord(x), TileMap.tile_coord(z)
+    if map_[tx, tz].thin:
+        return map_.layout(tx, tz).owner_at(x - tx * TileMap.TILE, z - tz * TileMap.TILE)
+    return tx, tz
+
+
+def _overlapped(map_, x, z, radius):
+    """The tiles whose ground a circle at (x, z) overlaps: whole tiles under its bounding box, and the
+    owners of the thin walls' margins it reaches into."""
+    tc = TileMap.tile_coord
+    tiles = set()
+    for tx in range(tc(x - radius), tc(x + radius) + 1):
+        for tz in range(tc(z - radius), tc(z + radius) + 1):
+            if map_[tx, tz].thin:
+                tiles.update(o for o in _cells_touched(map_.layout(tx, tz), x, z, radius) if o is not None)
+            else:
+                tiles.add((tx, tz))
+    return frozenset(tiles)
+
+
+def _cells_touched(lay, x, z, radius):
+    """The owners of a thin wall's cells (None for the slab) that a circle at (x, z) reaches into."""
     for (i, j), owner in lay.cells.items():
         x0, z0, x1, z1 = lay.rect(i, j)
-        if x + radius <= x0 or x - radius >= x1 or z + radius <= z0 or z - radius >= z1:
-            continue
+        if x + radius > x0 and x - radius < x1 and z + radius > z0 and z - radius < z1:
+            yield owner
+
+
+def _thin_clear(map_, tx, tz, x, z, radius, from_floor, blocked, home, floating, held):
+    """A circle over a thin wall's tile: clear of the slab, and every margin it touches is ground it
+    could stand on (the tile lending that margin is) or already overlapped. The slab always blocks,
+    even for a body that started on this tile, since you can stand in its margins."""
+    for owner in _cells_touched(map_.layout(tx, tz), x, z, radius):
         if owner is None:
             return False
-        if owner == home or (tx, tz) == home:
+        if owner == home or (tx, tz) == home or owner in held:
             continue
         if not passable(map_, owner[0], owner[1], from_floor, blocked, floating):
             return False

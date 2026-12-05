@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import re
 
 from ashen_vault import map_path
 from ashen_vault.player.ailments import Ailments
@@ -211,3 +212,19 @@ class SaveSystem:
             return data["map"], player, set(data["flags"])
         except (ValueError, KeyError, TypeError, AttributeError):
             return None
+
+
+_TILE_TAIL = re.compile(r"-?\d+(:|$)")  # a tile's second coordinate, and anything after it
+
+
+def parse_flags(text):
+    """The save flags in a comma-separated list (`--flags`). A flag that names a tile holds a comma of
+    its own (`door:abandoned_prison:29,38`, `door:abandoned_prison:29,38:from=e`): a piece that starts
+    with a bare number rejoins the flag before it."""
+    flags = []
+    for piece in (text or "").split(","):
+        if flags and _TILE_TAIL.match(piece):
+            flags[-1] += "," + piece
+        elif piece:
+            flags.append(piece)
+    return set(flags)

@@ -22,7 +22,7 @@ from ashen_vault.render.rig import Rig
 from ashen_vault.render.sky import SkyPass
 from ashen_vault.render.world_view import WorldView
 from ashen_vault.save import slots
-from ashen_vault.save.save_system import SaveSystem
+from ashen_vault.save.save_system import SaveSystem, parse_flags
 from ashen_vault.save.settings import Settings
 from ashen_vault.screen import (
     COLUMN_H,
@@ -462,7 +462,7 @@ class Game:
         """Starts afresh on `map_name` (at its `start`, or `at`). Debug runs (`--map`) start armed with
         the default kit; the story's start passes a bare `Player.woken()`. `--flags` sets save flags
         before the map loads, as a save would hold them."""
-        self.flags = set(filter(None, (self.opts.get("flags") or "").split(",")))
+        self.flags = parse_flags(self.opts.get("flags"))
         self.player = player or Player()
         self.messages.clear()
         self._load_world(map_name)
@@ -574,8 +574,9 @@ class Game:
                 p.look(-md.y * 0.0032)
         # Scripted smoke runs tilt the view with held look_up / look_down steps.
         p.look((inp.down("look_up") - inp.down("look_down")) * 1.5 * dt)
-        # Over the brink there is nothing to walk on; in the fog you are already walking.
-        falling = self.world.terrain.plunging or self.world.fog_walk is not None
+        # Over the brink there is nothing to walk on; in the fog you are already walking; on a hook's
+        # chain you are hauled along.
+        falling = self.world.terrain.plunging or self.world.fog_walk is not None or self.world.hooked
         moved = not falling and p.walk(
             self.world.map,
             self._axis("forward", "back"),
@@ -1356,7 +1357,7 @@ class Game:
         if key and not self.player.inventory.has(key):
             self.message(f"It is locked. You need the {Items.get(key).name}.")
             return
-        self.world.open_prop(prop)
+        self.world.open_door(prop)
         self.sfx("door")
         if prop.props.get("boss") in self.flags:  # its boss has fallen: nothing waits beyond it now
             self.message("The great door groans open.")

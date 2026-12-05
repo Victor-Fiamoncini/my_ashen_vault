@@ -140,3 +140,25 @@ def test_old_harrowmeres_crack_is_a_great_rift():
     m = _harrowmere()
     v = Vault.of(m)
     assert v.crack_len >= 20 and v.crack_width >= 5
+
+
+def test_a_maps_vault_spikes_set_how_far_its_stalactites_reach():
+    m = _vaulted()
+    assert Vault.of(m).spikes == vault.SPIKE_DROP and Vault.of(m).max_drop == MAX_DROP
+    m.meta["vault_spikes"] = "5,11"
+    v = Vault.of(m)
+    assert v.spikes == (5.0, 11.0) and v.max_drop == vault.LUMP + 11.0
+    heights = [v.height_at(x, z) for x in range(0, 60) for z in range(0, 60)]
+    assert all(10 - v.max_drop <= h <= 10 for h in heights)
+    assert any(h < 10 - vault.LUMP - 5.0 + 0.01 for h in heights)  # the long stalactites
+    assert min(heights) < 10 - MAX_DROP  # longer than the default reaches
+
+
+def test_the_prisons_stalactites_hang_long_but_clear_its_floors():
+    m = MapLoader.load_file(map_path("abandoned_prison"))
+    v = Vault.of(m)
+    assert v.height == 22 and v.spikes[1] > vault.SPIKE_DROP[1]
+    for tx, tz, tile in m.each_tile():
+        if v.covers(tile) and not tile.solid:
+            low = min(v.height_at(tx * 2 + i, tz * 2 + j) for i in range(3) for j in range(3))
+            assert low - tile.floor >= 3.0, (tx, tz)  # head room over every floor under it

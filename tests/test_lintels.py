@@ -208,14 +208,29 @@ def test_a_gate_under_the_sky_stands_in_a_frame_and_sinks_out_of_sight():
     assert max(raised.leaf) < 0.0, "opened, its leaf lies wholly below the floor"
 
 
+@pytest.mark.parametrize("axis", ["x", "z"])
+def test_a_gate_under_a_ceiling_reaches_it_and_rises_wholly_above_it(axis):
+    """A barred gate under a ceiling fills its tile from the floor to that ceiling, so no dark gap shows
+    over its bars; raised, its whole leaf lies up in the masonry over the ceiling, no stub left hanging."""
+    ceiling = 4.4
+    shut, half, raised = _LeafGpu(), _LeafGpu(), _LeafGpu()
+    models.gate(rig.Rig(shut), 0.0, axis, ceiling)
+    models.gate(rig.Rig(half), 0.5, axis, ceiling)
+    models.gate(rig.Rig(raised), 1.0, axis, ceiling)
+    assert min(shut.leaf) == pytest.approx(0.0, abs=1e-6) and max(shut.leaf) == pytest.approx(ceiling)
+    assert min(half.leaf) == pytest.approx(ceiling / 2)
+    assert min(raised.leaf) >= ceiling - 1e-6 and max(raised.leaf) == pytest.approx(2 * ceiling)
+
+
 def _maps():
     return sorted(glob.glob(os.path.join(MAP_DIR, "*.map")))
 
 
 @pytest.mark.parametrize("path", _maps(), ids=lambda p: os.path.basename(p))
 def test_no_raised_gate_shows_over_its_wall(path):
-    """A barred gate raised into the masonry over it never shows its bars above that masonry: it rises
-    under a ceiling high enough, or every way out of its tile onto the sky is walled up over it."""
+    """A barred gate raised into the masonry over it never shows its bars above that masonry: its leaf,
+    as tall as its tile's ceiling, rises its whole height over the ceiling, and every way out of its tile
+    onto the sky is walled up at least that high."""
     m = MapLoader.load_file(path)
     walled = m.meta.get("walled_lintels") == "true"
     for e in m.entities:
@@ -224,9 +239,7 @@ def test_no_raised_gate_shows_over_its_wall(path):
         tile = m[e.tx, e.tz]
         if tile.ceil is None:
             continue  # a sky gate: framed, it sinks into its sill
-        raised = tile.floor + models.GATE_H + models.GATE_LIFT
-        if raised <= tile.ceil:
-            continue
+        raised = tile.ceil + (tile.ceil - tile.floor)
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             if not lintels.opens_out(m, e.tx, e.tz, dx, dz):
                 continue
@@ -266,3 +279,12 @@ def test_a_wall_top_walk_beside_a_ceilinged_tile_is_no_way_out():
     assert m[33, 28].floor >= m[33, 27].ceil
     assert not lintels.opens_out(m, 33, 27, 0, 1)
     assert lintels.wall_over(m, 33, 27, 0, 1) is None
+
+
+@pytest.mark.parametrize("path", _maps(), ids=lambda p: os.path.basename(p))
+def test_every_cage_hangs_in_a_state_it_can_be_drawn_in(path):
+    """A gibbet cage's `state=` is one the model draws, so a misspelt one can't quietly draw a wrong cage."""
+    m = MapLoader.load_file(path)
+    for e in m.entities:
+        if e.kind == "cage":
+            assert e.props.get("state") in models.CAGE_STATES, f"{os.path.basename(path)}: {e.tx},{e.tz}"

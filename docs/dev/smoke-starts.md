@@ -9,13 +9,14 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
 - Ailment borders: `--map abandoned_prison --at 18,21,180 --smoke 60 --afflict
   bleed,corrosion,poison,toxic,rot,frost` shows them all combined; bleed's and corrosion's last only
   `ailments.FLARE_TIME` (2.5 s), so keep `--smoke` under 150 frames for those.
-- The Abandoned Prison (`abandoned_prison`): `--map abandoned_prison` (its `start`, in the gaol's shaft
-  at the foot of the ladder; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the shaft at the grate;
-  `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the ladder back to the gaol yard, beside the grate),
+- The Abandoned Prison (`abandoned_prison`): `--map abandoned_prison` (its `start`, in the Breach
+  at the foot of the iron stair; `--at=21,51,90 --script "back:0.3 look_up:0.5"` looks up the stair at the
+  hatch in the roof; `--at=21,51,90 --script "wait:0.3 interact wait:1.5"` climbs the stair back to the gaol
+  yard, beside the grate),
   `--at=22,40,-90 --script "look_down:0.25"` (the Overlook over the south yard), `--at=34,44,0` (the guard hall),
-  `--at=18,21,180` (the north yard, facing the West Range; `--at=14,15,-90 --script "wait:0.2 interact wait:2"`
+  `--at=18,21,180` (the north yard, facing the West Range; `--at=16,15,-90 --script "wait:0.2 interact wait:2"`
   pulls its lever and raises every cell's bars), `--at=30,19,0 --script "forward:0.4 wait:0.2
-  interact"` (Brother Marrow, through his cell's bars), `--at=38,10,-90` (the chapel of the old gods and the
+  interact"` (Brother Marrow, through his cell's bars), `--at=38,9,-90` (the Prison Chapel and the
   Warden's Key on its altar), `--at=14,38,-90` (the West Gallery and its upper cells), `--at=36,51,180` (the
   Punishment Row).
 - Useful starts: `--at=22,30,-90 --script "wait:0.3 forward:1.75 wait:5"` (walk into the Spindle's cage from the
@@ -41,7 +42,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   forward:1.2 wait:2.5"` (through the lodge's rotten boards into its cellar, the Briar Key), `--at=31,22,90
   --script "wait:0.3 forward:1.1 wait:8"` (ride the rim lift down), `--at=34,5,180` (the Canopy Walk),
   `--at=23,15,180` (the Totem Hollow), `--at=11,11,-90` (the Loom Mother),
-  `--at=15,7,-90` (the Ashen Warden in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
+  `--at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
   forward:2.5 interact"` (open the hut's door and walk in to Corvane; below `--level 5` they stay silent), `--map harrowmere --at=10,4,-90` (the north road's gate),
@@ -93,7 +94,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
 - The Harrow Sewers (`harrow_sewers`) lie under the town; each town grate stands over the sewer ladder that
   climbs back to it, at the same tile, one in each corner of the town: `--map harrowmere --at=3,2,180 --script
   "wait:0.3 interact"` (go down the north-west grate, by the north road's gate; the others are at 44,2 by the
-  Vesper Gate, 3,37 and 44,39 at the south lane's west and east ends), `--map harrow_sewers
+  Vesper Gate, 3,40 and 44,39 at the south lane's west and east ends), `--map harrow_sewers
   --at=2,3,-90 --script "wait:0.3 interact"` (climb back up by the north road). Districts: `--map
   harrow_sewers` (the drain into the Market Drains, its `start`), `--at=27,6,0`
   (the North Sluices), `--at=4,36,0` (the Canal Culvert), `--at=36,36,90` (the Quay Outfall and its

@@ -106,7 +106,7 @@ def test_hit_staggers_and_interrupts_windup():
 
 
 def test_boss_has_poise():
-    boss = risen(Enemy(EnemyTypes.get("ashen_warden"), 0, 0))
+    boss = risen(Enemy(EnemyTypes.get("royal_executioner"), 0, 0))
     boss.take_hit(5)
     assert boss.state != "hurt"
     boss.take_hit(20)
@@ -145,13 +145,13 @@ start = 1 1 0
 
 [entities]
 a = bone_walker yaw=90
-b = ashen_warden
+b = royal_executioner
 """
 
 
 def test_spawn_enemies_respects_boss_rules():
     map_ = MapLoader(BOSS_ROOM, name="boss_room").parse()
-    assert [e.type.id for e in spawn_enemies(map_, set())] == ["bone_walker", "ashen_warden"]
+    assert [e.type.id for e in spawn_enemies(map_, set())] == ["bone_walker", "royal_executioner"]
     assert [e.type.id for e in spawn_enemies(map_, {"boss_dead"})] == ["bone_walker"]
     fresh = spawn_enemies(map_, set(), bosses=False)
     assert [e.type.id for e in fresh] == ["bone_walker"]
@@ -278,15 +278,15 @@ def test_new_enemy_types_have_sane_stats():
     bloom_t = EnemyTypes.get("snare_bloom")
     assert bloom_t.rooted and bloom_t.ranged and bloom_t.bite_reach < bloom_t.reach
     spider = EnemyTypes.get("loom_mother")
-    warden = EnemyTypes.get("ashen_warden")
+    executioner = EnemyTypes.get("royal_executioner")
     assert spider.boss and spider.drop == "verdant_sigil" and spider.dead_flag == "spider_dead"
-    assert spider.hp > warden.hp and spider.damage > warden.damage and spider.exp > warden.exp
-    assert warden.dead_flag == "boss_dead" and warden.drop == "ember_sigil"
-    assert spider.dead_flag != warden.dead_flag
+    assert spider.hp > executioner.hp and spider.damage > executioner.damage and spider.exp > executioner.exp
+    assert executioner.dead_flag == "boss_dead" and executioner.drop == "ember_sigil"
+    assert spider.dead_flag != executioner.dead_flag
 
 
 TWO_BOSS_ROOM = BOSS_ROOM.replace("#a.b#", "#abc#").replace(
-    "b = ashen_warden", "b = ashen_warden\nc = loom_mother"
+    "b = royal_executioner", "b = royal_executioner\nc = loom_mother"
 )
 
 
@@ -296,9 +296,9 @@ def test_each_boss_is_suppressed_only_by_its_own_flag():
     def ids(flags):
         return [e.type.id for e in spawn_enemies(map_, flags)]
 
-    assert ids(set()) == ["bone_walker", "ashen_warden", "loom_mother"]
+    assert ids(set()) == ["bone_walker", "royal_executioner", "loom_mother"]
     assert ids({"boss_dead"}) == ["bone_walker", "loom_mother"]
-    assert ids({"spider_dead"}) == ["bone_walker", "ashen_warden"]
+    assert ids({"spider_dead"}) == ["bone_walker", "royal_executioner"]
     assert ids({"boss_dead", "spider_dead"}) == ["bone_walker"]
 
 
@@ -429,14 +429,14 @@ def test_brood_is_small_fast_and_dies_with_its_mother():
     assert not child.alive and child.hp == 0
 
 
-def warden(seed=3):
-    w = risen(Enemy(EnemyTypes.get("ashen_warden"), 0.0, 0.0, rng=random.Random(seed)))
+def executioner(seed=3):
+    w = risen(Enemy(EnemyTypes.get("royal_executioner"), 0.0, 0.0, rng=random.Random(seed)))
     w.cooldowns = dict.fromkeys(w.cooldowns, 0.0)
     return w
 
 
-def test_warden_has_his_own_moves():
-    t = EnemyTypes.get("ashen_warden")
+def test_executioner_has_his_own_moves():
+    t = EnemyTypes.get("royal_executioner")
     assert set(t.moves) == {"sweep", "pounce", "cinders", "combo", "slam"}
     assert t.phase_moves == ("eruption",) and t.rage
     assert "web" not in t.moves  # silk is the spider's
@@ -450,8 +450,8 @@ def only(boss, move):
     return boss
 
 
-def test_warden_combo_strikes_three_times_up_close():
-    boss = only(warden(), "combo")
+def test_executioner_combo_strikes_three_times_up_close():
+    boss = only(executioner(), "combo")
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
     tick(boss, world, 0.1)
@@ -462,7 +462,7 @@ def test_warden_combo_strikes_three_times_up_close():
 
 
 def test_backing_out_of_a_combo_breaks_the_chain():
-    boss = only(warden(), "combo")
+    boss = only(executioner(), "combo")
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
     tick(boss, world, 0.75)  # through the windup: the first cut lands
@@ -472,7 +472,7 @@ def test_backing_out_of_a_combo_breaks_the_chain():
 
 
 def test_circling_a_combo_dodges_the_later_cuts():
-    boss = only(warden(), "combo")
+    boss = only(executioner(), "combo")
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
     tick(boss, world, 0.75)
@@ -481,8 +481,8 @@ def test_circling_a_combo_dodges_the_later_cuts():
     assert len(world.struck) < 3
 
 
-def test_warden_slam_shakes_the_floor_and_hits_from_behind():
-    boss = only(warden(), "slam")
+def test_executioner_slam_shakes_the_floor_and_hits_from_behind():
+    boss = only(executioner(), "slam")
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
     tick(boss, world, 0.1)
@@ -493,7 +493,7 @@ def test_warden_slam_shakes_the_floor_and_hits_from_behind():
 
 
 def test_backing_off_a_slam_escapes_the_shockwave():
-    boss = only(warden(), "slam")
+    boss = only(executioner(), "slam")
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
     tick(boss, world, 0.1)
@@ -502,8 +502,8 @@ def test_backing_off_a_slam_escapes_the_shockwave():
     assert world.slams == 1 and world.struck == []
 
 
-def test_warden_kindles_his_rage_once_at_half_hp():
-    boss = warden()
+def test_executioner_kindles_his_rage_once_at_half_hp():
+    boss = executioner()
     boss.cooldowns = dict.fromkeys(boss.cooldowns, 99.0)
     world = FakeWorld(2.0, 0.0)
     boss.state = "chase"
@@ -517,7 +517,7 @@ def test_warden_kindles_his_rage_once_at_half_hp():
 
 
 def test_eruptions_only_come_in_the_second_phase():
-    boss = warden()
+    boss = executioner()
     world = FakeWorld(6.0, 0.0)
     world.move_enemy = lambda *_: None
     boss.phase2 = True
@@ -594,10 +594,10 @@ def test_a_glassmite_stays_folded_until_you_come_close_then_springs():
     assert mite.state in ("chase", "windup")
 
 
-def test_warden_flings_embers_or_leaps_from_mid_range():
+def test_executioner_flings_embers_or_leaps_from_mid_range():
     seen = set()
     for seed in range(12):
-        boss = warden(seed)
+        boss = executioner(seed)
         world = FakeWorld(8.0, 0.0)
         world.move_enemy = lambda *_: None
         tick(boss, world, 0.1)
@@ -605,8 +605,8 @@ def test_warden_flings_embers_or_leaps_from_mid_range():
     assert seen == {"cinders", "pounce"}
 
 
-def test_warden_ember_fan_is_fired_as_cinders():
-    boss = warden()
+def test_executioner_ember_fan_is_fired_as_cinders():
+    boss = executioner()
     boss.cooldowns["pounce"] = 99
     world = FakeWorld(8.0, 0.0)
     tick(boss, world, 1.2)
@@ -614,8 +614,8 @@ def test_warden_ember_fan_is_fired_as_cinders():
     assert boss.cooldowns["cinders"] > 0
 
 
-def test_warden_embers_need_a_line_of_sight():
-    boss = warden()
+def test_executioner_embers_need_a_line_of_sight():
+    boss = executioner()
     boss.cooldowns["pounce"] = 99
     world = FakeWorld(8.0, 0.0)
     world.visible = False
@@ -627,7 +627,7 @@ def test_warden_embers_need_a_line_of_sight():
 def test_boss_bar_trail_holds_then_drains_to_hp():
     from ashen_vault.ai.enemy import TRAIL_HOLD
 
-    boss = Enemy(EnemyTypes.get("ashen_warden"), 0, 0, rng=random.Random(1))
+    boss = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(1))
     world = FakeWorld(30, 30)
     world.visible = False
     full = boss.type.hp
@@ -664,7 +664,7 @@ def test_a_boss_of_ash_waits_as_a_heap_untouchable_until_it_rises():
 
     world = FakeWorld(3, 0)  # no rise_time: it rises when it notices you
     for type_id in (
-        "ashen_warden",
+        "royal_executioner",
         "butcher",
         "loom_mother",
         "sexton",
@@ -941,7 +941,7 @@ def test_tempo_quickens_windups_recovers_cooldowns_and_combos():
 
     from ashen_vault.ai.enemy import COMBO_GAP, MIN_WINDUP, MOVES
 
-    base = EnemyTypes.get("ashen_warden")
+    base = EnemyTypes.get("royal_executioner")
     quick = dataclasses.replace(base, tempo=0.5)
     slow_e, quick_e = Enemy(base, 0.0, 0.0), Enemy(quick, 0.0, 0.0)
     for e in (slow_e, quick_e):
@@ -967,9 +967,9 @@ def test_a_quick_boss_strikes_sooner():
 
     world = FakeWorld(2.0, 0.0)
     world.move_enemy = lambda *_: None
-    plain = only(warden(), "combo")
+    plain = only(executioner(), "combo")
     quick = only(
-        risen(Enemy(dataclasses.replace(EnemyTypes.get("ashen_warden"), tempo=0.6), 0.0, 0.0)), "combo"
+        risen(Enemy(dataclasses.replace(EnemyTypes.get("royal_executioner"), tempo=0.6), 0.0, 0.0)), "combo"
     )
     quick.cooldowns = {m: (0.0 if m == "combo" else 99.0) for m in quick.cooldowns}
     tick(plain, world, 0.6)
@@ -1012,7 +1012,7 @@ def test_other_bosses_keep_the_common_rage():
             continue
         assert (t.phase_tempo, t.rage_windup, t.rage_cooldown, t.rage_speed) == (None, 0.8, 0.7, 1.25), t.id
         assert t.heavy_stagger == 0, t.id
-    boss = risen(Enemy(EnemyTypes.get("ashen_warden"), 0.0, 0.0))
+    boss = risen(Enemy(EnemyTypes.get("royal_executioner"), 0.0, 0.0))
     boss.phase2, boss.attack_kind = True, "slam"
     assert boss.tempo == 1.0 and boss.stride == 1.25
     assert boss.windup_time == pytest.approx(MOVES["slam"][0] * 0.8)
@@ -1047,7 +1047,7 @@ def test_lingering_harm_and_foes_without_it_ignore_a_heavy_blow():
     e = duchess()
     e.take_hit(5, stagger=False, heavy=True)
     assert e.state == "chase" and e.guard_t == 0
-    boss = risen(Enemy(EnemyTypes.get("ashen_warden"), 0, 0))
+    boss = risen(Enemy(EnemyTypes.get("royal_executioner"), 0, 0))
     boss.take_hit(5, heavy=True)
     assert boss.state != "hurt"
 
@@ -1202,9 +1202,9 @@ def test_the_keystone_rises_slowly_out_of_a_wide_spread_of_ash():
     t = EnemyTypes.get("keystone")
     assert t.ash_spread >= 2.0 and ash_rise(t) > ASH_RISE
     assert ash_rise(t, again=True) < ash_rise(t) and ash_rise(t, again=True) > ASH_RISE_AGAIN
-    warden = EnemyTypes.get("ashen_warden")
-    assert warden.ash_spread is None and ash_rise(warden) == ASH_RISE  # the others rise as they did
-    assert ash_rise(warden, again=True) == ASH_RISE_AGAIN
+    executioner = EnemyTypes.get("royal_executioner")
+    assert executioner.ash_spread is None and ash_rise(executioner) == ASH_RISE  # the others rise as they did
+    assert ash_rise(executioner, again=True) == ASH_RISE_AGAIN
 
 
 def test_a_golem_stands_as_a_statue_until_you_come_close_or_strike_it():

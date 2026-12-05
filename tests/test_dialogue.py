@@ -168,7 +168,7 @@ def test_odrin_reminds_about_the_argent_sigil_once_the_duchess_falls():
 def test_odrin_reminds_about_fallen_bosses_relics():
     g = FakeGame(flags={"quest", "boss_dead"})
     _, text = talk("odrin", g)
-    assert "Warden" in text and "Ember Sigil" in text
+    assert "Executioner" in text and "Ember Sigil" in text
     g = FakeGame(flags={"quest", "spider_dead"})
     _, text = talk("odrin", g)
     assert "Verdant Sigil" in text
@@ -177,7 +177,7 @@ def test_odrin_reminds_about_fallen_bosses_relics():
     assert "gargoyles" in text and "Iron Sigil" in text and "roof" in text
     g = FakeGame(flags={"quest", "boss_dead", "sigil_taken"})
     _, text = talk("odrin", g)
-    assert "Warden has fallen" not in text
+    assert "Executioner has fallen" not in text
 
 
 def test_odrin_reminds_about_a_fallen_keeper_while_you_hold_another_sigil():
@@ -344,7 +344,7 @@ def test_marrow_speaks_through_his_bars_then_gives_his_tonics_once_let_out():
     talk("marrow", g)
     assert g.player.inventory.count("red_tonic") == before + 2 and "gift:marrow" in g.flags
     _speaker, later = talk("marrow", g)
-    assert g.player.inventory.count("red_tonic") == before + 2 and "Warden" in later
+    assert g.player.inventory.count("red_tonic") == before + 2 and "executioner" in later
 
 
 def test_the_oubliettes_prisoners_talk_through_the_bars_and_change_once_freed():

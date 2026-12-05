@@ -59,20 +59,20 @@ def test_flood_stops_at_gates_and_gives_up_when_it_leaks():
     assert flood(lambda x, z: T(False), {(0, 0)}, set()) is None
 
 
-def warden_fight(flags=()):
-    """The prison with the Warden's door opened, the player stepped inside, the Warden awake."""
+def executioner_fight(flags=()):
+    """The prison with the Warden's door opened, the player stepped inside, the Executioner awake."""
     game, world = world_on("abandoned_prison", {"door:abandoned_prison:21,9", *flags}, at=(21, 7))
     (arena,) = [a for a in world.arenas if a.flag == "boss_dead"]
-    warden = next(e for e in world.enemies if e.type.dead_flag == "boss_dead")
-    return game, world, arena, warden
+    executioner = next(e for e in world.enemies if e.type.dead_flag == "boss_dead")
+    return game, world, arena, executioner
 
 
 def test_the_door_slams_once_the_boss_wakes_with_you_inside():
-    game, world, arena, warden = warden_fight()
+    game, world, arena, executioner = executioner_fight()
     assert arena.door.open_t == 1.0 and not world.blocked_tile(21, 9)
     world._update_arenas()
     assert not arena.sealed  # he hasn't noticed you yet
-    warden.state = "chase"
+    executioner.state = "chase"
     world._update_arenas()
     assert arena.sealed and world.blocked_tile(21, 9) and world.player_blocked(21, 9)
     assert any("slams shut" in m for m in game.messages)
@@ -80,8 +80,8 @@ def test_the_door_slams_once_the_boss_wakes_with_you_inside():
 
 
 def test_the_way_out_opens_when_the_boss_falls():
-    game, world, arena, warden = warden_fight()
-    warden.state = "chase"
+    game, world, arena, executioner = executioner_fight()
+    executioner.state = "chase"
     world._update_arenas()
     game.flags.add("boss_dead")
     world._update_arenas()
@@ -92,8 +92,8 @@ def test_the_way_out_opens_when_the_boss_falls():
 
 
 def test_dying_in_the_fight_leaves_fog_that_only_the_boss_walks_through():
-    game, world, arena, warden = warden_fight()
-    warden.state = "chase"
+    game, world, arena, executioner = executioner_fight()
+    executioner.state = "chase"
     world._update_arenas()
     world.mist_arenas()
     assert arena.fog_key in game.flags
@@ -151,27 +151,27 @@ def test_the_gargoyles_arena_clears_only_when_both_have_fallen():
 def test_the_boss_rises_from_its_ashes_as_you_step_in_and_the_door_slams_behind_you():
     from ashen_vault.ai.enemy import ASH_RISE
 
-    game, world, arena, warden = warden_fight()
+    game, world, arena, executioner = executioner_fight()
     game.player.place(*TileMap.center(21, 10), 0.0, world.map)  # outside, at the door
     world.update(1 / 30)
-    assert warden.state == "ashes" and not arena.sealed
-    assert warden not in world.melee_targets(99.0, cone=-1.0)  # a heap of ash: nothing to strike
+    assert executioner.state == "ashes" and not arena.sealed
+    assert executioner not in world.melee_targets(99.0, cone=-1.0)  # a heap of ash: nothing to strike
     game.player.place(*TileMap.center(21, 7), 0.0, world.map)
     world.update(1 / 30)
-    assert warden.state == "rising" and warden.rise_time == ASH_RISE
+    assert executioner.state == "rising" and executioner.rise_time == ASH_RISE
     assert arena.sealed and any("rises from the ashes" in m for m in game.messages)
     assert len(world.ash) > 0  # embers flare as it forms
     for _ in range(int(ASH_RISE * 30) + 5):
         world.update(1 / 30)
-    assert not warden.unseen
+    assert not executioner.unseen
 
 
 def test_after_you_fall_the_boss_rises_quicker_through_its_fog():
     from ashen_vault.ai.enemy import ASH_RISE_AGAIN
 
-    _game, world, _arena, warden = warden_fight({"fog:abandoned_prison:21,9"})
+    _game, world, _arena, executioner = executioner_fight({"fog:abandoned_prison:21,9"})
     world.update(1 / 30)
-    assert warden.state == "rising" and warden.rise_time == ASH_RISE_AGAIN
+    assert executioner.state == "rising" and executioner.rise_time == ASH_RISE_AGAIN
 
 
 def test_the_butcher_rises_without_a_doubled_article():
@@ -183,21 +183,21 @@ def test_the_butcher_rises_without_a_doubled_article():
 def test_the_fight_waits_until_you_stand_clear_of_the_doorway():
     """Sealing while your body still overlaps the doorway would put a shut door under you, and the next
     step would snap you out of it to the far edge of your tile."""
-    game, world, arena, warden = warden_fight()
+    game, world, arena, executioner = executioner_fight()
     player = game.player
     player.place(21 * TileMap.TILE + 1.0, 9 * TileMap.TILE - 0.3, 0.0, world.map)  # in (21, 8), over the gate
     assert TileMap.tile_coord(player.z) == 8
     assert not arena.clear_of_gate(player.x, player.z, player.RADIUS)
     world.update(1 / 30)
-    assert warden.state == "ashes" and not arena.sealed
+    assert executioner.state == "ashes" and not arena.sealed
     player.place(*TileMap.center(21, 8), 0.0, world.map)
     assert arena.clear_of_gate(player.x, player.z, player.RADIUS)
     world.update(1 / 30)
-    assert warden.state == "rising" and arena.sealed
+    assert executioner.state == "rising" and arena.sealed
 
 
 def test_stepping_into_the_lair_never_jumps_you_forward():
-    game, world, arena, warden = warden_fight()
+    game, world, arena, executioner = executioner_fight()
     player = game.player
     z = 9 * TileMap.TILE - 0.1  # walking in from the door, heading north (-z)
     player.place(21 * TileMap.TILE + 1.0, z, -math.pi / 2, world.map)
@@ -206,7 +206,7 @@ def test_stepping_into_the_lair_never_jumps_you_forward():
         player.walk(world.map, 1, 0, 1 / 30, blocked=world.player_blocker)
         world.update(1 / 30)
         assert abs(player.z - before) < 0.3  # one step's worth, never a snap to the tile's edge
-    assert arena.sealed and warden.state == "rising"
+    assert arena.sealed and executioner.state == "rising"
 
 
 def test_mother_gnawls_nest_has_a_great_door_at_each_mouth_that_seal_fog_and_open_together():

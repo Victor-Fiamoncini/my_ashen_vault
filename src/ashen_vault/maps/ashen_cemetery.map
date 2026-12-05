@@ -176,7 +176,7 @@ J = sexton
 // Its yard, ash-grey mist lying over it: stone mourners bowed either side of the gate, fenced family
 // plots along its walls, three pyres it rakes its fire from, and heaps of the ash it shovels. Dead trees
 // in the corners.
-Ö = mourning_statue
+Ö = mourning_statue yaw=90
 Õ = grave_railing
 Ø = ash_mound
 E = exit map=harrowmere at=2,22,0 label=Leave_the_cemetery model=cemetery_gate yaw=90 oneway requires=sexton_dead shut="The gate will not yield while its keeper stands."

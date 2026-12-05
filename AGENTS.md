@@ -22,7 +22,7 @@ Tooling is managed with uv; Python and uv versions are pinned in `mise.toml`, `.
 uv sync                     # create/update .venv from uv.lock
 uv run ashen-vault          # play
 uv run pytest               # tests (headless, no window)
-uv run pytest --cov         # tests + branch coverage; fails below fail_under in pyproject.toml
+uv run pytest --cov         # tests + branch coverage (~4 min: give it a 10 min timeout); fails below fail_under
 uv run ruff check --fix     # lint
 uv run ruff format          # format
 uv run python tools/screenshots.py [names]   # retake the README screenshots
@@ -55,7 +55,8 @@ ASHEN_VAULT_SAVE=/tmp/ashen_test_save.json \
   also work; `none` empties a slot, `left=spell:pyre` learns and readies Pyre) and `--level 6`, which
   only sets the level for equipment requirements: HP and stats stay at level 1. `--flags a,b` starts
   with those save flags set before the map loads (a boss's dead flag, a taken sigil), as a save would
-  hold them: `--flags sigil_taken,verdant_sigil_taken,iron_sigil_taken` opens the Vesper Gate.
+  hold them: `--flags sigil_taken,verdant_sigil_taken,iron_sigil_taken` opens the Vesper Gate. A tile's
+  flag keeps its comma (`--flags door:abandoned_prison:29,38` starts with that door open).
   `--afflict poison,toxic` starts with those ailments taking hold (bleed and frost hurt, corrosion wears
   your gear), to check their screen borders.
 - A `--map` start skips the area's title card, so screenshots stay clear. To see the card, walk
@@ -94,6 +95,8 @@ Read the one that covers what you are changing before you start:
 - [`docs/dev/rendering.md`](docs/dev/rendering.md): static props and the bake, model primitives,
   weapon models and the first-person arms, villagers, town and fortress models, fonts.
 - [`docs/dev/smoke-starts.md`](docs/dev/smoke-starts.md): smoke-run starts for every area and fight.
+
+Reviewing a change: [`CODING_STANDARDS.md`](CODING_STANDARDS.md) holds the judgement calls to check.
 
 ## Agent skills
 
@@ -142,5 +145,9 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
   enables it once per clone) and CI runs the same check on every pushed commit
   (`tools/check_commits.sh`).
 - Commit only when asked. Don't commit `.idea/`, screenshots outside `docs/`, or coverage files.
+- Pull requests carry no screenshots, in their body or attached: give the evidence as text (test
+  results, `smoke:` lines, diff or layout sketches). This overrides any skill or template that asks
+  for them.
+- Never approve or merge a pull request yourself.
 - The README screenshots show the HUD and fonts. After changing either, they can be retaken with
   `tools/screenshots.py`, but leave that to the maintainer unless asked.

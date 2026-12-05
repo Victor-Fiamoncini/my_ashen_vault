@@ -21,7 +21,18 @@ from ashen_vault.render import (
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
-from ashen_vault.world import fences, great_gate, ground_fog, sea, sky, terrain, vault, villagers, winches
+from ashen_vault.world import (
+    doors,
+    fences,
+    great_gate,
+    ground_fog,
+    sea,
+    sky,
+    terrain,
+    vault,
+    villagers,
+    winches,
+)
 from ashen_vault.world.ash import death_phases, rise_phases
 from ashen_vault.world.collision import STEP_HEIGHT
 from ashen_vault.world.hazards import CrumbleFloor, FlameJet, MagmaVent, SpikeTrap
@@ -42,6 +53,7 @@ LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, a
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
 
 WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates are the jungle's rough timber
+CASTLE_LIFT_MAPS = ("herrans_castle",)  # where a cage lift's call plates bear Herran's hand
 
 FALL_LIP = 0.4  # metres below the vault a waterfall without its own `top` spills from
 
@@ -353,10 +365,7 @@ class WorldView:
                     models.plank(rig, pl.creaking)
             for c in pl.calls:
                 with rig.entity(c.x, c.floor, c.z, math.atan2(c.z - pl.z, c.x - pl.x)):
-                    if pl.model == "rune":
-                        sunken_models.rune_call_plate(rig, c.sink, cold=pl.fastened_at(c.end))
-                    else:
-                        models.call_plate(rig, c.sink, wood=world.name in WOODEN_LIFT_MAPS)
+                    draw_call_plate(rig, world, pl, c)
         for chute in world.terrain.chutes:
             y = world.map.floor_at(chute.x, chute.z)
             self._model_light(gpu, chute.x, y + 0.8, chute.z)
@@ -653,6 +662,20 @@ class WorldView:
             town_models.flying_buttress(rig, seed, float(p.props.get("top", "9")))
         elif k == "stained_window":
             town_models.stained_window(rig, seed)
+        elif k == "stone_vault":  # `size=` its length and span, `shift=` from its tile to its middle
+            length, width = (float(v) for v in p.props["size"].split(","))
+            dx, dz = (float(v) for v in p.props.get("shift", "0,0").split(","))
+            # where its middle lies along the nave, which runs along its yaw: tile edges fall on multiples of
+            # TILE whichever way it runs
+            cx = p.x * math.cos(p.yaw) + p.z * math.sin(p.yaw) + dx
+            edges = range(
+                math.floor((cx - length / 2) / TileMap.TILE), math.ceil((cx + length / 2) / TileMap.TILE) + 1
+            )
+            ribs = [e * TileMap.TILE - cx for e in edges if abs(e * TileMap.TILE - cx) < length / 2 - 0.2]
+            with rig.at(dx, 0, dz):
+                town_models.stone_vault(rig, length, width, float(p.props.get("spring", "3.4")),
+                                        float(p.props.get("crown", "6.4")), ribs,
+                                        p.props.get("stone", "town"))  # fmt: skip
         elif k in ("rose_window", "crest_plaque", "shutters", "balcony", "jetty"):  # `rise=`: up the wall
             with rig.at(0, float(p.props.get("rise", RISE[k])), 0):
                 if k == "rose_window":
@@ -747,6 +770,10 @@ class WorldView:
             town_models.pew(rig, seed)
         elif k == "window":
             town_models.window(rig, seed)
+            if "pair" in p.props:  # its twin across a one-tile room, mirrored over the tile's middle
+                cx, cz = TileMap.center(p.tx, p.tz)
+                with rig.at(2 * math.hypot(p.x - cx, p.z - cz), 0, 0, ry=math.pi):
+                    town_models.window(rig, seed + 1)
         elif k == "bed":
             town_models.bed(rig, seed)
         elif k == "cupboard":
@@ -870,16 +897,36 @@ def _draw_door(view, rig, p, t):
         if frame is not None and frame > models.BOSS_DOOR_TOP:  # the wall over it, up to the ceiling
             _infill_light(view, rig, p, frame)
             models.boss_door_infill(rig, p.axis, p.props["boss"], frame, t, lit)
+    elif doors.is_plain(p.props):  # hinged, swinging away from its opener, the wall closed over it
+        tile = world.map[p.tx, p.tz]
+        frame = (tile.ceil - tile.floor) if tile.ceil is not None else _flank_top(world, p) - tile.floor
+        models.door(rig, p.open_t, p.axis, style="plank", frame=frame, swing=door_swing(p),
+                    wall_tex=_flank_tex(world, p))  # fmt: skip
     else:
         tile = world.map[p.tx, p.tz]
         style = p.props.get("model", "wood")
         frame = (tile.ceil - tile.floor) if tile.ceil is not None else DOOR_FRAME_SKY
         capped = style == "grille" and tile.ceil is None
-        if capped:  # out under the sky its masonry rises only as high as the walls either side
+        walled = style == "wood"  # a locked wooden door: the wall closed over it, as over a plain one
+        if (capped or walled) and tile.ceil is None:  # under the sky, only as high as the walls either side
             frame = _flank_top(world, p) - tile.floor
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
-        models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped)
+        swing = door_swing(p) if doors.swings_away(p.props) else 1
+        models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
+                    swing=swing, wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
+
+
+def _lying(p):
+    """How a dead gaoler lies: his `pose=`, or else as his seed has it if a wall is at his back to slump
+    or sit against, face down if he fell out in the open."""
+    return p.props.get("pose") or (None if p.wall else "face_down")
+
+
+def door_swing(p):
+    """Which way along its slab's local X a hinged door's leaf swings: toward the side the world says
+    (`doors.swings_toward`), away from whoever opened it."""
+    return DOOR_BARS[p.axis, doors.swings_toward(p.axis, p.opened_from)]
 
 
 # A one-way door's barred side (`door from=`) along its slab's local X: an "x" door's X is the world's,
@@ -887,11 +934,22 @@ def _draw_door(view, rig, p, t):
 DOOR_BARS = {("x", "e"): 1, ("x", "w"): -1, ("z", "n"): 1, ("z", "s"): -1}
 
 
+def _flanks(world, p):
+    """The wall tiles a door stands between."""
+    pair = ((p.tx, p.tz - 1), (p.tx, p.tz + 1)) if p.axis == "x" else ((p.tx - 1, p.tz), (p.tx + 1, p.tz))
+    return [world.map[x, z] for x, z in pair if world.map[x, z].solid]
+
+
 def _flank_top(world, p):
     """The lower top of the two walls a door stands between, or DOOR_FRAME_SKY over its floor."""
-    pair = ((p.tx, p.tz - 1), (p.tx, p.tz + 1)) if p.axis == "x" else ((p.tx - 1, p.tz), (p.tx + 1, p.tz))
-    tops = [world.map[x, z].top for x, z in pair if world.map[x, z].solid and world.map[x, z].top is not None]
+    tops = [w.top for w in _flanks(world, p) if w.top is not None]
     return min(tops) if tops else world.map[p.tx, p.tz].floor + DOOR_FRAME_SKY
+
+
+def _flank_tex(world, p):
+    """The texture of the walls a door stands between, for the masonry over it."""
+    texes = [w.wall_tex for w in _flanks(world, p) if w.wall_tex]
+    return texes[0] if texes else world.map[p.tx, p.tz].wall_tex or "stone_brick"
 
 
 def _infill_light(view, rig, p, frame):
@@ -909,10 +967,11 @@ def _draw_gate(view, rig, p, t):
     (`models.sky_gate`). `model=great` is the slice of a great gate's portcullis (`world.gate_runs`),
     the run's first tile also drawing the gatehouse centred over the whole row."""
     if p.props.get("model") != "great":
-        if view.world.map[p.tx, p.tz].ceil is None:
+        tile = view.world.map[p.tx, p.tz]
+        if tile.ceil is None:
             models.sky_gate(rig, p.open_t, p.axis)
         else:
-            models.door(rig, p.open_t, p.axis, tex="iron_bars")
+            models.gate(rig, p.open_t, p.axis, tile.ceil - tile.floor)
         return
     i, n = view.world._gate_runs.get((p.tx, p.tz), (0, 1))
     with rig.at(0, 0, 0, ry=0 if p.axis == "x" else math.pi / 2):
@@ -1031,6 +1090,8 @@ def _draw_exit(view, rig, p, t):
         moon_models.argent_portal(rig, t)
     elif p.props.get("model") == "sunken_stair":
         sunken_models.sunken_stair(rig, t)
+    elif p.props.get("model") == "iron_stair":
+        prison_models.iron_stair(rig, view._ceil_h(p))
     elif p.props.get("model") == "sewer_ladder":  # set back against the wall behind it, if any
         behind = world.map[p.tx - rround(math.cos(p.yaw)), p.tz - rround(math.sin(p.yaw))]
         sewer_models.sewer_ladder(rig, t, view._ceil_h(p), LADDER_BACK if behind.solid else 0.0)
@@ -1208,6 +1269,20 @@ def _draw_waterfall(view, rig, p, t):
     )
 
 
+def draw_call_plate(rig, world, pl, call):
+    """A lift's call plate `call` on one of its landings, by the lift's `model=`: for a `cage` the
+    prison's grate (Herran's slate in `CASTLE_LIFT_MAPS`), a rune disc for a `rune`, and otherwise
+    riveted iron (the jungle's planks in `WOODEN_LIFT_MAPS`)."""
+    if pl.model == "rune":
+        sunken_models.rune_call_plate(rig, call.sink, cold=pl.fastened_at(call.end))
+    elif pl.model == "cage" and world.name in CASTLE_LIFT_MAPS:
+        castle_props.castle_call_plate(rig, call.sink)
+    elif pl.model == "cage":
+        prison_models.cage_call_plate(rig, call.sink)
+    else:
+        models.call_plate(rig, call.sink, wood=world.name in WOODEN_LIFT_MAPS)
+
+
 # How each kind of prop is drawn: (view, rig, prop, time) -> None. Harrowmere's own (`TOWN_PROPS`) go
 # to `WorldView._draw_town_prop`.
 def _draw_lever(view, rig, p, t):
@@ -1254,13 +1329,36 @@ PROP_DRAWERS = {
     "pillar": lambda view, rig, p, t: _draw_pillar(view, rig, p),
     "sarcophagus": lambda view, rig, p, t: models.sarcophagus(rig, p.tx * 5 + p.tz),
     "prisoner_remains": lambda view, rig, p, t: prison_models.prisoner_remains(rig, p.tx * 5 + p.tz * 3),
+    "watchman_remains": lambda view, rig, p, t: prison_models.watchman_remains(rig, p.tx + p.tz * 2),
+    "gaoler_remains": lambda view, rig, p, t: prison_models.gaoler_remains(
+        rig, p.tx * 5 + p.tz * 7, _lying(p)
+    ),
+    "skeleton": lambda view, rig, p, t: prison_models.skeleton(
+        rig, p.tx * 3 + p.tz * 5, p.props.get("pose", "sprawled")
+    ),
+    "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
-    "cage": lambda view, rig, p, t: models.cage(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),
+    "cage": lambda view, rig, p, t: (
+        models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam, p.props.get("state"))
+        if p.beam
+        else models.cage(
+            rig,
+            t,
+            p.tx * 3 + p.tz,
+            view._ceil_h(p),
+            float(p.props.get("bottom", "1.0")),
+            p.props.get("state"),
+        )
+    ),
     "cobweb": lambda view, rig, p, t: models.cobweb(rig, p.tx * 7 + p.tz),
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),
     "roots": lambda view, rig, p, t: models.roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
+    "wall_roots": lambda view, rig, p, t: models.wall_roots(  # its rent under the ceiling, or `rise=` up
+        rig, t, p.tx * 5 + p.tz * 3, float(p.props["rise"]) if "rise" in p.props else view._ceil_h(p)
+    ),
+    "ground_roots": lambda view, rig, p, t: models.ground_roots(rig, p.tx * 7 + p.tz * 3),
     "winch": _draw_winch,
     "headsman_block": lambda view, rig, p, t: models.headsman_block(rig, p.tx + p.tz),
     "meat_hooks": lambda view, rig, p, t: models.meat_hooks(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),

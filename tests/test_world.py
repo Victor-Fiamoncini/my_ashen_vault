@@ -226,7 +226,7 @@ def _near(seen, e):
 
 
 def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door():
-    """You climb down the ladder into the gaol's shaft, come in through the breach to the gatehouse,
+    """You climb down the iron stair into the gaol's shaft, come in through the breach to the gatehouse,
     go down to the yards and through the Spindle's cage to the north yard, raise the West Range's bars
     for the Cell Key, open the Warders' Quarters with it and ride their lift up to Brother Marrow's
     gallery and the chapel, where the Warden's Key lies on the altar. Only the Warden's lift goes on
@@ -234,9 +234,9 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door
     m = _prison()
     sx, sz = (int(v) for v in m.meta["start"][:2])
     shaft = m[sx, sz]
-    assert shaft.ceil - shaft.floor >= 10 and shaft.dark == 0  # the tall shaft, lit through the grate above
-    (ladder,) = _spec(m, "exit", map="harrowmere")
-    assert ladder.props["model"] == "sewer_ladder" and abs(ladder.tx - sx) + abs(ladder.tz - sz) == 1
+    assert shaft.ceil - shaft.floor >= 5 and shaft.dark == 0  # the Breach, its roof over the stair's hatch
+    (stair,) = _spec(m, "exit", map="harrowmere")
+    assert stair.props["model"] == "iron_stair" and abs(stair.tx - sx) + abs(stair.tz - sz) == 1
     (cell_key,) = _spec(m, "chest", item="cell_key")
     (quarters,) = _spec(m, "door", key="cell_key")
     (boss,) = _spec(m, "door", key="warden_key")
@@ -252,19 +252,21 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door
     (north_gate,) = _spec(m, "gate", lever="north_lever")
     (walk_gate,) = _spec(m, "gate", lever="walk_gate")
 
-    start = _reachable(m, (sx, sz))
+    # Doors with no key and no boss open to anyone: the Keepers' Walk's cell door, the chapel's door.
+    free = [(s.tx, s.tz) for s in m.entities if s.kind == "door" and not {"key", "boss"} & set(s.props)]
+    start = _reachable(m, (sx, sz), open_tiles=free)
     assert _near(start, west_lever) and not _near(start, cell_key)  # behind the west cells' bars
     assert not _near(start, walk_lever) and not _near(start, marrow_gate)
-    cells = _reachable(m, (sx, sz), open_tiles=west)
+    cells = _reachable(m, (sx, sz), open_tiles=[*free, *west])
     assert _near(cells, cell_key) and not _near(cells, cell_lever) and not _near(cells, altar)
-    warders = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)])
+    warders = _reachable(m, (sx, sz), open_tiles=[*free, *west, (quarters.tx, quarters.tz)])
     assert _near(warders, cell_lever) and _near(warders, marrow_gate)  # spoken to through his bars
     assert _near(warders, walk_lever) and _near(warders, altar) and altar.props["item"] == "warden_key"
     assert not _near(warders, north_lever) and (boss.tx, boss.tz) not in warders
-    down = _reachable(m, (sx, sz), open_tiles=[*west, (quarters.tx, quarters.tz)], shortcuts=True)
+    down = _reachable(m, (sx, sz), open_tiles=[*free, *west, (quarters.tx, quarters.tz)], shortcuts=True)
     assert _near(down, north_lever) and _near(down, boss)
     # Both gates open from the far side only: each lever stands beyond its gate from the start.
-    assert _near(_reachable(m, (sx, sz), open_tiles=[(walk_gate.tx, walk_gate.tz)]), altar)
+    assert _near(_reachable(m, (sx, sz), open_tiles=[*free, (walk_gate.tx, walk_gate.tz)]), altar)
     assert _near(down, north_gate) and not _near(start, north_lever)
     assert (marrow.tx, marrow.tz) == (marrow_gate.tx + 1, marrow_gate.tz)  # right behind his cell's bars
     assert float(marrow.props["reach"]) >= 3.3
@@ -274,8 +276,8 @@ def test_abandoned_prison_is_dark_but_for_its_lights():
     """The cell block's aisles lose most of the little light there is; the chapel and the shaft don't."""
     m = _prison()
     assert sum(m.meta["ambient"]) < 0.25
-    (west_lever,) = _spec(m, "lever", id="west_cells")
-    assert m[west_lever.tx + 1, west_lever.tz].dark >= 0.4
+    (cell_door,) = [d for d in _spec(m, "door", model="cell") if (d.tx, d.tz) == (15, 15)]  # Keepers' Walk
+    assert m[cell_door.tx - 1, cell_door.tz].dark >= 0.4
     (altar,) = [s for s in m.entities if s.kind == "altar"]
     assert m[altar.tx - 1, altar.tz].dark == 0
 
@@ -474,14 +476,14 @@ def test_every_harrowmere_house_roof_covers_a_house_with_someone_living_in_it():
         assert inside, (roof.tx, roof.tz)
 
 
-def test_the_gaol_grate_and_the_prisons_ladder_lead_to_each_other():
-    """The barred pit in the gaol yard drops you at the foot of the prison's ladder; the ladder climbs
+def test_the_gaol_grate_and_the_prisons_iron_stair_lead_to_each_other():
+    """The barred pit in the gaol yard drops you at the foot of the prison's iron stair; the stair climbs
     back up to stand you in the yard beside the grate. The yard is walled, its one gate opening on the
     west avenue, and Hollis keeps it."""
     town, prison = MapLoader.load_file(map_path("harrowmere")), _prison()
     (grate,) = _spec(town, "exit", map="abandoned_prison")
     (ladder,) = _spec(prison, "exit", map="harrowmere")
-    assert grate.props["model"] == "gaol_grate" and ladder.props["model"] == "sewer_ladder"
+    assert grate.props["model"] == "gaol_grate" and ladder.props["model"] == "iron_stair"
     tx, tz = (int(v) for v in grate.props["at"].split(",")[:2])
     assert prison[tx, tz].walkable and abs(tx - ladder.tx) + abs(tz - ladder.tz) == 1
     bx, bz = (int(v) for v in ladder.props["at"].split(",")[:2])
@@ -529,6 +531,27 @@ def test_harrowmere_lies_flat_but_for_the_cathedral_and_no_step_is_too_tall():
     assert all(
         (arch.tx + across[0] * i, arch.tz + across[1] * i) in reach for i in range(-(w // 2), w // 2 + 1)
     )
+
+
+def test_the_grate_behind_the_founders_chapel_stands_in_the_middle_of_its_lane():
+    """The lane between the chapel's south wall and the town wall is two tiles wide, so its sewer grate
+    is shifted onto the line between them (`exit shift=`): equally far from either wall, and still taken
+    from whichever row of the lane you stand in."""
+    from ashen_vault.world.world import World
+    from test_prison_world import FakeGame
+
+    game = FakeGame()
+    world = World(game, "harrowmere")
+    (grate,) = [p for p in world.props if p.kind == "exit" and p.props.get("at") == "3,39,-90"]
+    tx = grate.tx
+    north = next(z for z in range(grate.tz, -1, -1) if world.map[tx, z].solid)
+    south = next(z for z in range(grate.tz, world.map.depth) if world.map[tx, z].solid)
+    assert south - north - 1 == 2  # a lane two tiles wide
+    assert grate.z == pytest.approx(((north + 1) * TileMap.TILE + south * TileMap.TILE) / 2)
+    for z in range(north + 1, south):  # from the next tile east along the lane, in either row, facing west
+        x, z_mid = TileMap.center(tx + 1, z)
+        game.player.place(x, z_mid, math.pi, world.map)
+        assert world.focus() is grate
 
 
 def test_harrowmere_is_laid_out_as_its_plan_has_it():

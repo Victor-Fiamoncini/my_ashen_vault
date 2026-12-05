@@ -41,7 +41,7 @@ agents and humans alike), and the guide in [`docs/dev/`](docs/dev/) for the part
    ```
 
 5. **Try it in the game** if you touched rendering, UI, audio or anything that runs per frame. A smoke
-   run is the quickest way, and a screenshot in the PR helps a lot:
+   run is the quickest way to see your change:
 
    ```sh
    ASHEN_VAULT_SAVE=/tmp/test_save.json uv run ashen-vault --map abandoned_prison --smoke 30 --shot shot.png
@@ -50,6 +50,8 @@ agents and humans alike), and the guide in [`docs/dev/`](docs/dev/) for the part
    `ASHEN_VAULT_SAVE` keeps test runs away from your real save file.
 
 6. **Open a pull request against `development`.** Describe what changed and why, and how you tested it.
+   Give the evidence as text (test results, a smoke run's `smoke:` line, a layout sketch): pull requests
+   carry no screenshots.
 
 ### Style
 

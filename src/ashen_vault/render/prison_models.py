@@ -5,16 +5,23 @@ like everything in `models`, they face +X (a wall prop's wall is at -X)."""
 
 import math
 import random
+from collections.abc import Callable
+from typing import NamedTuple
 
 from ashen_vault.render.parts import (
     BONE,
+    CALL_PLATE,
+    CREST_GOLD,
     DARK_IRON,
     IRON,
+    LEATHER,
+    PASSAGE_DARK,
     WHITE,
     _bar,
     _dim,
     _mix,
     _swing_pose,
+    crest_badge,
     death_fall,
     hand,
     hit_tint,
@@ -130,6 +137,37 @@ def hollow_inmate(r, e, t):
             _links(r, wrists[0], wrists[1], 0.18 * (1 - kneel * 0.5), 6)  # the chain between its hands
 
 
+PLATE_IRON = (124, 118, 112)  # plain iron, worn bright in the middle by feet
+PLATE_RING = (150, 142, 130)  # the prison's dressed stone, a shade paler than the flags round it
+PLATE_RUST = (150, 78, 42)
+PLATE_RECESS = (8, 6, 6)
+PLATE_RING_STONES = 12
+# The rust on its face: blotches (x, z, across) and streaks (x, z, length, turn).
+PLATE_BLOTCHES = ((0.12, -0.08, 0.16), (-0.16, 0.1, 0.11), (0.02, 0.2, 0.07))
+PLATE_STREAKS = ((-0.06, -0.14, 0.26, 0.5), (0.14, 0.12, 0.18, -0.9))
+
+
+def cage_call_plate(r, sink=0.0):
+    """A cage lift's Call Plate (`lift model=cage`), set in the landing's floor just out from the shaft:
+    a plain round plate of iron, blotched and streaked with rust, lying in a ring of the prison's stone
+    over a dark recess, so it reads at a glance as something to step on. The plate sinks `sink` metres
+    into its ring under your weight; the ring and the recess stay."""
+    radius = CALL_PLATE / 2
+    r.part("cyl", 0, 0.003, 0, CALL_PLATE - 0.04, 0.006, CALL_PLATE - 0.04, PLATE_RECESS)  # the recess
+    for i in range(PLATE_RING_STONES):  # the ring of stone round it
+        a = i * 2 * math.pi / PLATE_RING_STONES
+        r.part("cube", math.cos(a) * radius, 0.012, math.sin(a) * radius, 0.1, 0.025,
+               2 * math.pi * radius / PLATE_RING_STONES + 0.02, PLATE_RING, tex="stone_brick",
+               ry=-a)  # fmt: skip
+    y = 0.035 - sink
+    face = CALL_PLATE - 0.14
+    r.part("cyl", 0, y, 0, face, 0.02, face, PLATE_IRON)  # the plate
+    for x, z, d in PLATE_BLOTCHES:
+        r.part("cyl", x, y + 0.011, z, d, 0.003, d * 0.8, PLATE_RUST)
+    for x, z, length, turn in PLATE_STREAKS:
+        r.part("cube", x, y + 0.011, z, length, 0.003, 0.03, _dim(PLATE_RUST, 0.85), ry=turn)
+
+
 SCREE_FOOT = 0.5  # how far the tumbled blocks at a heap's foot jut out over the floor below it
 SCREE_DARK = (150, 140, 128)
 
@@ -210,6 +248,495 @@ def prisoner_remains(r, seed):
     for i in range(2 + seed % 2):  # bones fallen to the floor before it
         a = seed * 1.7 + i * 2.1
         r.part("cube", 0.2 + 0.25 * i, 0.03, math.sin(a) * 0.4, 0.38, 0.05, 0.05, _dim(BONE, 0.9), ry=a)
+
+
+# The Lost Watch: the town watch's gear (as Aldous and Tobin wear it) gone dull and faded in the dark.
+WATCH_TABARD = (96, 42, 38)  # the realm's red, faded
+WATCH_MAIL = (86, 84, 82)
+WATCH_HELM = (104, 104, 108)
+WATCH_SHIELD_PAINT = (56, 62, 80)
+HAFT_WOOD = (84, 62, 40)
+SPLINTER_WOOD = (132, 104, 70)  # the pale wood where a haft snapped
+WATCH_POSES = ("slumped", "face_down", "sat")
+
+
+def watch_pose(seed):
+    """Which way a watchman of the Lost Watch fell, by its tile's seed."""
+    return WATCH_POSES[seed % len(WATCH_POSES)]
+
+
+def _turned(origin, lean, p):
+    """Point p of a frame at `origin` turned `lean` radians about Z, in the frame around it."""
+    c, s = math.cos(lean), math.sin(lean)
+    return (origin[0] + p[0] * c - p[1] * s, origin[1] + p[0] * s + p[1] * c, origin[2] + p[2])
+
+
+def _watch_head(r, helmed=True):
+    """A skull facing +X under the watch's kettle helm, its mail coif fallen over the back of the neck;
+    unless the helm was knocked off (`_kettle_helm` draws it where it rolled)."""
+    skull(r, BONE)
+    if helmed:
+        r.part("cube", -0.06, -0.05, 0, 0.18, 0.2, 0.3, WATCH_MAIL)  # the coif behind the jaw
+        _kettle_helm(r)
+
+
+def _kettle_helm(r):
+    """The watch's kettle helm, crown up, its brim 0.075 m over the origin: a crown, a comb, a broad
+    brim and a band, rust eating at it."""
+    r.part("frustum", -0.01, 0.15, 0, 0.3, 0.16, 0.3, WATCH_HELM)  # the crown
+    r.part("cube", -0.01, 0.235, 0, 0.2, 0.025, 0.035, _dim(WATCH_HELM, 1.15))  # its comb
+    r.part("frustum", -0.01, 0.075, 0, 0.46, 0.035, 0.46, _dim(WATCH_HELM, 0.9))  # the brim
+    r.part("cube", -0.01, 0.1, 0, 0.31, 0.03, 0.31, _dim(WATCH_HELM, 0.65))  # the band
+    r.part("cube", 0.12, 0.08, 0.1, 0.08, 0.02, 0.1, RUST)  # rust eating the brim
+
+
+def _watch_torso(r, seed):
+    """The trunk in a frame at the pelvis, the spine up +Y and the breast to +X: a mail coat over the
+    bones, the faded red tabard over it with the realm's crest on the breast, belted, torn here and
+    there, the collarbones and the neck's bones bare above it."""
+    r.part("cube", 0, 0, 0, 0.16, 0.1, 0.3, BONE)  # the pelvis
+    r.part("cube", 0, -0.02, 0, 0.24, 0.14, 0.4, _dim(WATCH_MAIL, 0.9))  # the coat's skirt
+    r.part("cube", 0, 0.31, 0, 0.24, 0.44, 0.38, WATCH_MAIL)  # the mail coat, hollow but for bone
+    r.part("cube", 0, 0.53, 0, 0.22, 0.05, 0.44, _dim(WATCH_MAIL, 0.8))  # its shoulders
+    r.part("cube", 0.121, 0.22 + 0.04 * (seed // 3 % 3), 0.12, 0.01, 0.1, 0.08, RUST)
+    for side in (1, -1):  # the tabard, front and back
+        r.part("cube", side * 0.128, 0.26, 0, 0.012, 0.5, 0.24, WATCH_TABARD)
+        r.part("cube", side * 0.13, -0.04, 0.02 * side, 0.012, 0.14, 0.2, _dim(WATCH_TABARD, 0.85),
+               rz=side * 0.12)  # fmt: skip
+        for dz in (-1, 1):  # its dark hemmed edges
+            r.part("cube", side * 0.134, 0.26, dz * 0.12, 0.012, 0.5, 0.02, _dim(WATCH_TABARD, 0.6))
+    r.part("cube", 0, 0.545, 0, 0.26, 0.02, 0.24, WATCH_TABARD)  # over the shoulders
+    r.part("cube", 0.137, 0.17, -0.06, 0.006, 0.16, 0.035, _dim(WATCH_MAIL, 0.7), rz=0.3)  # a rent
+    r.part("cube", 0, 0.09, 0, 0.27, 0.05, 0.41, LEATHER)  # the belt
+    r.part("cube", 0.138, 0.09, 0, 0.02, 0.05, 0.05, (150, 132, 84))  # its buckle
+    crest_badge(r, 0.137, 0.36)
+    r.part("cube", 0.02, 0.57, 0, 0.06, 0.03, 0.34, BONE)  # the collarbones
+    _bar(r, (0.0, 0.55, 0), (0.02, 0.68, 0), 0.045, _dim(BONE, 0.9))  # the neck
+
+
+def _watch_limb(r, a, b, c, sleeve=None):
+    """An arm or a leg from a to b to c: bone, the upper part in a mail sleeve when it has one."""
+    _bar(r, a, b, 0.09 if sleeve else 0.055, sleeve or BONE)
+    _bar(r, b, c, 0.045, BONE)
+    r.part("cube", *b, 0.06, 0.06, 0.06, _dim(BONE, 0.9))  # the joint
+
+
+def _watch_hand(r, p, seed):
+    """The small bones of a hand lying at p."""
+    r.part("cube", p[0], p[1], p[2], 0.08, 0.025, 0.07, BONE, ry=seed * 0.7)
+
+
+def _watch_boot(r, p, yaw=0.0):
+    """A rotted boot still on the foot's bones at p."""
+    r.part("cube", p[0] + 0.05 * math.cos(yaw), p[1], p[2] - 0.05 * math.sin(yaw), 0.2, 0.09, 0.09, LEATHER,
+           ry=yaw)  # fmt: skip
+
+
+def _watch_shield(r, face=1):
+    """The watch's kite shield laid in the XZ plane, its point at -X and its boss on the `face` Y side:
+    a faded painted board in a rim, a pale stripe down it and an iron boss."""
+    rim = (78, 72, 66)
+    r.part("cube", 0.06, 0, 0, 0.4, 0.03, 0.36, WATCH_SHIELD_PAINT)  # the board
+    r.part("cube", -0.17, 0, 0, 0.2, 0.03, 0.2, WATCH_SHIELD_PAINT, ry=math.pi / 4)  # its pointed foot
+    r.part("cube", 0.27, 0, 0, 0.03, 0.04, 0.38, rim)  # the rim along its top
+    for dz in (-1, 1):
+        r.part("cube", 0.08, 0, dz * 0.185, 0.38, 0.04, 0.025, rim)
+        r.part("cube", -0.2, 0, dz * 0.09, 0.24, 0.04, 0.025, rim, ry=dz * math.pi / 4)
+    r.part("cube", 0.02, face * 0.018, 0, 0.5, 0.01, 0.06, _dim(CREST_GOLD, 0.75))  # the stripe
+    r.part("frustum", 0.08, face * 0.03, 0, 0.09, 0.04, 0.09, IRON, rx=0 if face > 0 else math.pi)  # the boss
+    r.part("cube", 0.2, face * 0.018, -0.1, 0.06, 0.01, 0.08, RUST)
+
+
+def _halberd_head(r):
+    """The top of a halberd snapped off its haft, lying flat along +X: the splintered stub, the socket,
+    the axe blade, the back hook, the spike and the red tassel's knot."""
+    r.part("cube", 0, 0, 0, 0.6, 0.04, 0.04, HAFT_WOOD)
+    r.part("cube", -0.32, 0, 0.01, 0.07, 0.025, 0.02, SPLINTER_WOOD, ry=0.3)  # the snapped end
+    r.part("cube", 0.36, 0, 0, 0.3, 0.06, 0.06, _dim(IRON, 0.85))  # the socket and langets
+    with r.at(0.66, 0, 0, rz=-math.pi / 2):
+        r.part("lozenge", 0, 0, 0, 0.06, 0.34, 0.025, IRON)  # the spike
+    r.part("cube", 0.42, 0, 0.12, 0.22, 0.016, 0.2, IRON)  # the axe blade
+    r.part("cube", 0.42, 0, 0.225, 0.3, 0.012, 0.03, _dim(IRON, 1.25))  # its edge
+    r.part("cube", 0.44, 0, -0.08, 0.035, 0.016, 0.14, IRON, ry=0.35)  # the back hook
+    r.part("cube", 0.17, 0, 0, 0.07, 0.07, 0.07, _dim(WATCH_TABARD, 0.9))  # the tassel's knot
+
+
+def _halberd_butt(r):
+    """The rest of the broken haft lying along +X: its iron butt and its splintered top."""
+    r.part("cube", 0, 0, 0, 0.9, 0.04, 0.04, HAFT_WOOD)
+    r.part("cube", -0.46, 0, 0, 0.06, 0.05, 0.05, IRON)  # the butt
+    r.part("cube", 0.47, 0, -0.01, 0.07, 0.025, 0.02, SPLINTER_WOOD, ry=-0.4)
+
+
+def _watch_gear(r, pose, scatter):
+    """The watchman's kite shield and broken halberd, fallen where it fell in `pose`."""
+    if pose == "slumped":
+        with r.at(-0.86, 0.3, -0.62, rz=math.pi / 2 + 0.2, ry=scatter):
+            _watch_shield(r, -1)
+        with r.at(-0.3, 0.26, 0.02, ry=0.9 + scatter):
+            _halberd_head(r)
+        with r.at(0.45, 0.03, 0.5, ry=0.4 - scatter):
+            _halberd_butt(r)
+    elif pose == "face_down":
+        with r.at(-0.2, 0.02, -0.66, ry=0.3 + scatter):
+            _watch_shield(r, 1)
+        with r.at(0.1, 0.03, 0.72, ry=0.15 - scatter):
+            _halberd_head(r)
+        with r.at(0.62, 0.0, -0.55, rx=0.25 + scatter, ry=scatter):
+            _kettle_helm(r)
+        with r.at(-0.42, 0.03, 0.62, ry=-0.2 + scatter):
+            _halberd_butt(r)
+    elif pose == "sprawled":
+        with r.at(0.55, 0.02, -0.7, ry=-0.4 + scatter):
+            _watch_shield(r, 1)
+        with r.at(-0.2, 0.03, 0.82, ry=0.1 - scatter):
+            _halberd_head(r)
+        with r.at(0.5, 0.03, 0.78, ry=0.3):
+            _halberd_butt(r)
+    else:
+        with r.at(-0.66, 0.31, 0.5, rz=math.pi / 2 - 0.25, ry=-0.2 + scatter):
+            _watch_shield(r, 1)
+        with r.at(0.15, 0.03, -0.3 + scatter, ry=-0.5):
+            _halberd_head(r)
+        with r.at(0.2, 0.03, 0.55, ry=0.25):
+            _halberd_butt(r)
+
+
+# A gaoler the Butcher caught: the prison's own turnkeys and warders, each dressed as he was when the
+# Butcher found him (`gaoler_dress`): a coat of one cut and one colour, something on his head or nothing,
+# hacked open across the breast and left where he fell. The first dress is the living gaolers' own: the
+# riveted leather jerkin and the sackcloth hood (`models.gaoler`).
+GAOLER_JERKIN = LEATHER
+SACKCLOTH = (110, 96, 72)
+GAOLER_KEYS = (150, 130, 80)  # brass, as on the living gaolers' rings
+GASH = (38, 30, 24)  # the coat split open, dark inside
+GAOLER_COATS = ("jerkin", "gambeson", "long_coat", "tabard")
+GAOLER_CLOTHS = (
+    GAOLER_JERKIN,
+    (88, 44, 36),  # oxblood
+    (72, 78, 60),  # a faded green
+    (120, 100, 68),  # dun
+    (56, 54, 58),  # charcoal
+    (64, 70, 86),  # a washed-out blue
+)
+GAOLER_HEADS = ("sack_hood", "skullcap", "coif", "bare")
+GAOLER_HEADCLOTHS = (SACKCLOTH, (76, 60, 44), (98, 92, 82), (70, 46, 40))
+SHIRT = (150, 138, 112)  # the undyed linen under a tabard
+
+
+class GaolerDress(NamedTuple):
+    """What a dead gaoler wears: his coat's cut (one of GAOLER_COATS) and colour, the thing on his head
+    (one of GAOLER_HEADS) and its colour."""
+
+    coat: str
+    cloth: tuple
+    head: str
+    headcloth: tuple
+
+
+def gaoler_dress(seed):
+    """How the gaoler at `seed` is dressed: seed 0 in the living gaolers' jerkin and hood, any other
+    in a coat, a colour and headgear of its own."""
+    if seed == 0:
+        return GaolerDress("jerkin", GAOLER_JERKIN, "sack_hood", SACKCLOTH)
+    rng = random.Random(seed * 7919 + 406)  # salted so the prison's ten dead gaolers all differ
+    return GaolerDress(
+        rng.choice(GAOLER_COATS),
+        rng.choice(GAOLER_CLOTHS),
+        rng.choice(GAOLER_HEADS),
+        rng.choice(GAOLER_HEADCLOTHS),
+    )
+
+
+def _coat(r, dress):
+    """The coat's body in a frame at the pelvis, the spine up +Y and the breast to +X, by its cut: the
+    riveted jerkin, the quilted gambeson with its stand collar, the long coat buttoned down its front
+    with its skirts flared over the hips, or the linen shirt under a sleeveless tabard and a baldric.
+    Returns how far its breast stands out of the spine, for the gash cut across it."""
+    cloth = dress.cloth
+    if dress.coat == "jerkin":
+        r.part("cube", 0, 0.3, 0, 0.26, 0.5, 0.4, cloth)  # hollow but for bone
+        for y in (0.16, 0.32, 0.46):  # its rivets
+            for dz in (-0.12, 0.12):
+                r.part("cube", 0.132, y, dz, 0.02, 0.03, 0.03, _dim(IRON, 0.8))
+        return 0.134
+    if dress.coat == "gambeson":
+        r.part("cube", 0, 0.29, 0, 0.3, 0.54, 0.44, cloth)  # thick with padding
+        for y in (0.08, 0.2, 0.32, 0.44):  # the quilting sewn across it
+            r.part("cube", 0.151, y, 0, 0.01, 0.018, 0.42, _dim(cloth, 0.62))
+        r.part("cube", 0, 0.58, 0, 0.22, 0.07, 0.3, _dim(cloth, 0.9))  # the stand collar
+        r.part("cube", 0, -0.04, 0, 0.3, 0.1, 0.44, _dim(cloth, 0.85))  # its skirt
+        return 0.156
+    if dress.coat == "long_coat":
+        r.part("cube", 0, 0.3, 0, 0.25, 0.52, 0.4, cloth)
+        for side in (-1, 1):  # the lapels, turned back, and the skirts flaring over the hips
+            r.part("cube", 0.13, 0.46, side * 0.07, 0.02, 0.16, 0.08, _dim(cloth, 1.18), rx=side * 0.3)
+            r.part("cube", 0.02, -0.06, side * 0.2, 0.3, 0.14, 0.1, _dim(cloth, 0.86), rx=side * 0.35)
+        for y in (0.1, 0.2, 0.3):  # the buttons down its front
+            r.part("cube", 0.132, y, 0, 0.02, 0.03, 0.03, GAOLER_KEYS)
+        r.part("cube", 0, 0.57, 0, 0.27, 0.05, 0.42, _dim(cloth, 0.8))  # the collar round the shoulders
+        return 0.13
+    r.part("cube", 0, 0.3, 0, 0.24, 0.5, 0.38, SHIRT)  # the shirt
+    for side in (1, -1):  # the tabard, front and back, open at the sides
+        r.part("cube", side * 0.126, 0.24, 0, 0.012, 0.56, 0.26, cloth)
+    r.part("cube", 0, 0.545, 0, 0.26, 0.02, 0.26, cloth)  # over the shoulders
+    r.part("cube", 0.14, 0.32, 0, 0.012, 0.06, 0.5, _dim(LEATHER, 0.8), rx=-0.7)  # the baldric
+    return 0.134
+
+
+def _gaoler_torso(r, seed, dress):
+    """The trunk in a frame at the pelvis, the spine up +Y and the breast to +X: his coat over the bones,
+    split by a great cleaver's wound across it, belted with the ring of keys still at the hip, the
+    collarbones and neck bare above it."""
+    r.part("cube", 0, 0, 0, 0.16, 0.1, 0.3, BONE)  # the pelvis
+    front = _coat(r, dress)
+    tilt = 0.5 + 0.1 * (seed % 3)
+    r.part("cube", front, 0.3, 0, 0.02, 0.06, 0.44, GASH, rx=tilt)  # the gash, hacked across it
+    r.part("cube", front + 0.002, 0.3, 0.02, 0.012, 0.03, 0.3, _dim(BONE, 0.8), rx=tilt)  # ribs laid bare
+    r.part("cube", 0, 0.07, 0, 2 * front + 0.03, 0.06, 0.42, _dim(LEATHER, 0.7))  # the belt
+    r.part("cyl", 0.08, 0.02, -0.22, 0.14, 0.02, 0.14, GAOLER_KEYS, rx=math.pi / 2)  # the ring of keys
+    for i in range(3):
+        r.part("cube", 0.08 - 0.04 * (i - 1), -0.06, -0.23, 0.025, 0.12, 0.02, GAOLER_KEYS, rz=0.2 * (i - 1))
+    r.part("cube", 0.02, 0.57, 0, 0.06, 0.03, 0.34, BONE)  # the collarbones
+    _bar(r, (0.0, 0.55, 0), (0.02, 0.68, 0), 0.045, _dim(BONE, 0.9))  # the neck
+
+
+def _headgear(r, dress):
+    """What he wore on his head, its crown 0.3 m over the origin and its face turned to +X: the peaked
+    sackcloth hood with its cape, a leather skullcap with flaps over the ears, a cloth coif close round
+    the skull and down over the neck, or nothing."""
+    cloth = dress.headcloth
+    if dress.head == "sack_hood":
+        r.part("sphere", -0.05, 0.06, 0, 0.3, 0.3, 0.3, cloth)  # over the crown and the back
+        r.part("cone", -0.1, 0.24, 0, 0.16, 0.16, 0.16, cloth, rz=0.5)  # its peak, flopped back
+        r.part("cube", -0.12, -0.16, 0, 0.12, 0.18, 0.34, _dim(cloth, 0.85))  # the cape
+    elif dress.head == "skullcap":
+        r.part("sphere", -0.02, 0.1, 0, 0.27, 0.16, 0.26, cloth)  # the cap over the crown
+        r.part("cube", -0.02, 0.07, 0, 0.27, 0.03, 0.27, _dim(cloth, 0.75))  # its stitched band
+        for side in (-1, 1):  # the ear flaps
+            r.part("cube", -0.03, -0.02, side * 0.12, 0.1, 0.14, 0.03, _dim(cloth, 0.9))
+    elif dress.head == "coif":
+        r.part("sphere", -0.04, 0.04, 0, 0.28, 0.28, 0.28, cloth)
+        r.part("cube", -0.08, -0.14, 0, 0.18, 0.16, 0.3, _dim(cloth, 0.88))  # down over the neck
+        r.part("cube", 0.0, -0.21, 0, 0.26, 0.04, 0.34, _dim(cloth, 0.8))  # its hem on the shoulders
+
+
+def _gaoler_head(dress):
+    """`head(r, helmed)` for a gaoler in `dress`: a skull facing +X, his headgear still on it unless it
+    was knocked off (`_gaoler_gear` lays it where it fell)."""
+
+    def head(r, helmed=True):
+        skull(r, BONE, jaw=0.2)
+        if helmed:
+            _headgear(r, dress)
+
+    return head
+
+
+def _cudgel(r):
+    """A gaoler's cudgel lying along +X: a haft of dark wood, a head bound in iron studded with nails."""
+    r.part("cube", 0, 0, 0, 0.5, 0.05, 0.05, HAFT_WOOD)
+    r.part("cube", 0.32, 0, 0, 0.2, 0.09, 0.09, _dim(HAFT_WOOD, 0.8))  # its swelling head
+    for dx in (0.26, 0.38):
+        r.part("cube", dx, 0, 0, 0.03, 0.11, 0.11, _dim(IRON, 0.8))  # its iron bands
+    r.part("cube", 0.42, 0.06, 0, 0.03, 0.03, 0.03, RUST)  # a nail's head
+
+
+def _gaoler_gear(dress):
+    """`gear(r, pose, scatter)` for a gaoler in `dress`: his cudgel dropped by him, and his headgear
+    too when it was knocked off."""
+    spots = {
+        "slumped": (0.35, 0.03, -0.55, 0.6),
+        "face_down": (0.1, 0.03, 0.7, -0.2),
+        "sprawled": (0.45, 0.03, -0.62, 0.3),
+        "sat": (0.3, 0.03, 0.55, -0.4),
+    }
+
+    def gear(r, pose, scatter):
+        x, y, z, yaw = spots[pose]
+        with r.at(x, y, z, ry=yaw + scatter):
+            _cudgel(r)
+        if pose == "face_down":
+            with r.at(0.55, 0.15, -0.55, rz=-1.4, ry=scatter):
+                _headgear(r, dress)
+
+    return gear
+
+
+def _bare_torso(r, seed):
+    """A bare skeleton's trunk in a frame at the pelvis, the spine up +Y and the breast to +X: the pelvis,
+    the spine and the ribs, the collarbones and the neck."""
+    r.part("cube", 0, 0, 0, 0.16, 0.12, 0.3, BONE)  # the pelvis
+    for side in (-1, 1):
+        r.part("cube", -0.02, 0.06, side * 0.1, 0.12, 0.12, 0.1, _dim(BONE, 0.92))  # its wings
+    _bar(r, (-0.04, 0.04, 0), (-0.04, 0.62, 0), 0.045, _dim(BONE, 0.9))  # the spine
+    with r.at(-0.02, 0.5, 0):
+        ribcage(r, BONE, ribs=4 - seed % 2, width=0.32)
+    r.part("cube", 0.02, 0.57, 0, 0.06, 0.03, 0.34, BONE)  # the collarbones
+    _bar(r, (-0.03, 0.6, 0), (0.0, 0.68, 0), 0.045, _dim(BONE, 0.9))  # the neck
+
+
+def _bare_head(r, helmed=True):
+    """A bare skull facing +X, its jaw fallen open."""
+    skull(r, BONE, jaw=0.35)
+
+
+def _bare_foot(r, p, yaw=0.0):
+    """The small bones of a foot at p."""
+    r.part("cube", p[0] + 0.04 * math.cos(yaw), p[1], p[2] - 0.04 * math.sin(yaw), 0.16, 0.04, 0.07, BONE,
+           ry=yaw)  # fmt: skip
+
+
+def _bare_gear(r, pose, scatter):
+    """A few bones gone astray from the body: a rib, a finger's bones, a long bone dragged off."""
+    for i in range(3):
+        a = 2.4 * i + scatter * 9 + len(pose)
+        x, z = 0.55 * math.cos(a), 0.62 * math.sin(a)
+        r.part("cube", x, 0.025, z, 0.3 - 0.07 * i, 0.04, 0.04, _dim(BONE, 0.92), ry=a * 1.3)
+
+
+class _Kit(NamedTuple):
+    """What a body on the floor wears and dropped: its trunk (`torso(r, seed)`), its head (`head(r,
+    helmed)`), the sleeves on its upper arms (a colour, or None for bare bone), its feet (`foot(r, p,
+    yaw)`) and the things fallen round it (`gear(r, pose, scatter)`)."""
+
+    torso: Callable
+    head: Callable
+    sleeve: tuple | None
+    foot: Callable
+    gear: Callable
+
+
+WATCH_KIT = _Kit(_watch_torso, _watch_head, WATCH_MAIL, _watch_boot, _watch_gear)
+
+
+def gaoler_kit(seed):
+    """The `_Kit` of the gaoler at `seed`, dressed as `gaoler_dress` has him: his coat's sleeves on his
+    arms (the tabard's linen shirt under it)."""
+    dress = gaoler_dress(seed)
+    sleeve = SHIRT if dress.coat == "tabard" else dress.cloth
+    return _Kit(
+        lambda r, s: _gaoler_torso(r, s, dress), _gaoler_head(dress), sleeve, _watch_boot, _gaoler_gear(dress)
+    )
+
+
+BARE_KIT = _Kit(_bare_torso, _bare_head, None, _bare_foot, _bare_gear)
+
+
+def _layout(pose, scatter):
+    """How a body lies in `pose`: its pelvis (`origin`) and the spine's `lean` about Z, its head (where,
+    its tilt about Z and its roll about X), and each side's arm (elbow, wrist) and leg (knee, ankle)."""
+    if pose == "slumped":  # slid down the wall, legs out, its head fallen to one side
+        origin, lean = (-0.52, 0.16, 0.0), 0.3
+        head = (_turned(origin, lean, (0.04, 0.8, 0)), lean - 0.45, 0.35)
+        arms = (
+            ((-0.6, 0.18, -0.36), (-0.36, 0.04, -0.44)),
+            ((-0.5, 0.24, 0.34), (-0.3, 0.22, 0.12 + scatter)),
+        )
+        legs = (((-0.28, 0.2, -0.14), (0.1, 0.06, -0.24)), ((-0.26, 0.12, 0.16), (0.14, 0.06, 0.24)))
+    elif pose == "face_down":  # fallen headlong away from the wall, one arm still reaching on
+        origin, lean = (-0.2, 0.13, 0.0), -math.pi / 2
+        head = ((0.6, 0.15, 0.06), -math.pi / 2, 1.2)  # on its cheek, its hood or helm knocked off
+        arms = (((0.08, 0.05, -0.36), (0.3, 0.04, -0.44)), ((0.42, 0.05, 0.36), (0.66, 0.04, 0.3 + scatter)))
+        legs = (((-0.58, 0.07, -0.14), (-0.8, 0.05, -0.2)), ((-0.5, 0.06, 0.24), (-0.74, 0.05, 0.42)))
+    elif pose == "sprawled":  # flung on its back, arms and legs thrown wide, its skull rolled aside
+        origin, lean = (0.24, 0.13, 0.0), math.pi / 2
+        head = ((-0.6, 0.2, 0.04 + scatter), math.pi / 2, 0.6 + scatter)  # on its hood, if it has one
+        arms = (
+            ((-0.34, 0.06, -0.5), (-0.14, 0.04, -0.76 - scatter)),
+            ((-0.4, 0.06, 0.48), (-0.62, 0.04, 0.72 + scatter)),
+        )
+        legs = (((0.6, 0.07, -0.24), (0.82, 0.05, -0.44)), ((0.58, 0.07, 0.22), (0.84, 0.05, 0.4 + scatter)))
+    else:  # sat against the wall, knees drawn up, arms folded over them and its head bowed on them
+        origin, lean = (-0.62, 0.16, 0.0), -0.42
+        head = (_turned(origin, lean, (0.06, 0.74, 0)), lean - 1.0, 0.0)
+        arms = (
+            ((-0.2, 0.5, -0.24), (-0.12, 0.5, 0.06)),
+            ((-0.22, 0.46, 0.24), (-0.1, 0.48, -0.08 + scatter)),
+        )
+        legs = (((-0.2, 0.44, -0.14), (0.1, 0.07, -0.18)), ((-0.2, 0.44, 0.14), (0.1, 0.07, 0.18)))
+    return origin, lean, head, arms, legs
+
+
+def _remains(r, seed, kit, pose):
+    """A dead body lying in `pose`, its back (if it sits or slumps) to the wall behind (-X), dressed in
+    `kit` (a `_Kit`)."""
+    scatter = ((seed * 7) % 5 - 2) * 0.05  # how its arms lie and its gear fell, a little different each time
+    origin, lean, head, arms, legs = _layout(pose, scatter)
+    kit.gear(r, pose, scatter)
+    with r.at(*origin, rz=lean):
+        kit.torso(r, seed)
+    for side, (el, wr) in zip((-1, 1), arms, strict=True):
+        _watch_limb(r, _turned(origin, lean, (0.0, 0.5, side * 0.2)), el, wr, kit.sleeve)
+        _watch_hand(r, wr, seed + side)
+    for side, (kn, an) in zip((-1, 1), legs, strict=True):
+        hip = _turned(origin, lean, (0.02, -0.03, side * 0.1))
+        _watch_limb(r, hip, kn, an)
+        kit.foot(r, an, math.pi if pose == "face_down" else 0.0)
+    (hx, hy, hz), tilt, roll = head
+    with r.at(hx, hy, hz, rz=tilt, rx=roll):
+        kit.head(r, helmed=pose != "face_down")
+
+
+def watchman_remains(r, seed):
+    """One of the Lost Watch, the squad the town watch sent down after the prison was shut: dry bone in
+    the watch's intact gear (kettle helm, mail, faded red tabard, kite shield), its halberd broken
+    beside it. It fell slumped against the wall behind (-X), on its face, or sat with its head on its
+    knees, by `seed` (`watch_pose`)."""
+    _remains(r, seed, WATCH_KIT, watch_pose(seed))
+
+
+REMAINS_POSES = (*WATCH_POSES, "sprawled")
+
+
+def gaoler_remains(r, seed, pose=None):
+    """One of the prison's gaolers, cut down by the Butcher: bone in the coat he wore (`gaoler_dress`:
+    each dressed his own way) hacked open across the breast, the ring of keys still at his belt, his
+    hood or cap on his skull if he had one, his cudgel dropped beside him. He lies in `pose` (one of REMAINS_POSES), or as
+    `seed` has a watchman lie (`watch_pose`); slumped or sat, his back is to the wall behind (-X)."""
+    _remains(r, seed, gaoler_kit(seed), pose or watch_pose(seed))
+
+
+def skeleton(r, seed, pose="sprawled"):
+    """A whole bare skeleton lying on the floor, by default flung on its back with its arms and legs
+    thrown wide (`pose`, one of REMAINS_POSES), a few of its bones strayed from it."""
+    _remains(r, seed, BARE_KIT, pose)
+
+
+CARCASS_CUTS = ("side", "joints")
+
+
+def carcass_cut(seed):
+    """What the Butcher left on the floor at `seed`: a split side of ribs, or a heap of hacked joints."""
+    return CARCASS_CUTS[seed % len(CARCASS_CUTS)]
+
+
+MEAT = (138, 44, 38)  # raw meat, darkening at the cut
+MEAT_DARK = (90, 26, 22)
+FAT = (198, 178, 142)
+
+
+def carcass(r, seed):
+    """The Butcher's leavings on the floor: a side of ribs split down its spine (a
+    slab of raw meat, a rind of fat along one edge, the white ribs across it), or joints hacked off and
+    dropped in a heap, each a haunch round the white end of its bone, by `seed` (`carcass_cut`)."""
+    with r.at(0, 0, 0, ry=seed * 1.3):
+        if carcass_cut(seed) == "side":
+            with r.at(0, 0.07, 0, ry=0.2):
+                r.part("cube", 0, 0, 0, 1.0, 0.12, 0.5, MEAT)  # the slab
+                r.part("cube", 0, 0.01, 0.27, 1.0, 0.1, 0.06, FAT)  # its rind
+                r.part("cube", 0, 0.0, -0.26, 1.02, 0.1, 0.05, BONE)  # the spine, split
+                for i in range(7):  # the ribs
+                    r.part("cube", -0.42 + i * 0.14, 0.065, 0, 0.035, 0.02, 0.46, _dim(BONE, 0.95))
+                r.part("cube", 0.2, 0.065, 0.1, 0.18, 0.01, 0.12, MEAT_DARK)  # a clot
+            return
+        for i in range(3 + seed % 2):
+            a = seed * 0.9 + i * 2.2
+            with r.at(math.cos(a) * 0.35, 0.12, math.sin(a) * 0.3, ry=a * 1.3, rz=math.pi / 2):
+                r.part("frustum", 0, 0, 0, 0.26, 0.34, 0.22, MEAT)  # the haunch, on its side
+                r.part("cyl", 0, 0.17, 0, 0.17, 0.02, 0.15, MEAT_DARK)  # its cut face
+                r.part("cube", 0, 0.26, 0, 0.05, 0.18, 0.05, BONE)  # the bone's end
+                r.part("sphere", 0, 0.35, 0, 0.08, 0.07, 0.08, BONE)  # its knuckle
 
 
 def old_idol(r, seed):
@@ -413,3 +940,57 @@ def lyra_ruin(r, seed):
             r.part("cube", 0.12, -0.05, 0, 0.12, 0.3, 0.26, _dim(stone, 1.06))
             r.part("cone", -0.04, 0.32, 0, 0.3, 0.3, 0.3, dark)
             _fracture(r, 0, -0.22, 0, 0.2, dark, head)
+
+
+# --- the iron stair -------------------------------------------------------------------------------
+
+STAIR_IRON = (78, 74, 76)  # black iron, a shade warm with rust
+STAIR_WORN = (112, 104, 98)  # a tread's nosing, worn bright by the gaolers' boots
+STAIR_FOOT = 0.8  # where its flight starts, out along +X from its tile's middle
+STAIR_HEAD = -2.6  # where its flight goes up through the roof, back toward the wall behind
+STAIR_WALL = -3.0  # the face of the wall behind: the far side of the tile behind its own
+STAIR_HATCH = -1.3  # the hatch's near edge: it runs from here back to the wall, two metres of headroom in
+STAIR_HALF = 0.55  # half the flight's width
+STAIR_RAIL = 0.95  # the handrail's height over the stringers
+STAIR_STEP = 0.27  # each tread's rise
+
+
+def iron_stair(r, height=5.4):
+    """The way back up to the gaol yard: a plain, steep flight of iron from the floor at its tile's +X
+    side back over the tile behind it (-X) up through a square hatch in the roof against the wall,
+    black with the dark of the climb beyond. Plate treads between two stringers, a handrail on
+    balusters either side, a pair of braced legs under its middle and two hangers up into the hatch's
+    iron frame. `height` is the roof's height over the floor. It fills its own tile and the one behind
+    (`world.iron_stair_footprint`)."""
+    span = STAIR_FOOT - STAIR_HEAD
+    treads = max(int(height / STAIR_STEP) - 1, 4)
+
+    def at(y):  # how far along the flight is at a height
+        return STAIR_FOOT - y / height * span
+
+    for z in (-STAIR_HALF, STAIR_HALF):
+        _bar(r, (STAIR_FOOT, 0.05, z), (STAIR_HEAD, height, z), 0.1, STAIR_IRON)  # the stringer
+        _bar(r, (STAIR_FOOT, 0.05 + STAIR_RAIL, z * 1.05), (at(height - 0.3), height - 0.3 + STAIR_RAIL, z * 1.05),
+             0.05, _dim(STAIR_IRON, 1.12))  # fmt: skip
+        r.part("cube", STAIR_FOOT, 0.03, z, 0.26, 0.06, 0.2, STAIR_IRON)  # its foot plate
+        for y in (0.0, height * 0.25, height * 0.5):  # balusters up the flight, below the hatch
+            r.part("cube", at(y), y + STAIR_RAIL / 2 + 0.05, z * 1.05, 0.035, STAIR_RAIL, 0.035, STAIR_IRON)
+        leg = at(height * 0.45)  # its legs down to the floor
+        r.part("cube", leg, height * 0.225, z, 0.09, height * 0.45, 0.09, _dim(STAIR_IRON, 0.85))
+        r.part("cube", leg, 0.04, z, 0.22, 0.08, 0.22, STAIR_IRON)
+        _bar(
+            r, (STAIR_HEAD + 0.1, height, z), (STAIR_HEAD + 0.1, height - 0.7, z), 0.04, STAIR_IRON
+        )  # hanger
+    _bar(r, (at(height * 0.45), 0.4, -STAIR_HALF), (at(height * 0.45), height * 0.45 - 0.3, STAIR_HALF), 0.05,
+         _dim(STAIR_IRON, 0.85))  # fmt: skip
+    for k in range(1, treads + 1):
+        y = k * height / (treads + 1)
+        r.part("cube", at(y), y, 0, 0.26, 0.05, STAIR_HALF * 2 - 0.08, STAIR_IRON)  # the tread
+        r.part(
+            "cube", at(y) + 0.11, y + 0.028, 0, 0.04, 0.012, STAIR_HALF * 2 - 0.1, STAIR_WORN
+        )  # its nosing
+    hatch = (STAIR_HATCH + STAIR_WALL) / 2, STAIR_HATCH - STAIR_WALL
+    r.part("cube", hatch[0], height - 0.02, 0, hatch[1], 0.03, 1.5, PASSAGE_DARK)  # the black of the climb
+    for z in (-1, 1):  # its iron frame, set into the rock
+        r.part("cube", hatch[0], height - 0.06, z * 0.78, hatch[1] + 0.12, 0.08, 0.1, STAIR_IRON)
+    r.part("cube", STAIR_HATCH, height - 0.06, 0, 0.1, 0.08, 1.66, STAIR_IRON)

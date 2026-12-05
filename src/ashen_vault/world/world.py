@@ -43,7 +43,9 @@ from ashen_vault.world import (
     collision,
     crenels,
     crows,
+    doors,
     elements,
+    gibbets,
     hints,
     loot,
     ramparts,
@@ -89,6 +91,8 @@ class Prop:
     wall: bool = False  # hung on the wall behind it (at local -X)
     goal: float = 0.0  # the open_t a house door is swinging toward (0 shut, 1 open)
     break_t: float = 1.0  # a smashed container's pieces flying out (0 the blow) and settling (1)
+    opened_from: str | None = None  # the side ("n", "s", "e", "w") a door was opened from (`doors.py`)
+    beam: gibbets.Beam | None = None  # a cage under open sky hangs from it (`gibbets.beam`), else its chain
 
 
 @dataclass(eq=False)
@@ -116,6 +120,25 @@ class Projectile:
     pierce: bool = False
     hit_ids: set = field(default_factory=set)
     width: float = 0.0  # metres across: a wide shot strikes a body this far to either side of its path
+
+
+@dataclass(eq=False)
+class HookDrag:
+    """A gaoler's hooked chain reeling you in: over DRAG_TIME you are hauled `pull` metres along (dx, dz)
+    toward him, fast as the chain bites and slowing as you come in, rather than all at once."""
+
+    enemy: object
+    dx: float  # unit direction toward the thrower
+    dz: float
+    pull: float  # metres the whole haul carries you, at most
+    age: float = 0.0
+    done: float = 0.0  # metres hauled so far
+    DRAG_TIME = 0.5  # seconds the haul takes
+
+    def share(self, age):
+        """How much of the haul is done `age` seconds in: the chain snaps taut and yanks, easing off."""
+        u = min(age / self.DRAG_TIME, 1.0)
+        return 1.0 - (1.0 - u) ** 2
 
 
 @dataclass(eq=False)
@@ -195,7 +218,7 @@ HAZARD_MESSAGES = {
 LIFT_LOCKED = "It won't budge. The lift is fastened from the other end."
 # A lift with no chain says it otherwise when its first ride frees it (by `Platform.model`).
 LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer from either end now."}
-PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once he has fallen
+PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once its Executioner has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
     ("verdant_hollow", 31, 24): "rim_lift",
@@ -274,8 +297,9 @@ BLOCKING_PROPS = (
     "rotten_palisade",
 )
 # Ways to another map that fill their tile, so you take them by facing them and interacting: the well
-# and the gaol's grate in Harrowmere's plaza.
-BLOCKING_EXITS = ("well", "gaol_grate")
+# and the gaol's grate in Harrowmere's plaza, and the iron stair up out of the prison (which fills the
+# tile behind it too: `iron_stair_footprint`).
+BLOCKING_EXITS = ("well", "gaol_grate", "iron_stair")
 # How high a low blocking prop reaches above its floor, in metres: a shot flying higher passes over it
 # (a bolt over a table, a casket or a barrel). Anything not listed stands full height.
 PROP_TOP = {
@@ -327,6 +351,8 @@ WALL_PROPS = (
     "lever",
     "cobweb",
     "skull_niche",
+    "wall_roots",
+    "ground_roots",
     "winch",
     "shelf_fungus",
     "shelf",
@@ -353,6 +379,9 @@ WALL_PROPS = (
     "moon_great_window",
     "moon_oriel",
     "prisoner_remains",
+    "watchman_remains",
+    "gaoler_remains",
+    "skeleton",
     "hand_rack",
 )
 # Props drawn as far as the fog lets you see, however far that is: they make a skyline.
@@ -413,11 +442,21 @@ LANDMARKS = (
 STATIC_PROPS = frozenset(
     {
         *("roof", "cathedral_spire", "cathedral_tower", "chapel_tower", "flying_buttress", "door_arch"),
+        "stone_vault",
         "shutters",
         *("balcony", "window", "stained_window", "rose_window", "crest_plaque", "pew", "shelf"),
         *("bed", "cupboard", "fence", "bench", "hand_cart", "hay_wagon", "cargo", "tree"),
         *("gargoyle_statue", "pillar", "sarcophagus", "headsman_block", "rack", "rubble", "scree", "bones"),
-        *("shackles", "cobweb", "mushrooms", "slag_heap", "ingot_pile", "gatehouse", "bastion"),
+        *(
+            "shackles",
+            "cobweb",
+            "mushrooms",
+            "ground_roots",
+            "slag_heap",
+            "ingot_pile",
+            "gatehouse",
+            "bastion",
+        ),
         *("gravestone", "open_grave", "cemetery_gate", "mourning_statue", "grave_railing"),
         *("shop_sign", "forge_bellows", "grindstone", "town_statue", "forge_statue", "ore_cart"),
         *("roof_turret", "wall_tower", "rampart_bay", "crenels", "crenel_corner"),
@@ -444,7 +483,8 @@ STATIC_PROPS = frozenset(
             "sunken_hut",
             "stilt_posts",
         ),
-        *("prisoner_remains", "old_idol", "sunken_tower", "lyra_statue"),
+        *("prisoner_remains", "watchman_remains", "old_idol", "sunken_tower", "lyra_statue"),
+        *("gaoler_remains", "skeleton", "carcass"),
         *("castle_tower", "hollow_peak", "anatomy_dome", "gate_statue", "dissecting_table"),
         *("specimen_cage", "hand_rack", "lab_bench", "telescope"),
         *("moon_townhouse", "moon_tower", "gorge_buttress", "moon_oriel", "distant_city"),
@@ -541,6 +581,7 @@ TOWN_PROPS = (
     "door_arch",
     "cathedral_tower",
     "chapel_tower",
+    "stone_vault",
     "flying_buttress",
     "stained_window",
     "rose_window",
@@ -811,7 +852,7 @@ class World:
         self.projectiles = []
         self.gouts = []  # Pyre's fire, for show
         self.hazards = []
-        self.eruptions = []  # fire columns the Warden calls up
+        self.eruptions = []  # fire columns the Executioner calls up
         self.shockwaves = []  # rings sent out by his slam (only for show)
         self.gloom_t = 0.0  # seconds left of the dark the Sodden Pall's insides leave on you
         self.devils = []  # the Sexton's whirlwinds of ash
@@ -846,6 +887,7 @@ class World:
         self._thorns = {(tx, tz): 0.0 for tx, tz, tile in self.map.each_tile() if tile.hurt}
         self.arenas = []
         self.fog_walk = None  # (x, z) you walk to while pushing through a fog, input locked
+        self.hook_drag = None  # a HookDrag hauling you in on a chain, input locked till it ends
         self.hints = hints.build(self.map)
         self.regions = regions.build(self.map)
         self.region = None  # the named part of the map you are in (`regions`), settled on the first update
@@ -957,6 +999,11 @@ class World:
                 x, z = self.map.seated(spec.tx, spec.tz, yaw)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
+            # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a
+            # headsman's block
+            if spec.kind in ("exit", "cage") and "shift" in spec.props:
+                dx, dz = (float(v) for v in spec.props["shift"].split(","))
+                x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
                 self.hazards.append(self._make_hazard(spec))
             elif not EnemyTypes.has(spec.kind) and spec.kind not in terrain.TERRAIN_KINDS:
@@ -978,6 +1025,12 @@ class World:
                     prop.open_t = 1.0
                 if spec.kind in ("door", "gate"):
                     prop.axis = self._door_axis(spec.tx, spec.tz)
+                if spec.kind == "cage":
+                    prop.beam = gibbets.beam(self.map, spec.tx, spec.tz)
+                    if prop.beam is not None:
+                        prop.yaw = prop.beam.yaw
+                if spec.kind == "door" and prop.open_t > 0:
+                    prop.opened_from = doors.remembered_side(key, spec.props, self.flags)
                 if spec.kind == "door_arch" and hinged(spec.props):
                     self.props.append(
                         Prop(
@@ -1094,6 +1147,7 @@ class World:
         ]
         self.enemies = bosses + twins + spawn_enemies(self.map, self.flags, bosses=False)
         self.starve_bosses()
+        self._let_go()
         self.projectiles = []
         self.gouts = []
         self.eruptions = []
@@ -1279,6 +1333,12 @@ class World:
             if p.tx == tx and p.tz == tz and self._blocks(p):
                 return True
             if p.kind == "outside_stair" and (tx, tz) in stair_footprint(p):
+                return True
+            if (
+                p.kind == "exit"
+                and p.props.get("model") == "iron_stair"
+                and (tx, tz) in iron_stair_footprint(p)
+            ):
                 return True
             if p.kind == "energy_core" and (tx, tz) in core_footprint(p):
                 return True
@@ -1701,8 +1761,53 @@ class World:
         room = d - enemy.radius - Player.RADIUS - 0.3  # never drags you into its body
         step = min(pull, room)
         if d > 0 and step > 0:
-            self._knock_player(dx / d * step, dz / d * step)
+            player.cancel_lunge()
+            self.hook_drag = HookDrag(enemy, dx / d, dz / d, step)
+            enemy.reel = d
             self.game.message(f"The {enemy.name}'s hook drags you in!")
+
+    @property
+    def hooked(self):
+        """Whether a chain is hauling you in this moment (walking is locked till it lets go)."""
+        return self.hook_drag is not None
+
+    def _update_hook_drag(self, dt):
+        """Hauls you on along the chain by this frame's share of the drag, in small steps so a wall stops
+        you, never past the thrower's reach; it lets go at the end, when he falls, or when you die."""
+        drag = self.hook_drag
+        if drag is None:
+            return
+        player, enemy = self.player, drag.enemy
+        if not player.alive or not enemy.alive or self.fog_walk is not None or self.terrain.plunging:
+            return self._let_go()
+        drag.age += dt
+        want = drag.pull * drag.share(drag.age) - drag.done
+        room = math.hypot(enemy.x - player.x, enemy.z - player.z) - enemy.radius - Player.RADIUS - 0.3
+        want = min(want, room)
+        if want > 0:
+            ox, oz = player.x, player.z
+            for _ in range(4):
+                player.x, player.z = collision.move(
+                    self.map,
+                    player.x,
+                    player.z,
+                    drag.dx * want / 4,
+                    drag.dz * want / 4,
+                    radius=Player.RADIUS,
+                    blocked=self.blocker,
+                )
+            got = math.hypot(player.x - ox, player.z - oz)
+            drag.done += want
+            if got < want * 0.5:  # caught on a wall: the chain can haul you no further
+                return self._let_go()
+        enemy.reel = math.hypot(enemy.x - player.x, enemy.z - player.z)
+        if drag.age >= drag.DRAG_TIME or room <= 0:
+            self._let_go()
+
+    def _let_go(self):
+        if self.hook_drag is not None:
+            self.hook_drag.enemy.reel = 0.0
+        self.hook_drag = None
 
     def enemy_fire(self, enemy, kind="shot"):
         if kind == "cinders":
@@ -2469,6 +2574,7 @@ class World:
             if not e.alive:
                 self._shed_ash(e, dt)
         self.enemies = [e for e in self.enemies if not e.gone]
+        self._update_hook_drag(dt)
         self._update_core(dt)
         self.ash.update(dt)
         for p in self.props:
@@ -2623,7 +2729,7 @@ class World:
             self.sfx_near("lob", h.x, h.z, *LOB_SOUND)
 
     def _update_fire(self, dt):
-        """The Warden's fire columns and slam rings, the hands that burst up, and the Pall's gloom."""
+        """The Executioner's fire columns and slam rings, the hands that burst up, and the Pall's gloom."""
         player = self.player
         self.gloom_t = max(self.gloom_t - dt, 0.0)
         for f in self.eruptions:
@@ -3289,6 +3395,13 @@ class World:
         p.open_t = 0.01
         self.flags.add(p.key)
 
+    def open_door(self, p):
+        """Opens a door from where you stand, remembering that side: a plain wooden door swings away
+        from it (`doors.swings_toward`)."""
+        p.opened_from = doors.side_of(p.axis, p.x, p.z, self.player.x, self.player.z)
+        self.open_prop(p)
+        self.flags.add(doors.opened_flag(p.key, p.opened_from))  # so a reload swings it the same way
+
     def seal_eyes(self, p):
         """How many eyes still burn on a sealed door (`door seal=`): one for each guardian still standing."""
         name = p.props.get("seal")
@@ -3816,6 +3929,13 @@ def stair_footprint(p):
     sz = -1 if flag(p.props, "flip") else 1
     dx, dz = rround(-math.sin(p.yaw)) * sz, rround(math.cos(p.yaw)) * sz
     return {(p.tx + dx * k, p.tz + dz * k) for k in range(int(p.props.get("run", "2")))}
+
+
+def iron_stair_footprint(p):
+    """The tiles the prison's iron stair (`exit model=iron_stair`) fills: its own, where its flight
+    starts, and the one behind it (its local -X, away from its facing), which it climbs over to the
+    landing at the wall, as `prison_models.iron_stair` draws it."""
+    return {(p.tx, p.tz), (p.tx - rround(math.cos(p.yaw)), p.tz - rround(math.sin(p.yaw)))}
 
 
 def hinged(props):

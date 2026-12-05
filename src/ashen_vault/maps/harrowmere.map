@@ -68,8 +68,8 @@ n = floor tex=cathedral_floor h=2 ceil=10 ceil_tex=slate side=soot_ashlar dark=0
 a = floor tex=cathedral_floor h=2.4 ceil=10 ceil_tex=slate side=soot_ashlar dark=0.3
 i = floor tex=wood_plank h=0.2 ceil=3.4 ceil_tex=wood_plank side=wood_plank
 k = floor tex=flagstone h=0 ceil=3.4 ceil_tex=wood_plank side=soot_ashlar
-// The founder's chapel's flagged floor, under a ceiling high enough for his statue.
-Ċ = floor tex=flagstone h=0 ceil=4.6 ceil_tex=wood_plank side=soot_ashlar dark=0.35
+// The founder's chapel's flagged floor, under a stone vault (`Ȗ`) and the flat stone over it.
+Ċ = floor tex=flagstone h=0 ceil=6.6 ceil_tex=soot_ashlar side=soot_ashlar dark=0.35
 // The cheek walls either side of the cathedral's grand stair, each stepping down with the stair
 // beside it: its top is the top of that tile's highest step, and the stair's balustrade rakes along it.
 9 = wall tex=soot_ashlar top=2.0 cap=flagstone
@@ -133,14 +133,14 @@ R,HkÒkk¹,,,,,,,,Æ,,,,,sss,,,Ě,HHšHH,,##š##,GGGRAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RĉHkkkhH,,,,,,Ĕ,,,Ĕ,,Xsss,,,,..Ţ.Ţ..Ŋ.ţ.ţ....ŋRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 R,H*kÎ>Hŕ,ě,,Ãā#æ#ā#,,sss,,Ç,.Ť.Ť...ť.ť...Ŧ.Ŧ.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ±,ĘHHHHH,,,,,#Lii%i#,,sss,,,,Ş#æ##,şHæHH,ŠHæHH²AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-R,Ȑ,,,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,,Ȑ,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RĜHHHH,,X,,,ć#iÒiii#D,sss,,,,ęņii#ĉHÒiŇHćHiiňĘRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-RĠȒĞğȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-R¨ĂȓȓČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-RHHHHH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-R..ȑȑ.........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-R..{...............................Æ........}.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-R..œ..........................................RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RȖĊĞȒȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R¨ĂĊĊČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RĊĊȘȗH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RHHHHH........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R...ȑ..............................Æ........}.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R..{.œ........................................RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RRRRRRRRRRRRRRRRRRRRŝRsŜsRŝRRRRRRRRRRRRRRRRRRRRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RttttĝttttttÛttttttÐtttttttttÝttttĝttttttÏttttRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 RtttttttÏttttttĝttttttttttttttÐtttttttttÝtttttRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -294,25 +294,27 @@ D = banner torn
 Ü = hay_wagon yaw=-90
 Ý = cargo
 // The founder's chapel, a little house of worship built against the west wall by the watch office,
-// its door facing the square by Wren's house: the founder's statue in bronze, gone green, stands at
-// its far end against the wall he raised, an altar crowded with candles before it and more burning
-// beside it, two pews one behind the other along the north wall, the aisle to the door beside them,
-// and Old Berthe, who keeps its candles, at prayer in the front one. The south wall stands back from
-// the sewer grate, leaving it in the open street.
-Ĝ = roof span=5,4 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
+// its door facing the square by Wren's house: a nave three tiles across, its middle aisle running
+// from the door to the altar. The founder's statue in bronze, gone green, stands at its far end
+// against the wall he raised, an altar crowded with candles before it, and Old Berthe, who keeps its
+// candles, at prayer in a pew to one side of the aisle, an empty pew across it from hers. The south
+// wall stands back from the sewer grate, leaving it in the open street.
+Ĝ = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
 Č = door_arch yaw=0 on=Ċ
+Ș = pew yaw=180 on=Ċ
+// A low pointed vault of the chapel's stone over the whole nave, a rib across it at every tile's edge
+// (`size=` its length and span inside the walls, `shift=` from its tile to the nave's middle).
+Ȗ = stone_vault size=9.5,9 shift=3.75,2 spring=3.4 crown=6.4 on=Ċ
 // Its little bell tower over the door, rising out of the front of its roof, and tall lancets of
-// stained glass in its side walls, lit by the grey day within and dim by it without: one by the altar
-// in the north wall, over the pews, and two in the south wall over the aisle.
+// stained glass facing each other across the nave in its side walls, behind the pews, lit by the grey
+// day within and dim by it without.
 Ȕ = chapel_tower shift=0,2 on=H
 Ȑ = stained_window yaw=-90 on=,
 ȑ = stained_window yaw=90 on=.
 Ȓ = window yaw=90 on=Ċ
-ȓ = window yaw=-90 on=Ċ
+ȗ = window yaw=-90 on=Ċ
 ¨ = town_statue yaw=0 on=Ċ
 Ă = founder_altar yaw=0 on=Ċ
-Ġ = candles on=Ċ
-ğ = pew yaw=180 on=Ċ
 // The town wall's round towers, of the town's sooty stone under oxblood tile: its corners, along the walls, the two either
 // side of the sea gate and the two at the moles' ends.
 ® = wall_tower shift=-0.8,-0.8 radius=1.8 on=R
@@ -416,10 +418,12 @@ K = exit map=verdant_hollow at=34,55,180 label=Enter_the_cave model=cave_mouth y
 x = fungus radius=4 on=c
 ¢ = light y=2 color=1.0,0.72,0.4 radius=4 on=c
 // Four grates down into the Harrow Sewers, one in each corner of the town, each over its own
-// district below. The sewers join up beneath, so each is a short way back to the others.
+// district below. The sewers join up beneath, so each is a short way back to the others. The one
+// behind the founder's chapel sits in the middle of the lane between its south wall and the town wall
+// (`shift=`: a metre north, onto the line between the lane's two rows).
 ? = exit map=harrow_sewers at=2,3,90 label=Descend_into_the_sewers model=sewer_grate
 ! = exit map=harrow_sewers at=43,2,180 label=Descend_into_the_sewers model=sewer_grate
-{ = exit map=harrow_sewers at=3,38,-90 label=Descend_into_the_sewers model=sewer_grate
+{ = exit map=harrow_sewers at=3,39,-90 label=Descend_into_the_sewers model=sewer_grate shift=0,-1
 } = exit map=harrow_sewers at=43,39,180 label=Descend_into_the_sewers model=sewer_grate
 // The Vesper Gate in the north wall's east end: pale stone, standing open on Vesperholm. Nobody in
 // town remembers it shut, or why it was opened. Lamps flank it, so it reads from down the street.
