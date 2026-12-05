@@ -198,6 +198,7 @@ class EnemyTypes:
                 id="royal_executioner",
                 material="iron",
                 name="Jonathan, Royal Executioner",
+                proper=True,  # his own name: no "The" before it
                 hp=150,
                 speed=2.0,
                 damage=16,

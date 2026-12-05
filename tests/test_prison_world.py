@@ -1146,3 +1146,8 @@ def test_roots_break_into_the_breach_low_through_its_walls_and_up_out_of_its_flo
         assert not world.blocked_tile(p.tx, p.tz), (p.tx, p.tz)
     for p in wall:
         assert float(p.props["rise"]) <= 4.0, (p.tx, p.tz)
+
+
+def test_jonathan_is_named_without_a_the():
+    """A man's own name takes no "The": "Jonathan, Royal Executioner rises", as "Mother Gnawl" does."""
+    assert EnemyTypes.get("royal_executioner").called == "Jonathan, Royal Executioner"
