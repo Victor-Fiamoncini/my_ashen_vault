@@ -10,13 +10,15 @@ entity_floor = auto
 edge_top = 20
 vault = 22
 vault_tex = rough_stone
+vault_spikes = 5,11
 walled_lintels = true
 edge_tex = prison_brick
 
 // Two floors 6 m apart round one great Well of cells. A causeway, the Hanging Walk, splits its yard in
 // two; the Spindle's cage hangs in the gap at its middle, so the yards join through the cage when it is
 // down and the walk's two halves through it when it is up. The Well is open to a vault of rock 22 m
-// up, so its 1 m parapets stand as rails; heaps of fallen masonry under two broken rails are one-way drops.
+// up, long stalactites hanging from it (`vault_spikes`), so its 1 m parapets stand as rails; heaps of
+// fallen masonry under two broken rails are one-way drops.
 // The Ossuary Cells' skulls line only their own walls (`lining=`); the North Gate's passage (g) is roofed,
 // so its bars rise into the wall over it.
 [legend]
@@ -70,13 +72,13 @@ g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
 
 [grid]
 ############################################
-#ÇĢǗ^^È^Ǘ^^###=====R===R=====###############
-#^^Ƈģ^^Ġ^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
+#ÇĢǗ^ƨÈ^Ǘ^^###=====R===R=====###############
+#^^Ƈģ^^Ġ^È^###=O====Q======O=#####ĻļĸĸÀĸĸļĻ#
 #^^É^^Ģ^^Ġ^###====P=====P===ǘ#####ǷǷĸĸÂĸĸǷǷ#
-#Ǘ^^^Æ^^^^Ǘ###Q======N=======#####ǸǸķķķķķǸǸ#
+#Ǘ^^^Æ^^^^Ǘ###Q======N====Q==#####ǸǸķķķķķǸǸ#
 #^^^Ġ^^^È^Ģ###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
-#ǧģ^È^^^^ģÊ###ǘ===P=====P====#####ĿǶYY*YYǶŀ#
-#^^^^Ǘ^^^^^###=O===========O=#####ǶĽ**Ä**ĽǶ#
+#ǧģ^È^^^^ģÊ###ǘ==QP=====P====#####ĿǶYY*YYǶŀ#
+#^^^^Ǘ^^^^^###=O=======Q===O=#####ǶĽ**Ä**ĽǶ#
 #######C######===============#####ĿǶYY*YYǶŀ#
 ######Ĥ;;;ħ##########A############ǶĽ**Ã**ĽÅ#
 ######X;Ĥ;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
@@ -89,7 +91,7 @@ g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
 #ŵÜïÜ~~~@--##ÔÒF........ē.Î..|äH_á##########
 #~~~~ïÛŵ@Ò-#####Ɔ..Í........Ï|Ė#############
 #Ýï~Û~Ü~@--##ÑÔF......è......|:Iàá##########
-#~Üß~Ǥŵ~@--#####............ær:#############
+#~Üß~Ǥŵ~@--#####ƪ...........ær:#############
 #@@@@@@@@--##ÔÒF............Ǭ|:H_â##########
 ######Ø-#-Ò#####Ï........Í...|ê#############
 ######--G--##ÑÔF............Ï|:H_â##########
@@ -98,10 +100,10 @@ g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
 ################|||||!Ă!ĜǍǍǍǍ#å#############
 ##############:::::ð::J:KǏǐǑǏǏ:;;;;ì;#######
 ##############:!|||||!Ă!ĜǍǍǍǍ#######D#######
-###########âė_:|.ǭ..Ï...ô....#,,ýø,,,í,#####
+###########âė_:|.ǭ..Ï...ô....#,,ýø,Ʃ,í,#####
 ##############ê|Ï..Í......ĐÌ.#ù,,,,,,,U#####
 ###########á_Hä|.....Ɔ......Ï#,Ē,,,,,,û#####
-##############:|....ƋoƏƍ.....#,,,,,,,,ý#####
+##############:|....ƋoƏƍ....ƫ#,,,,,,,,ý#####
 ###########_ò_:ræ...ooéƎ.....L,,,,,ü,,û#####
 ##############:|Ǫ...ƍƌoo....Ǫ#,,,,ú,,î,#####
 ###########ñ_H:|.....öö......#V,,,,,,,,#####
@@ -109,11 +111,11 @@ g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
 ###########ó__Ė|.Ì.ē.........###############
 ##############:|õ.....Ï.ǫ..Ƃ.M,,############
 ##############:!|||||||||||||##,############
-##############ë::::::::::::::##,############
+##############ë:::::::::::::Ƭ##,############
 ##############;;;;;;;;;;;;;;;##,U,,,ý,,ǥ,,##
 ##############X;;;;;;;;;;;;;Ā##,,ü,,,,,,üđ##
 ##############;;;;;;;;;;;;;;;##,,,,,,,,,,ý##
-##############;;;;;;;þ;;;;;;;##ý,,,ú,,ú,,û##
+##############Ʀ;;;;;;þ;;;;;;Ƨ##ý,,,ú,,ú,,û##
 ##############;;;;;;;;;;;;;;;##,,,,,,,,î,,##
 ##############ÿ;;;;;;;;;;;;;X##V,,î,,,,,,û##
 ##############;ƀ;X;;ā;ā;;X;;;##,,,,,ý,Ɓ,,,##
@@ -147,7 +149,16 @@ N = ashen_warden yaw=-90 on==
 O = brazier radius=10 on==
 P = pillar on==
 Q = chains on==
-R = banner on==
+R = banner torn on==
+// Old banners of the realm left hanging in the prison since it was shut, rotted and torn or burned
+// ragged: in the Slaughter Hall, both yards, the guard hall, the upper gallery and the great hall.
+ƨ = banner burnt on=^
+ƪ = banner torn on=.
+ƫ = banner burnt on=.
+Ʃ = banner torn on=,
+Ƭ = banner torn on=:
+Ʀ = banner torn on=;
+Ƨ = banner burnt on=;
 S = lever id=north_lever on=,
 T = torch radius=7 on=,
 U = crate on=,

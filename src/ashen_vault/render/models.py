@@ -368,7 +368,8 @@ def ashen_warden(r, e, t):
     """The prison's warden: a giant in soot-black plate under a ragged ash-grey tabard and cape, a crested
     great-helm with an ember burning behind its visor, a sigil smouldering on his breastplate and a
     greatsword in his fist. In his second phase the plate cracks open on the fire inside and his blade
-    burns. Slain, he sinks to his knees, braced on his blade, slumps, and every fire goes out."""
+    glows like a bar from the forge. Slain, he sinks to his knees, braced on his blade, slumps, and every
+    fire goes out."""
     swing = walk_cycle(e, t) * 0.7
     kneel = death_fall(e, 0.6)
     slump = death_fall(e, 1.6)
@@ -531,8 +532,8 @@ def ashen_warden(r, e, t):
                         r, 1.55, 0.16, steel, grip=(54, 36, 26), guard=PLATE_DARK, glow=lit,
                         pommel="wheel", ricasso=0.1, ricasso_rgb=PLATE_DARK,
                     )  # fmt: skip
-                    if lit:
-                        _flame(r, 1.0, 0.0, 0, 0.12 + (0.06 if burning else 0.0), t)
+                    if lit and not burning:  # in his second phase the blade glows alone, no flame on it
+                        _flame(r, 1.0, 0.0, 0, 0.12, t)
 
 
 SACKCLOTH = (124, 108, 82)

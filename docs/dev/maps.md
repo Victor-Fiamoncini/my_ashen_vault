@@ -292,7 +292,9 @@ How `.map` files work and what can stand on a tile.
   as before. Over the map's `sun_shaft` it opens in a crack (at the top of the leaning shaft,
   `vault.SHAFT_LEAN`; give the shaft the `height=` to reach it), daylight glowing on the rock round it;
   `test_old_harrowmeres_vault_hangs_clear_of_everything_below_it`. The shaft's `rift=<length>,<width>`
-  (metres) and `rift_yaw=` (degrees from +z) widen the crack into a long rift. Only the crack is drawn
+  (metres) and `rift_yaw=` (degrees from +z) widen the crack into a long rift. `[meta] vault_spikes =
+  <min>,<max>` sets how far its stalactites reach below the lumps (`vault.SPIKE_DROP`, 3-7 m, by
+  default; the Abandoned Prison's hang 5-11 m, `test_the_prisons_stalactites_hang_long_but_clear_its_floors`). Only the crack is drawn
   (`sunken_models.vault_rift`): no beam of light falls from it.
   Ward decks (`ward set=a|b|c deck=<h>`, a platform kind; Old Harrowmere's roads of light: gold, pale
   and teal) stand over a chasm one set at a time: striking any `ward_crystal` (a blocking prop, struck

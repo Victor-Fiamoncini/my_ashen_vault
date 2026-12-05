@@ -15,8 +15,8 @@ LUMP = 2.0  # metres the vault's lumps hang below its height at the most
 LUMP_CELLS = (6.0, 2.5)  # the sizes of the two octaves of lumps, in metres
 SPIKE_EVERY = 3  # stalactites hang only from vertices on a lattice this many metres apart
 SPIKE_CHANCE = 0.14  # the share of those that do
-SPIKE_DROP = (3.0, 7.0)  # how far a stalactite reaches down below the lumps round it
-MAX_DROP = LUMP + SPIKE_DROP[1]
+SPIKE_DROP = (3.0, 7.0)  # how far a stalactite reaches down below the lumps round it (`vault_spikes=`)
+MAX_DROP = LUMP + SPIKE_DROP[1]  # the lowest a vault with the default stalactites reaches below its height
 SHAFT_LEAN = 0.12  # radians the sun shaft leans (about z) from the crack down to the floor
 CRACK_LEN = 5.5  # the crack's length (along z) and width (along x), in metres
 CRACK_WIDTH = 2.0
@@ -49,9 +49,21 @@ def _noise(x, z, cell, salt):
 
 
 class Vault:
-    def __init__(self, height, tex, crack=None, crack_len=CRACK_LEN, crack_width=CRACK_WIDTH, crack_yaw=0.0):
+    def __init__(
+        self,
+        height,
+        tex,
+        crack=None,
+        crack_len=CRACK_LEN,
+        crack_width=CRACK_WIDTH,
+        crack_yaw=0.0,
+        spikes=SPIKE_DROP,
+    ):
         self.height = height
         self.tex = tex
+        # (shortest, longest) a stalactite reaches below the lumps round it: `[meta] vault_spikes=`.
+        self.spikes = spikes
+        self.max_drop = LUMP + spikes[1]
         self.crack = crack  # (x, z) of the crack's centre, or None
         # A `sun_shaft`'s `rift=<length>,<width>` and `rift_yaw=` (degrees from +z) make its crack a great
         # rift: longer, wider, and running whichever way across the roof.
@@ -72,6 +84,7 @@ class Vault:
             length,
             width,
             yaw,
+            spikes_of(map_),
         )
 
     def _crack_reach(self, x, z):
@@ -96,7 +109,8 @@ class Vault:
         lump = 0.6 * _noise(x, z, LUMP_CELLS[0], 1) + 0.4 * _noise(x, z, LUMP_CELLS[1], 2)
         drop = LUMP * lump
         if ix % SPIKE_EVERY == 0 and iz % SPIKE_EVERY == 0 and _hash(ix, iz, 3) < SPIKE_CHANCE:
-            drop += SPIKE_DROP[0] + (SPIKE_DROP[1] - SPIKE_DROP[0]) * _hash(ix, iz, 4)
+            lo, hi = self.spikes
+            drop += lo + (hi - lo) * _hash(ix, iz, 4)
         if self.crack is not None:  # flat round the crack, so its lip meets the shaft's top
             past = (self._crack_reach(x, z) - 1.0) * min(self.crack_len, self.crack_width) / 2
             drop *= min(max(past / CRACK_CALM, 0.0), 1.0)
@@ -134,6 +148,15 @@ class Vault:
             return None
         radius = max(CRACK_LIGHT_RADIUS, self.crack_len * 0.85)
         return (self.crack[0], self.height - 2.0, self.crack[1], radius, list(CRACK_LIGHT))
+
+
+def spikes_of(map_):
+    """(shortest, longest) drop of the map's stalactites: `[meta] vault_spikes = <min>,<max>` in metres,
+    else SPIKE_DROP."""
+    if "vault_spikes" not in map_.meta:
+        return SPIKE_DROP
+    lo, hi = (float(v) for v in map_.meta["vault_spikes"].split(","))
+    return lo, hi
 
 
 def shaft_top(map_, spec):
