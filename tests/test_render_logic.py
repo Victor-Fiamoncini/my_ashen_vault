@@ -1731,19 +1731,41 @@ def test_a_lift_shows_its_pressure_plates_sinking():
         assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor
 
 
-def test_a_prison_call_plate_sinks_its_grate_over_a_dark_pit():
+class _PlateGpu:
+    """Records each part's kind, colour, height and whether it lies level (no tilt off the floor)."""
+
+    def __init__(self):
+        self.parts = []
+
+    def to_matrix(self, m):
+        return m
+
+    def draw_part(self, kind, m, rgb, tex="white", glow=False):
+        level = abs(m[4]) < 1e-6 and abs(m[6]) < 1e-6
+        self.parts.append((kind, tuple(rgb), m[7], level))
+
+
+def test_a_prison_call_plate_is_a_plain_round_iron_plate_with_rust_that_sinks_in_its_stone_ring():
+    """The Call Plate at a cage lift's landing reads at a glance as an iron plate to step on: a round
+    plate in a ring of stone over a dark recess, rust blotched on its face, nothing on it, no chain or
+    shackle lying across it. It sinks by the plate's depth under your weight; its ring stays put."""
     from ashen_vault.render import prison_models
     from ashen_vault.world.terrain import PLATE_SINK
 
-    up, down = _RecordingGpu(), _RecordingGpu()
+    up, down = _PlateGpu(), _PlateGpu()
     prison_models.cage_call_plate(rig.Rig(up))
     prison_models.cage_call_plate(rig.Rig(down), PLATE_SINK)
-    moved = [y for (_, y), (_, y2) in zip(up.parts, down.parts, strict=True) if y != y2]
-    assert 0 < len(moved) < len(up.parts)  # the grate sinks; its curb and the pit under it stay
-    assert all(-0.05 < y < 0.08 for _, y in up.parts)  # flush with the floor
+    pairs = list(zip(up.parts, down.parts, strict=True))
+    moved = [u for u, d in pairs if u[2] != d[2]]
+    assert 0 < len(moved) < len(up.parts)  # the plate sinks; its ring and the recess under it stay
+    assert all(u[2] - d[2] == pytest.approx(PLATE_SINK) for u, d in pairs if u[2] != d[2])
+    assert all(-0.05 < y < 0.08 for _, _, y, _ in up.parts)  # flush with the floor
+    assert all(level for *_, level in up.parts), "it lies flat: no chain or shackle across it"
+    assert "cyl" in {kind for kind, *_ in moved}  # a round plate
+    assert any(r > g * 1.3 and r > b * 1.5 for _, (r, g, b), _, _ in moved), "rust on its face"
+    assert min(sum(rgb) for _, rgb, _, _ in up.parts) < 60  # the dark recess under it
     looks = _GlowGpu()
     prison_models.cage_call_plate(rig.Rig(looks))
-    assert min(sum(rgb) for _, rgb, _ in looks.looks) < 60  # the black of the pit under the grate
     assert looks.glows == 0
 
 
@@ -3351,6 +3373,41 @@ def test_harrowmeres_market_has_rotted_and_its_banners_are_torn_or_gone():
     assert {"whole", "torn", "bare"} <= styles
 
 
+class _TintGpu:
+    """Records each part's tint, texture and how high and low it reaches."""
+
+    def __init__(self):
+        self.parts = []
+
+    def to_matrix(self, m):
+        return m
+
+    def draw_part(self, kind, m, rgb, tex="white", glow=False):
+        ys = [
+            m[4] * cx + m[5] * cy + m[6] * cz + m[7]
+            for cx in (-0.5, 0.5)
+            for cy in (-0.5, 0.5)
+            for cz in (-0.5, 0.5)
+        ]
+        self.parts.append((tuple(rgb), tex, min(ys), max(ys)))
+
+
+def test_the_prisons_cell_door_stands_in_plain_wall_up_to_the_ceiling_with_black_hinges():
+    """The cell door's jambs, lintel, plinths, sill and the masonry over it are the walls round it: the
+    walls' own brick in the walls' own tint, no darker bands, up to the ceiling. Its hinges and pintles
+    are the leaf's black strap iron: nothing on it is rust-red."""
+    gpu = _TintGpu()
+    models.door(rig.Rig(gpu), 0.0, "x", style="cell", frame=4.4, wall_tex="black_brick")
+    masonry = [p for p in gpu.parts if p[1] == "black_brick"]
+    assert len(masonry) >= 5  # two jambs, a lintel, the masonry over it and the sill at the least
+    assert all(rgb == models.WHITE for rgb, *_ in masonry), "in the walls' own tint"
+    assert max(hi for *_, hi in masonry) == pytest.approx(4.4)  # up to the ceiling
+    assert not [p for p in gpu.parts if p[1] == "stone_brick"], "no brick of its own"
+    assert not [p for p in gpu.parts if p[0] == (92, 58, 40)], "no rust-red hinges or pintles"
+    for keep in ("iron_plate",):  # its kick plate, hatch and box lock stay
+        assert [p for p in gpu.parts if p[1] == keep]
+
+
 def test_the_prisons_cell_door_is_its_own_plain_strap_iron_leaf_swinging_on_its_hinges():
     """The Abandoned Prison's barred door (`door model=cell`) is a cell door of its own, not the
     cemetery's grille: a leaf of flat strap iron with no spikes or scrollwork, under a lintel a gaoler
@@ -3508,3 +3565,27 @@ def test_every_door_on_every_map_draws_shut_part_way_and_open_from_either_side(n
                 assert top == pytest.approx(tile.ceil - tile.floor), (name, p.tx, p.tz)
             else:
                 assert top > models.GATE_H, (name, p.tx, p.tz)
+
+
+def test_a_gibbet_cage_holds_its_dead_or_hangs_empty_or_broken_open():
+    """A cage's `state=`: by default a skull and bones lie in it; `empty` holds nothing; `broken` holds
+    nothing either, its door torn open and hanging out from it, two of its bars gone."""
+    from ashen_vault.render import bounds
+    from ashen_vault.render.parts import BONE
+
+    def looks(state):
+        gpu = _GlowGpu()
+        models.cage(rig.Rig(gpu), 0.0, 0, 4.4, state=state)
+        return gpu
+
+    full, empty, broken = looks(None), looks("empty"), looks("broken")
+    assert BONE in {rgb for _, rgb, _ in full.looks}
+    assert BONE not in {rgb for _, rgb, _ in empty.looks}
+    assert BONE not in {rgb for _, rgb, _ in broken.looks}
+
+    def reach(state):
+        lo, hi = bounds.measure(lambda r: models.cage(r, 0.0, 0, 4.4, state=state))
+        return max(hi[0], -lo[0], hi[2], -lo[2])
+
+    assert reach("broken") > reach("empty") + 0.2  # its door hangs out from the cage
+    assert reach("empty") == pytest.approx(reach(None), abs=0.05)

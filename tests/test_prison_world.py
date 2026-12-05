@@ -330,15 +330,19 @@ def test_new_props_block_their_tiles():
         assert not world.blocked_tile(p.tx, p.tz), kind
 
 
-# The yards' gibbets: over the West Range's cells, by the North Gate, and beside the pit in the south yard.
-YARD_CAGES = {(16, 18), (20, 14), (21, 31)}
+# The yards' gibbets: over the West Range's cells, by the North Gate, in the north yard's north-east corner
+# and over its south end by the Hanging Walk, beside the pit in the south yard and under the Hanging Walk's
+# wall at its east end, clear of the drop.
+YARD_CAGES = {(16, 18), (20, 14), (26, 14), (19, 24), (21, 31), (26, 30)}
 HALL_CAGES = {
     (3, 2),
     (16, 5),
     (37, 34),
+    (31, 31),
     (39, 45),
     (34, 46),
-}  # the Slaughter and Warden's Halls, the guards' rooms
+    (41, 42),
+}  # the Slaughter and Warden's Halls, the guards' rooms (the Warders' Quarters and the guard hall)
 
 
 def test_gibbet_cages_hang_from_beams_in_the_open_yards_and_on_chains_under_a_ceiling():
@@ -360,6 +364,8 @@ def test_gibbet_cages_hang_from_beams_in_the_open_yards_and_on_chains_under_a_ce
     assert cages[(21, 31)].beam.parapet == pytest.approx(7.0)  # on a post over the Hanging Walk's parapet
     for at in HALL_CAGES:
         assert cages[at].beam is None, at
+    states = {p.props.get("state") for p in cages.values()}
+    assert states == {None, "empty", "broken"}, "some hold their dead, some are empty, some broken open"
     block = next(p for p in world.props if p.kind == "headsman_block")
     butchers = cages[(3, 2)]
     assert (butchers.x, butchers.z) == (block.x, block.z)  # hung right over the headsman's block
@@ -397,8 +403,9 @@ def test_the_lost_watch_lies_along_the_way_in_blocking_nothing_and_carrying_noth
 
 
 # The chained prisoners added along the prison's dark ways, beside those already in their cells: the
-# Keepers' Walk, the Ossuary Cells, the guard hall, Punishment Row by the iron maiden, the Slaughter Hall.
-CHAINED_PRISONERS = {(10, 22), (5, 20), (39, 41), (25, 51), (1, 6)}
+# Keepers' Walk (two), the Ossuary Cells (two), the guard hall, Punishment Row (by the iron maiden and at
+# its east end) and the Slaughter Hall.
+CHAINED_PRISONERS = {(10, 22), (10, 14), (5, 20), (1, 14), (39, 41), (25, 51), (40, 51), (1, 6)}
 
 
 def test_the_prisons_chained_dead_hang_against_walls_along_its_dark_ways():
@@ -408,6 +415,56 @@ def test_the_prisons_chained_dead_hang_against_walls_along_its_dark_ways():
     for at, p in remains.items():
         assert p.wall, at
         assert not world.blocked_tile(*at), at
+
+
+# Loose piles of bones on the floors: two of the West Range's cells, the north and south yards, Punishment
+# Row and the Ossuary Cells.
+BONE_PILES = {(14, 19), (14, 23), (24, 17), (19, 37), (30, 53), (6, 16)}
+
+
+def test_loose_bones_lie_in_the_cells_yards_punishment_row_and_ossuary_blocking_nothing():
+    _game, world = prison()
+    piles = {(p.tx, p.tz) for p in world.props if p.kind == "bones"}
+    assert piles >= BONE_PILES
+    for at in piles:
+        assert not world.blocked_tile(*at), at
+        assert not world.map[at].solid and world.map[at].walkable, at
+
+
+# Where the prison's skeletal foes may stand, by area (inclusive tile boxes: x0, z0, x1, z1).
+EAST_GALLERY = (30, 13, 30, 25)
+WEST_GALLERY = (11, 27, 14, 40)  # the gallery and its upper cells, the detour off it
+OSSUARY_CELLS = (1, 13, 7, 20)
+PUNISHMENT_ROW = (25, 51, 42, 53)
+# The way in, from the breach to the south yard's door: the gatehouse and the Overlook, the guard stair,
+# the guard hall and the passage up to the door.
+WAY_IN = ((14, 40, 28, 47), (27, 48, 37, 49), (31, 38, 42, 47))
+NEW_BONE_WALKERS = {(30, 18): EAST_GALLERY, (14, 37): WEST_GALLERY, (12, 29): WEST_GALLERY}
+NEW_BONE_CRAWLERS = {(6, 18): OSSUARY_CELLS, (38, 52): PUNISHMENT_ROW}
+
+
+def _within(at, box):
+    x0, z0, x1, z1 = box
+    return x0 <= at[0] <= x1 and z0 <= at[1] <= z1
+
+
+def test_more_skeletal_foes_stand_on_the_galleries_and_in_the_dark_corners_never_on_the_way_in():
+    """The new Bone Walkers and Crawlers stand in their own areas, on open floor; the way in keeps only the
+    foes it had, so the prison's opening is no harder."""
+    _game, world = prison()
+    foes = {}
+    for e in world.enemies:
+        if e.type.id in ("bone_walker", "bone_crawler"):
+            foes[TileMap.tile_coord(e.x), TileMap.tile_coord(e.z)] = e.type.id
+    for kind, placed in (("bone_walker", NEW_BONE_WALKERS), ("bone_crawler", NEW_BONE_CRAWLERS)):
+        for at, area in placed.items():
+            assert foes.get(at) == kind, at
+            assert _within(at, area), at
+            tile = world.map[at]
+            assert tile.walkable and not world.blocked_tile(*at), at
+            assert not any(_within(at, box) for box in WAY_IN), at
+    on_the_way_in = {at for at in foes if any(_within(at, box) for box in WAY_IN)}
+    assert on_the_way_in == {(35, 44), (38, 44)}  # the guard hall's two, as before
 
 
 def test_every_rack_in_the_prison_stands_against_a_wall():
@@ -849,3 +906,28 @@ def test_the_cell_key_door_is_walled_up_over_its_lintel_and_rises_into_that_wall
     wall = bounds.measure(lambda r: models.door(r, 0.0, "x", frame=ceiling, wall_tex="stone_brick"))
     assert leaf[0][1] >= models.GATE_LIFT - 0.01 and leaf[0][1] < models.GATE_H  # its foot under the wall
     assert wall[0][0] <= leaf[0][0] and leaf[1][0] <= wall[1][0]  # within the wall's depth
+
+
+def test_the_cell_door_into_the_keepers_walk_stands_in_the_walls_own_brick_up_to_the_ceiling():
+    """The prison's one cell door is framed and walled over in the brick of the walls round it, as a
+    plain door is, so it looks built into the prison, with no gap between its masonry and the ceiling."""
+    from ashen_vault.render import bounds, rig, world_view
+
+    class _Texes:
+        def __init__(self):
+            self.texes = set()
+
+        def to_matrix(self, m):
+            return m
+
+        def draw_part(self, _kind, _matrix, _rgb, tex="white", glow=False):
+            self.texes.add(tex)
+
+    _game, world = prison()
+    door = next(p for p in world.props if p.kind == "door" and p.props.get("model") == "cell")
+    tile = world.map[door.tx, door.tz]
+    gpu = _Texes()
+    world_view._draw_door(world.view, rig.Rig(gpu), door, 0.0)
+    assert world_view._flank_tex(world, door) in gpu.texes
+    (_lo, hi) = bounds.measure(lambda r: world_view._draw_door(world.view, r, door, 0.0))
+    assert hi[1] == pytest.approx(tile.ceil - tile.floor)

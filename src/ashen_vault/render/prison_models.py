@@ -134,47 +134,35 @@ def hollow_inmate(r, e, t):
             _links(r, wrists[0], wrists[1], 0.18 * (1 - kneel * 0.5), 6)  # the chain between its hands
 
 
-GRATE_IRON = (58, 54, 52)  # strap iron black with grime, the cell doors' iron
-GRATE_RIVET = (120, 116, 112)
-GRATE_CURB = (82, 76, 70)  # the prison's stone, darkened round the pit's mouth
-GRATE_RUSTED = (76, 56, 44)  # the cross straps, rust bleeding through the grime
-GRATE_SHACKLE = (92, 60, 44)
-GRATE_PIT = (8, 6, 6)
+PLATE_IRON = (124, 118, 112)  # plain iron, worn bright in the middle by feet
+PLATE_RING = (150, 142, 130)  # the prison's dressed stone, a shade paler than the flags round it
+PLATE_RUST = (150, 78, 42)
+PLATE_RECESS = (8, 6, 6)
+PLATE_RING_STONES = 12
+# The rust on its face: blotches (x, z, across) and streaks (x, z, length, turn).
+PLATE_BLOTCHES = ((0.12, -0.08, 0.16), (-0.16, 0.1, 0.11), (0.02, 0.2, 0.07))
+PLATE_STREAKS = ((-0.06, -0.14, 0.26, 0.5), (0.14, 0.12, 0.18, -0.9))
 
 
 def cage_call_plate(r, sink=0.0):
-    """A cage lift's call plate (`lift model=cage`), set in the landing's floor just out from the shaft:
-    a grate of rusted strap iron, three straps each way woven through a frame of them and riveted at
-    every crossing, laid over the black mouth of a pit in a curb of the prison's stone, and stapled to
-    the curb at one corner a shackle on a short chain lying across the grate, as the cell doors are
-    hung. The grate sinks `sink` metres into its curb under your weight, the chain still on its staple."""
-    half = CALL_PLATE / 2
-    r.part(
-        "cube", 0, 0.003, 0, CALL_PLATE - 0.04, 0.006, CALL_PLATE - 0.04, GRATE_PIT
-    )  # the pit, black under it
-    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # the curb round its mouth
-        r.part("cube", sx * half, 0.012, sz * half, 0.08 if sx else CALL_PLATE + 0.08, 0.025,
-               0.08 if sz else CALL_PLATE + 0.08, GRATE_CURB, tex="stone_brick")  # fmt: skip
+    """A cage lift's Call Plate (`lift model=cage`), set in the landing's floor just out from the shaft:
+    a plain round plate of iron, blotched and streaked with rust, lying in a ring of the prison's stone
+    over a dark recess, so it reads at a glance as something to step on. The plate sinks `sink` metres
+    into its ring under your weight; the ring and the recess stay."""
+    radius = CALL_PLATE / 2
+    r.part("cyl", 0, 0.003, 0, CALL_PLATE - 0.04, 0.006, CALL_PLATE - 0.04, PLATE_RECESS)  # the recess
+    for i in range(PLATE_RING_STONES):  # the ring of stone round it
+        a = i * 2 * math.pi / PLATE_RING_STONES
+        r.part("cube", math.cos(a) * radius, 0.012, math.sin(a) * radius, 0.1, 0.025,
+               2 * math.pi * radius / PLATE_RING_STONES + 0.02, PLATE_RING, tex="stone_brick",
+               ry=-a)  # fmt: skip
     y = 0.035 - sink
-    inner = CALL_PLATE - 0.1
-    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # the grate's frame of flat straps
-        r.part("cube", sx * inner / 2, y, sz * inner / 2, 0.06 if sx else inner + 0.06, 0.02,
-               0.06 if sz else inner + 0.06, _dim(GRATE_IRON, 1.1))  # fmt: skip
-    straps = [(i - 1) * inner / 4 for i in range(3)]
-    for c in straps:  # woven straps each way, the crossing ones a hair higher
-        r.part("cube", c, y, 0, 0.05, 0.02, inner, GRATE_IRON)
-        r.part("cube", 0, y + 0.004, c, inner, 0.02, 0.05, GRATE_RUSTED)
-    for cx in straps:  # a rivet through each crossing
-        for cz in straps:
-            r.part("cube", cx, y + 0.014, cz, 0.03, 0.012, 0.03, GRATE_RIVET)
-    corner = half - 0.02
-    r.part("cube", corner, 0.03, corner, 0.06, 0.03, 0.06, RUST)  # the staple, leaded into the curb
-    cuff = (corner - 0.36, y + 0.022, corner - 0.2)
-    _links(r, (corner - 0.03, 0.04, corner - 0.03), cuff, 0.0, 4, GRATE_IRON)  # its first link on the staple
-    r.part("cyl", cuff[0] - 0.06, y + 0.022, cuff[2] - 0.03, 0.15, 0.03, 0.15, GRATE_SHACKLE)
-    r.part(
-        "cyl", cuff[0] - 0.06, y + 0.026, cuff[2] - 0.03, 0.09, 0.03, 0.09, GRATE_PIT
-    )  # the shackle's hollow
+    face = CALL_PLATE - 0.14
+    r.part("cyl", 0, y, 0, face, 0.02, face, PLATE_IRON)  # the plate
+    for x, z, d in PLATE_BLOTCHES:
+        r.part("cyl", x, y + 0.011, z, d, 0.003, d * 0.8, PLATE_RUST)
+    for x, z, length, turn in PLATE_STREAKS:
+        r.part("cube", x, y + 0.011, z, length, 0.003, 0.03, _dim(PLATE_RUST, 0.85), ry=turn)
 
 
 SCREE_FOOT = 0.5  # how far the tumbled blocks at a heap's foot jut out over the floor below it

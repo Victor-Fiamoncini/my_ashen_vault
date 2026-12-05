@@ -913,7 +913,7 @@ def _draw_door(view, rig, p, t):
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
+                    wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
 
 
 def door_swing(p):
@@ -960,10 +960,11 @@ def _draw_gate(view, rig, p, t):
     (`models.sky_gate`). `model=great` is the slice of a great gate's portcullis (`world.gate_runs`),
     the run's first tile also drawing the gatehouse centred over the whole row."""
     if p.props.get("model") != "great":
-        if view.world.map[p.tx, p.tz].ceil is None:
+        tile = view.world.map[p.tx, p.tz]
+        if tile.ceil is None:
             models.sky_gate(rig, p.open_t, p.axis)
         else:
-            models.door(rig, p.open_t, p.axis, tex="iron_bars")
+            models.gate(rig, p.open_t, p.axis, tile.ceil - tile.floor)
         return
     i, n = view.world._gate_runs.get((p.tx, p.tz), (0, 1))
     with rig.at(0, 0, 0, ry=0 if p.axis == "x" else math.pi / 2):
@@ -1323,9 +1324,16 @@ PROP_DRAWERS = {
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
     "cage": lambda view, rig, p, t: (
-        models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam)
+        models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam, p.props.get("state"))
         if p.beam
-        else models.cage(rig, t, p.tx * 3 + p.tz, view._ceil_h(p), float(p.props.get("bottom", "1.0")))
+        else models.cage(
+            rig,
+            t,
+            p.tx * 3 + p.tz,
+            view._ceil_h(p),
+            float(p.props.get("bottom", "1.0")),
+            p.props.get("state"),
+        )
     ),
     "cobweb": lambda view, rig, p, t: models.cobweb(rig, p.tx * 7 + p.tz),
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),

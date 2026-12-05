@@ -38,6 +38,10 @@ _Avoid_: bridge, causeway
 The chain-hung cage lift in the one gap at the Hanging Walk's middle, joining the two yards below or the walk's two halves above.
 _Avoid_: chain elevator, middle lift
 
+**Call Plate**:
+The iron plate in the floor at each landing of a cage lift; standing on it calls the cage to you, or rides it.
+_Avoid_: elevator button, lift button
+
 **Walk Gate**:
 The barred gate at the west mouth of the Hanging Walk's roofed half, raised by a lever on the East Gallery.
 _Avoid_: floating gate

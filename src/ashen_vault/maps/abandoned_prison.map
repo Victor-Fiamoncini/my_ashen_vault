@@ -36,6 +36,9 @@ _ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.45
 // walls rising out of the yards either side, so the gate stands in its mouth and not out on the walk.
 Ǐ = floor tex=flagstone h=6 ceil=9.2 side=stone_brick dark=0.35
 Ǎ = wall tex=stone_brick top=11
+// The piers either side of the Walk Gate, standing higher than the passage's walls: its bars rise
+// their whole height into the masonry over its ceiling, all of it hidden behind them.
+Ĝ = wall tex=stone_brick top=13
 // The Prison Chapel: its nave, the five tiles between its two rows of pillars, open up into its own
 // pointed vault (`Ǖ`), its side aisles and the chancel's ends under a flat stone ceiling at the vault's
 // springing, so its pillars hold up the vault's edges.
@@ -79,35 +82,35 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ######;;;;;######,,,,,,,,B;;W;;;;______#####
 #@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
 #~~~~ï~Þ@-Õ##########E########;#############
-#~Ú~~~~~@--#####Ð...Ɔ....Ï...|:#############
+#ǤÚ~~~~~@-Ò#####Ð...Ɔ....ÏĆ..|:#############
 #Þ~~Ü~Û~@------ĵ......Ì......|:Hâ_##########
-#~~~~~~~~--#####Ï............|ê#############
-#~Üï~~~~@--##ÔÒF..........Î..|äH_á##########
-#~~~~~~~@Ò-#####Ɔ..Í........Ï|:#############
-#Ý~~Û~~~@--##Ñ-F......è......|:Iàá##########
+#~~~~~ĕ~~--#####Ï............|ê#############
+#~Üï~~~~@--##ÔÒF........ē.Î..|äH_á##########
+#~~~~~Û~@Ò-#####Ɔ..Í........Ï|Ė#############
+#Ý~~Û~~~@--##ÑÔF......è......|:Iàá##########
 #~~ß~Ǥ~~@--#####............ær:#############
 #@@@@@@@@--##ÔÒF.............|:H_â##########
 ######Ø-#-Ò#####Ï........Í...|ê#############
-######--G--##Ñ-F............Ï|:H_â##########
-######ÔÙ#-Ö#####......Ì......|:#############
+######--G--##ÑÔF............Ï|:H_â##########
+######ÔÙ#-Ö#####...Ɔ..Ì......|:#############
 #########--##ÓÒF.....Ƃ.......|:Hã_##########
-################|||||!Ă!ǍǍǍǍǍ#å#############
+################|||||!Ă!ĜǍǍǍǍ#å#############
 ##############:::::ð::J:KǏǐǑǏǏ:;;;;ì;#######
-##############:!|||||!Ă!ǍǍǍǍǍ#######D#######
-###########â__:|....Ï...ô....#,,ýø,,,í,#####
-##############ê|Ï..Í.......Ì.#ù,,,,,,,U#####
-###########á_Hä|.....Ɔ......Ï#,,,,,,,,û#####
+##############:!|||||!Ă!ĜǍǍǍǍ#######D#######
+###########âė_:|....Ï...ô....#,,ýø,,,í,#####
+##############ê|Ï..Í......ĐÌ.#ù,,,,,,,U#####
+###########á_Hä|.....Ɔ......Ï#,Ē,,,,,,û#####
 ##############:|....oooo.....#,,,,,,,,ý#####
 ###########_ò_:ræ...ooéo.....L,,,,,ü,,û#####
 ##############:|....oooo.....#,,,,ú,,î,#####
 ###########ñ_H:|.....öö......#V,,,,,,,,#####
 ##############ê|.ç........Í.Ï#,ú,,ý,,,,#####
-###########ó__:|.Ì...........###############
+###########ó__Ė|.Ì.ē.........###############
 ##############:|õ.....Ï....Ƃ.M,,############
 ##############:!|||||||||||||##,############
 ##############ë::::::::::::::##,############
 ##############;;;;;;;;;;;;;;;##,U,,,ý,,ǥ,,##
-##############X;;;;;;;;;;;;;Ā##,,ü,,,,,,ü,##
+##############X;;;;;;;;;;;;;Ā##,,ü,,,,,,üđ##
 ##############;;;;;;;;;;;;;;;##,,,,,,,,,,ý##
 ##############;;;;;;;þ;;;;;;;##ý,,,ú,,ú,,û##
 ##############;;;;;;;;;;;;;;;##,,,,,,,,î,,##
@@ -116,9 +119,9 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ##################\\\s\\\##;#########,#p####
 ##################\sssss\##;123456789,#p####
 ##################\ssĄss\##############p####
-##################\sssss\ǦćppppppďĈpppppppp#
-##################\săąss\ČppċpĊpppppćpppppĎ#
-##################\sssss\čppppppĉpppppppppp#
+##################\sssss\ǦćppppppďĈpppppǦpp#
+##################\săąss\ČppċpĊpppppćpĘpppĎ#
+##################\sssss\čppppĔpĉpppppppppp#
 ##################\\\\\\\###################
 ############################################
 
@@ -199,9 +202,9 @@ Y = pew yaw=-90 on=*
 à = npc id=marrow yaw=180 reach=3.6 on=_
 á = bones on=_
 â = prisoner_remains on=_
-// More prisoners left in their chains along the prison's dark ways: in the Ossuary Cells, the guard hall,
-// Punishment Row beside the iron maiden and the Butcher's Slaughter Hall. The Keepers' Walk's body
-// uses the cells' `Ò`.
+// More prisoners left in their chains along the prison's dark ways: in the Ossuary Cells (two), the guard
+// hall, Punishment Row (beside the iron maiden and at its east end) and the Butcher's Slaughter Hall. The
+// Keepers' Walk's two use the cells' `Ò`.
 Ǥ = prisoner_remains on=~
 ǥ = prisoner_remains on=,
 Ǧ = prisoner_remains on=p
@@ -234,6 +237,23 @@ r = scree on=Ŕ
 Ɔ = cage on=.
 Ƈ = cage shift=0,2 bottom=1.8 on=^
 ƈ = cage on==
+// More of them, some left empty, some broken open: over the north yard in its north-east corner (broken,
+// set into the 20 m wall) and at its south end by the Hanging Walk (on a post over the walk's parapet),
+// and over the south yard under the walk's east wall (empty); under the ceilings of the Warders' Quarters
+// (empty) and the guard hall (broken), on chains.
+Ć = cage state=broken on=.
+Đ = cage state=empty on=.
+đ = cage state=broken on=,
+Ē = cage state=empty on=,
+// Loose bones lying on the floors: in the yards, on Punishment Row and in the Ossuary Cells (the cells'
+// use `Ô`).
+ē = bones on=.
+Ĕ = bones on=p
+ĕ = bones on=~
+// Skeletal foes on the galleries, the West Gallery's upper cells and Punishment Row, none on the way in.
+Ė = bone_walker on=:
+ė = bone_walker on=_
+Ę = bone_crawler on=p
 ï = roots on=~
 ð = cinder_wisp on=:
 ǐ = cinder_wisp on=Ǐ

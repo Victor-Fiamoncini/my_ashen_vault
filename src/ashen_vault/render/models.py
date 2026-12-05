@@ -2486,7 +2486,8 @@ def door(
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
-    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too;
+    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too in
+    a frame of `wall_tex`;
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
     -1 along the slab's local X), under a block of `wall_tex` up to `frame`. Any other style is a slab of
     `tex` rising GATE_LIFT as it opens; given a `wall_tex` (a locked wooden door), a block of that wall
@@ -2504,7 +2505,7 @@ def door(
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
             return
         if style == "cell":
-            cell_door(r, open_t, frame)
+            cell_door(r, open_t, frame, wall_tex or "stone_brick")
             return
         if style == "plank":
             plank_door(r, open_t, frame, swing, wall_tex or "stone_brick")
@@ -2535,6 +2536,14 @@ GATE_H = 2.5  # a barred gate's leaf, floor to top
 GATE_LIFT = 2.4  # how far it rises into the masonry over it as it opens
 GATE_FRAME_H = 2.62  # the head beam over a gate standing under the open sky
 GATE_SINK = GATE_H + 0.04  # how far such a gate drops into its sill, out of sight below the floor
+
+
+def gate(r, open_t, axis, height):
+    """A barred gate under a ceiling `height` metres over its floor: its leaf of iron bars fills the
+    tile from the floor to that ceiling, so no gap shows over it, and rises its whole height as it
+    opens, up into the masonry over the ceiling, leaving nothing hanging in the passage."""
+    with r.at(0, 0, 0, ry=0 if axis == "x" else math.pi / 2):
+        r.part("cube", 0, height / 2 + open_t * height, 0, 0.18, height, 2.0, WHITE, tex="iron_bars")
 
 
 def sky_gate(r, open_t, axis):
@@ -2569,30 +2578,29 @@ def _iron_door_frame(r, frame):
 CELL_HALF = 0.72  # half the width of a cell door's opening, jamb to jamb
 CELL_TOP = 2.3  # its lintel's underside: a gaoler stoops a little
 CELL_SWING = 1.6  # how far its leaf swings open (radians), back against the passage's wall
-CELL_STONE = (96, 90, 84)  # the prison's stone, its brick dressed round the doorway
+CELL_STONE = (96, 90, 84)  # the prison's dressed stone (its chapel's vault)
 CELL_IRON = (58, 54, 52)  # strap iron, black with grime
-CELL_RUST = (92, 58, 40)
 
 
-def cell_door(r, open_t, frame):
+def cell_door(r, open_t, frame, wall_tex="stone_brick"):
     """The Abandoned Prison's cell door (`door model=cell`): one leaf of flat strap iron, plain and
     heavy, its straps woven into a square lattice riveted through at every crossing, a solid kick plate along
     its foot, a food hatch shut at waist height and a great box lock on its latch side, hung on two
-    long strap hinges in a deep frame of dressed stone (jambs, a lintel and its masonry filling up to
-    `frame`). It blocks movement along X and swings open away from +X, back against the wall."""
-    stone, dark = CELL_STONE, _dim(CELL_STONE, 0.8)
+    long strap hinges of the same black iron. It stands in plain wall: jambs, a lintel, plinths, a sill
+    and the masonry over it up to `frame` (the ceiling), all of the walls' own brick (`wall_tex`) in
+    their own tint. It blocks movement along X and swings open away from +X, back against the wall."""
     half, top = CELL_HALF, CELL_TOP
     frame = max(frame, top + 0.4)
     for z in (-1, 1):  # the jambs, deep enough to show the walls' thickness
-        r.part("cube", 0, frame / 2, z * (half + 0.15), 0.7, frame, 0.3, stone, tex="stone_brick")
-        r.part("cube", 0, 0.12, z * (half + 0.16), 0.76, 0.24, 0.34, dark, tex="stone_brick")  # a plinth
-    r.part("cube", 0, top + 0.2, 0, 0.74, 0.4, 2 * half + 0.6, dark, tex="stone_brick")  # the lintel
+        r.part("cube", 0, frame / 2, z * (half + 0.15), 0.7, frame, 0.3, WHITE, tex=wall_tex)
+        r.part("cube", 0, 0.12, z * (half + 0.16), 0.76, 0.24, 0.34, WHITE, tex=wall_tex)  # a plinth
+    r.part("cube", 0, top + 0.2, 0, 0.74, 0.4, 2 * half + 0.6, WHITE, tex=wall_tex)  # the lintel
     if frame > top + 0.4:
-        r.part("cube", 0, (top + 0.4 + frame) / 2, 0, 0.6, frame - top - 0.4, 2 * half + 0.3, stone,
-               tex="stone_brick")  # fmt: skip
-    r.part("cube", 0, 0.03, 0, 0.72, 0.06, 2 * half, dark, tex="stone_brick")  # the worn sill
+        r.part("cube", 0, (top + 0.4 + frame) / 2, 0, 0.6, frame - top - 0.4, 2 * half + 0.3, WHITE,
+               tex=wall_tex)  # fmt: skip
+    r.part("cube", 0, 0.03, 0, 0.72, 0.06, 2 * half, WHITE, tex=wall_tex)  # the worn sill
     for y in (0.35, top - 0.35):  # the pintles it hangs on, leaded into the jamb
-        r.part("cube", 0, y, -half + 0.03, 0.12, 0.1, 0.1, CELL_RUST)
+        r.part("cube", 0, y, -half + 0.03, 0.12, 0.1, 0.1, CELL_IRON)
     k = min(max(open_t, 0.0), 1.0)
     swing = k * k * (3 - 2 * k)
     with r.at(0, 0, -half + 0.05, ry=-swing * CELL_SWING):
@@ -2621,7 +2629,7 @@ def _cell_leaf(r, width, height, shut):
     r.part("cube", 0.03, hatch_y + 0.1, width / 2, 0.02, 0.04, 0.12, RIVET_IRON)  # its little bolt
     for y in (0.35, height - 0.35):  # the strap hinges, running across the leaf from its pintles
         for side in (-1, 1):
-            r.part("cube", side * 0.04, y, width * 0.32, 0.02, 0.08, width * 0.62, CELL_RUST)
+            r.part("cube", side * 0.04, y, width * 0.32, 0.02, 0.08, width * 0.62, iron)
     for side in (-1, 1):  # the box lock, a face each side, and its keyhole
         r.part("cube", side * 0.07, 1.1, width - 0.18, 0.08, 0.3, 0.24, _dim(iron, 1.1), tex="iron_plate")
         r.part("cube", side * 0.115, 1.06, width - 0.18, 0.01, 0.07, 0.03, (12, 10, 10))
@@ -6190,30 +6198,51 @@ def _cage_chain(r, drop):
         r.part("cube", 0, -0.1 - i * 0.2, 0, 0.03, 0.22, 0.08, IRON, ry=0 if i % 2 else 1.57)
 
 
-def _cage_body(r):
-    """A gibbet cage standing on its floor at the origin, a skull wedged in its bars."""
+CAGE_STATES = (None, "empty", "broken")  # a cage's `state=`: its dead in it, empty, or broken open
+CAGE_GAP = (0, 1)  # the bars a broken cage has lost, by their place round its hoops
+CAGE_DOOR_SWING = math.pi / 4  # how far a broken cage's door hangs out, turned off its hinge
+CAGE_DOOR_W = 0.42  # its width, out from the hinge
+
+
+def _cage_body(r, state=None):
+    """A gibbet cage standing on its floor at the origin: by default a skull wedged in its bars and a bone
+    beside it; `empty` holds nothing; `broken` holds nothing either, two of its bars torn out and its
+    door hanging out from it on its last hinge, sagging."""
     r.part("cyl", 0, 0.0, 0, 0.8, 0.05, 0.8, DARK_IRON)
     r.part("cyl", 0, 1.3, 0, 0.8, 0.05, 0.8, DARK_IRON)
     r.part("cone", 0, 1.38, 0, 0.8, 0.2, 0.8, DARK_IRON)
     for i in range(8):
         a = i * math.pi / 4
-        r.part("cube", math.cos(a) * 0.38, 0.65, math.sin(a) * 0.38, 0.03, 1.3, 0.03, IRON)
-    r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
-    r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
+        x, z = math.cos(a) * 0.38, math.sin(a) * 0.38
+        if state == "broken" and i in CAGE_GAP:
+            for y in (0.1, 1.2):  # the stubs left on its hoops
+                r.part("cube", x, y, z, 0.03, 0.16, 0.03, IRON)
+            continue
+        r.part("cube", x, 0.65, z, 0.03, 1.3, 0.03, IRON)
+    if state == "broken":
+        a = -math.pi / 4  # its hinge, on the bar beside the gap
+        with r.at(math.cos(a) * 0.38, 0.1, math.sin(a) * 0.38, ry=-a - CAGE_DOOR_SWING, rz=-0.25):
+            for x in (0.04, CAGE_DOOR_W / 2, CAGE_DOOR_W - 0.04):  # its bars
+                r.part("cube", x, 0.55, 0, 0.03, 1.1, 0.03, IRON)
+            for y in (0.0, 1.1):  # its rails
+                r.part("cube", CAGE_DOOR_W / 2, y, 0, CAGE_DOOR_W, 0.04, 0.04, DARK_IRON)
+    elif state is None:
+        r.part("sphere", 0.1, 0.13, 0.05, 0.22, 0.2, 0.2, BONE)
+        r.part("cube", 0.0, 0.05, -0.1, 0.4, 0.05, 0.05, BONE, ry=0.6)
 
 
-def cage(r, t, seed, ceil_h, bottom=1.0):
-    """A gibbet cage hanging on a chain from the ceiling, its floor `bottom` metres up, a skull wedged in
-    its bars."""
+def cage(r, t, seed, ceil_h, bottom=1.0, state=None):
+    """A gibbet cage hanging on a chain from the ceiling, its floor `bottom` metres up, holding its dead
+    or, by `state` (`CAGE_STATES`), empty or broken open."""
     sway = math.sin(t * 0.6 + seed) * 0.06
     with r.at(0, ceil_h, 0, rz=sway, rx=sway * 0.5):
         drop = ceil_h - bottom - CAGE_HEIGHT
         _cage_chain(r, drop)
         with r.at(0, -drop - CAGE_HEIGHT, 0):
-            _cage_body(r)
+            _cage_body(r, state)
 
 
-def beam_cage(r, t, seed, beam):
+def beam_cage(r, t, seed, beam, state=None):
     """A gibbet cage hung under open sky from a short iron beam (`gibbets.Beam`) out of the wall at local
     -X, `beam.reach` metres back, its hook `beam.hook` metres up over the origin. Set straight into a tall
     wall's face on a plate and a brace, or bolted to a post rising from a parapet `beam.parapet` metres
@@ -6249,7 +6278,7 @@ def beam_cage(r, t, seed, beam):
     with r.at(0, hook - 0.06, 0, rz=sway, rx=sway * 0.5):
         _cage_chain(r, drop)
         with r.at(0, -drop - CAGE_HEIGHT - 0.2, 0, ry=seed * 0.7):
-            _cage_body(r)
+            _cage_body(r, state)
 
 
 def cobweb(r, seed):
