@@ -327,9 +327,9 @@ def test_gaoler_hook_never_drags_you_into_him_or_off_a_lift():
     assert game.player.x == x
 
 
-def test_warden_slam_and_eruptions_burn_where_you_stood():
+def test_executioner_slam_and_eruptions_burn_where_you_stood():
     game, world = prison(at=(21, 5))
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(21, 3), rng=random.Random(1))
+    w = Enemy(EnemyTypes.get("royal_executioner"), *TileMap.center(21, 3), rng=random.Random(1))
     world.slam(w)
     assert world.shockwaves and "quake" in game.sounds
     world.eruption(w)
@@ -345,16 +345,16 @@ def test_warden_slam_and_eruptions_burn_where_you_stood():
     assert world.eruptions == [] and world.shockwaves == []
 
 
-def test_the_wardens_rage_is_announced():
+def test_the_executioners_rage_is_announced():
     game, world = prison()
-    w = Enemy(EnemyTypes.get("ashen_warden"), 0, 0)
+    w = Enemy(EnemyTypes.get("royal_executioner"), 0, 0)
     world.boss_rage(w)
-    assert game.messages == [EnemyTypes.get("ashen_warden").rage]
+    assert game.messages == [EnemyTypes.get("royal_executioner").rage]
 
 
 def test_a_shrine_rest_puts_out_the_fires():
     _game, world = prison(at=(21, 5))
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(21, 3))
+    w = Enemy(EnemyTypes.get("royal_executioner"), *TileMap.center(21, 3))
     world.eruption(w)
     world.slam(w)
     world.respawn_enemies()
@@ -547,7 +547,7 @@ def test_the_prisons_free_standing_fires_are_planted_torches_clear_of_its_sconce
 
 def test_eruptions_never_rise_inside_a_wall():
     _game, world = prison(at=(14, 4))  # against the hall's west wall
-    w = Enemy(EnemyTypes.get("ashen_warden"), *TileMap.center(14, 2))
+    w = Enemy(EnemyTypes.get("royal_executioner"), *TileMap.center(14, 2))
     world.eruption(w)  # the side circles fall east and west: the west one is in the wall
     assert len(world.eruptions) == 2
     assert all(not world.map.tile_at(f.x, f.z).solid for f in world.eruptions)

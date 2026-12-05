@@ -15,7 +15,7 @@ start = 1 1 0
 #######
 
 [entities]
-w = ashen_warden
+w = royal_executioner
 l = loom_mother
 """
 

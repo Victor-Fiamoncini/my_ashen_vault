@@ -218,7 +218,7 @@ HAZARD_MESSAGES = {
 LIFT_LOCKED = "It won't budge. The lift is fastened from the other end."
 # A lift with no chain says it otherwise when its first ride frees it (by `Platform.model`).
 LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer from either end now."}
-PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once he has fallen
+PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once its Executioner has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
     ("verdant_hollow", 31, 24): "rim_lift",
@@ -841,7 +841,7 @@ class World:
         self.projectiles = []
         self.gouts = []  # Pyre's fire, for show
         self.hazards = []
-        self.eruptions = []  # fire columns the Warden calls up
+        self.eruptions = []  # fire columns the Executioner calls up
         self.shockwaves = []  # rings sent out by his slam (only for show)
         self.gloom_t = 0.0  # seconds left of the dark the Sodden Pall's insides leave on you
         self.devils = []  # the Sexton's whirlwinds of ash
@@ -2712,7 +2712,7 @@ class World:
             self.sfx_near("lob", h.x, h.z, *LOB_SOUND)
 
     def _update_fire(self, dt):
-        """The Warden's fire columns and slam rings, the hands that burst up, and the Pall's gloom."""
+        """The Executioner's fire columns and slam rings, the hands that burst up, and the Pall's gloom."""
         player = self.player
         self.gloom_t = max(self.gloom_t - dt, 0.0)
         for f in self.eruptions:

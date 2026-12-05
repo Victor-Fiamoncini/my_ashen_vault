@@ -206,7 +206,7 @@ class CrumbleFloor:
 
 
 class Eruption:
-    """A column of fire the Warden calls up through the floor: a glowing circle warns where it will
+    """A column of fire the Executioner calls up through the floor: a glowing circle warns where it will
     burst, then flame roars up for a moment. Each burst wounds once."""
 
     WARN = 0.9

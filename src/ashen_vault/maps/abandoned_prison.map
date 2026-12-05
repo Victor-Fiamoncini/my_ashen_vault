@@ -145,7 +145,7 @@ K = gate lever=walk_gate on=Ǐ
 // and the south yard's door from the guard hall:
 L = door key=cell_key model=cell on=,
 M = door model=cell on=,
-N = ashen_warden yaw=-90 on==
+N = royal_executioner yaw=-90 on==
 O = brazier radius=10 on==
 P = pillar on==
 Q = chains on==

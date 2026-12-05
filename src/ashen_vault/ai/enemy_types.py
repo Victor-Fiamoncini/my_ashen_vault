@@ -195,9 +195,9 @@ class EnemyTypes:
                 poise=0,
             ),
             EnemyType(
-                id="ashen_warden",
+                id="royal_executioner",
                 material="iron",
-                name="Ashen Warden",
+                name="Jonathan, Royal Executioner",
                 hp=150,
                 speed=2.0,
                 damage=16,
@@ -214,14 +214,14 @@ class EnemyTypes:
                 drop="ember_sigil",
                 dead_flag="boss_dead",
                 rise="ash",
-                epitaph="The Warden crumbles into ash. Something glows where he fell.",
+                epitaph="Jonathan crumbles into ash. Something glows where he fell.",
                 poise=14,
-                # A cleave all around, a leaping slam, a fan of embers flung from his hand, a
-                # three-swing chain and a shockwave slam; at half HP his blade catches fire and he
-                # starts calling fire up from the floor.
+                # The king's headsman, with a great two-handed axe: a cleave all around, a leaping
+                # slam, a fan of embers flung from his hand, a chain of three hacks and a shockwave
+                # slam; at half HP his axe catches fire and he starts calling fire up from the floor.
                 moves=("sweep", "pounce", "cinders", "combo", "slam"),
                 phase_moves=("eruption",),
-                rage="The Warden's blade catches fire!",
+                rage="The Executioner's axe catches fire!",
                 shot_rgb=(255, 140, 50),
             ),
             EnemyType(

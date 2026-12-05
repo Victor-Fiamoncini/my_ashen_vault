@@ -732,7 +732,7 @@ class Items:
                 name="Ember Sigil",
                 kind="key",
                 price=0,
-                desc="A warm stone disc. The bell-keeper is waiting for it.",
+                desc="A warm stone disc, pried from the Royal Executioner's breastplate. The bell-keeper is waiting for it.",
             ),
             Item(
                 id="briar_key",

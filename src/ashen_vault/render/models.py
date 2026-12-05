@@ -53,6 +53,7 @@ from ashen_vault.render.parts import (
     crest_badge,
     death_fall,
     elbow_bend,
+    executioner_arms,
     fireball,
     hand,
     held,
@@ -95,7 +96,7 @@ def enemy(r, e):
         "bone_walker": bone_walker,
         "mire_slime": mire_slime,
         "cinder_wisp": cinder_wisp,
-        "ashen_warden": ashen_warden,
+        "royal_executioner": royal_executioner,
         "mimic": mimic,
         "snare_bloom": snare_bloom,
         "bark_husk": bark_husk,
@@ -362,14 +363,49 @@ PLATE_DARK = (58, 56, 56)
 PLATE_EDGE = (124, 118, 112)
 TABARD = (74, 68, 62)
 COLD_EMBER = (70, 40, 30)
+HOOD = (34, 30, 30)  # the headsman's black hood
+HAFT = (66, 48, 34)
+AXE_REACH = 1.2  # how far out from the fist the axe's head sits: as far as the old greatsword reached
 
 
-def ashen_warden(r, e, t):
-    """The prison's warden: a giant in soot-black plate under a ragged ash-grey tabard and cape, a crested
-    great-helm with an ember burning behind its visor, a sigil smouldering on his breastplate and a
-    greatsword in his fist. In his second phase the plate cracks open on the fire inside and his blade
-    glows like a bar from the forge. Slain, he sinks to his knees, braced on his blade, slumps, and every
-    fire goes out."""
+def executioner_axe(r, steel, glow=False, dead=False):
+    """The headsman's great axe in a `held` frame: a long oak haft along +X, its butt behind the fist
+    where the second hand takes it, bound in leather at both grips and in iron langets below the head.
+    The broad bearded bit hangs off the haft's -Y side (the side a chop falls toward, so its edge
+    leads), its flat facing +-Z, with a riveted socket, a back lug and a short spike on top. `glow`
+    lights the edge; the bit is still stained from the block."""
+    r.part("cube", 0.3, 0, 0, 1.8, 0.075, 0.075, HAFT)  # the haft
+    r.part("cube", -0.62, 0, 0, 0.1, 0.1, 0.1, PLATE_DARK)  # the butt-cap
+    for x in (0.0, -0.4):  # the leather at each grip
+        r.part("cube", x, 0, 0, 0.18, 0.09, 0.09, LEATHER)
+        for dx in (-0.06, 0.0, 0.06):
+            r.part("cube", x + dx, 0, 0, 0.015, 0.095, 0.095, _dim(LEATHER, 0.7))  # its turns
+    for dz in (-0.04, 0.04):  # the langets
+        r.part("cube", AXE_REACH - 0.26, 0, dz, 0.4, 0.04, 0.012, PLATE_DARK)
+    head = AXE_REACH
+    r.part("cube", head, 0, 0, 0.26, 0.15, 0.13, steel, tex="iron_plate")  # the socket
+    for dx in (-0.07, 0.07):
+        for dz in (-0.068, 0.068):
+            r.part("cube", head + dx, 0.03, dz, 0.03, 0.03, 0.01, PLATE_EDGE)  # its rivets
+    r.part("cube", head, 0.1, 0, 0.12, 0.08, 0.06, steel)  # the back lug
+    r.part("cone", head + 0.18, 0, 0, 0.06, 0.12, 0.06, steel, rz=-math.pi / 2)  # the spike on top
+    # The bit: a neck off the socket, then the blade widening into a beard at both ends.
+    r.part("cube", head, -0.15, 0, 0.2, 0.16, 0.04, steel)
+    r.part("cube", head, -0.34, 0, 0.42, 0.24, 0.035, steel)
+    for side in (-1, 1):  # the horns of the crescent
+        r.part("cube", head + side * 0.24, -0.4, 0, 0.1, 0.18, 0.033, steel, rz=side * 0.35)
+    edge = EMBER if glow and not dead else (196, 192, 186)
+    r.part("cube", head, -0.48, 0, 0.6, 0.05, 0.02, edge, glow=glow and not dead)  # the edge
+    r.part("cube", head - 0.08, -0.36, 0.02, 0.16, 0.12, 0.01, (90, 30, 26))  # the block's stain
+
+
+def royal_executioner(r, e, t):
+    """Jonathan, the king's Royal Executioner, who kept the prison's gallows: a giant in soot-black
+    plate under a ragged ash-grey tabard and cape, a black headsman's hood with an ember burning behind
+    each eye-hole, a sigil smouldering on his breastplate and a great axe in both fists. In his second
+    phase the plate cracks open on the fire inside and his axe glows like a bar from the forge. Slain,
+    he sinks to his knees, braced on the haft with the axe's head on the floor, slumps, and every fire
+    goes out."""
     swing = walk_cycle(e, t) * 0.7
     kneel = death_fall(e, 0.6)
     slump = death_fall(e, 1.6)
@@ -377,7 +413,7 @@ def ashen_warden(r, e, t):
     # Boss moves share the spider's timing: a sweep coils then spins him round, a leap crouches
     # then arcs him through the air. Embers: the free hand rises glowing, then flings forward.
     lift, spin, _, _ = _spider_move(e, t, 0.0, 1.0)
-    hit, free, blade, elbow, twist, crouch, glow = _warden_arms(e, t)
+    hit, free, blade, elbow, twist, crouch, glow, grip = executioner_arms(e, t)
     cinders = e.attack_kind == "cinders" and e.state in ("windup", "attack")
     k = min(e.state_t / max(e.windup_time, 1e-3), 1) if e.state == "windup" else 1.0
     if cinders:
@@ -469,25 +505,24 @@ def ashen_warden(r, e, t):
                 0.38 - i * 0.04,
                 PLATE_DARK if i % 2 else PLATE,
             )
-        # The great-helm: a squared bucket with a faceted brow, a ridged bevor down its face, a visor slot
-        # with three bars over the ember behind it, rivets at the temples and a stepped comb on top.
+        # The headsman's hood: black cloth drawn over the head to a slouched peak, a seam over the crown,
+        # folds down each side, two eye-holes with an ember burning behind each (white-hot in his
+        # rage), its skirt spread over the shoulders front and back, and a ring of mail at the throat.
+        eye = (255, 214, 150) if burning else fire
         with r.at(0.02, 1.92, 0):
-            r.part("cube", 0, 0, 0, 0.32, 0.34, 0.3, PLATE)
-            r.part("wedge", 0, 0.24, 0, 0.32, 0.16, 0.3, PLATE_DARK, ry=math.pi / 2)  # the point
-            r.part("cube", 0.15, 0.1, 0, 0.04, 0.04, 0.31, PLATE_EDGE)  # brow
-            r.part("lozenge", 0.17, -0.1, 0, 0.05, 0.16, 0.06, PLATE_EDGE)  # bevor ridge
-            r.part("cube", 0.16, 0.03, 0, 0.02, 0.05, 0.22, fire, glow=not dead)  # the ember behind the slit
-            bar = fire if burning else PLATE_DARK
-            for z in (-0.07, 0.0, 0.07):
-                r.part("cube", 0.17, 0.03, z, 0.02, 0.07, 0.018, bar, glow=burning)  # visor bars
-            for z in (-0.06, 0.06):
-                r.part("cube", 0.165, -0.11, z, 0.02, 0.08, 0.015, PLATE_DARK)  # breaths
+            r.part("cyl", 0, -0.27, 0, 0.42, 0.05, 0.42, PLATE_EDGE, tex="iron_plate")  # the mail
+            r.part("cyl", 0, -0.2, 0, 0.5, 0.12, 0.52, HOOD)  # the skirt
+            for x, a in ((0.15, -0.35), (-0.15, 0.35)):  # its lappets, front and back
+                r.part("cube", x, -0.3, 0, 0.04, 0.22, 0.34, _dim(HOOD, 0.9), rz=a)
+            r.part("sphere", 0, 0.02, 0, 0.36, 0.42, 0.34, HOOD)
+            with r.at(-0.03, 0.2, 0, rz=0.35):  # the slouched peak, falling back
+                r.part("cone", 0, 0.08, 0, 0.24, 0.26, 0.22, HOOD)
+            r.part("cube", 0, 0.04, 0, 0.37, 0.4, 0.015, _dim(HOOD, 0.7))  # the seam over the crown
             for side in (-1, 1):
-                r.part("cube", 0.04, 0.03, side * 0.155, 0.04, 0.04, 0.02, PLATE_EDGE)  # temple rivets
-                r.part("cube", -0.02, -0.04, side * 0.152, 0.26, 0.02, 0.01, seam(PLATE_DARK), glow=burning)
-            for i in range(3):  # the comb, stepping down toward the back
-                r.part("wedge", 0.06 - i * 0.12, 0.33 - i * 0.03, 0, 0.13, 0.16 - i * 0.03, 0.04, PLATE_EDGE)
-            r.part("cone", 0.02, 0.42, 0, 0.07, 0.16, 0.07, PLATE_DARK)
+                r.part("cube", 0.02, -0.06, side * 0.165, 0.24, 0.24, 0.02, _dim(HOOD, 0.85))  # a fold
+                r.part("cube", 0.165, 0.04, side * 0.07, 0.03, 0.05, 0.075, (14, 10, 10))  # an eye-hole
+                r.part("cube", 0.17, 0.04, side * 0.07, 0.02, 0.03, 0.04, eye, glow=not dead)  # its ember
+                r.part("cube", 0.172, 0.075, side * 0.07, 0.015, 0.012, 0.09, _dim(HOOD, 0.55))  # its hem
         # Pauldrons: three angular lames over each shoulder, a trimmed edge, and a haute-piece standing
         # up beside the neck.
         for side in (-1, 1):
@@ -498,12 +533,13 @@ def ashen_warden(r, e, t):
                 r.part("cube", 0.0, 0.07, -side * 0.02, 0.06, 0.05, 0.3, PLATE_EDGE)
                 r.part("cube", 0.17, -0.06, side * 0.04, 0.02, 0.2, 0.3, seam(PLATE_EDGE), glow=burning)
                 r.part("cube", 0, 0.11, -side * 0.13, 0.3, 0.14, 0.03, PLATE_DARK)  # haute-piece
-        # The free arm: upper arm, vambrace, and a gauntlet; embers gather in it for a throw.
-        with r.at(0, 1.6, -0.47, rz=free - 0.3 * kneel):
+        # The free arm: upper arm, vambrace, and a gauntlet, swung across the chest onto the haft as
+        # `grip` closes; embers gather in it for a throw.
+        with r.at(0, 1.6, -0.47, rz=free - 0.3 * kneel), r.at(0, 0, 0, rx=-0.9 * grip):
             r.part("cube", 0, -0.17, 0, 0.16, 0.36, 0.16, PLATE)
             r.part("lozenge", 0, -0.36, 0, 0.15, 0.13, 0.15, PLATE_EDGE, rx=math.pi / 2)  # couter
             r.part("wedge", -0.06, -0.36, 0, 0.1, 0.12, 0.12, PLATE_DARK, rz=math.pi / 2)  # its fan
-            with r.at(0, -0.36, 0, rz=0.25):
+            with r.at(0, -0.36, 0, rz=_mix(0.25, elbow, grip)):
                 r.part("cube", 0, -0.17, 0, 0.15, 0.34, 0.15, PLATE_DARK)
                 r.part("cube", 0.08, -0.17, 0, 0.02, 0.3, 0.05, PLATE_EDGE)  # the vambrace's ridge
                 with r.at(0, -0.36, 0):
@@ -511,9 +547,10 @@ def ashen_warden(r, e, t):
                     if cinders and e.state == "windup":
                         with r.at(0.05, -0.12, 0):
                             fireball(r, EMBER, t, k)
-        # The sword arm: upper arm, forearm bent at the elbow, and a gauntlet round the hilt. Slain, he
-        # leans on the sword, its point on the floor.
-        with r.at(0, 1.6, 0.47, rz=hit - 0.5 * kneel):
+        # The axe arm: upper arm, forearm bent at the elbow, and a gauntlet round the haft, drawn in a
+        # little to meet the other hand as `grip` closes. Slain, he leans on the haft, the axe's head
+        # on the floor.
+        with r.at(0, 1.6, 0.47, rz=hit - 0.5 * kneel), r.at(0, 0, 0, rx=0.3 * grip):
             r.part("cube", 0, -0.19, 0, 0.17, 0.38, 0.17, PLATE)
             r.part("lozenge", 0, -0.38, 0, 0.15, 0.13, 0.15, PLATE_EDGE, rx=math.pi / 2)  # couter
             r.part("wedge", -0.06, -0.38, 0, 0.1, 0.12, 0.12, PLATE_DARK, rz=math.pi / 2)
@@ -522,18 +559,19 @@ def ashen_warden(r, e, t):
                 r.part("cube", 0, -0.17, 0, 0.15, 0.36, 0.15, PLATE_DARK)
                 r.part("cube", 0.08, -0.17, 0, 0.02, 0.3, 0.05, PLATE_EDGE)
                 r.part("cube", 0, -0.3, 0, 0.18, 0.06, 0.18, PLATE_EDGE)  # the gauntlet's cuff
-                # Slain, he leans on the sword, its point on the floor ahead (the body slumps forward by
-                # 0.45 * slump, so that is undone to keep the point where it rests).
+                # Slain, he leans on the haft, the axe's head lying flat on the floor ahead (the body
+                # slumps forward by 0.45 * slump, so that is undone to keep the head where it rests).
                 point = _mix(blade, -0.42 + 0.45 * slump, kneel)
                 wrist = aim_wrist(point, hit - 0.5 * kneel + elbow)
-                with r.at(0, -0.38, 0), held(r, wrist, PLATE, size=0.17, splay=0.3):
+                with (
+                    r.at(0, -0.38, 0),
+                    held(r, wrist, PLATE, size=0.17, splay=0.3 * (1 - grip)),
+                    r.at(0, 0, 0, rx=math.pi / 2 * kneel),  # kneeling, the axe rolls onto its flat
+                ):
                     lit = burning or (glow and not dead)
-                    sword_parts(
-                        r, 1.55, 0.16, steel, grip=(54, 36, 26), guard=PLATE_DARK, glow=lit,
-                        pommel="wheel", ricasso=0.1, ricasso_rgb=PLATE_DARK,
-                    )  # fmt: skip
-                    if lit and not burning:  # in his second phase the blade glows alone, no flame on it
-                        _flame(r, 1.0, 0.0, 0, 0.12, t)
+                    executioner_axe(r, steel, glow=lit, dead=dead)
+                    if lit and not burning:  # in his second phase the axe glows alone, no flame on it
+                        _flame(r, AXE_REACH, -0.3, 0, 0.12, t)
 
 
 SACKCLOTH = (124, 108, 82)
@@ -2713,7 +2751,7 @@ class DoorStyle:
 
 # Each boss's door, keyed by the boss's `dead_flag` (the door's `boss=`).
 BOSS_DOORS = {
-    # The Ashen Warden: charred, ash-grey oak cracked with embers, under a crowned keystone.
+    # The Royal Executioner: charred, ash-grey oak cracked with embers, under a crowned keystone.
     "boss_dead": DoorStyle(
         (96, 82, 72), "door_wood", BOSS_DOOR_IRON, BOSS_DOOR_STONE, "rough_stone", "ember"
     ),
@@ -4658,7 +4696,7 @@ def urn(r, seed, broken=False, t=1.0):
 
 
 def warden_altar(r, taken, t, style="warden"):
-    """A stepped altar before a stone statue of the Ashen Warden, who offers a floating key above his
+    """A stepped altar before a stone statue of the prison's warden, who offers a floating key above his
     cupped hands. Faces +X; the statue stands at the back of the tile. `style` "idol" is the prison
     chapel's: one of its faceless old gods stands behind the altar instead, palms raised to the key."""
     r.part("cube", 0, 0.08, 0, 1.95, 0.16, 1.95, WHITE, tex="rough_stone")  # dais
@@ -6141,7 +6179,7 @@ def _sigil_device(r, device, core, y, t):
 
 
 def eruption(r, glow, flame, t, radius=1.0):
-    """The Warden's fire from below: a glowing ring of cracks on the floor, then a column of flame,
+    """The Executioner's fire from below: a glowing ring of cracks on the floor, then a column of flame,
     as wide as the burst's `radius` (1 m for most; the Keystone's torch strikes wider and taller)."""
     k = radius
     if glow > 0:

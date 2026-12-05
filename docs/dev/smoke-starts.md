@@ -41,7 +41,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   forward:1.2 wait:2.5"` (through the lodge's rotten boards into its cellar, the Briar Key), `--at=31,22,90
   --script "wait:0.3 forward:1.1 wait:8"` (ride the rim lift down), `--at=34,5,180` (the Canopy Walk),
   `--at=23,15,180` (the Totem Hollow), `--at=11,11,-90` (the Loom Mother),
-  `--at=15,7,-90` (the Ashen Warden in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
+  `--at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
   forward:2.5 interact"` (open the hut's door and walk in to Corvane; below `--level 5` they stay silent), `--map harrowmere --at=10,4,-90` (the north road's gate),

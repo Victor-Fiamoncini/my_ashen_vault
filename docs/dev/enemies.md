@@ -93,7 +93,7 @@ Behaviour flags, special moves, bosses and the rules every enemy model must keep
   hurt and chill) and `moonfall` (second phase: a shaft under you and rings of them round it,
   `MOONFALL_RINGS`; stand in a gap). Duchess Ilvane (`moon_duchess`, `proper`, `duchess_dead`) drops
   nothing: the Argent Sigil lies on Lyra's altar up past her choir's back door (`maps.md`). At half
-  HP a boss with a `brood` calls it and one with a `rage` kindles it (the Warden's burning blade);
+  HP a boss with a `brood` calls it and one with a `rage` kindles it (the Executioner's burning axe);
   either way it enters its second phase (`Enemy.phase2`), fights faster and adds its `phase_moves`.
   Nothing staggers it out of that turn (`Enemy.turning`), so the brood or the rage always comes.
   A type's `tempo` (below 1 is quicker; the Duchess's is 0.72) scales its windups (`Enemy.windup_time`,
@@ -144,7 +144,7 @@ Behaviour flags, special moves, bosses and the rules every enemy model must keep
   all sides of him, then a short line of grafts toward you).
   `perch` spawns a statue (`Enemy.perched`) that wakes when it sees you, or is struck; it then spends
   `STATUE_RISE` in state `"rising"` (seams of fire spread, its stone bursts off at `STATUE_BURST`, the wings
-  unfold and it lifts off). `rise="ash"` (the Warden, the Butcher, the Loom Mother, the Sexton, the sewers' two, the Duchess, the Keystone) spawns a
+  unfold and it lifts off). `rise="ash"` (the Executioner, the Butcher, the Loom Mother, the Sexton, the sewers' two, the Duchess, the Keystone) spawns a
   boss as a smouldering heap (state `"ashes"`, `cemetery_models.ash_heap`) until you step into its arena
   (`World.rise_time`), then it forms from the feet up over `ASH_RISE` (`ASH_RISE_AGAIN` back through its
   fog): the death dissolve played backwards (`ash.rise_phases`) while `AshCloud.gather` draws embers in.

@@ -141,7 +141,7 @@ SIGIL_HINT = {
 SIGIL_FALLEN = {
     "ember_sigil": (
         "boss_dead",
-        "The Warden has fallen? Then the Ember Sigil should be lying in his hall. Bring it to me.",
+        "The Executioner has fallen? Then the Ember Sigil should be lying in his hall. Bring it to me.",
     ),
     "verdant_sigil": (
         "spider_dead",
@@ -647,7 +647,7 @@ GIFTS = {
             "I'll stay a while. Someone should pray in this place who isn't made to.",
         ],
         [
-            "The Warden walks the hall above the antechamber. He was a man once. Remember that, and strike.",
+            "Jonathan, the king's executioner, walks the hall above the antechamber. He was a man once. Remember that, and strike.",
             "Their chapel is quiet now. Mind the ones still kneeling in it.",
         ],
         None,

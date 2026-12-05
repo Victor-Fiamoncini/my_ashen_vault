@@ -29,7 +29,7 @@ def test_death_progress_and_boss_takes_longer():
     assert e.death_progress == 1.0
     assert e.gone
 
-    boss = risen(Enemy(EnemyTypes.get("ashen_warden"), 0, 0))
+    boss = risen(Enemy(EnemyTypes.get("royal_executioner"), 0, 0))
     boss.take_hit(9999)
     boss.state_t = DEATH_TIME + 0.01
     assert not boss.gone

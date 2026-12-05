@@ -265,7 +265,7 @@ def test_dead_glowing_enemies_go_dark():
     for type_id in (
         "loom_mother",
         "bark_husk",
-        "ashen_warden",
+        "royal_executioner",
         "mimic",
         "cinder_wisp",
         "sewer_rat",
@@ -482,19 +482,19 @@ def test_every_special_move_has_a_pose():
                 e.phase2 = move in type_.phase_moves
                 models.enemy(rig.Rig(gpu), e)
                 assert len(gpu.parts) >= 4, (type_.id, move, state)
-                if type_.id in ("ashen_warden", "gaoler"):
+                if type_.id in ("royal_executioner", "gaoler"):
                     assert min(y for _, y in gpu.parts) > -0.3, (type_.id, move, state)
         assert set(type_.moves) <= set(MOVES), type_.id
 
 
-def test_the_wardens_blade_burns_in_his_second_phase():
+def test_the_executioners_axe_burns_in_his_second_phase():
     import random
 
     from ashen_vault.ai.enemy import Enemy
     from ashen_vault.ai.enemy_types import EnemyTypes
     from ashen_vault.render import models
 
-    e = Enemy(EnemyTypes.get("ashen_warden"), 0, 0, rng=random.Random(0))
+    e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
     e.state, e.anim_t = "chase", 1.0
     calm, burning = _ExtentGpu(), _ExtentGpu()
     models.enemy(rig.Rig(calm), e)
@@ -521,7 +521,7 @@ def _drawn(type_id, phase2=False, state="chase"):
 
 def test_bosses_have_boss_level_detail():
     bosses = (
-        "ashen_warden",
+        "royal_executioner",
         "butcher",
         "brand",
         "bellows",
@@ -574,7 +574,7 @@ def test_bosses_have_boss_level_detail():
 
 def test_phase_two_changes_how_each_boss_looks():
     for boss in (
-        *("ashen_warden", "butcher", "brand", "bellows", "sexton", "rat_matron", "sodden_pall"),
+        *("royal_executioner", "butcher", "brand", "bellows", "sexton", "rat_matron", "sodden_pall"),
         "moon_duchess",
         "keystone",
         "bulwark_sentinel",
@@ -986,21 +986,46 @@ def test_armed_foes_hold_weapons_out_from_the_fist_through_a_chop():
     assert raised > parts.chop_angle(e) > 0  # down from overhead, landing in front
 
 
-def test_the_wardens_blade_never_folds_back_in_any_move():
+def test_the_executioners_axe_never_folds_back_in_any_move():
     import random
 
     from ashen_vault.ai.enemy import COMBO_GAP, Enemy
     from ashen_vault.ai.enemy_types import EnemyTypes
 
-    type_ = EnemyTypes.get("ashen_warden")
+    type_ = EnemyTypes.get("royal_executioner")
     for move in (None, *type_.moves, *type_.phase_moves, "kindle"):
         for state in ("chase", "windup", "attack", "recover"):
             for t in (0.0, 0.1, 0.3, COMBO_GAP * 1.2, COMBO_GAP * 2.5):
                 e = Enemy(type_, 0, 0, rng=random.Random(0))
                 e.state, e.state_t, e.attack_kind = state, t, move
-                hit, _, blade, elbow, *_ = parts._warden_arms(e, 1.3)
+                hit, _, blade, elbow, *_ = parts.executioner_arms(e, 1.3)
                 wrist = parts.aim_wrist(blade, hit + elbow)
                 assert _off_forearm(wrist) <= 150, (move, state, t)
+
+
+def test_the_executioner_swings_his_axe_in_both_hands():
+    import random
+
+    from ashen_vault.ai.enemy import Enemy
+    from ashen_vault.ai.enemy_types import EnemyTypes
+
+    def arms(state, t, move):
+        e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
+        e.state, e.state_t, e.attack_kind = state, t, move
+        return parts.executioner_arms(e, 1.3)
+
+    for move in (None, "combo", "slam", "eruption", "kindle"):
+        hit, free, *_, grip = arms("attack", 0.05, move)
+        assert grip == 1.0 and free == pytest.approx(hit), move  # the free hand is on the haft
+    hit, free, *_, grip = arms("windup", 5.0, None)
+    assert grip == 1.0 and free == pytest.approx(hit)  # it has taken hold by the top of the windup
+    for move in ("sweep", "cinders"):
+        assert arms("attack", 0.05, move)[-1] == 0.0, move  # one hand on the haft, the other free
+    assert arms("chase", 0.5, None)[-1] == 0.0  # at rest the axe hangs in one fist
+    # A headsman's stroke falls lower than the Butcher's cleaver, which shares the sword poses.
+    e = Enemy(EnemyTypes.get("royal_executioner"), 0, 0, rng=random.Random(0))
+    e.state, e.state_t, e.attack_kind = "attack", 5.0, None
+    assert parts.executioner_arms(e, 1.3)[2] < parts._warden_arms(e, 1.3)[2]
 
 
 def test_the_sextons_spade_never_folds_back_in_any_move():

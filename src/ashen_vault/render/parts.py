@@ -229,8 +229,8 @@ def hand(r, rgb, size=0.1, bony=False, curl=0.0):
 
 
 def _warden_arms(e, t):
-    """(sword arm, free arm, blade direction, elbow, twist, crouch, glowing sword) for the Warden's
-    moves; the arms are chop_angle-style shoulder angles and the blade a blade_angle-style direction.
+    """(sword arm, free arm, blade direction, elbow, twist, crouch, glowing sword) for a swordsman boss's
+    moves (the old Warden's, which the Butcher, the Sexton and others share); the arms are chop_angle-style shoulder angles and the blade a blade_angle-style direction.
     Combo: three alternating cuts. Slam: both arms high, then down. Eruption: the blade is driven
     point-down into the floor. Kindle: the blade held straight up, trembling."""
     hit, blade, elbow = chop_angle(e), blade_angle(e), elbow_bend(e)
@@ -276,6 +276,53 @@ def _warden_arms(e, t):
         elbow = _mix(ELBOW_REST, 0.15, up)
         glow = True
     return hit, free, blade, elbow, twist, crouch, glow
+
+
+AXE_COCK = 0.3  # how much further back than a sword's the headsman draws his axe over the shoulder
+AXE_DROP = 0.55  # how much lower than a sword's his axe falls: a downstroke that ends near the floor
+
+
+def executioner_arms(e, t):
+    """(axe arm, free arm, haft direction, elbow, twist, crouch, glowing axe, grip) for the Royal
+    Executioner's great axe: `_warden_arms`' poses made two-handed, `grip` being how far the free
+    hand has come across onto the haft (0 hanging free, 1 holding it). Every chop is a headsman's
+    stroke: drawn further back over the shoulder and falling lower. Combo: three heavy diagonal hacks,
+    twisting hard from side to side and stooping into each. Slam: both hands high, then the bit
+    driven into the floor. Eruption: the axe buried bit-first in the floor. Kindle: the axe held up
+    in both fists. The sweep and the flung embers keep the free hand off the haft."""
+    hit, free, blade, elbow, twist, crouch, glow = _warden_arms(e, t)
+    kind = e.attack_kind
+    if kind in ("sweep", "cinders") or e.state not in ("windup", "attack", "recover"):
+        return hit, free, blade, elbow, twist, crouch, glow, 0.0
+    k = _ease(min(e.state_t / max(e.windup_time, 1e-3), 1))  # how far a windup has gone
+    if e.state == "recover":
+        grip = 1 - _ease(min(e.state_t / max(e.recover_time, 1e-3), 1))
+    else:
+        grip = k if e.state == "windup" else 1.0
+    if kind == "combo" and e.state == "attack":
+        i = e.combo_swing
+        u = (e.state_t - i * COMBO_GAP) / COMBO_GAP
+        lift = _ease(min(u / 0.35, 1)) if u < 0.35 else 1 - _ease(min((u - 0.35) / 0.25, 1))
+        blade = _mix(BLADE_LANDED - AXE_DROP, BLADE_RAISED, lift)
+        twist = 0.5 if i % 2 == 0 else -0.5
+        crouch = -0.12 * (1 - lift)
+    elif kind == "slam" and e.state == "attack":
+        d = _ease(min(e.state_t / 0.12, 1))
+        blade = _mix(BLADE_RAISED, BLADE_LANDED - AXE_DROP, d)
+        crouch = -0.3 * d
+    elif kind == "eruption" and e.state == "attack":
+        hit, blade, elbow, crouch = 1.3, -math.pi / 2 + 0.5, 0.1, -0.25
+    elif e.state == "windup" and kind != "kindle":
+        hit, blade = hit + AXE_COCK * k, blade + AXE_COCK * k
+    elif kind in (None, "pounce") and e.state != "windup":
+        # The plain chop: its blow lands lower than a sword's, and the recovery lifts it back.
+        if e.state == "attack":
+            drop = _ease(min(e.state_t / max(0.2, e.type.impact), 1))
+        else:
+            drop = grip
+        blade -= AXE_DROP * drop
+        crouch -= 0.15 * drop
+    return hit, _mix(free, hit, grip), blade, elbow, twist, crouch, glow, grip
 
 
 def _spider_move(e, t, rear, amp):
