@@ -1,6 +1,6 @@
 [project]
 name = "ashen-vault"
-version = "1.0.0"
+version = "2.0.0"
 description = "A first-person dungeon crawler with procedural PS1-style graphics"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -43,6 +43,7 @@ select = [
     "SIM",      # flake8-simplify
     "C4",       # flake8-comprehensions
     "RUF",      # ruff-specific
+    "TID251",   # banned imports: raylib stays out of the pure game logic
 ]
 ignore = [
     "E501",     # line length is enforced by `ruff format`; long strings are left alone
@@ -53,6 +54,13 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]
+# Only the window side may touch raylib; world/, player/, ai/, save/ and the rest run headless.
+"src/ashen_vault/{render,ui,audio}/**" = ["TID251"]
+"src/ashen_vault/{game,input}.py" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"raylib".msg = "Pure game logic runs headless: draw in render/ (see AGENTS.md, Layout)"
+"pyray".msg = "Pure game logic runs headless: draw in render/ (see AGENTS.md, Layout)"
 
 # --- Tests & coverage -------------------------------------------------------
 
@@ -66,7 +74,7 @@ source = ["ashen_vault"]
 branch = true
 
 [tool.coverage.report]
-fail_under = 33      # current level; raise it as world.py, dialogue.py etc. gain tests
+fail_under = 80      # just under the current level; raise it as coverage grows
 show_missing = true
 skip_covered = true
 exclude_also = ["if __name__ == .__main__.:"]

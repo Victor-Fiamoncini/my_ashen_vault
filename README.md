@@ -10,9 +10,16 @@
 
 ---
 
-The bell of Harrowmere has cracked. Beneath the village well, the drowned halls of the Sunken Keep have
-begun to stir. Take up a rusted sword, descend into the dark, and bring back the Ember Sigil before the
-keep wakes for good.
+You are one of the Ashen, woken in a cemetery of ashes by a single toll of Harrowmere's bell, though no
+hand was on its rope. Old Odrin, the bell-keeper, knows the prophecy: whoever wakes must win five sigils
+to raise the king who sits turned to stone in the cathedral. Many Ashen woke before you. None came back.
+Climb out of the Cemetery of Ashes past its Sexton, into Harrowmere's terraced streets and out along the
+Green Trail beyond its east gate. Beneath the grate in the old gaol's yard, the sealed cells of the
+Abandoned Prison have begun to stir, and in the Warden's Hall Jonathan, Royal Executioner, still keeps
+the Ember Sigil. Under the town the Harrow Sewers run down past the Sodden Pall's cistern to Old
+Harrowmere, the drowned first city, and to the Vigil Chapel, where the Vesper Moonbrand stands in the
+altar. The other seals lie beyond gates that will not open yet. Take up a rusted sword, bring the Ember
+Sigil home and let the bell ring again.
 
 ### Inspiration
 
@@ -21,51 +28,108 @@ dungeon crawlers from the early PlayStation era that later led to *Demon's Souls
 It borrows their spirit: a lonely descent through dark stone halls, deliberate stamina-gauge combat,
 magic learned from scrolls, and a world that tells its story through the places you walk.
 
+It also owes a great deal to FromSoftware's **_Dark Souls_** series: shrines that heal you and raise
+the fallen again, gold left in a heap where you died, shortcuts that fold an area back onto its
+shrine, bosses behind fog-sealed doors, and a story told in fragments by a few strange people who
+stayed. Vesperholm, the moonlit city, takes its mood from *Dark Souls III*'s cold, moonlit
+cathedral city: pale stone, eternal night and ghostly knights.
+
 It is a fan project, not a remake. All names, maps, monsters, story, art and sound are original, and
-the game is not affiliated with or endorsed by FromSoftware. *King's Field* is a trademark of
-FromSoftware, Inc.
+the game is not affiliated with or endorsed by FromSoftware. *King's Field* and *Dark Souls* are
+trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Entertainment).
 
 ## Screenshots
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/title.png" alt="Title screen over the foggy village square"></td>
-    <td><img src="docs/screenshots/village.png" alt="Harrowmere's cobbled square, with the shrine and the well"></td>
+    <td><img src="docs/screenshots/cemetery.png" alt="Waking bare-handed in the Cemetery of Ashes: grey ash underfoot between soot-stained walls lit by torches, an urn at the foot of one and the path running north between them under a grey sky"></td>
+    <td><img src="docs/screenshots/village.png" alt="The Silent Bell in its frame on Harrowmere's round plaza, the cathedral on its terrace behind, a hatchet and a buckler in hand"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Title screen</sub></td>
-    <td align="center"><sub>Harrowmere, the village above the keep</sub></td>
+    <td align="center"><sub>Waking in the Cemetery of Ashes</sub></td>
+    <td align="center"><sub>The Silent Bell, at the heart of Harrowmere</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/dialogue.png" alt="Talking to Odrin the bell-keeper"></td>
-    <td><img src="docs/screenshots/flame_bolt.png" alt="A flame bolt flying at a bone walker"></td>
+    <td><img src="docs/screenshots/green_trail.png" alt="A dirt road under a grey dusk sky between bare black trees, a milestone in its verge, a hatchet in hand"></td>
+    <td><img src="docs/screenshots/combat.png" alt="A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in the torchlit guard hall"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Odrin, keeper of the silent bell</sub></td>
-    <td align="center"><sub>Flame Bolt against a Bone Walker</sub></td>
+    <td align="center"><sub>The Carters' Road, where the Green Trail leaves Harrowmere's east gate</sub></td>
+    <td align="center"><sub>The Abandoned Prison's Claymore, against a Bone Walker</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/warden.png" alt="The Ashen Warden boss in its hall"></td>
-    <td><img src="docs/screenshots/inventory.png" alt="The Belongings screen with a rotating item preview"></td>
+    <td><img src="docs/screenshots/hanging_walk.png" alt="A narrow stone walkway with low parapets crossing a dark shaft, gibbet cages hung from beams either side and a burning cinder wisp drifting along it, a spiked club and round shield in hand"></td>
+    <td><img src="docs/screenshots/jonathan.png" alt="Jonathan, Royal Executioner, a hooded giant in black plate with glowing eyes and a great axe, bearing down across the Warden's Hall, his health bar above"></td>
   </tr>
   <tr>
-    <td align="center"><sub>The Ashen Warden</sub></td>
-    <td align="center"><sub>Belongings, with a spinning item preview</sub></td>
+    <td align="center"><sub>The Hanging Walk, across the Abandoned Prison's Well</sub></td>
+    <td align="center"><sub>Jonathan, Royal Executioner, in the Warden's Hall</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/cistern.png" alt="The sewers' cistern: brick pillars, a grate in the floor and its shrine's flame burning in the dark"></td>
+    <td><img src="docs/screenshots/sodden_pall.png" alt="The Sodden Pall, a great bell of green ooze with a dark hollow at its heart, risen on a slimy tiled floor, its health bar above, a spiked club and round shield in hand"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The Cistern, where the sewers meet</sub></td>
+    <td align="center"><sub>The Sodden Pall, in its flooded cistern</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/harrowmere_chasm.png" alt="Looking out from a ledge over a vast amber-lit chasm, ruined brick towers rising out of it and a plaza far below"></td>
+    <td><img src="docs/screenshots/vigil_chapel.png" alt="A dim moonstone nave, a red runner between dark pews leading to a faint glow on the altar, tall pillars either side"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Old Harrowmere, from the Breach Landing</sub></td>
+    <td align="center"><sub>The Vigil Chapel, the one hall the fall never reached</sub></td>
   </tr>
 </table>
 
 ## Features
 
 - **PS1-style renderer**: 320×240 internal resolution, vertex snapping, affine texture warping,
-  15-bit color with ordered dithering, distance fog and baked vertex lighting.
-- **Deliberate, weighty combat**: an ATK gauge that refills between swings, enemy wind-ups you can read
-  and interrupt, and a boss with poise.
-- **Spells**: Flame Bolt, Mend and Lumen, cast from a MAG gauge.
-- **Two hand-built areas**: the village of Harrowmere and the Sunken Keep, with locked doors, levers,
-  a flooded cellar, chests, a shop and four villagers to talk to.
+  15-bit color with ordered dithering, distance fog and baked vertex lighting, under skies of drifting
+  cloud.
+- **Deliberate, weighty combat**: an ATK gauge that refills between swings, tap for a light attack
+  and hold for a heavy, and enemy wind-ups you can read and interrupt. Every swing, sprint and block
+  costs stamina.
+- **Weapons with their own movesets**: swords, greatswords, katanas, whips, maces, clubs, axes and
+  hammers, each light, medium, heavy or great, which sets its speed, stamina cost and force. Some
+  hide a secret attack, and a few unleash an art of lightning, fire, thorns or slag.
+- **Two slots**: put a weapon, a shield or a spell in either; the left mouse button works Primary and
+  the right one Secondary. Two-handed weapons fill both. The best gear needs a higher level.
+- **Gear that weighs and wears**: a heavy load slows you and costs more stamina; weapons dull, shields
+  crack and armor splits until the smith mends them. Body armor and gauntlets change the arms you see.
+- **Ailments**: poison, toxin, bleeding, rot, corrosion and moon-frost build up with each blow from the foes
+  that carry them, and each one that takes hold marks the edges of the view. The herbalist sells their
+  remedies.
+- **Spells taught by scrolls**: Flame Bolt, Mend, Lumen, Ashen Ward, Venom Dart, Veil of Mist, Pyre,
+  Thunder Spear and Arcane Motes, found in chests or sold in town. Iron foes conduct lightning and
+  shrug off fire; stone ones crack under blunt weapons.
+- **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the great axe of Jonathan,
+  Royal Executioner, catches fire at half health, the Butcher swings his cleaver among the meat hooks,
+  Mother Gnawl and the Sodden Pall rule the sewers, and the Keystone, the giant the first city stood on,
+  rises in its sunken court. Die in an arena and only fog remains at its door.
+- **Hand-built areas**:
+  - the Cemetery of Ashes where you wake, a short first level that teaches as you go;
+  - Harrowmere, a walled town of stone and half-timbered houses under clay-tile roofs, climbing in
+    terraces from its harbour past the Silent Bell to the cathedral where the Enthroned sits, with a smith, an
+    herbalist, a trader and a swordsmith to trade with, and beyond its east gate the Green Trail: the
+    Carters' Road, a dead orchard, a hedgerow, a ford, a trappers' rest and a gorge;
+  - the Abandoned Prison below the gaol's grate: two floors of barred cells round one great Well, where
+    hollow inmates still kneel, jail-cage lifts joining its yards and galleries, a captive monk behind his
+    bars, a chapel to faceless old gods, a skull-walled ossuary and a row of traps;
+  - the Harrow Sewers under its streets, four grates down to rats, slimes that split, the drowned and
+    leeches in the sludge;
+  - and Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
+    chasm, a rift of daylight far overhead, stone golems that stand like statues and bell-keepers
+    whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel.
+- **Shortcuts and secrets**: barred doors, fastened lifts and drawbridges fold each area back onto its
+  shrine; some walls aren't walls and some chests aren't chests.
+- **Dark places**: caves swallow your light until you burn Lumen or kindle the cold braziers, which
+  stay lit for good.
+- **Save shrines**: rest to heal and record your journey (the fallen rise again when you do), and use
+  the shrine store shared by every shrine. Die and your gold stays in a heap of ash where you fell.
 - **Everything procedural**: textures, low-poly models and sound effects are all generated at startup.
   The game itself ships no image or audio files.
-- **Save shrines**: pray at a stone shrine to heal and record your journey.
 
 ## Installing
 
@@ -194,92 +258,88 @@ Without uv, plain pip works: `python3 -m venv .venv`, `.venv/bin/pip install -e 
 | --- | --- |
 | Move / strafe | W S / A D (or arrow up/down) |
 | Sprint | Hold Shift |
-| Turn / look | Arrow left/right, mouse, PgUp/PgDn |
-| Attack | Space / left mouse |
-| Cast spell / cycle spell | F or right mouse / R |
+| Turn / look | Mouse |
+| Primary / Secondary | Left mouse / right mouse |
+| Heavy attack | Hold the button, then release |
+| Block | Hold the button of the slot with the shield |
+| Cast spell | The button of the slot holding the spell |
+| Equip, ready a spell | Belongings (Tab): 1 for Primary, 2 for Secondary, or Enter / click to choose |
 | Use, talk, open | E |
-| Belongings | Tab or I |
-| Quick Red Tonic / Blue Moss | 1 / 2 |
+| Belongings | Tab or I; A / D (or Left / Right) switch tabs |
+| Use quick item / pick quick slot | Middle mouse / mouse wheel |
+| Set quick slots | Belongings (Tab), Items tab: Enter / click a consumable |
 | Pause | Esc |
+| Menus | Up/Down, Enter, Esc, or point, click, right-click and scroll with the mouse |
 
 The same list is in the game under **Controls** on the title and pause menus.
 
 ## Tips
 
-- Your swing damage scales with the **ATK** gauge (gold bar, bottom right). Wait for it to refill
-  before swinging. It doesn't refill while you sprint.
-- Spells need a full **MAG** gauge (cyan bar) as well as enough MP.
-- Watch for enemies raising their weapons. A solid hit during the wind-up staggers most of them.
-- In Belongings, press Enter on an equipped item (marked `(E)`) to take it off. With no weapon you fight
-  bare-handed.
-- Talk to everyone in Harrowmere before you descend. They have gifts and directions.
+- The mouse in the bottom right shows your slots: Primary on its left button, Secondary on its right
+  and the item in your selected quick slot on the wheel. Fill the four quick slots from the Items tab
+  of Belongings; the wheel steps only through the slots you filled. HP, MP, ST and a compass share the bottom-left box; an ember on the
+  compass points to the nearest boss still alive.
+- Your swing hits as hard as the gold **ATK** bar on its button is full: wait for it to flash. Hold
+  the button to charge a **heavy attack** (the orange bar), then release.
+- Spells need your **focus** back as well as MP: the cyan bar on the spell's button refills after each
+  cast.
+- Sprinting, swinging and blocking drain **ST**. Empty it and you are winded until it recovers. Every
+  level you gain raises it, so you can sprint and fight for longer.
+- Watch the **Load** line in Belongings: a Heavy or Overloaded load slows your stride and ST. Before
+  you equip or buy, the stats show what would change: green is better, red is worse.
+- Find a copy of gear you already own and it is sold on the spot for half its price.
+- A solid hit during an enemy's wind-up staggers most of them.
+- Traps keep a rhythm: watch the spikes, blades and flame jets before you cross, and don't stand
+  still on cracked stone.
+- Step onto the plate in a lift's middle to ride it, or the plate before its shaft to call it. A lift
+  that won't come is fastened from the other end: find your way there and ride it once.
+- A door that won't open from your side is barred from the other. Find the way round.
+- Spells fly where you look: aim down at slimes. Iron things hate lightning.
+- Talk to everyone in Harrowmere. They have gifts and directions.
 
 ## Save file
 
-The game saves only at shrines, to `~/.local/share/ashen_vault/save.json` (Windows:
-`%USERPROFILE%\.local\share\ashen_vault\save.json`). Set the `ASHEN_VAULT_SAVE` environment variable
-to use a different path.
+The game saves only at shrines. It keeps three save slots, each with its own journey and play time:
+New Game and Load Game on the title let you choose one, and Continue wakes you in the one saved last.
+Slot 1 is `~/.local/share/ashen_vault/save.json` (Windows:
+`%USERPROFILE%\.local\share\ashen_vault\save.json`); slots 2 and 3 are `save_2.json` and `save_3.json`
+beside it. Set the `ASHEN_VAULT_SAVE` environment variable to use a different path for slot 1 (the
+others follow it).
 
 ## Development
 
 The project uses [uv](https://docs.astral.sh/uv/) for environments and dependencies,
 [ruff](https://docs.astral.sh/ruff/) for linting and formatting, and pytest with
-[pytest-cov](https://pytest-cov.readthedocs.io/) for tests and coverage. All of them are configured in
-`pyproject.toml` and pinned in `uv.lock`.
+[pytest-cov](https://pytest-cov.readthedocs.io/) for tests and coverage, all configured in
+`pyproject.toml` and pinned in `uv.lock`. With [mise](https://mise.jdx.dev), `mise install` sets up
+the pinned Python and uv, and `mise run check` runs everything CI runs.
 
 ```sh
-uv run pytest               # headless tests: maps, collision, combat, AI, saves, mesh building
-uv run pytest --cov         # same, with a branch-coverage report (fails under the floor in pyproject.toml)
+uv run pytest --cov         # headless tests with a branch-coverage report
 uv run ruff check           # lint (add --fix to auto-fix)
 uv run ruff format          # format
-uv add <package>            # add a runtime dependency; `uv add --dev <package>` for a dev tool
+uv run python tools/screenshots.py   # retake the screenshots above (or name the ones to retake)
 ```
 
-CI runs the same checks on every push and pull request (`.github/workflows/ci.yml`).
-
-### Tool versions and editor settings
-
-- Python and uv versions are pinned in `mise.toml`, `.tool-versions` and `.python-version`. With
-  [mise](https://mise.jdx.dev), run `mise install` once; asdf users get the same versions from
-  `.tool-versions`, and uv reads `.python-version`. Keep all three in sync when bumping.
-- mise also has tasks for the commands above: `mise run play`, `test`, `lint`, `fmt` and `check`
-  (`check` runs everything CI runs).
-- `.editorconfig` sets UTF-8, LF line endings, a final newline, trimmed whitespace and 4-space
-  indents (2 for TOML/YAML/JSON/Markdown). Most editors pick it up automatically; JetBrains and
-  VS Code with the EditorConfig extension both do.
-
-### AI coding agents
-
-`AGENTS.md` describes the project, commands and conventions for coding agents. `CLAUDE.md` imports
-it, so Claude Code, Codex, Cursor and Copilot all follow the same rules.
-
-### Project layout
-
-| Path | What lives there |
-| --- | --- |
-| `src/ashen_vault/world/`, `player/`, `ai/`, `save/` | Game logic with no raylib dependency, covered by `tests/` |
-| `src/ashen_vault/render/` | PS1 shaders, procedural textures, map mesh builder, matrix rig, low-poly models |
-| `src/ashen_vault/game.py` | Scenes and the main loop |
-| `src/ashen_vault/ui/hud.py` | HUD, compass, menus and dialogue boxes |
-| `src/ashen_vault/audio/synth.py` | Synthesized sound effects |
-| `src/ashen_vault/maps/*.map` | Plain-text tile maps (`[meta]`, `[legend]`, `[grid]`, `[entities]`) |
-| `src/ashen_vault/dialogue.py` | NPC conversations |
-| `docs/logo/make_logo.py` | Generates the pixel-art logo SVG |
+[`AGENTS.md`](AGENTS.md) is the developer guide, written for coding agents and humans alike: the
+project layout, conventions and debug flags, with detailed guides in [`docs/dev/`](docs/dev/).
 
 ### Debug flags
 
 ```sh
-uv run ashen-vault --map sunken_keep --at 15,21,180 --smoke 100 --script "wait:1.2 attack" --shot out.png
+ASHEN_VAULT_SAVE=/tmp/test_save.json \
+  uv run ashen-vault --map abandoned_prison --at 18,21,180 --smoke 100 --script "wait:1.2 attack" --shot out.png
 ```
 
-- `--map NAME` skips the title screen and starts on that map.
-- `--at TX,TZ,YAW` sets the start tile and heading in degrees.
-- `--smoke N` runs N frames at a fixed timestep, writes a 3× screenshot and prints a state summary.
+- `--map NAME` skips the title and starts on that map; `--at TX,TZ,YAW` sets the tile and heading (write
+  a negative heading as `--at=15,7,-90`).
+- `--smoke N` runs N frames at a fixed timestep, writes a screenshot to `--shot PATH` and prints the
+  game state.
 - `--script "..."` drives input: `action` presses once, `action:1.5` holds for 1.5 s, `wait:1` pauses.
-- `--shot PATH` sets where `--smoke` writes its screenshot.
-
-The README screenshots were taken this way. For example, the flame bolt shot is
-`uv run ashen-vault --map sunken_keep --at 15,22,0 --smoke 30 --script "wait:0.3 cast" --shot flame_bolt.png`.
+- `--equip primary=katana,secondary=buckler,body=brigandine` starts with that gear, and `--level N` at
+  that level (for equipment requirements only).
+- `--edition v2` plays the cut of the realm the v2 release ships; without it you play every area.
+- Set `ASHEN_VAULT_SAVE` to a throwaway path to keep test runs away from your real save.
 
 ## Contributing
 

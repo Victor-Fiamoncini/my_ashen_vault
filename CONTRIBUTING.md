@@ -24,8 +24,8 @@ uv sync                 # creates .venv with the game and the dev tools
 uv run ashen-vault      # play
 ```
 
-Read [`AGENTS.md`](AGENTS.md) for the project layout, conventions and debug flags. It's written for AI
-coding agents but is the most complete developer guide, so it's worth reading if you code by hand too.
+Read [`AGENTS.md`](AGENTS.md) for the project layout, rules and debug flags (it is written for coding
+agents and humans alike), and the guide in [`docs/dev/`](docs/dev/) for the part you are changing.
 
 ## Making a change
 
@@ -41,16 +41,17 @@ coding agents but is the most complete developer guide, so it's worth reading if
    ```
 
 5. **Try it in the game** if you touched rendering, UI, audio or anything that runs per frame. A smoke
-   run is the quickest way, and a screenshot in the PR helps a lot:
+   run is the quickest way to see your change:
 
    ```sh
-   ASHEN_VAULT_SAVE=/tmp/test_save.json \
-     uv run ashen-vault --map sunken_keep --at 15,22,0 --smoke 30 --script "wait:0.3 cast" --shot shot.png
+   ASHEN_VAULT_SAVE=/tmp/test_save.json uv run ashen-vault --map abandoned_prison --smoke 30 --shot shot.png
    ```
 
-   Setting `ASHEN_VAULT_SAVE` keeps test runs away from your real save file.
+   `ASHEN_VAULT_SAVE` keeps test runs away from your real save file.
 
 6. **Open a pull request against `development`.** Describe what changed and why, and how you tested it.
+   Give the evidence as text (test results, a smoke run's `smoke:` line, a layout sketch): pull requests
+   carry no screenshots.
 
 ### Style
 
@@ -58,7 +59,41 @@ coding agents but is the most complete developer guide, so it's worth reading if
 - Use `util.rround` instead of `round` in game math (the numbers depend on round-half-away-from-zero).
 - Don't reformat `.map` files: their grids are whitespace-sensitive.
 - Add dependencies with `uv add` / `uv add --dev` so `uv.lock` stays in sync.
-- Write commit messages in the imperative mood ("Add frost spell", not "Added frost spell").
+
+## Commit messages
+
+Everyone, human or agent, writes commits the same way:
+
+```
+feat(spells): add a frost spell that slows what it hits
+
+Frost lands on the first enemy in line and slows its walk and its swings
+for a few seconds; bosses shake it off twice as fast.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Your Name <you@example.com>
+```
+
+- **Subject:** `type(scope): summary`, at most 72 characters, in the imperative mood ("add", not
+  "added"), starting lower-case, with no full stop. The scope is optional.
+- **Types:** `feat` (new content or behaviour), `fix`, `perf`, `refactor`, `test`, `docs`, `build`,
+  `ci`, `chore`, `style`, `revert`.
+- **Scopes:** the part of the game touched, such as `maps`, `sky`, `render`, `ai`, `player`, `world`,
+  `save`, `ui`, `audio`, `dialogue`, `input` or `tools`.
+- **Body:** optional for small changes. Otherwise, after a blank line, say in plain prose what the
+  player sees and why, wrapped at 72 columns.
+- **Trailers:** `Signed-off-by` is required (below). An AI agent adds a `Co-Authored-By` line naming
+  itself and its model.
+
+To get the template in your editor and the checker on every commit, run once per clone:
+
+```sh
+git config commit.template .gitmessage
+git config core.hooksPath .githooks
+```
+
+(`mise run setup` does both, plus `uv sync`.) CI runs the same checker over every commit you push
+or open a pull request with, so a commit made with `--no-verify` still fails there.
 
 ## Sign your commits (DCO)
 

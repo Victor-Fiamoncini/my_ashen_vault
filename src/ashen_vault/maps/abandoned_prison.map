@@ -1,0 +1,358 @@
+[meta]
+name = The Abandoned Prison
+ambient = 0.08 0.074 0.095
+fog = 0.0 0.0 0.0
+fog_range = 6 34
+torch = 8 0.75 0.62 0.48
+start = 21 51 -90
+default = .
+entity_floor = auto
+edge_top = 20
+vault = 22
+vault_tex = rough_stone
+vault_spikes = 5,11
+walled_lintels = true
+edge_tex = prison_brick
+
+// Two floors 6 m apart round one great Well of cells. A causeway, the Hanging Walk, splits its yard in
+// two; the Spindle's cage hangs in the gap at its middle, so the yards join through the cage when it is
+// down and the walk's two halves through it when it is up. The Well is open to a vault of rock 22 m
+// up, long stalactites hanging from it (`vault_spikes`), so its 1 m parapets stand as rails; heaps of
+// fallen masonry under two broken rails are one-way drops.
+// The Ossuary Cells' skulls line only their own walls (`lining=`); the North Gate's passage (g) is roofed,
+// so its bars rise into the wall over it.
+[legend]
+# = wall tex=prison_brick top=20
+\ = wall tex=hewn_rock top=12
+@ = wall tex=prison_brick top=20
+| = wall tex=prison_brick top=7 thin=0.4
+! = wall tex=prison_brick top=7
+. = floor tex=flagstone h=0 side=prison_brick
+- = floor tex=flagstone h=0 ceil=3.2 side=prison_brick dark=0.45
+, = floor tex=flagstone h=0 ceil=4.4 side=prison_brick
+~ = floor tex=dirt h=0 ceil=3.4 side=prison_brick dark=0.3 lining=ossuary
+= = floor tex=flagstone h=0 ceil=12 side=prison_brick
+: = floor tex=flagstone h=6 side=prison_brick
+; = floor tex=flagstone h=6 ceil=9.4 side=prison_brick
+_ = floor tex=flagstone h=6 ceil=9.2 side=prison_brick dark=0.45
+// The Hanging Walk's east half, from the Walk Gate to the East Gallery: a roofed passage of stone, its
+// walls rising out of the yards either side, so the gate stands in its mouth and not out on the walk.
+Ǐ = floor tex=flagstone h=6 ceil=9.2 side=prison_brick dark=0.35
+Ǎ = wall tex=prison_brick top=11
+// The piers either side of the Walk Gate, standing higher than the passage's walls: its bars rise
+// their whole height into the masonry over its ceiling, all of it hidden behind them.
+Ĝ = wall tex=prison_brick top=13
+// The Prison Chapel: its nave, the five tiles between its two rows of pillars, open up into its own
+// pointed vault (`Ǖ`), its side aisles and the chancel's ends under a flat stone ceiling at the vault's
+// springing, so its pillars hold up the vault's edges.
+* = floor tex=flagstone h=6 ceil=15 side=prison_brick
+Ƕ = floor tex=flagstone h=6 ceil=11 side=prison_brick
+^ = floor tex=flagstone h=6 ceil=10 side=prison_brick dark=0.2
+s = floor tex=dirt h=6 ceil=11.4 side=hewn_rock ceil_tex=hewn_rock
+o = floor tex=dirt h=-3.4 side=prison_brick pit
+m = floor tex=flagstone h=0 ceil=21 side=prison_brick chasm
+Ŕ = floor tex=dirt h=3.6 side=rough_stone
+t = floor tex=dirt h=1.8 side=rough_stone
+ķ = floor tex=flagstone h=6.5 ceil=15 side=prison_brick
+Ǹ = floor tex=flagstone h=6.5 ceil=11 side=prison_brick
+ĸ = floor tex=flagstone h=7 ceil=15 side=prison_brick
+Ƿ = floor tex=flagstone h=7 ceil=11 side=prison_brick
+l = floor tex=flagstone h=0 ceil=9.4 side=prison_brick chasm
+p = floor tex=flagstone h=0 ceil=4.4 side=prison_brick
+g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
+1 = floor tex=flagstone h=5.4 ceil=8.8 side=prison_brick
+2 = floor tex=flagstone h=4.8 ceil=8.8 side=prison_brick
+3 = floor tex=flagstone h=4.2 ceil=8.2 side=prison_brick
+4 = floor tex=flagstone h=3.6 ceil=7.6 side=prison_brick
+5 = floor tex=flagstone h=3 ceil=7 side=prison_brick
+6 = floor tex=flagstone h=2.4 ceil=6.4 side=prison_brick
+7 = floor tex=flagstone h=1.8 ceil=5.8 side=prison_brick
+8 = floor tex=flagstone h=1.2 ceil=5.2 side=prison_brick
+9 = floor tex=flagstone h=0.6 ceil=4.6 side=prison_brick
+
+[grid]
+############################################
+#ÇĢǗ^ƨÈ^Ǘ^^###=====R===R=====###############
+#^^Ƈģ^^Ġ^È^###=O====Q======O=#####ĻļĸĸÀĸĸļĻ#
+#^^É^^Ģ^^Ġ^###====P=====P===ǘ#####ǷǷĸĸÂĸĸǷǷ#
+#Ǘ^^^Æ^^^^Ǘ###Q======N====Q==#####ǸǸķķķķķǸǸ#
+#^^^Ġ^^^È^Ģ###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
+#ǧģ^È^^^^ģÊ###ǘ==QP=====P====#####ĿǶYY*YYǶŀ#
+#^^^^Ǘ^^^^^###=O=======Q===O=#####ǶĽ**Ä**ĽǶ#
+#######C######===============#####ĿǶYY*YYǶŀ#
+######Ĥ;;;ħ##########A############ǶĽ**Ã**ĽÅ#
+######X;Ĥ;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
+######ĥĨĩ;ĥ######,,,,,,,,B;;W;;;;______#####
+#@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
+#~~ŵ~ïÜÞ@-Õ##########E########;#############
+#ǤÚ~~~~ŵ@-Ò#####Ð...Ɔ..Ǫ.ÏĆ..|:#############
+#Þï~Ü~Û~@------ĵ......Ì.....ǫ|:Hâ_##########
+#~~~~ïĕ~~--#####Ï............|ê#############
+#ŵÜïÜ~~~@--##ÔÒF........ē.Î..|äH_á##########
+#~~~~ïÛŵ@Ò-#####Ɔ..Í........Ï|Ė#############
+#Ýï~Û~Ü~@--##ÑÔF......è......|:Iàá##########
+#~Üß~Ǥŵ~@--#####ƪ...........ær:#############
+#@@@@@@@@--##ÔÒF............Ǭ|:H_â##########
+######Ø-#-Ò#####Ï........Í...|ê#############
+######--G--##ÑÔF............Ï|:H_â##########
+######ÔÙ#-Ö#####...Ɔ..Ì......|:#############
+#########--##ÓÒF.....Ƃ.......|:Hã_##########
+################|||||!Ă!ĜǍǍǍǍ#å#############
+##############:::::ð::J:KǏǐǑǏǏ:;;;;ì;#######
+##############:!|||||!Ă!ĜǍǍǍǍ#######D#######
+###########âė_:|.ǭ..Ï...ô....#,,ýø,Ʃ,í,#####
+##############ê|Ï..Í......ĐÌ.#ù,,,,,,,U#####
+###########á_Hä|.....Ɔ......Ï#,Ē,,,,,,û#####
+##############:|....ƋoƏƍ....ƫ#,,,,,,,,ý#####
+###########_ò_:ræ...ooéƎ.....L,,,,,ü,,û#####
+##############:|Ǫ...ƍƌoo....Ǫ#,,,,ú,,î,#####
+###########ñ_H:|.....öö......#V,,,,,,,,#####
+##############ê|.ç........Í.Ï#,ú,,ý,,,,#####
+###########ó__Ė|.Ì.ē.........###############
+##############:|õ.....Ï.ǫ..Ƃ.M,,############
+##############:!|||||||||||||##,############
+##############ë:::::::::::::Ƭ##,############
+##############;;;;;;;;;;;;;;;##,U,,,ý,,ǥ,,##
+##############X;;;;;;;;;;;;;Ā##,,ü,,,,,,üđ##
+##############;;;;;;;;;;;;;;;##,,,,,,,,,,ý##
+##############Ʀ;;;;;;þ;;;;;;Ƨ##ý,,,ú,,ú,,û##
+##############;;;;;;;;;;;;;;;##,,,,,,,,î,,##
+##############ÿ;;;;;;;;;;;;;X##V,,î,,,,,,û##
+##############;ƀ;X;;ā;ā;;X;;;##,,,,,ý,Ɓ,,,##
+##################\\\s\\\##;#########,#p####
+##################\ęĚsġĝ\##;123456789,#p####
+##################\ġğĄĞġ\##############p####
+##################\ĚsssĚ\ǦćĔpǦppĉďƐppćppǦƑƓ#
+##################\ĬăąĭĮ\ČƔpċpĊƑĈppƕpĈĘppĔĎ#
+##################\ġğsěı\čpĈƐpĔpćpƔǦƖĉƑppĘǦ#
+##################\\\\\\\###################
+############################################
+
+[entities]
+A = door key=warden_key boss=boss_dead on=,
+B = lift top=6 start=top locked model=cage on=l
+C = door boss=butcher_dead on=^
+D = lift top=6 model=cage on=l
+E = gate lever=north_lever on=g
+F = gate lever=west_cells on=-
+G = secret_wall on=-
+H = gate lever=none on=_
+I = gate lever=marrow_cell on=_
+J = lift top=6 model=cage on=m
+K = gate lever=walk_gate on=Ǐ
+// The prison has no wooden doors: every door but the two boss doors is its strap-iron cell door
+// (`model=cell`), swinging away from whoever opens it. The Cell Key's door into the Warders' Quarters
+// and the south yard's door from the guard hall:
+L = door key=cell_key model=cell on=,
+M = door model=cell on=,
+N = royal_executioner yaw=-90 on==
+O = brazier radius=10 on==
+P = pillar on==
+Q = chains on==
+R = banner torn on==
+// Old banners of the realm left hanging in the prison since it was shut, rotted and torn or burned
+// ragged: in the Slaughter Hall, both yards, the guard hall, the upper gallery and the great hall.
+ƨ = banner burnt on=^
+ƪ = banner torn on=.
+ƫ = banner burnt on=.
+Ʃ = banner torn on=,
+Ƭ = banner torn on=:
+Ʀ = banner torn on=;
+Ƨ = banner burnt on=;
+S = lever id=north_lever on=,
+T = torch radius=7 on=,
+U = crate on=,
+V = barrel on=,
+W = cinder_wisp on=;
+X = torch radius=9 on=;
+// Wall torches round the butcher's hall and the great hall, each in its iron sconce.
+Ǘ = torch radius=9 on=^
+ǘ = torch radius=9 on==
+// The Prison Chapel, laid out on one axis: a door at its foot off a low passage from the gallery,
+// pews either side of its middle aisle facing the altar, pillars and Lyra's idols down its side
+// aisles, each idol turned to the nave, and two more either side of the altar on the raised chancel.
+Y = pew yaw=-90 on=*
+Ŀ = old_idol yaw=0 on=Ƕ
+ŀ = old_idol yaw=180 on=Ƕ
+Ļ = old_idol yaw=90 on=Ƿ
+ļ = candles on=Ƿ
+Ľ = pillar on=Ƕ
+Ŏ = door model=cell on=_
+À = altar item=warden_key model=idol yaw=90 on=ĸ
+Â = light y=3 color=0.8,0.32,0.42 radius=10 on=ĸ
+Ã = light y=4.5 color=0.6,0.28,0.38 radius=9 on=*
+// Its vault, the length of the chapel from the door's wall to the altar's down the nave (`yaw=90`), in
+// the prison's own dressed stone, springing from the aisles' ceiling 5 m over the nave's floor.
+Ǖ = stone_vault size=15.6,10 shift=1,0 spring=5 crown=8.6 yaw=90 stone=prison on=*
+Ä = bone_walker on=*
+Å = cobweb on=Ƕ
+Æ = butcher yaw=-90 item=butcher_cleaver on=^
+Ç = chest item=chain_mitts gold=80 model=banded on=^
+È = meat_hooks on=^
+É = headsman_block on=^
+Ê = bones on=^
+Ì = table on=.
+Í = hollow_inmate on=.
+Î = gaoler on=.
+Ï = torch radius=9 on=.
+// The one torch in the Hanging Walk's passage.
+Ǒ = torch radius=9 on=Ǐ
+Ð = lever id=west_cells on=.
+// The barred door at the yard's end of the corridor into the Keepers' Walk: a cell door too.
+ĵ = door model=cell on=-
+Ñ = hollow_inmate on=-
+Ò = prisoner_remains on=-
+Ó = chest item=cell_key model=worn on=-
+Ô = bones on=-
+Õ = cobweb on=-
+Ö = chest item=claymore model=worn on=-
+Ø = mimic item=ringmail on=-
+Ù = chest item=zweihander gold=60 on=-
+Ú = gaoler on=~
+Û = bone_crawler on=~
+// Stone coffins of the cells' dead, six of them crowding the charnel floor.
+Ü = sarcophagus on=~
+Ý = chest item=kite_shield gold=40 model=worn on=~
+Þ = skull_niche on=~
+ß = cobweb on=~
+à = npc id=marrow yaw=180 reach=3.6 on=_
+á = bones on=_
+â = prisoner_remains on=_
+// More prisoners left in their chains along the prison's dark ways: in the Ossuary Cells (two), the guard
+// hall, Punishment Row (beside the iron maiden and at its east end) and the Butcher's Slaughter Hall. The
+// Keepers' Walk's two use the cells' `Ò`.
+Ǥ = prisoner_remains on=~
+ǥ = prisoner_remains on=,
+Ǧ = prisoner_remains on=p
+ǧ = prisoner_remains on=^
+// The Lost Watch: the squad the town watch sent down after the prison was shut, fallen along the way in,
+// each further than the last: by the breach, at the guard stair's foot, inside the south yard's door and
+// at the Spindle's foot.
+ƀ = watchman_remains on=;
+Ɓ = watchman_remains on=,
+Ƃ = watchman_remains on=.
+ã = chest item=blue_moss count=2 gold=30 model=coffer on=_
+ä = hollow_inmate on=:
+å = lever id=walk_gate on=:
+æ = scree on=t
+r = scree on=Ŕ
+// The Butcher's leavings, in his Slaughter Hall and the antechamber before its door: meat on the floor
+// (`carcass`), the gaolers he cut down (`gaoler_remains`, slumped or sat against a wall, face down out in
+// the open) and the bare bones of those he finished long ago (`skeleton`, sprawled on their backs).
+Ġ = carcass on=^
+Ģ = gaoler_remains on=^
+ģ = skeleton on=^
+Ĥ = gaoler_remains on=;
+ĥ = skeleton on=;
+ħ = carcass on=;
+Ĩ = bones on=;
+ĩ = meat_hooks on=;
+// The one fire standing free outside the Warden's Hall, out on the south yard's open floor, far from
+// any sconce: a torch planted in a cairn, like those round Harrowmere's gaol yard.
+ç = ground_torch radius=9 on=.
+è = light y=9 color=1.0,0.6,0.36 radius=18 on=.
+é = light y=9 color=1.0,0.6,0.36 radius=18 on=o
+ê = light y=7.6 color=1.0,0.62,0.4 radius=9 on=:
+ë = torch radius=9 on=:
+ì = winch on=;
+í = winch on=,
+î = cage on=,
+// Gibbets over the Well's yards, each on a short beam out of the wall behind it, 6-8 m up (`gibbets.py`):
+// over the West Range's cells, by the North Gate and beside the pit, clear of the drop. Under the halls'
+// ceilings they hang on chains: one in the Warden's Hall, one in the Slaughter Hall shifted over the
+// headsman's block and hung high enough to clear his axe.
+Ɔ = cage on=.
+Ƈ = cage shift=0,2 bottom=1.8 on=^
+ƈ = cage on==
+// More of them, some left empty, some broken open: over the north yard in its north-east corner (broken,
+// set into the 20 m wall) and at its south end by the Hanging Walk (on a post over the walk's parapet),
+// and over the south yard under the walk's east wall (empty); under the ceilings of the Warders' Quarters
+// (empty) and the guard hall (broken), on chains.
+Ć = cage state=broken on=.
+Đ = cage state=empty on=.
+đ = cage state=broken on=,
+Ē = cage state=empty on=,
+// Yet more round the yards' walls, so a gibbet hangs over every stretch of them: on the north yard's
+// north wall by the North Gate, over its east parapet twice, and over the south yard's parapets to the
+// north, west and south and set into its east wall; two of them empty, one broken open.
+Ǫ = cage on=.
+ǫ = cage state=empty on=.
+Ǭ = cage state=broken on=.
+ǭ = cage on=.
+// Loose bones lying on the floors: in the yards, on Punishment Row and in the Ossuary Cells (the cells'
+// use `Ô`).
+ē = bones on=.
+Ĕ = bones on=p
+ĕ = bones on=~
+// Skeletal foes on the galleries, the West Gallery's upper cells and Punishment Row, none on the way in.
+Ė = bone_walker on=:
+ė = bone_walker on=_
+Ę = bone_crawler on=p
+// Roots broken in through the Ossuary Cells' crumbling walls and hanging from their ceiling.
+ï = roots on=~
+ŵ = wall_roots on=~
+ð = cinder_wisp on=:
+ǐ = cinder_wisp on=Ǐ
+ñ = chest item=war_hammer model=banded on=_
+ò = urn on=_
+ó = chest item=scroll_ward gold=20 model=banded on=_
+ô = barrel on=.
+õ = crate on=.
+ö = grate on=.
+ø = lever id=marrow_cell on=,
+ù = chest item=menders_kit on=,
+ú = bone_walker on=,
+// The guards' spear racks, two against the east wall of each guard room, a torch between them.
+û = rack on=,
+ü = table on=,
+ý = torch radius=9 on=,
+þ = save_statue on=;
+ÿ = crate on=;
+Ā = barrel on=;
+ā = rubble on=;
+Ă = hint text="Stand on a cage's plate to ride it.|A plate at each landing calls it to you." on=.
+ă = light y=4.6 color=0.85,0.9,1.0 radius=13 on=s
+Ą = light y=2.4 color=0.7,0.76,0.9 radius=8 on=s
+// The Breach, where the gaol yard's grate drops you: a cave the gaolers hewed out of the rock
+// (`hewn_rock`), its roof 5.4 m up. A plain iron stair, their way down, climbs over the tile behind it
+// up through a hatch in that roof against the wall, to the yard. The Lost Watch made camp at its foot
+// (a fire, their stores) before going on in; the roots of the town above break in low through the
+// rock walls and heave up out of the floor along them, among rubble, webs and bones older than the camp.
+ą = exit map=harrowmere at=12,25,90 label=Climb_the_stair model=iron_stair yaw=-90 on=s
+ę = rubble on=s
+Ě = wall_roots rise=3.6 on=s
+ġ = ground_roots on=s
+ě = inkcaps on=s
+ĝ = cobweb on=s
+Ğ = mushrooms on=s
+ğ = bones on=s
+Ĭ = shackles on=s
+ĭ = ground_torch radius=8 on=s
+Į = crate on=s
+ı = barrel on=s
+ć = spikes on=p
+Ĉ = spikes phase=0.9 on=p
+ĉ = spikes phase=1.8 on=p
+Ċ = pendulum on=p
+ċ = pendulum phase=1.6 on=p
+Č = iron_maiden on=p
+č = chest item=red_tonic count=3 gold=150 model=banded on=p
+Ď = torch radius=9 on=p
+ď = torch radius=7 on=p
+// Punishment Row's gauntlet, run west from its door to the chest by the iron maiden: two rows of
+// spikes across all three lanes, each lane a third of a cycle behind the next so the gap walks across
+// the row (the east row's runs north to south, the west row's back), three blades swinging across it,
+// and Bone Walkers among the dead. Those who tried it before you lie along it: gaolers (face down where
+// they fell in the open, slumped against a wall), skeletons and more prisoners in their chains.
+ƕ = pendulum phase=0.8 on=p
+Ɛ = skeleton on=p
+Ɩ = skeleton pose=sat on=p
+Ƒ = gaoler_remains on=p
+Ɠ = cobweb on=p
+Ɣ = bone_walker on=p
+// The hold, the pit in the south yard: the dead thrown down into it, gaolers and prisoners' bones.
+Ƌ = skeleton on=o
+Ǝ = skeleton pose=face_down on=o
+ƌ = gaoler_remains on=o
+Ə = gaoler_remains pose=sprawled on=o
+ƍ = bones on=o

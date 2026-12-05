@@ -1,0 +1,374 @@
+[meta]
+name = Old Harrowmere
+walled_lintels = true
+ambient = 0.5 0.4 0.3
+fog = 0.2 0.13 0.07
+fog_range = 14 110
+torch = 8 0.95 0.75 0.5
+start = 4 3 0
+default = a
+entity_floor = auto
+edge_top = 24
+edge_tex = cavern_rock
+model_range = 60
+vault = 24
+vault_tex = cavern_rock
+
+// The first Harrowmere, sunk into a cavern under the town that was raised on its ruins: below the Sodden
+// Pall's cistern its wall gives way onto a sheer chasm, the drowned city standing in it in tiers. From
+// the Breach Landing the Cliff Stair winds down the north wall to the bell-keepers' terrace; a bridge
+// runs out to the Bell Tower, its stair winding down round the tower's core to the Aqueduct, which
+// carries you west to the Colonnade. From there the Grand Stair goes down to the Drowned Plaza, under a
+// great rift of daylight in the cavern's vault far overhead, falls of water pouring from the vault's
+// fissures past it into the chasm. Below the plaza, across the masons'
+// two roads of light (only one standing at a time; a ward crystal swaps them), the Keystone, the giant
+// the first city was raised on, lies in its Foundation Court; behind it a lift
+// climbs the old gallery's shaft back up to its door in the landing's south wall; a false wall in
+// that gallery hides the Bell-keepers' Oubliette. Stone Golems stand like statues until you come
+// close, and the Sunken Sextons toll through their mortar-light staves to wake them. Over it all
+// hangs the vault of the cavern, rough rock 24 m up with stalactites hanging from it (`vault`), the rift (`sun_shaft`) in it.
+// Below the Oubliette the gaolers' stair runs down to the Under-Cells; east of the roads of light the
+// Mortar Sisters' Workshop stands on its quay, and a third, teal road (fed from the mortar-light in the
+// plaza's fountain) runs home from the core's shield ward.
+
+[legend]
+# = wall tex=cavern_rock top=24 dress=cracks
+a = floor tex=ochre_flag h=0 side=sunken_brick dark=0.1
+b = floor tex=cavern_rock h=-0.5 side=cavern_rock dark=0.07
+c = floor tex=ochre_flag h=-8 side=sunken_brick dark=0.07
+d = floor tex=ochre_flag h=-16 side=sunken_brick dark=0.15
+e = floor tex=ochre_flag h=-20 side=sunken_brick dark=0.15
+f = floor tex=ochre_flag h=-22 side=sunken_brick dark=0.12
+g = floor tex=cavern_rock h=0 side=cavern_rock ceil=3.4 ceil_tex=cavern_rock dark=0.55
+h = floor tex=ochre_flag h=-22 side=sunken_brick dark=0.2
+// The Bell-keepers' Oubliette, cut into the rock beside the gallery.
+à = floor tex=ochre_flag h=0 side=sunken_brick ceil=3.4 ceil_tex=sunken_brick dark=0.5
+ö = wall tex=sunken_brick top=24 dress=cracks
+i = floor tex=cavern_rock h=-4 side=cavern_rock dark=0.07
+j = water tex=water h=-20.6 side=sunken_brick
+_ = floor tex=cavern_rock h=-40 side=cavern_rock chasm dark=0.6
+k = floor tex=cavern_rock h=-4.5 side=cavern_rock dark=0.07
+l = floor tex=cavern_rock h=-7 side=cavern_rock dark=0.07
+m = floor tex=ochre_flag h=-11 side=sunken_brick dark=0.12
+n = floor tex=ochre_flag h=-22 side=sunken_brick dark=0.17
+o = floor tex=ochre_flag h=-22 side=sunken_brick ceil=4 ceil_tex=cavern_rock chasm dark=0.3
+p = floor tex=cavern_rock h=-1 side=cavern_rock dark=0.07
+q = floor tex=cavern_rock h=-1.5 side=cavern_rock dark=0.07
+r = floor tex=cavern_rock h=-2 side=cavern_rock dark=0.07
+s = floor tex=cavern_rock h=-2.5 side=cavern_rock dark=0.07
+t = floor tex=cavern_rock h=-3 side=cavern_rock dark=0.07
+u = floor tex=cavern_rock h=-3.5 side=cavern_rock dark=0.07
+v = floor tex=cavern_rock h=-5 side=cavern_rock dark=0.07
+w = floor tex=cavern_rock h=-5.5 side=cavern_rock dark=0.07
+x = floor tex=cavern_rock h=-6 side=cavern_rock dark=0.07
+y = floor tex=cavern_rock h=-6.5 side=cavern_rock dark=0.07
+z = floor tex=cavern_rock h=-7.5 side=cavern_rock dark=0.07
+0 = floor tex=cavern_rock h=-8 side=cavern_rock dark=0.07
+1 = floor tex=ochre_flag h=0 side=sunken_brick dark=0.05
+2 = floor tex=ochre_flag h=-8 side=sunken_brick dark=0.1
+3 = floor tex=ochre_flag h=-8 side=sunken_brick dark=0.12
+4 = floor tex=ochre_flag h=-8.5 side=sunken_brick dark=0.12
+5 = floor tex=ochre_flag h=-9 side=sunken_brick dark=0.12
+6 = floor tex=ochre_flag h=-16 side=sunken_brick dark=0.12
+7 = wall tex=sunken_brick top=-2 dress=cracks
+8 = floor tex=ochre_flag h=-9.5 side=sunken_brick dark=0.12
+9 = floor tex=ochre_flag h=-15.5 side=sunken_brick dark=0.12
+. = floor tex=ochre_flag h=-10 side=sunken_brick dark=0.12
+, = floor tex=ochre_flag h=-15 side=sunken_brick dark=0.12
+; = floor tex=ochre_flag h=-10.5 side=sunken_brick dark=0.12
+: = floor tex=ochre_flag h=-14.5 side=sunken_brick dark=0.12
+! = floor tex=ochre_flag h=-16.5 side=sunken_brick dark=0.15
+? = floor tex=ochre_flag h=-14 side=sunken_brick dark=0.12
+$ = floor tex=ochre_flag h=-13.5 side=sunken_brick dark=0.12
+% = floor tex=ochre_flag h=-13 side=sunken_brick dark=0.12
+& = floor tex=ochre_flag h=-12.5 side=sunken_brick dark=0.12
+* = floor tex=ochre_flag h=-12 side=sunken_brick dark=0.12
++ = floor tex=ochre_flag h=-11.5 side=sunken_brick dark=0.12
+- = floor tex=ochre_flag h=-17 side=sunken_brick dark=0.15
+< = floor tex=ochre_flag h=-17.5 side=sunken_brick dark=0.15
+> = floor tex=ochre_flag h=-18 side=sunken_brick dark=0.15
+@ = floor tex=ochre_flag h=-18.5 side=sunken_brick dark=0.15
+^ = floor tex=ochre_flag h=-19 side=sunken_brick dark=0.15
+~ = floor tex=ochre_flag h=-19.5 side=sunken_brick dark=0.15
+| = floor tex=ochre_flag h=-20.5 side=sunken_brick dark=0.17
+( = floor tex=ochre_flag h=-21 side=sunken_brick dark=0.17
+) = floor tex=ochre_flag h=-21.5 side=sunken_brick dark=0.17
+{ = wall tex=sunken_brick top=-10 dress=cracks
+// The Under-Cells, the gaolers' lower tier below the Oubliette, down their stair across the gallery.
+ă = floor tex=ochre_flag h=-0.5 side=sunken_brick ceil=2.9 ceil_tex=sunken_brick dark=0.55
+ą = floor tex=ochre_flag h=-1 side=sunken_brick ceil=2.4 ceil_tex=sunken_brick dark=0.55
+ć = floor tex=ochre_flag h=-1.5 side=sunken_brick ceil=1.9 ceil_tex=sunken_brick dark=0.55
+ĉ = floor tex=ochre_flag h=-2 side=sunken_brick ceil=1.4 ceil_tex=sunken_brick dark=0.55
+ċ = floor tex=ochre_flag h=-2.5 side=sunken_brick ceil=0.9 ceil_tex=sunken_brick dark=0.55
+č = floor tex=ochre_flag h=-3 side=sunken_brick ceil=0.4 ceil_tex=sunken_brick dark=0.55
+ď = floor tex=ochre_flag h=-3.5 side=sunken_brick ceil=-0.1 ceil_tex=sunken_brick dark=0.55
+đ = floor tex=ochre_flag h=-4 side=sunken_brick ceil=-0.6 ceil_tex=sunken_brick dark=0.55
+ē = floor tex=ochre_flag h=-4.5 side=sunken_brick ceil=-1.1 ceil_tex=sunken_brick dark=0.55
+ĕ = floor tex=ochre_flag h=-5 side=sunken_brick ceil=-1.6 ceil_tex=sunken_brick dark=0.55
+ė = floor tex=ochre_flag h=-5.5 side=sunken_brick ceil=-2.1 ceil_tex=sunken_brick dark=0.55
+ę = floor tex=ochre_flag h=-6 side=sunken_brick ceil=-2.6 ceil_tex=sunken_brick dark=0.55
+ł = floor tex=ochre_flag h=-6 side=sunken_brick ceil=-2.4 ceil_tex=sunken_brick dark=0.5
+ŵ = floor tex=water h=-6.2 side=sunken_brick ceil=-2.4 ceil_tex=sunken_brick slow=0.7 dark=0.55
+ħ = floor tex=ochre_flag h=-6 side=sunken_brick ceil=0 ceil_tex=sunken_brick dark=0.45
+
+[grid]
+################################################################
+################################################################
+##aaaaaaaaaaCpqrstuMkvwxyVz0ÑccccccÍ############################
+##AaaaaaaaaaCpqrstuiUvwxylz0ccccccXc############################
+##aaaaaaaaaa11______________ccccWccc_________###################
+##aaaaaaaaaa11______________cXûccccc_________###################
+##aaaaBaaaDa11______________EccccÆcE_________###################
+##aaaaaaaaaa_____P____________22_____________###################
+###Ď########__________________22_____________###################
+###gáààààöö#LddddddÒ__________22_____________###################
+###ñ#ööààâä#dÀÃddÃdd__________22________Q____###################
+###g#ãâààöö#FdddZddF__________3345___________###################
+###g#ööààâæ#dddddddd66666666677778___________###################
+###g#åâíàöö#ddÃddÃdÈ6666666697777.__Ø________###################
+###J#ööààâè#dÀddddÀd________,7777;___________###################
+###g#çâàìöö#Îddddddd________:7777Y___________###################
+###g#öïàðö##__!!____________?$%&*+___________###################
+###g#àéàĄ#____--______________________Ų______###################
+#gĂĆĀàààà#____<<_______________ŶŶŶŶŶŶŹeŻýýýýýeee################
+#ă#g#êààë#____>>________T______Ŷ_____________eee################
+#ą#g#öööö#____@@_______________Ŷ_____________eee################
+#ć#g######____^^______Ö________Ŷ_____________eee################
+#ĉ#g######____~~_______________Ŷ______R______eže#{{{{{{{{{{{{{##
+#ċ#g######____ee_______________Ŷ_____________eee#{ƁeƂeƄeeƂeeƆ{##
+#Ŵ#g######GeeeeeeeeeeȦeeeeeeeeeeG____________eee#{eeeeeeeeeee{##
+#ď#g######eeeeeeeeeeeȮeeeeeeúeeee____________eƇe#{eƉeeƉeƊeƉee{##
+#đ#J######eeÄeúeeeeeeOeeeeÂeeeÄee_Ô__________eee#{eeeeeeeeeee{##
+#ē#g######eeeeeeÂeeŸjNjŸeeeeeeeee____________eeeƋƋeeeeeeeeeeƎ{##
+#ĕ#g######eÇeeeeeeOejŰjeOeeeeeeúü___ü___ü____eƏeƋƋeeƐeeƑeeȪeƓ{##
+#ė#g####óòeeeeeeeeeŸjjjŸeeeeeeeeeýýýeýýýeþþþþeeeƋƋeeeeeeeeeeƔ{##
+#ę#g######ÓeeeeeeeeeeOeeeeeeeeeeÚ___þ___þ____eee#{eƉeeƉeƖeƉee{##
+#ł#g######eeÄeeeeeÉeeeeeeeÁeeeÄee_Õ_þ___þ_S__eƇe#{eeeeeeeeeee{##
+#ł#g######eeÂeeeeeeeeȮeeeúeeeeÂee___þ___þ____eee#{ƗeeƘeeeeeeƜ{##
+#ł#g######ÏeeeeeeȨeeeeeeÇȨeeeeeeÓ__üeýýýeü___eee#{{{{{{{{{{{{{##
+#ł#g######__________________________ý________###################
+#ł#g######___________(|||||þþþþþþþþþeü_______###################
+#Ĉ#g######___________ȁ__ÿ_____Ù______________###################
+#ł#g######{{{{{{{{{{{n{{{{{{{{{{################################
+#ł#gggJg####{{{{{{{{{Ȁ{{{{{{{{{{################################
+#ł#####Ì####{HfffffffffffffffffH################################
+#ł####Khhhhh{fffffffffffffffffff################################
+#ł####hhhhhh{fffÅfffffffffffÅfff################################
+#Ċ##õôhhhhhhËfffffIfffffffIffffȬ################################
+#ł####hhhhhh{fffffffffÊfffffffff################################
+#ł####hhÜhhÐ{fffÅfffffffffffÅfff################################
+#ł######Û###{fffffffffIfffffffff################################
+#ł##########{HfffffffffffffffffH################################
+#Ž##############################################################
+#łöööööööööööööööööööööööööööö######ööö#########################
+#łöĒöĔöĖöĘöĚöĜööĮħħħħħħħİħħħöŁłłŃŅööööö#########################
+#łöĞöłöĞöłöĞöĞööħħĲħħħħħħĲħħöłłłłłööööö#########################
+#łŵŵŵŵŵŵŵŵŵŵŵŵŵöħħħħħħħħħħħħłłŇłłŊööööö#########################
+#ŵŵŵŵŵŵŵŵŵŵŵŵŵŵłħħħħħħĴħħħħħöłŌłłłööööö#########################
+#łŵŵŵŵŵŵĬŵŵŵŵŵŵöħĶħħħħħħħħĹħöłöööööööööööööööö##################
+#ööĞöłöĞöĞöłöĞööħħĲħħħħħħĲħħöłöŔöŐöŒöŎöŖöŘöŚöŜ##################
+#ööĠöĢöĤöĦöĨöĪööħħħħħĻħħħħħħöłöĞöĞöĞöĞöĞöĞöĞöĞ##################
+#öööööööööööööööĽħħħħħħħħħħĿöŵŵŵŵŵŵŵŵŵŵŵŵŵŵŵŵŮö#################
+#ööööööööööööööööööööööööööööööĞöĞöĞöĞöĞöĞöĞöĞ##################
+#ööööööööööööööööööööööööööööööŞöŠöŢöŤöŦöŨöŪöŬ##################
+################################################################
+
+[entities]
+A = exit map=harrow_sewers at=41,5,90 label=Climb_back_up_to_the_cistern model=sunken_stair on=a
+B = save_statue on=a
+C = hint text="Stone shrugs off an edge, but cracks under a blunt blow.|A mace, a hammer or a club will serve you here." on=b
+D = brazier radius=10 on=a
+E = brazier radius=10 on=c
+F = brazier radius=10 on=d
+G = brazier radius=10 on=e
+H = brazier radius=10 on=f
+I = light y=4 color=1.0,0.62,0.32 radius=12 on=f
+J = torch radius=8 on=g
+K = torch radius=8 on=h
+L = torch radius=8 on=d
+M = torch radius=8 on=i
+N = sun_shaft height=45 width=4 rift=36,7 rift_yaw=90 on=j
+// Falls pour out of fissures under the vault, down past the plaza into the chasm.
+Ô = waterfall width=5 yaw=90 foot=-1 on=_
+Õ = waterfall width=4 yaw=90 foot=-1 on=_
+Ö = waterfall width=6 foot=-1 on=_
+Ø = waterfall width=4 yaw=90 foot=-1 on=_
+Ù = waterfall width=5 foot=-1 on=_
+O = light y=3 color=1.3,1.0,0.55 radius=10 on=e
+P = sunken_tower height=34 on=_
+Q = sunken_tower height=30 on=_
+R = sunken_tower height=38 on=_
+S = sunken_tower height=26 on=_
+T = sunken_tower height=32 on=_
+U = sunken_sexton on=k
+V = stone_golem on=l
+W = sunken_sexton on=c
+X = stone_golem on=c
+Y = stone_golem on=m
+Z = sunken_sexton on=d
+À = stone_golem on=d
+Á = sunken_sexton on=e
+Â = stone_golem on=e
+Ã = pillar on=d
+Ä = pillar on=e
+Å = pillar model=colossal on=f
+Æ = rubble on=c
+Ç = rubble on=e
+È = bones on=d
+É = bones on=e
+Ê = keystone on=f
+Ë = door boss=keystone_dead on=n
+// The Keystone's front door: its great gate, twice as tall, its facade turned north over the chasm.
+Ȁ = door boss=keystone_dead great=n on=n
+// Lamps of the court lighting its great gate's facade from the causeway before it.
+ȁ = light y=5 color=0.75,0.52,0.34 radius=9 on=)
+// The landing's south wall: a plain door down into the dark old gallery.
+Ď = door model=stone on=g
+Ì = lift top=0 locked on=o model=rune
+Í = chest item=red_tonic count=2 gold=90 model=worn on=c
+Î = chest item=menders_kit gold=110 model=banded on=d
+Ï = chest item=blue_moss count=2 gold=140 on=e
+Ð = chest gold=260 model=coffer on=h
+// In the lift room's south wall, the door to the Vigil Chapel: shut until the Keystone falls.
+Û = exit map=vigil_chapel at=8,20,-90 label=Enter_the_Vigil_Chapel model=chapel_door yaw=-90 requires=keystone_dead shut="The chapel door is sealed with mortar-light. Something in the court still holds it." on=h
+Ü = light y=3 color=0.6,0.7,1.0 radius=6 on=h
+Ñ = urn on=c
+Ò = urn on=d
+Ó = urn on=e
+// Bell-Harpies wheel over the plaza and the terrace, out over the chasm and back.
+ú = harpy on=e
+// The roads of light: the masons' two sets of ward decks over the chasm east of the plaza, only one set
+// standing at a time. Striking any ward crystal swaps them. From the plaza a gold road leads out to the
+// first island; island to island they alternate, and the last pale road runs back west to the ledge
+// before the Keystone's great door. Every island and both shores keep a crystal, so you can always
+// wake the road you need from where you stand.
+ü = ward_crystal on=e
+ÿ = ward_crystal on=|
+ý = ward set=a deck=-20 on=_
+þ = ward set=b deck=-20 on=_
+Ú = hint text="Two roads of light, and only one may stand.|Strike a ward-stone to wake the other road. Never from the road itself." on=e
+û = harpy on=c
+// The Bell-keepers' Oubliette, behind a false wall in the gallery: a corridor of barred cells where the
+// old city's gaolers locked away those who knew too much, and the gaoler's hall at its end, whose lever
+// raises every cell front at once. Aubel the Ringer, Sister Coldry and Ysolde Vane still wait inside.
+ñ = hint text="A cold draught seeps through the rock to the east." on=g
+á = secret_wall on=à
+â = gate lever=oubliette on=à
+ã = npc id=aubel yaw=0 reach=4.4 on=à
+ä = npc id=coldry yaw=180 reach=4.4 on=à
+å = npc id=ysolde yaw=0 reach=4.4 on=à
+æ = hollow_inmate on=à
+ç = mimic item=ember_draught on=à
+è = chest item=grave_lily count=2 gold=150 model=worn on=à
+é = gaoler on=à
+ê = lever id=oubliette on=à
+ë = chest item=torch_greathammer model=iron on=à
+ì = torch radius=7 on=à
+í = hollow_inmate on=à
+ï = shackles on=à
+ð = prisoner_remains on=à
+// A false wall in the plaza's west cliff hides a fissure in the rock, the Ember Stone Sword at its end.
+ò = secret_wall top=24 on=e
+ó = chest item=ember_stone_sword model=iron on=e
+// Another, in the lift room, hides a coffer the Keystone's keepers forgot.
+ô = secret_wall top=24 on=h
+õ = chest item=ember_draught count=2 gold=300 model=banded on=h
+// The mortar-light: the energy core on the fountain's plinth, under the rift of daylight. While
+// it burns it sustains the golems round it; its ward shield stands unless the teal road (set c) does.
+Ű = energy_core height=1.2 radius=10 seal=c scale=1.7 y=4.1 light_radius=12 on=j
+Ÿ = light y=3 color=0.45,1.25,1.0 radius=9 on=e
+// The third road: from the second island a pale road runs east to the Mortar Sisters' quay; from the
+// quay a gold road runs out to the core's shield ward, alone on its island. Striking it first feeds the
+// teal road (set c), which then joins every crystal's turn (gold, pale, teal) and runs home to the plaza.
+Ų = ward_crystal shield on=e
+Ŷ = ward set=c deck=-20 on=_
+Ź = light y=3 color=0.45,1.25,1.0 radius=8 on=e
+Ż = hint text="The core's shield ward. Its stone hums with the mortar-light.|Strike it, and a teal road wakes toward the plaza." on=e
+// The Mortar Sisters' Workshop, east of the roads: the benches where the sisters cut and spelled the
+// ward-stones, still strewn with half-carved blanks, and the quay the roads of light reach it by.
+ž = ward_crystal on=e
+Ɓ = tool_rack on=e
+Ƃ = table on=e
+Ƅ = grindstone on=e
+Ɔ = chest item=tower_shield gold=320 model=banded on=e
+Ƈ = brazier radius=10 on=e
+Ɖ = rubble on=e
+Ɗ = stone_golem on=e
+Ƌ = hint text="The Mortar Sisters' benches: ward-stones half cut, three marks on each.|Gold, pale, and a teal one, fed from the plaza's heart." on=e
+Ǝ = torch radius=8 on=e
+Ə = urn on=e
+Ɛ = sunken_sexton on=e
+Ƒ = light y=3 color=0.45,1.25,1.0 radius=10 on=e
+Ɠ = anvil on=e
+Ɣ = torch radius=8 on=e
+Ɩ = stone_golem on=e
+Ɨ = crate on=e
+Ƙ = table on=e
+Ɯ = urn on=e
+// The Under-Cells: below the Oubliette the gaolers kept a lower tier. Their lever in the gaoler's hall
+// raises the bars either side of the gallery, the postern across it to their stair. It winds down along
+// the cavern's west wall to the flooded cell block, the interrogation hall, the warden's office (whose
+// lever raises every cell front below) and, past it, the flooded deep cells, where Brannick (by the
+// office) and Sister Vell are held. Stepping onto the stair's foot sets `visited_undercells`.
+Ā = gate lever=under_stair on=à
+Ă = gate lever=under_stair on=g
+Ą = lever id=under_stair on=à
+Ć = hint text="Bars either side of the gallery: the gaolers' postern.|Their stair runs on down, below the Oubliette." on=g
+Ĉ = torch radius=7 on=ł
+Ž = hint text="The gaolers' lower tier. Black water seeps through every joint." sets=visited_undercells on=ł
+Ŵ = torch radius=7 on=č
+Ċ = bones on=ł
+Ğ = gate lever=undercells on=ł
+Ē = chest item=bitter_root count=2 gold=120 model=worn on=ł
+Ĕ = hollow_inmate on=ł
+Ė = shackles on=ł
+Ę = prisoner_remains on=ł
+Ě = prisoner_remains on=ł
+Ĝ = chest item=clotting_salve count=2 gold=160 model=worn on=ł
+Ġ = mimic item=grave_lily on=ł
+Ģ = hollow_inmate on=ł
+Ĥ = prisoner_remains on=ł
+Ħ = chest item=red_tonic count=3 gold=140 on=ł
+Ĩ = bones on=ł
+Ī = hollow_inmate on=ł
+Ĭ = hollow_inmate on=ŵ
+Į = torch radius=8 on=ħ
+İ = meat_hooks on=ħ
+Ĳ = pillar on=ħ
+Ĵ = headsman_block on=ħ
+Ķ = gaoler on=ħ
+Ĺ = table on=ħ
+Ļ = stone_golem on=ħ
+Ľ = chest item=spiked_club model=iron on=ħ
+Ŀ = torch radius=8 on=ħ
+Ł = bookcase on=ł
+Ń = drawers on=ł
+Ņ = chest item=iron_gauntlets gold=200 model=banded on=ł
+Ň = table on=ł
+Ŋ = lever id=undercells on=ł
+Ō = torch radius=7 on=ł
+Ŏ = shackles on=ł
+Ő = chest item=grave_lily count=2 gold=130 on=ł
+Œ = prisoner_remains on=ł
+Ŕ = npc id=brannick yaw=90 reach=4.4 on=ł
+Ŗ = hollow_inmate on=ł
+Ř = bones on=ł
+Ś = prisoner_remains on=ł
+Ŝ = chest item=ember_draught gold=180 model=worn on=ł
+Ş = mimic item=blue_moss on=ł
+Š = prisoner_remains on=ł
+Ţ = chest item=menders_kit gold=150 on=ł
+Ť = shackles on=ł
+Ŧ = hollow_inmate on=ł
+Ũ = bones on=ł
+Ū = npc id=sister_vell yaw=-90 reach=4.4 on=ł
+Ŭ = prisoner_remains on=ł
+Ů = torch radius=7 on=ŵ
+// Colossi of Lyra the Embracer, the faceless old god of six hands, raised by the first city before
+// its bells and broken when it sank: two on the plaza's rim facing the fountain, one at the back of the
+// Mortar Sisters' Workshop and one at the east end of the Foundation Court.
+Ȧ = lyra_statue yaw=90 on=e
+Ȩ = lyra_statue yaw=-90 on=e
+Ȫ = lyra_statue yaw=180 on=e
+Ȭ = lyra_statue yaw=180 on=f
+Ȯ = hint text="A broken colossus of Lyra the Embracer, old god of six hands.|The first city knelt to her before it ever rang a bell." on=e

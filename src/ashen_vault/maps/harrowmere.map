@@ -1,60 +1,463 @@
 [meta]
 name = Harrowmere
-ambient = 0.62 0.58 0.62
-fog = 0.42 0.46 0.55
-fog_range = 10 46
-torch = 0 0 0 0
-start = 15 20 -90
+walled_lintels = true
+ambient = 0.2 0.19 0.22
+fog = 0.11 0.11 0.13
+fog_range = 6 34
+model_range = 36
+sky = dusk
+atlas = harrowmere
+torch = 4 0.5 0.42 0.36
+start = 2 22 0
 default = ,
 edge_top = -0.5
+open_sea = true
+entity_floor = auto
+
+// Harrowmere under a low, sooty dusk, its trees dead and its streets still strewn with what fell when
+// the town was ruined: a walled town laid out square, one gate to each road. You come
+// in by the cemetery's gate in the west wall, down the west avenue to the round plaza at the heart of
+// town, where the Silent Bell hangs on its plinth by the shrine. North of the plaza the cathedral stands
+// on its terrace two metres up, its great door facing south down the grand stair, the Enthroned at the
+// end of the nave. The west side is the craftsmen's and the watch's: Corvane's house and Brannoc's forge
+// on the north road's street, the walled garden behind them, and south of the avenue the gaol yard,
+// where the old gaol's barred pit drops into the Abandoned Prison, and the watch office. The east side
+// is the traders': Tamsin's hall and Pell's house on the Vesper street, the carters' yard by the east
+// gate. South-east, a little neighbourhood of five houses round a lane; south-west, Wren's house and
+// the founder's little chapel, its bell tower over its door, against the wall beside the watch office.
+// The north road leaves by the gate in the north wall's west end, Vesperholm through the Vesper Gate
+// at its east end, the green trail through the east gate for the cave, and the south street through
+// the sea gate onto the quay, where Maeve fishes off the end of the pier. A sewer grate in each corner
+// of the town drops into the Harrow Sewers.
 
 [legend]
-R = wall tex=rough_stone top=7 cap=grass
-H = wall tex=timber top=4.2 cap=roof
-, = floor tex=grass h=0
+R = wall tex=soot_ashlar top=7 cap=soot_ashlar dress=rampart
+A = wall tex=cliff_rock top=6 cap=rough_stone
+// The houses' thin walls: dressed stone (H) and half-timbering over an ashlar ground floor (#). All
+// the town's stone, its wall, its houses, the cathedral and the terrace it stands on, is one dressed ashlar blackened by the burning.
+H = wall tex=soot_ashlar top=5.6 cap=roof thin=0.5
+# = wall tex=stone_timber top=5.6 cap=roof thin=0.5
+// The stone stack in the elbow of Pell's L, its chimney rising from it: a full wall, so both of the
+// thin runs that meet there end against it.
+^ = wall tex=soot_ashlar top=5.6 cap=roof
+C = wall tex=soot_ashlar h=2 top=11 cap=slate
+P = wall tex=flagstone top=0.8 cap=flagstone
+// The parapet round the cathedral's terrace, and the gaol yard's wall.
+[ = wall tex=soot_ashlar top=2.7 cap=flagstone
+] = wall tex=soot_ashlar top=3.2 cap=flagstone
+, = floor tex=cobble h=0
 . = floor tex=cobble h=0
-- = floor tex=dirt h=0
-p = floor tex=wood_plank h=0.1 side=wood_plank
+s = floor tex=setts h=0
+- = floor tex=setts h=0
+// The flagged kerbs raised along the avenues and the streets, the garden's earth gate and its dead,
+// ash-grey grass.
+/ = floor tex=flagstone h=0.15 side=flagstone
+_ = floor tex=dirt h=0 side=soot_ashlar
+G = floor tex=ash_grass h=0 side=soot_ashlar
+// The plaza's flagstones, round the bell, and the quay's outside the sea gate.
+e = floor tex=flagstone h=0 side=soot_ashlar
+t = floor tex=flagstone h=0 side=soot_ashlar
+// The cathedral's terrace, two metres up, and the grand stair down from it: each tile half a metre
+// below the last, its fine steps drawn over it.
+; = floor tex=flagstone h=2 side=soot_ashlar
+4 = floor tex=flagstone h=1.5 side=soot_ashlar
+3 = floor tex=flagstone h=1.0 side=soot_ashlar
+2 = floor tex=flagstone h=0.5 side=soot_ashlar
+1 = floor tex=flagstone h=0 side=soot_ashlar
+n = floor tex=cathedral_floor h=2 ceil=10 ceil_tex=slate side=soot_ashlar dark=0.3
+a = floor tex=cathedral_floor h=2.4 ceil=10 ceil_tex=slate side=soot_ashlar dark=0.3
 i = floor tex=wood_plank h=0.2 ceil=3.4 ceil_tex=wood_plank side=wood_plank
-~ = water tex=water h=-0.8 side=rough_stone
+k = floor tex=flagstone h=0 ceil=3.4 ceil_tex=wood_plank side=soot_ashlar
+// The founder's chapel's flagged floor, under a stone vault (`Ȗ`) and the flat stone over it.
+Ċ = floor tex=flagstone h=0 ceil=6.6 ceil_tex=soot_ashlar side=soot_ashlar dark=0.35
+// The cheek walls either side of the cathedral's grand stair, each stepping down with the stair
+// beside it: its top is the top of that tile's highest step, and the stair's balustrade rakes along it.
+9 = wall tex=soot_ashlar top=2.0 cap=flagstone
+8 = wall tex=soot_ashlar top=1.5 cap=flagstone
+7 = wall tex=soot_ashlar top=1.0 cap=flagstone
+6 = wall tex=soot_ashlar top=0.5 cap=flagstone
+p = floor tex=wood_plank h=0.1 side=wood_plank
+// The open sea off the quay and the pier is deep: whoever goes in drowns.
+~ = water tex=water h=-0.8 side=soot_ashlar deep
+// The Green Trail, out of the east gate to the cave into the Verdant Hollow. First the Carters' Road,
+// rutted dirt between verges of dead grass under the open dusk, the dead orchard behind its field wall
+// north of it; then the Hedgerow, winding between walls of vine as the canopy closes overhead (w); the
+// Greenwater Ford, a stream across the way, wadeable but quick (q), a fallen log over it (u); the
+// Trappers' Rest, a roofless log hut south of the trail; and the Gorge, where the cliffs close in and
+// the canopy is darkest (y, J), up to the cave mouth (c).
+r = floor tex=dirt_path h=0
+o = floor tex=ash_grass h=0 side=dirt
+ç = wall tex=rough_stone top=1.2 cap=rough_stone
+V = wall tex=vine_wall top=5.5 cap=canopy
+w = floor tex=jungle_floor h=0 ceil=4.2 ceil_tex=canopy side=vine_wall dark=0.2
+v = floor tex=jungle_floor h=0
+q = floor tex=rapids h=-0.3 side=mud flow=0,0.8 slow=0.8 dark=0.15
+u = floor tex=bark h=0.2 side=bark
+5 = floor tex=dirt h=0 ceil=2.8 ceil_tex=canopy side=log_wall dark=0.3
+£ = wall tex=log_wall top=2.8 cap=log_wall thin=0.4
+y = floor tex=jungle_floor h=0 ceil=3.8 ceil_tex=canopy side=cliff_rock dark=0.4
+J = wall tex=cliff_rock top=10 cap=rough_stone
+c = floor tex=rough_stone h=0 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45
 
 [grid]
-RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-R,,,,,,,,,,,HHHHHHHH,,,,,,,,,,,R
-R,,T,,,,,,,,HiiiiiiH,,,,,,,T,,,R
-R,,,,,,,,,,,HiiiBiiH,,,,,,,,,,,R
-R,,,,,,,,,,,HiiiiiiH,,,,,,,,,,,R
-R,,,,,,,,,,,HiLiiLiH,,,,,,,,,,,R
-R,,,,,,,,,,,HHHiiHHH,,,,,,,,,,,R
-R,,,,,,,,,,,,,,..,,,,,,,,,,,,,,R
-R,,HHHHHH,,,,,,..,,,,,,HHHHHH,,R
-R,,HiiiiH,,,,,,..,,,,,,HHHHHH,,R
-R,,HiMiii..............HHHHHH,,R
-R,,HiiiiH,,,,,,..,,,,,,HHHHHH,,R
-R,,HHHHHH,,,,,,..,,,,,,,,,,,,,,R
-R,,,,,,,,,,t........t,,,,,T,,,,R
-R,,T,,,,,,,.S........,,,,,,,,,,R
-R,,,,,,,,,,....W.....,,,,,,,,,,R
-R,,,,,,,,,,.......g..,,,,,,,,,,R
-R,,,,,,,,,,..........,,,,,,,,,,R
-R,,,,,,,,,,t........t,,,T,,,,,,R
-R,,,,,,,,,,,,,,..,,,,,,,,,,,,,,R
-R,,,,,,,,,,,,,,..,,,,,,,,,,,,,,R
-R------------------------------R
-R~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~pf~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~R
+®RRRR¯RRRRRRRRRRRRRRRRRR¯RRRRRRRRRR¯RRRRRRRRRR°AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R.........N.....[;;;;;;;;;;;;;[.......Ë.(.č...RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R.?......Ì.ÿ....[ù;;ÉêCCCëC;;ù[ssĕss¶ĕs).đ..!.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,,,,,,/sss||||[;;íCDaîaDCí;;[.ÄHĘæHH¡sss,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,..à.,,ssÇ|GGG[;;ìCYaEaYCì;;[,H%iiiLHsss,,,ÐRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,Á####,sss|GTG[;;ìCnĨnnnCì;;[ćHiiid¾HÇss,,,,RAAAAAAAėAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,#»Li#·sss|GGG[;;íCOIÊIOCí;;[.H%iii¾Hsss,,Ü,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,ć#Ziiä-sss|GGG[;;ìCðQ`ŀñCì;;[,H+iÒi$Hsss,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,#»iÏ#.sss|TGG[;;ìCOĿÓQOCì;;[.HHHHĘH¤sss,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,#####Ĉsss|GGG[;;íCòInIóCí;;[,,,,,,,/sssX,ø,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,,.à.ĉ.sss|GGG[;;;Cnn:nnC;;;[,.ē..ē.ssss,,,,²AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,,,,,,Xsss_GGT[ù;;èCnïnCé;;ù[,ÂHHĘHHXsss,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+±,ÀHHĘHH¡.ss|GGG[;;;;;;¬;;;;;;[,Å%¼¼LH.sss,Û,ÆRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,Hû¸ãkÏHĒss|GGG[[[[[94"49[[[[[,HiiÒiH.sss,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RćH×kkkºHþsŒ|TGG,,,,,83338,,,,,ēH&imiä.sssĚ,,,RAAAooŰoooooooAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,Hôkbkk¹.ss|GGG,,,,,72227,Æ,,,.H>iĎHHµsss,,,,RAAAoToToToTooAAAAAAAAAAAAAAAAAAqqAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RŒHÍkúkkH.ss|GGG,,,Œ,61116,,,,,ĈH%½HĉÏ.sss,Ç,ÝRAAAooooooooÛoAAAAAAAAAAAAAAAAAAqqAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,H*k¸ýÎHĒss|GGTÞ,,eeeeeeeee,,Ŏ,«HH¤...sss,Ć,ÝRAAAoToToToÇooVVVVVVVVVVVVVVVVVVqqVVVVVVVVVVVVJJJJJJJJJAAAAAA
+R,ÑHHHHHHĉss|GGG,,XeeeÆeeeŁeX,,,,,,,,,/sss,,,,RAAAooooÆoooooVVVVVVVVVVVVVVVVVVqqVVVVVVVVVVVVJJJJJJJJJAAAAAA
+R,ÐĈ,,ÏÎ/sss||||,,eeMeeeeeeee,,Œ,,,,,,/sss,,,,RAAAçççççççooçVVõwwwwwVVVVVVVVwõqqwwwŬVVVVVVVVJJJJJJJJJAAAAAA
+R///X////sss,,X,,eeeeeeeeeŒeee///X/////ssÇ/X//RoooTooooTooooVVwwwwwwVVVVVVVVwwqqwwwwVVVVVVVVJJJJJJJJJAAAAAA
+Rs¿sssssssssssssseeeeePPPeeeeessssssssssssssssRoooooŧoooÇoooVVwwVVwUVVwwwwwõwwuuwwwwwUwwwwwwyŵyyJJJJJccc¢AA
+RüssssssssssssssseeÕeePBPeeÖeessssssssssssssssŨrũrrrrrrrrrrrvvwUVVŮŮŭVwwwwwwwwqqwwwwwwwwwwwwyyyŵFyyŵyccccKA
+RsssssssssssssssseeeeePPPeeeeesssssssssssssœssŨrũrrrrrrrrrrrvvwwVVwwVVwUVVVVwwqqwwwwvvvvvvvvJJJJyŵyJJxcccAA
+R/¥/////Æă]]e]]ă/Æeeeeeeeeeeee///////////////§RooToooTooooToVVVVVVwwwwwwVVVVõwqqŬwwwv££55££vJJJJJJJJJAAAAAA
+R,,,,,,,,,]ċeg],,,ełeeeeeeeŃe,ŚHHHH,,ś####,GGGRAAAAAAAAAAAAAVVVVVVõwwwwwVVVVVVqqVVVVv£Ĉ55Ŵ£vJJJJJJJJJAAAAAA
+R,ŔHHHH¡Ĉ,]ăWă],,,XeeeeSeeeeX,H+%$H,,#Ï$Ï#,GTGRAAAAAAAAAAAAAVVVVVVVVVVVVVVVVVVqqVVVVv£5ŖŘ5£vJJJJJJJJJAAAAAA
+R,H+L¸ÍHŕ,]ßĄą],,ŏ,eeeeeeeee,ÞHńiÒĘ,,ęiiŅ#,GGGRAAAAAAAAAAAAAVVVVVVVVVVVVVVVVAAqqAAAAv£ř55Ç£ÇJJJJJJJJJAAAAAA
+R,H+kkkHć,]]]]],,,,,,eeeee,,,,HiiiH,,#Ðii#,GTGRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAö££££££vAAAAAAAAAAAAAAA
+R,HkÒkk¹,,,,,,,,Æ,,,,,sss,,,Ě,HHšHH,,##š##,GGGRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvvvvvvvvAAAAAAAAAAAAAAA
+RĉHkkkhH,,,,,,Ĕ,,,Ĕ,,Xsss,,,,..Ţ.Ţ..Ŋ.ţ.ţ....ŋRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,H*kÎ>Hŕ,ě,,Ãā#æ#ā#,,sss,,Ç,.Ť.Ť...ť.ť...Ŧ.Ŧ.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+±,ĘHHHHH,,,,,#Lii%i#,,sss,,,,Ş#æ##,şHæHH,ŠHæHH²AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R,,,Ȑ,,,,,,,Ç#iiili#Ĕ,sss,ÔÙ,#iii#,HiiiH,HÒiiHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RĜHHHH,,X,,,ć#iÒiii#D,sss,,,,ęņii#ĉHÒiŇHćHiiňĘRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RȖĊĞȒȔ,,,,,,Ĉ#$iÒiÏ#Ĕ,sss,,,,#+$&#,H%$<H,H$iÐHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R¨ĂĊĊČ,,,,,T,#i<iiÏ#Î,sss,,,Ě#####,HHHHĘ,HHHHHRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RĊĊȘȗH,,,T,,,###ę###Œ,sssÛ,T,,Ð,,,,,,,Ĉ,,,,,,,RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RHHHHH........Œ.Ā........X.....Æ..........Ç...RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R...ȑ..............................Æ........}.RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R..{.œ........................................RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RRRRRRRRRRRRRRRRRRRRŝRsŜsRŝRRRRRRRRRRRRRRRRRRRRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RttttĝttttttÛttttttÐtttttttttÝttttĝttttttÏttttRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+RtttttttÏttttttĝttttttttttttttÐtttttttttÝtttttRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~@~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~pp~~~~~~~~@~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~Đ~~~~~~~~~~~~~~~~pp~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~pf~~~~~~~~~~~~~~~ď~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+R~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Ė~~~~~~~~~~~~~~RAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+³~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~´AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 [entities]
-T = tree
-B = npc id=odrin yaw=90 on=i
-L = torch radius=6 on=i
-M = npc id=pell yaw=0 on=i
-t = torch radius=7 on=.
-S = save_statue on=.
-W = exit map=sunken_keep at=15,27,-90 label=Descend_the_well model=well on=.
-g = npc id=hollis yaw=180 on=.
-f = npc id=maeve yaw=-90 on=p
+// Villagers.
+M = npc id=odrin yaw=60
+m = npc id=pell yaw=0
+// Hollis keeps the gaol's pit, at the gate of its yard.
+g = npc id=hollis yaw=180
+f = npc id=maeve yaw=90 on=p
+Z = npc id=corvane yaw=0
+b = npc id=brannoc
+// Captain Garrick, at his table in the watch office.
+h = npc id=garrick yaw=0
+// The town watch at its gates: two at the north road's, one by the cemetery's, one at the Vesper Gate
+// and one at the east gate, where the green trail leaves.
+Ì = npc id=aldous yaw=90
+ÿ = npc id=tobin yaw=90
+¥ = npc id=fenn yaw=-90
+đ = npc id=wynn yaw=90
+§ = npc id=reyna yaw=-90
+d = npc id=tamsin yaw=-90
+Ĩ = npc id=ilse yaw=90
+l = npc id=wren yaw=180
+E = npc id=enthroned yaw=90 on=a
+// The townsfolk: two at prayer in the nave, each sat in a pew of their own (`pew=` draws it under them
+// and seats them that far along it, toward the aisle),
+// three about the plaza, and the neighbourhood's own, each at home but two out in the lane.
+Ŀ = npc id=hedda yaw=-90 pew=0.4
+ŀ = npc id=aubrey yaw=-90 pew=-0.4
+Ł = npc id=lisbet yaw=135
+ł = npc id=osric yaw=-45
+Ń = npc id=merrit yaw=-135
+ń = npc id=tilde yaw=0
+Ņ = npc id=barnaby yaw=180
+ņ = npc id=ottilie yaw=0
+Ň = npc id=hamund yaw=180
+ň = npc id=sefa yaw=180
+Ŋ = npc id=jorun yaw=90
+ŋ = npc id=cobb yaw=180
+// Old Berthe, at prayer in the founder's chapel.
+Ğ = npc id=berthe yaw=180 pew=0 on=Ċ
+// The heart of town.
+B = silent_bell on=P
+S = save_statue
+X = lamp_post
+// The cathedral: its roof, the spire over the crossing, twin towers either side of its front and two
+// turrets at the apse, flying buttresses, stained glass within and without (in pairs, one pair to
+// each bay between the buttresses outside), the great door (three tiles wide) with the great rose in
+// the gable over it and another rose above the throne, pillars, pews facing the throne, a crimson
+// runner up the nave, candles and banners. Its floor is marble lozenges in bordered panels. Its roofs
+// stay dark slate, so the hilltop stands out over the town's clay.
+É = roof span=7,10 ridge=z top=9 pitch=3.5 tex=clay_tile wall=soot_ashlar on=C
+Ê = cathedral_spire height=15 base=11 on=n
+è = cathedral_tower height=15 shift=-1,1 on=C
+é = cathedral_tower height=15 shift=1,1 on=C
+ê = cathedral_tower height=10 width=2.2 helm=4 turret shift=-2,0 on=C
+ë = cathedral_tower height=10 width=2.2 helm=4 turret shift=2,0 on=C
+ï = cathedral_portal yaw=90 height=9 rose=10.6 on=n
+// The runner is laid in two stretches, one to each bake chunk, so neither drops from sight.
+: = nave_runner length=3 ends=head yaw=90 on=n
+` = nave_runner length=3 ends=foot yaw=90 on=n
+î = rose_window rise=5.6 on=a
+ì = stained_window
+í = flying_buttress
+ð = light y=4 color=0.95,0.3,0.32 radius=6 on=n
+ñ = light y=4 color=0.35,0.45,1.0 radius=6 on=n
+ò = light y=4 color=1.0,0.78,0.3 radius=6 on=n
+ó = light y=4 color=0.35,0.9,0.5 radius=6 on=n
+// The grand stair down from the porch to the plaza: four tiles of fine steps between raking
+// balustrades on the cheek walls, lanterns on the newels at its head (it casts their light), urns at
+// its foot. A pale light on the porch, so the great door's carving shows from the plaza.
+" = grand_stair run=4 rise=0.5 steps=5 width=3 yaw=90 on=4
+¬ = light y=5 color=0.78,0.74,0.7 radius=9 on=;
+I = pillar
+Q = pew yaw=-90
+O = window
+Y = candles
+Ó = light y=6 color=0.62,0.66,0.82 radius=9
+D = banner torn
+// The houses' roofs of weathered clay tile, each on its building's north-west corner, and each house
+// built its own way: Brannoc's forge under a long gable, its door between two windows; Corvane's
+// half-timbered house under a single gable; Pell's house an L of two crossing gables; Wren's timbering
+// jettied out over its ashlar ground floor, dormers in its roof; Tamsin's stone hall and the watch
+// office under hipped roofs; and the neighbourhood's five, gabled and hipped by turns.
+À = roof span=7,7 ridge=z top=5.6 pitch=4.4 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+Á = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.45 tex=clay_tile wall=timber on=#
+Â = roof span=6,5 ridge=x top=5.6 pitch=3.8 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+Å = roof span=4,6 ridge=z top=5.6 pitch=3.6 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+Ã = roof span=7,7 ridge=x top=5.6 pitch=4.4 eave=0.45 tex=clay_tile wall=timber on=#
+Ä = roof span=7,6 ridge=x top=5.6 pitch=3.6 eave=0.45 hip=true tex=clay_tile wall=soot_ashlar on=H
+Ŕ = roof span=6,7 ridge=z top=5.6 pitch=3.8 eave=0.45 hip=true tex=clay_tile wall=soot_ashlar on=H
+Ś = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+ś = roof span=5,5 ridge=z top=5.6 pitch=3.6 eave=0.45 tex=clay_tile wall=timber on=#
+Ş = roof span=5,5 ridge=x top=5.6 pitch=3.2 eave=0.45 hip=true tex=clay_tile wall=timber on=#
+ş = roof span=5,5 ridge=z top=5.6 pitch=3.4 eave=0.45 tex=clay_tile wall=soot_ashlar on=H
+Š = roof span=5,5 ridge=x top=5.6 pitch=3.2 eave=0.45 hip=true tex=clay_tile wall=soot_ashlar on=H
+Ñ = chimney height=8 on=H
+Ď = chimney height=7.5 on=^
+Ā = jetty len=7 rise=3 height=2.4
+ā = dormer y=5.6 yaw=-90 on=#
+// Round turrets corbelled out from the houses' corners under witch-hat cones of clay tile.
+¡ = roof_turret shift=0.8,-0.8 roof_tex=clay_tile on=H
+¤ = roof_turret shift=0.8,0.8 roof_tex=clay_tile on=H
+« = roof_turret shift=-0.8,0.8 roof_tex=clay_tile on=H
+// The houses' faces: shuttered windows, balconies and arched front doors. Each house's windows are
+// set either side of its door, or of the middle of a wall without one, and share one look (`seed=`
+// sets their paint, grille and shutters): Brannoc's (Ē), Pell's (ē), Wren's (Ĕ), Tamsin's (ĕ), the
+// watch office's (ŕ) and the neighbourhood's (Ţ ţ Ť ť Ŧ); Corvane's house keeps one plain window in the
+// middle of its north and south walls (à). Corvane's and two of the neighbourhood's (ţ, Ŧ) are boarded
+// up, dark behind their planks, a shutter hanging off its last hinge (`broken`).
+à = shutters broken
+Ē = shutters seed=8
+ē = shutters seed=0
+Ĕ = shutters seed=6
+ĕ = shutters seed=11
+ŕ = shutters seed=3
+Ţ = shutters seed=2
+ţ = shutters seed=4 broken
+Ť = shutters seed=5
+ť = shutters seed=9
+Ŧ = shutters seed=13 broken
+ä = door_arch yaw=0 on=i
+æ = door_arch yaw=-90 on=i
+š = door_arch yaw=90 on=i
+¹ = door_arch yaw=0 on=k
+// The realm's crest: banners on poles about the plaza, sooted and rotting since the town fell, one
+// torn half off its crossbar and one gone but for a knotted scrap; and carved on the gaol yard's wall.
+Þ = banner_pole style=whole
+Ŏ = banner_pole style=torn
+ŏ = banner_pole style=bare
+ß = crest_plaque
+// The market's fountain, foul and still, its cracked benches, and the carts and cargo hauled up from
+// the quay and left to rot when the town fell.
+Ô = fountain
+Õ = bench yaw=0
+Ö = bench yaw=180
+Ù = bench yaw=-90
+Û = hand_cart
+Ü = hay_wagon yaw=-90
+Ý = cargo
+// The founder's chapel, a little house of worship built against the west wall by the watch office,
+// its door facing the square by Wren's house: a nave three tiles across, its middle aisle running
+// from the door to the altar. The founder's statue in bronze, gone green, stands at its far end
+// against the wall he raised, an altar crowded with candles before it, and Old Berthe, who keeps its
+// candles, at prayer in a pew to one side of the aisle, an empty pew across it from hers. The south
+// wall stands back from the sewer grate, leaving it in the open street.
+Ĝ = roof span=5,5 ridge=x top=5.6 pitch=3.4 eave=0.2 tex=clay_tile wall=soot_ashlar on=H
+Č = door_arch yaw=0 on=Ċ
+Ș = pew yaw=180 on=Ċ
+// A low pointed vault of the chapel's stone over the whole nave, a rib across it at every tile's edge
+// (`size=` its length and span inside the walls, `shift=` from its tile to the nave's middle).
+Ȗ = stone_vault size=9.5,9 shift=3.75,2 spring=3.4 crown=6.4 on=Ċ
+// Its little bell tower over the door, rising out of the front of its roof, and tall lancets of
+// stained glass facing each other across the nave in its side walls, behind the pews, lit by the grey
+// day within and dim by it without.
+Ȕ = chapel_tower shift=0,2 on=H
+Ȑ = stained_window yaw=-90 on=,
+ȑ = stained_window yaw=90 on=.
+Ȓ = window yaw=90 on=Ċ
+ȗ = window yaw=-90 on=Ċ
+¨ = town_statue yaw=0 on=Ċ
+Ă = founder_altar yaw=0 on=Ċ
+// The town wall's round towers, of the town's sooty stone under oxblood tile: its corners, along the walls, the two either
+// side of the sea gate and the two at the moles' ends.
+® = wall_tower shift=-0.8,-0.8 radius=1.8 on=R
+¯ = wall_tower shift=0,-0.8 radius=1.8 on=R
+° = wall_tower shift=0.8,-0.8 radius=1.8 on=R
+± = wall_tower shift=-0.8,0 radius=1.8 on=R
+² = wall_tower shift=0.8,0 radius=1.8 on=R
+ŝ = wall_tower shift=0,0.8 radius=1.8 on=R
+³ = wall_tower shift=-0.8,0.8 radius=2.2 height=9 on=R
+´ = wall_tower shift=0.8,0.8 radius=2.2 height=9 on=R
+// The sea gate: a crenellated arch over the south street where it passes through the wall.
+Ŝ = street_arch yaw=90 width=3 style=crenel on=s
+// The shops' signs, each hung from an iron bracket by its door and painted with what it sells:
+// Brannoc's anvil by the forge's door, Pell's scroll, Tamsin's flask and Corvane's crossed blades.
+þ = shop_sign emblem=anvil
+µ = shop_sign emblem=scroll
+¶ = shop_sign emblem=flask on=s
+· = shop_sign emblem=blades
+// Furniture and street dressing.
+× = forge_hearth
+û = forge_bellows
+ô = quench_trough
+ã = tool_rack
+ú = grindstone
+¸ = weapon_rack
+º = armor_stand yaw=180
+* = armor_stand yaw=0
+ý = ingot_pile
+Í = rack
+Î = crate
+Ï = barrel
+Ð = crate
+Ò = table
+L = torch radius=6
+$ = hearth
+% = shelf
+& = cupboard
++ = bed
+// The tradesfolk's furnishings: Corvane's katana stands, Pell's bookcases of books and of scrolls,
+// Tamsin's apothecary drawers and a chest of drawers in the other homes.
+» = katana_stand yaw=0
+¼ = bookcase yaw=90
+½ = bookcase style=scrolls yaw=-90
+¾ = drawers style=apothecary yaw=180
+> = drawers yaw=0
+< = drawers yaw=-90
+// Wattle fences round the walled garden.
+| = fence
+@ = boat on=~
+// The town's trees, long dead in the ash: bare, grey limbs clawing at the sky.
+T = tree kind=dead
+ø = tree kind=dead
+// By the carters' yard on the east side, one of them caught alight and still burning, lighting the
+// street red, a charred beam fallen from it (Ç).
+Ć = burning_tree
+ù = tree kind=dead
+// The gate of the Cemetery of Ashes in the west wall: the Ashen come through it into town, and it
+// shuts behind them for good.
+ü = cemetery_gate yaw=0 sentinels=false
+// A cold grey light falling on it, so its stone shows against the dark beyond.
+¿ = light y=4.5 color=0.5,0.52,0.62 radius=7
+// The old gaol's pit down into the Abandoned Prison, barred over with an iron grate in the middle of
+// its walled yard south of the west avenue.
+W = exit map=abandoned_prison at=21,51,-90 label=Descend_the_grate model=gaol_grate on=e
+// A lantern on the grate's winch post, so the pit shows across the yard at dusk.
+ċ = light y=2.5 color=1.0,0.74,0.42 radius=6 on=e
+// Torches planted in the ground either side of the yard's gate and of the grate, the whipping post
+// behind the grate with its chains run down to the manacles, and irons on the yard's wall.
+ă = ground_torch
+Ą = chain_post yaw=-90
+ą = shackles
+// The Green Trail beyond the east gate (see the legend). Its name rises as you go out through the
+// gate, the town's as you come back in (a band of markers either side of the gap).
+Ũ = region name=Harrowmere on=r
+ũ = region name="The Green Trail" on=r
+// The Carters' Road: a milestone in the verge, dead trees along it (T); in the dead orchard, rows of
+// bare trees, a cart left to rot in the lanes and a chest of bitter root by the cliff.
+ŧ = milestone
+Ű = chest item=bitter_root count=2 gold=60 model=worn
+// The Hedgerow: torches on the vines, toadstools in its corners, and an old waystone in a niche of
+// the hedge, its words carved deep.
+ŭ = milestone carved
+Ů = hint text="Words cut deep in the waystone:|Fire answers the green."
+U = torch radius=5 on=w
+õ = mushrooms on=w
+ö = mushrooms on=v
+// The Greenwater Ford: on its far bank, snare blooms long dead, drooping and grey.
+Ŭ = withered_bloom
+// The Trappers' Rest: Sorrel, who came back out of the Hollow, by his fire in the roofless hut, with
+// a shelf left on its wall and a chest of tonic in the corner.
+Ŗ = npc id=sorrel yaw=0
+Ř = bonfire
+ř = chest item=red_tonic count=2 gold=80 model=worn
+Ŵ = shelf
+// The Gorge: shelf fungus glowing on the cliffs, a cluster of it on the floor.
+ŵ = shelf_fungus
+F = fungus radius=4 on=y
+// The cave mouth into the Verdant Hollow; its lantern, hung from the timbers shoring the mouth, lights
+// the way in (¢), and fungus glows by the wall.
+K = exit map=verdant_hollow at=34,55,180 label=Enter_the_cave model=cave_mouth yaw=180 on=c
+x = fungus radius=4 on=c
+¢ = light y=2 color=1.0,0.72,0.4 radius=4 on=c
+// Four grates down into the Harrow Sewers, one in each corner of the town, each over its own
+// district below. The sewers join up beneath, so each is a short way back to the others. The one
+// behind the founder's chapel sits in the middle of the lane between its south wall and the town wall
+// (`shift=`: a metre north, onto the line between the lane's two rows).
+? = exit map=harrow_sewers at=2,3,90 label=Descend_into_the_sewers model=sewer_grate
+! = exit map=harrow_sewers at=43,2,180 label=Descend_into_the_sewers model=sewer_grate
+{ = exit map=harrow_sewers at=3,39,-90 label=Descend_into_the_sewers model=sewer_grate shift=0,-1
+} = exit map=harrow_sewers at=43,39,180 label=Descend_into_the_sewers model=sewer_grate
+// The Vesper Gate in the north wall's east end: pale stone, standing open on Vesperholm. Nobody in
+// town remembers it shut, or why it was opened. Lamps flank it, so it reads from down the street.
+( = exit map=vesperholm at=21,120,-90 label=Pass_the_Vesper_Gate model=vesper_gate yaw=90 on=s
+// A cold light beside it, so its pale stone shows at the head of the Vesper street.
+) = light y=4.5 color=0.62,0.7,0.92 radius=7 on=s
+Ë = lamp_post
+č = lamp_post yaw=180
+// The north road, out through the wall to the Cinderhold, under a gate built in its likeness: black
+// stone and iron, fire baskets burning on it and a red haze down the road beyond.
+N = exit map=cinderhold at=30,122,-90 label=Take_the_north_road model=road_gate yaw=-90 on=s
+// The skyline and the harbour's life: the harbour light on its rock out in the bay, two wrecks rotting
+// in it, the windmill on the cliffs east of the wall, smoking chimney stacks on the houses, market
+// stalls by the fountain and in the carters' yard, nets drying on the quay and washing on the line.
+ď = lighthouse height=16 on=~
+Đ = wreck yaw=30 on=~
+Ė = wreck yaw=200 on=~
+ė = windmill yaw=180 on=A
+Ę = house_chimney on=H
+ę = house_chimney height=7.6 on=#
+Ě = market_stall yaw=-90
+ĝ = net_rack yaw=-90
+// Washing strung between the watch office and Wren's house.
+ě = washing_line span=10
+// The spoils of the town's ruin, left where they fell: broken roof tiles slid off the eaves, charred
+// timbers in their ash, masonry knocked out of the walls; and the bones no one came to bury, in the
+// corners by the wall.
+Æ = town_debris style=tiles
+Ç = town_debris style=beams
+Œ = town_debris style=masonry
+œ = bones
+// And about the houses, what was flung out of them or dropped there: windows fallen out of their
+// walls in a spray of glass, the rusted arms of the last stand, a household's smashed chattels, with
+// crates and barrels (Î Ð Ï) stacked against the walls.
+ć = town_debris style=glass
+Ĉ = town_debris style=weapons
+ĉ = town_debris style=household

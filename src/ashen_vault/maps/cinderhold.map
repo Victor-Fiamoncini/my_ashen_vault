@@ -1,0 +1,418 @@
+[meta]
+name = The Cinderhold
+ambient = 0.46 0.34 0.30
+fog = 0.22 0.08 0.05
+fog_range = 20 100
+sky = ember
+atlas = cinderhold
+model_range = 46
+indoor_range = 26
+torch = 7 0.9 0.7 0.5
+start = 30 122 -90
+default = ,
+edge_top = 16
+edge_tex = black_brick
+entity_floor = auto
+roofs = true
+crack_span = 20
+crack_run = 2
+crack_seep = 0.5
+
+[legend]
+// The great wall, cracked down its tall faces by the heat of the fires behind it, which glow through
+// many of its cracks (`crack_seep`); its great windows leave bays only two tiles wide (`crack_run`).
+K = wall tex=black_brick top=16 cap=slate dress=cracks
+] = wall tex=black_brick top=11 cap=slate
+~ = floor tex=slate h=8 side=black_brick
+# = wall tex=black_brick top=8 cap=slate
+p = wall tex=black_brick top=7.2 cap=black_brick
+P = wall tex=black_brick top=13.2 cap=black_brick
+A = wall tex=cliff_rock top=7 cap=cliff_rock
+// The cliffs walling the lava moat, split by the heat.
+Ŧ = wall tex=cliff_rock top=7 cap=cliff_rock dress=cracks
+r = wall tex=black_brick top=1.0 cap=black_brick
+, = floor tex=ash_road h=0 side=cliff_rock
+= = floor tex=flagstone h=0 side=black_brick
+_ = floor tex=lava h=-8 side=cliff_rock chasm
+^ = floor tex=slate h=16 side=black_brick
+$ = floor tex=flagstone h=3 side=black_brick
+. = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof_tex=slate
+// The passages through the great wall: the wall runs on unbroken over them.
+; = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof=16 roof_tex=slate
+// A hall's doorway out through a wall 8 m high: roofed at the wall's top, so no notch opens over it.
+ŀ = floor tex=iron_plate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof=8 roof_tex=slate
+: = floor tex=slag h=0 side=black_brick
+g = floor tex=iron_grate h=0 ceil=6 ceil_tex=black_brick side=black_brick roof_tex=slate
+l = floor tex=lava h=-1 ceil=6 ceil_tex=black_brick side=black_brick lava roof_tex=slate
+R = floor tex=flagstone h=6 side=black_brick
++ = floor tex=flagstone h=6 ceil=10.4 ceil_tex=black_brick side=black_brick roof_tex=slate
+// Under the forge key's door, through the wall 13.2 m high: roofed at its top.
+Ŀ = floor tex=flagstone h=6 ceil=10.4 ceil_tex=black_brick side=black_brick roof=13.2 roof_tex=slate
+o = floor tex=slate h=12 side=black_brick
+s = floor tex=slag h=-3.8 ceil=0.2 ceil_tex=black_brick side=black_brick dark=0.6 roof_tex=slate
+v = floor tex=lava h=-4.8 ceil=0.2 ceil_tex=black_brick side=black_brick lava roof_tex=slate
+| = floor tex=iron_grate h=-3.8 ceil=6 ceil_tex=black_brick side=black_brick chasm roof_tex=slate
+a = floor tex=flagstone h=0.5 side=black_brick
+b = floor tex=flagstone h=1 side=black_brick
+c = floor tex=flagstone h=1.5 side=black_brick
+d = floor tex=flagstone h=2 side=black_brick
+e = floor tex=flagstone h=2.5 side=black_brick
+f = floor tex=flagstone h=3 side=black_brick
+h = floor tex=flagstone h=3.5 side=black_brick
+i = floor tex=flagstone h=4 side=black_brick
+j = floor tex=flagstone h=4.5 side=black_brick
+k = floor tex=flagstone h=5 side=black_brick
+m = floor tex=flagstone h=5.5 side=black_brick
+n = floor tex=flagstone h=6 side=black_brick
+q = floor tex=flagstone h=6.5 side=black_brick
+t = floor tex=flagstone h=7 side=black_brick
+u = floor tex=flagstone h=7.5 side=black_brick
+w = floor tex=flagstone h=8 side=black_brick
+x = floor tex=flagstone h=8.5 side=black_brick
+y = floor tex=flagstone h=9 side=black_brick
+z = floor tex=flagstone h=9.5 side=black_brick
+0 = floor tex=flagstone h=10 side=black_brick
+8 = floor tex=flagstone h=10.5 side=black_brick
+9 = floor tex=flagstone h=11 side=black_brick
+! = floor tex=flagstone h=11.5 side=black_brick
+1 = floor tex=slag h=-0.55 ceil=3 ceil_tex=black_brick side=black_brick dark=0.1 roof_tex=slate
+2 = floor tex=slag h=-1.1 ceil=3 ceil_tex=black_brick side=black_brick dark=0.2 roof_tex=slate
+3 = floor tex=slag h=-1.65 ceil=3 ceil_tex=black_brick side=black_brick dark=0.3 roof_tex=slate
+4 = floor tex=slag h=-2.2 ceil=3 ceil_tex=black_brick side=black_brick dark=0.4 roof_tex=slate
+5 = floor tex=slag h=-2.75 ceil=3 ceil_tex=black_brick side=black_brick dark=0.5 roof_tex=slate
+6 = floor tex=slag h=-3.3 ceil=3 ceil_tex=black_brick side=black_brick dark=0.6 roof_tex=slate
+// The crags round the fen's flanks and its south, broken and lower toward the mire, so the burnt hills
+// and the storm on the Hollow Peak show over them.
+Ą = wall tex=cliff_rock top=3.6 cap=cliff_rock
+ą = wall tex=cliff_rock top=4.6 cap=cliff_rock
+Ć = wall tex=cliff_rock top=5.6 cap=cliff_rock
+// The Sallow Fen below the cliffs, fouled violet by the fortress's runoff: wading its mire works a toxin
+// into you (deeper, faster), its banks and islands are sucking mud, and its sink-holes drown.
+- = floor tex=sallow_mire h=-0.3 side=fen_mud slow=0.6 afflict=toxic:7
+* = floor tex=sallow_mire h=-0.5 side=fen_mud slow=0.45 afflict=toxic:11
+7 = floor tex=fen_mud h=0 side=fen_mud slow=0.85
+? = floor tex=fen_mud h=0 side=fen_mud slow=0.85 dark=0.25
+& = floor tex=flagstone h=0 side=fen_mud
+% = water tex=sallow_mire h=-0.6 side=fen_mud drown=mire
+// The dry ways through it: dirt paths raised a hand over the mire, and mounds of firm earth (each step
+// up half a metre at most) where the great dead trees stand. No toxin works into you on either.
+@ = floor tex=dirt_path h=0.1 side=fen_mud
+[ = floor tex=dirt_hill h=0.2 side=fen_mud
+( = floor tex=dirt_hill h=0.7 side=fen_mud
+) = floor tex=dirt_hill h=1.2 side=fen_mud
+// The great square: the flagstones of the marsh-folk's old moot, an island ringed by sink-holes. The
+// great rotten bridge out to it is decked in rotten timber; its rotting planks span a shallow, fouled
+// pool that will not drown you, but sickens you and spits you back onto the last sound timber.
+< = floor tex=flagstone h=0.3 side=fen_mud
+{ = floor tex=rotten_wood h=0.2 side=fen_mud
+> = water tex=sallow_mire h=-0.6 side=fen_mud afflict=toxic:45
+// The sunken ways: old stone-lined trenches the marsh-folk cut below the mire out to two of the beacon
+// islands, their low walls holding the violet water back, so you walk them dry under its surface.
+Ď = floor tex=cobble_moss h=-0.9 side=rough_stone
+ď = floor tex=cobble_moss h=-0.4 side=rough_stone
+Đ = wall tex=rough_stone top=0.8 cap=rough_stone
+// Where the fortress's culverts spill into the fen the mire is fouled worst: wading it works the toxin in
+// fast. The fen fouls worse the nearer the wall: toxic 7 to the south, 11 in the deep belt, 30 here.
+Ę = floor tex=sallow_mire h=-0.5 side=fen_mud slow=0.4 afflict=toxic:30
+// The Reedbeds east of the moot: deep mire under reeds taller than you, dark among their stems.
+ę = floor tex=sallow_mire h=-0.5 side=fen_mud slow=0.45 afflict=toxic:11 dark=0.25
+// The Marsh-light Hollow, darker still: its mire, the sink-holes its lights drift over, and its one mound.
+Ě = floor tex=sallow_mire h=-0.3 side=fen_mud slow=0.6 afflict=toxic:7 dark=0.4
+ě = water tex=sallow_mire h=-0.6 side=fen_mud drown=mire dark=0.4
+Ĝ = floor tex=dirt_hill h=0.2 side=fen_mud dark=0.4
+ĝ = floor tex=dirt_hill h=0.7 side=fen_mud dark=0.4
+// The Drowned Tower by the west culvert: a ruined stair of rough stone up to its broken top, where the
+// whole fen lies below you.
+Ğ = floor tex=rough_stone h=0.6 side=rough_stone
+ğ = floor tex=rough_stone h=1.2 side=rough_stone
+Ġ = floor tex=rough_stone h=1.8 side=rough_stone
+ġ = floor tex=rough_stone h=2.4 side=rough_stone
+// Broken stretches of the marsh-folk's walls, standing out of the mire.
+đ = wall tex=rough_stone top=1.4 cap=rough_stone
+Ē = wall tex=rough_stone top=2.4 cap=rough_stone
+// The fortress's curtain wall closing the fen's north side, and the two towers of its great gate.
+ē = wall tex=black_brick top=9 cap=slate dress=rampart,cracks
+Ĕ = wall tex=black_brick top=13 cap=slate
+
+[grid]
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKS!980KKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKzKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKyKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKxKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKwKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKuKKKKKKKKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKtKKKKKKKKK
+KKKKppppppppppppPpppppPPPPPPPPPPPPPPPPPpppppppPpppqppKKKKKKK
+KKKKppORRRRRRCRRTRRRBRRRRÀRRRRRÀRRRRRÀRRRRRRLRTRRRRppKKKKKKK
+KKKKppRTRRFRRRRRRRRRRRRRRRRRRRRRRRTRRRRRRRBRRRRRRRÜppKKKKKKK
+KK#####P#############ppppppppppppPÖPpppppppppppppppppKKKKKKK
+KK#.X...ll..M.llÂ..T##:abcdefhijkmn:::####################KK
+KK#.....ll.W..gg..N.##::¡:::::::::::::#############..ÃÅ.I#KK
+KK#.....ll..å.ll...Á##::::::::W:::::::######Í######.N....#KK
+KK#T....ll.F..ll.....ŀ::::::::::::¢:::#############.....Á#KK
+KK#..W..ll....ll.Æ..##::::::H:::::::::Tŀ.J..Þ..ß........T#KK
+KK#À....gg..£.ll.N..##:::Z:::::::::Z::#############......#KK
+KK#.....llÀ.T.llÅ.Ã.##::::::::::::::::#############Â..F..#KK
+KK#1##################::::::::::::::::#############......#KK
+KK#2TssvvsHsssssvvT##########ŀŀ######K######...Ï..Ù......#KK
+KK#3sssvvsssvvvsvvs#.T.#T..À....À..T#Ő######Ç....Æ#....N.#KK
+KK#4sssvvsssvvvssssD...#............#K######...T..#T.....#KK
+KK#5sÏssssssvvvssÏs#...............À#K######À.....#À.....#KK
+KK#6sUsssssTvvvHssY#...#.........Ô..#K####################KK
+KK##################Q..#...CÕ.LT....#K####################KK
+]]]]KKËKKæKKKKÊKKKçKKKÉKKKKKKGKKKèKKKÒKKKéKKKÌKKKKêKKØKK]]]]
+]]]]KKKKKKKKKKKKKKKKKKÓKKKKKKÈKKKKKKKKKKKKKKKKKKKKKKKKKK]]]]
+AAAKKKKKKŊKKKŌŎKKKKKKr=BJ=Þ====ArB$rKKKKKKKKKKŌKKKŊKKKKKŎAAA
+AAŦ__ë__ë__Î___ë__ë__________==________ë___ë____Î___ë__ë_ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ_________________________r=Er_________________________ŦAA
+AAŦ__________________________==______V___________________ŦAA
+AAŦ___________________Ä______==__________________________ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ_______________________rr_==rrrr______________________ŦAA
+AAŦ______________________r========r______________________ŦAA
+AAŦ_______________________B==H=E==_______________________ŦAA
+AAŦ______________________r======H=r______________________ŦAA
+AAŦ______________________r========r______________________ŦAA
+AAŦ______________________rrrr==_rr_______________________ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAŦ___________________V______==__________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ__________________________E=______Ä___________________ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ__________________________==__________________________ŦAA
+AAŦ_________________________r==r_________________________ŦAA
+AAAŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦ,==,ŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦŦAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAT,,,,,TAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAă,,,,,ĂAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,,,,,A,,áàAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,,,,,,,,,âAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAT,,,,,,,,ÑãAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,,,,,,,,,âAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,Ý,,,AÝ,àáAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAā,,,,,ĀAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA,,,,,AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAT,,,,,TAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAÚċċċÚAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA,ä,AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAēēēēēēĈēēēēēēēēēĈēēēēēēēĔðððĔēēēēēēēēēĈēēēēēēēĈēēēēēAAAA
+AĆĄ******ĘĘĘ****************ĔĊĊĊĔ****************ĘĘĘ*****ĄĆA
+AąĄ******ĘĘĘ*7đ7đ7đ7******T&&&&&&&T**************ĘĘĘ*****ĄąA
+AąĄ******ĘĘĘ*77ġġġġ7*°****&&&&ė&&&&****7777777***ĘĘĘ**ò**ĄąA
+AąĄ**ò***ĘĘĘ*7đġûġĠ7***@@@&&&&&&&&&**777777777ò7*ĘĘĘ*****ĄąA
+AąĄ******ĘĘĘ*77ġġġğ7@@@@**&&&&&&&&&**7777[[[[[77*ĘĘĘ*****ĄĆA
+AąĄ******ĘĘĘ*7đĒđ7Ğ7@*****&Ý&&&&&&&*7777[[((([[77*Ę******ĄąA
+AąĄ*******Ę**7777777*********@@*****7777î[(ï([[77*Ę******ĄąA
+AąĄ***Č***Ę*í****************@@@@@@@@777[[((([[77********ĄĆA
+AąĄ**************************@@******7777[[[[[77*********ĄąA
+AĆĄ*******************ì******@@******7ó77777777ó*********ĄąA
+AĆĄ--------------------------@@--------7777777-------ó---ĄĆA
+AąĄ------------------------%%¥¥%%%--ó--------------------ĄĆA
+AĆĄ---------------------%%%%%¥¥%%%%%%-----ęęęęęęęęęęęęęęęĄąA
+AąĄ*************------%%%%%%%¥¥%%%%%%%%---ęęęęęęęęęęęęęęęĄĆA
+AĆĄ*[[([[**õ****-----%%%%%%<<<<<<<%%%%%%--ęęęęęęóęęęęęęęęĄąA
+AąĄ*[(¶([*******----%%%%%<<<<<<<<<<<%%%%%-ęóęęęęęęęęęęìęęĄąA
+AĆĄ*[[([[***ô***---%%Ė%<<<<<<<<<<Ï<<<<%%%%ęęęóęęęęęòęęęęęĄĆA
+AĆĄ*************--%%%%%<<<Û<<<<<<<<<<<%%%%%ęęęęęóęęęęęęęęĄąA
+AąĄ*ò*[[[[Ĩ**ó**--%%%%<<<<<<<<<<<<í<<<<¦¦¦?????ęęę[[[[[óęĄĆA
+AĆĄ**[[((([Ĩ****-%%%%%<<<<<<<<¤<<<<<<<<¦¦¦?????ęę[[((([[ęĄĆA
+AąĄ**[[(ï([[[[[ĤĢ[%%%%<<Ý<<<<<<<<<<<<<<%%%%%ęę???[[(ï([[ęĄąA
+AąĄ**[[((([@@@Ĥ@@@ģģģģģ<<<<<<<<<<<<Û<<%%%%%%%ę??ę[[((([[ęĄąA
+AĆĄ**ì[[[[[*[[[Ĥ[[%%%%%<<<<þ<<<<<<<<<<%%%%%%ìę??ęę[[[[[ęęĄąA
+AąĄ***ó**@******%%%%%%%%%<<<<<<<<<<<%%%Ė%%%%%ę??ęęóęęęęòęĄĆA
+AąĄ******@******%%%%%%%%%%%<<<<<<<%%%%%%%%%%%ę??ęęęęęóęęęĄĆA
+AąĄ*ô***ĐďĐ**õ**%%%%%%%%%%%%%{{%%%%%%%%%%%%%óę???????ęęęęĄĆA
+AąĄ*****ĐĎĐ*****%%%%%%%%%%%%%{{ĉ%%%%%%%%%%%%%ęę??????ęęęęĄĆA
+AąĄ**õ**ĐĎĐ*****%%%%%ĉ%%%%%%¬{{%%%%%%%%%%%%%%ęęęęęę[[[[[ęĄąA
+AąĄ*****ĐĎĐ*ô***-%%%%%%%%%%%%{{%%%%%%ĉ%%%%%%ęìęęęóę[[[[[ęĄąA
+AĆĄ*****ĐĎĐ*****-%%%%%%%Ė%%%>§§>%%%%%%%%%%%%ęęęęęęę((¶((ęĄĆA
+AĆĄ*****ĐĎĐ**ì**--%%%%%%%%%%%{{%%%%%%%%%%%%óęęęęęęę(((((ęĄĆA
+AąĄ*****ĐĎĐ*****--%%%%%%%%%%%{{¬%%%%%%%%%%%ęęòęęęęę)))))ęĄąA
+AąĄ-----ĐĎĐ--------%%%%%%%%ĉ%{{%%%%%%%%%%%ęęęęęęęęę------ĄąA
+AĆĄ--Č--ĐĎĐ-------ó-%%%%%%%%>§§>%%%%%%%%%----------------ĄĆA
+AĆĄ-----ĐĎĐ----------%%%%%%%%{{%%%%%%%%%-ò--č------------ĄąA
+AąĄ-----ĐĕĐ-----------%%%ó%%¬{{%%%ó%%%%------------------ĄĆA
+AąĄ-----ĐĎĐ-ó777777-----%%%%%{{%%%%%%---ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄąA
+AąĄ-----ĐĎĐ-7777777---ì----%%{{%%%ì-----ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄĆA
+AąĄ-----ĐĎĐ-77ô7777-------@@@ĥĥ-------[-ĚòĚĚĚĚĚĚĚóĚĚĚĚĚĚĚĄĆA
+AąĄ-----ĐĎĐ-7777ù77--[----@@--------[(((ĚĚĚĚĚĚìĚĚĚĚĚĚĚĚĚĚĄąA
+AąĄ-----ĐĎĐ-7777777[((([--@@@@@-----[(¶(ĚĚĚĚĚĚĚĚĚĚĚěěěěĚĚĄĆA
+AĆĄ--·--ĐĎĐ--------[(¶([-----@@-----[(((ĚĚĚĚĚĚĚĚĚĚěěĦěěĚĚĄĆA
+AąĄ-----ĐĎĐ--------[((([-----@@-------[-ĚĚĚĚěěěěĚĚĚěěěěĚĚĄąA
+AąĄ-----ĐĎĐ--------ò-[--T&&&&&&&&&&&T---ĚĚĚěěĦěěěĚĚĚěěĚĚĚĄĆA
+AąĄ-----ĐĎĐĐĐĐĐĐĐĐĐĐĐĐĐĐ&&&&&&&&&&Û&&---ĚĚĚěěěěěěĚĚĚĚĜĜúĚĄąA
+AĆĄ-----ĐĎĎĎĎĎĎĎĕĎĎĎĎĎĎď&&&&&&&&&&&&&--ìĚĚóěěěěěěĚĚĚĚĜħĜĚĄąA
+AąĄ-----ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ&&&&&&&&&&&&&---ĚĚĚĚĚĚĚĚĚĚĚìĚĜĜĜĚĄĆA
+AąĄ-----------------þ---&&&&&&&&&&&Ñ&---ĚĚĚíĚĚĚĚĚĚĚĚĚĚĚĚĚĄąA
+AĆĄ----------°----------&&Ý&&&&&&&&&&---ĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĚĄĆA
+AąĄ---------------------T&&&&&&&&&&&T--------------------ĄąA
+AĆĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄ,ý,ĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĄĆA
+AąĆąĆĆąąąĆĆąąĆĆąĆąĆąĆąĆĆąąąąą,ý,ĆĆĆĆąąĆąĆąąąĆĆĆąĆĆąąąĆĆĆąĆĆA
+AĄĆąĄĄąĄĆąĄĄĄąąĄĆĄąĄĄąąąĄąąĆĆ,Ð,ĆĆąąĄĄąĆĄĆĆąĆąąĆĆĄĆĄąąĄĄąĄĄA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+[entities]
+// The Sallow Fen: the north road from Harrowmere comes down into the watch-post court and its shrine.
+// Three beacons of the fortress's violet fire burn on the fen, each in a place of its own, and the fen
+// gate up to the ash road stays shut until all three are smothered, in any order. A dry path winds north
+// through the Shallows to the great rotten bridge over a lagoon of sink-holes, out to the marsh-folk's
+// old moot: two of its spans are rotting planks over a fouled pool. The rotten lever at the moot's heart
+// lets down two great drawbridges: north to the gate apron and Tyrant's Isle, where the Mire Tyrant keeps
+// the north beacon, and east into the Reedbeds, dark under reeds taller than you, the east beacon on its
+// mound. The west beacon stands in the Drowned Hamlet, reached dry by the West Sunken Way from the court.
+// Two shortcuts: the hamlet's leaning watchtower falls across the lagoon onto the moot, and the
+// Reedbeds' dyke drops 1.2 m into the Shallows near the shrine, with no climb back. Off the way, the
+// Marsh-light Hollow, the Sunken Hut and the Drowned Tower by the west culvert. The mire fouls worse the
+// nearer the wall: shallow to the south, deep under the wall, worst where the culverts spill.
+// The fen is a region of its own: its name rises as you come down into it, the Cinderhold's as you go
+// up through the fen gate onto the Gargoyle Way (`world/regions.py`; a band of markers either side).
+Ċ = region name="Sallow Fen" on=7
+ċ = region name="The Cinderhold"
+ý = hint text="The mire is fouled violet. Wading it works a toxin into your blood.|Three beacons burn on the fen. Smother them, and the gate north opens." sets=visited_sallow_fen
+ĥ = hint text="The old moot's planks are rotten. Do not linger on them." on=@
+Ĥ = hint text="The hamlet's watchtower leans on one rotten prop.|Knock it away, and it falls toward the moot." on=[
+ï = fen_beacon gate=fen_beacons
+ð = gate lever=fen_beacons model=great on=,
+// Torchlight before the great gate, so its stone shows from the fen.
+ė = light y=5 color=0.9,0.6,0.45 radius=9
+¤ = lever id=fen_causeway model=rotten on=<
+¥ = bridge lever=fen_causeway hinge=s deck=0.3 on=% model=rotten
+¦ = bridge lever=fen_causeway hinge=w deck=0.3 on=% model=rotten
+§ = plank deck=0.2 on=>
+// The Drowned Hamlet's watchtower, leaning out over the lagoon on one rotten prop: knock the prop away
+// and the tower falls across the sink-holes onto the moot, a bridge back from the west beacon.
+Ģ = lever id=fen_tower model=prop on=[
+ģ = bridge lever=fen_tower hinge=w deck=0.3 on=% model=watchtower
+ì = fen_lurk
+í = bilegut
+ĕ = bilegut on=Ď
+î = mire_tyrant item=fenbane
+ù = chest item=fenbane count=2 gold=40 model=worn
+ú = chest item=blue_moss count=2 gold=90 model=worn
+Ĩ = urn item=fenbane on=[
+û = chest item=menders_kit count=2 gold=120 model=worn
+ò = dead_cypress
+ó = fen_reeds
+ô = sunken_hut yaw=90
+õ = stilt_posts
+¬ = stilt_posts on=%
+¶ = huge_rotten_tree on=)
+· = huge_rotten_tree size=1.25
+° = huge_rotten_tree size=0.8
+þ = light y=0.6 color=0.75,0.35,1.0 radius=6
+// The Gargoyle Way: the ash road runs straight from the fen gate up to the long bridge, staked with
+// warnings at the gate, gargoyles crouched in facing pairs in niches in its cliffs, torches between them,
+// and the wayside shrine in its own court off the road's east side.
+ā = gargoyle_statue yaw=0
+Ā = gargoyle_statue yaw=180
+ă = gargoyle_statue pose=snarl yaw=0
+Ă = gargoyle_statue pose=snarl yaw=180
+Ð = exit map=harrowmere at=10,2,90 label=Return_to_Harrowmere model=road_gate yaw=90
+ä = light y=4.5 color=0.9,0.62,0.42 radius=7
+Ñ = save_statue
+T = torch radius=7
+// The long bridge: vents in the lava lob bombs onto it; hounds and bowmen hold it.
+V = magma_vent radius=18 every=3.6 on=_
+Ä = magma_vent radius=18 every=4.2 phase=1.8 on=_
+H = slag_hound
+B = iron_bowman
+J = flame_jet dir=s len=1 every=3.2
+Þ = flame_jet dir=s len=1 every=3.2 phase=1.1
+ß = flame_jet dir=s len=1 every=3.2 phase=2.2
+E = embers
+// The skyline over the front wall, no two towers alike: a smelter stack, a drum bastion, a second
+// bastion and the great gatehouse closing the gaps above the passages, a tall spire, a lesser stack
+// and a stubby beacon tower; the keep rises behind them, and molten iron pours into the moat.
+Ë = smokestack height=18 on=^
+Ê = bastion top=6 radius=2.2 on=^
+É = bastion base=6.2 top=14 radius=2.6 on=;
+È = gatehouse on=;
+Ò = spire height=14 width=2.2 on=^
+Ì = smokestack height=10 on=^
+Ø = spire height=7 width=2.8 roof=flat on=^
+Í = keep on=~
+Î = lavafall top=22 spout=gargoyle on=_
+G = gate lever=hold_gate on=;
+Ó = door model=iron on=;
+// The gatehouse: a shrine, and the winch that raises the main gate.
+Ô = save_statue
+Õ = lever id=hold_gate
+Q = chest item=red_tonic count=2 gold=60 model=iron
+Z = brazier radius=9
+W = cinder_wisp
+Ö = door key=forge_key model=iron on=Ŀ
+// The foundry and the smelter pits below it.
+F = forge_golem
+X = chest item=scroll_thunder gold=40 model=iron
+M = mimic model=iron
+N = anvil
+Y = chest item=forge_key gold=50 model=iron
+U = chest item=menders_kit count=2 gold=90 model=iron
+D = lift top=0 locked on=|
+// The ashworks: a gauntlet of flame jets, and a forge with a false wall.
+I = chest item=blue_moss count=3 gold=120 model=iron
+Ù = secret_wall
+Ç = chest item=stormbrand model=iron
+// The rampart, and the tower stair up to the keep, where the gargoyles perch on its roof.
+O = chest item=slagbreaker model=iron
+Ü = chest item=scroll_motes gold=60 model=iron
+S = exit map=cinder_keep at=25,22,180 label=Enter_the_keep model=keep_door boss=gargoyles_dead on=o
+// Dressing: gargoyles carved for the fortress, barred windows lit by the forges within, and the
+// clutter of the smiths; the road up is staked with warnings.
+C = gargoyle_statue
+L = gargoyle_statue pose=snarl
+À = barred_window
+Á = forge_hearth
+Â = crucible
+Ã = quench_trough
+Å = tool_rack
+Æ = ingot_pile
+Ï = slag_heap
+Ú = impaler
+// A smith-knight cast in iron over the foundry, and ore carts left on their rails.
+¡ = forge_statue yaw=0
+¢ = ore_cart yaw=90
+£ = ore_cart yaw=0
+Û = rubble
+Ý = bones
+à = crate
+á = barrel
+â = candles
+ã = banner burnt
+å = chains
+// The great wall's crenellated walk, run along its top behind the skyline.
+æ = battlement span=10 on=^
+ç = battlement span=6 on=^
+è = battlement span=7 on=^
+é = battlement span=9 on=^
+ê = battlement span=5 on=^
+// Great windows high in the curtain wall's face, the fires of the halls behind them burning over the moat.
+ë = great_window rise=13 on=_
+// The great wall's face over the moat, seen from the long bridge: buttresses battered down into the
+// lava, a fire basket on each, drains spilling slag down the stone, and gibbets hung from its top with
+// the dead in them; and behind the front a smelting house's three flues. (The burnt ridge the
+// fortress was quarried from stands on the northern horizon: the `ember` sky's own.)
+Ŋ = slag_runnel yaw=90 on=K
+Ō = wall_buttress yaw=90 on=K
+Ŏ = gibbet_cages yaw=90 on=K
+Ő = chimney_cluster on=^
+// The fen's fouling and ruin: culverts low in the curtain wall pour the fortress's violet runoff into the
+// mire, marsh-lights drift over the sink-holes, the moot's broken palisade stands in them, and the
+// marsh-folk's watchtower lies fallen east of the watch-post.
+Ĉ = runoff_sluice yaw=90 on=ē
+ĉ = marsh_lights on=%
+Č = marsh_lights on=-
+č = fallen_watchtower yaw=30 on=-
+Ė = rotten_palisade on=%
+Ħ = marsh_lights on=ě
+ħ = huge_rotten_tree on=ĝ

@@ -1,0 +1,186 @@
+[meta]
+name = The Cemetery of Ashes
+walled_lintels = true
+ambient = 0.34 0.33 0.37
+fog = 0.30 0.30 0.34
+fog_range = 8 34
+sky = overcast
+atlas = ashen_cemetery
+torch = 5 0.6 0.55 0.5
+start = 17 57 -90
+default = ,
+edge_top = 7
+entity_floor = auto
+
+// Where the Ashen wake. A walled hollow of graves among the cliffs, under a grey dusk; you climb out
+// of an open grave as the town's bell tolls somewhere beyond. A sunken lane leads north between grave
+// walls, past a fallen crypt, to the field of headstones, where the husks of the Ashen who woke before
+// you still wander below and the mourners kneel on the terrace above it. Steps at either end of the
+// terrace climb to the ash chapel, its far door sealed in silk, its belfry stair beside it; an ossuary
+// opens off the terrace's east end. Past the chapel a shrine in a small court, and the great door of
+// the Sexton, who keeps the cemetery's gate among its pyres. Beyond the gate, Harrowmere.
+// The way runs one way only: once through the gate there is no coming back. Inside, a wicket gate,
+// barred on its north side, joins the field's south-west corner back to the first shrine, and the
+// belfry's balcony drops you back onto the terrace.
+
+[legend]
+# = wall tex=ash_rock top=7 cap=ash_ground
+v = wall tex=ash_stone top=9 cap=ash_ground dress=crenels
+w = wall tex=ash_brick top=3.6 cap=ash_ground dress=crenels
+u = wall tex=ash_brick top=5 cap=ash_ground dress=crenels
+k = wall tex=ash_brick top=7 cap=ash_ground dress=crenels
+, = floor tex=ash_grass h=0 mist=0.55
+. = floor tex=ash_ground h=0 mist=0.55
+- = floor tex=ash_ground h=-0.4 side=ash_stone
+d = floor tex=ash_flagstone h=-0.4 ceil=2.6 ceil_tex=ash_brick side=ash_brick dark=0.35
+; = floor tex=ash_grass h=0.4 side=ash_stone mist=0.45
+1 = floor tex=ash_ground h=0.4 side=ash_stone mist=0.45
+2 = floor tex=ash_ground h=0.8 side=ash_stone
+: = floor tex=ash_grass h=1.2 side=ash_stone
+t = floor tex=ash_flagstone h=1.2 side=ash_stone
+o = floor tex=ash_flagstone h=1.2 ceil=4.8 ceil_tex=ash_brick side=ash_brick dark=0.4
+s = floor tex=ash_flagstone h=1.6 side=ash_stone
+c = floor tex=ash_flagstone h=1.6 ceil=5.4 ceil_tex=ash_brick side=ash_brick dark=0.25
+e = floor tex=ash_flagstone h=1.6 side=ash_brick
+4 = floor tex=ash_flagstone h=2.0 side=ash_brick
+5 = floor tex=ash_flagstone h=2.4 side=ash_brick
+6 = floor tex=ash_flagstone h=2.8 side=ash_brick
+f = floor tex=flagstone h=1.6 side=ash_stone
+a = floor tex=ash_flagstone h=1.6 side=ash_stone mist=0.5
+g = floor tex=ash_ground h=1.6 side=ash_stone mist=0.5
+
+[grid]
+########################################
+########ÝvvvvvvvvvvvvvvvvvvÝ############
+########vÐgGÕGaÖVEVÖÙGÕGagÐv############
+########vggaaaaaaÓaaaaaaaggv############
+########vaaaZaaaaaaaaaaZaaav############
+########vÕGaaaaaaaaaaaaaaGÕv############
+########vaaaaaaaaJaaaaaaÚaav############
+########vGØaaaaaaaaaaaaaaØGv############
+########vaaaaaaaaaaaaaaaaaav############
+########vgggÕGaaaZaaaGÕggggv############
+########vÐggÙaØaaaaaÚaagggÐv############
+########ÝvvvvvvvvFvvvvvvvvvÝ############
+############uLffffffffLu################
+############ufffÊÊÊÊfffu################
+############ufffffffTffu################
+############ufRffffffffu################
+############uKffffffffKu################
+############uLffffffffLu################
+##########kkkkkkkWkkkkkkkkkkkkk#########
+##########kKccccVccVcccKNkKe6Ñk#########
+##########kcccccÉÉÉÉccccckee66k#########
+##########kcÈcPccccccPccckee66k#########
+##########kDÈcccccccccccccee66k#########
+##########kcÈccccQccccccckee56k##kkkkkk#
+##########kcccccccccccccckee46k##koßoKk#
+##########kcccPccccccPccckkkk6k##kooook#
+##########kcQccccccccccQLk##k6k##kNoook#
+##########kUccccccccccccck##k6k##koBook#
+##########kKccccÇÇÇÇccccKk##k6k##kKooNk#
+##########kkkkkkkcckkkkkkk##kðk##kooÚok#
+##kkkkkkkkkkkkkkksskkkkkkkkkk6kkkkNoook#
+##wÐ:::::::::::LttttL::::::::::::koÚook#
+##w::::G::G::G::tÆÆt::G::G::G::::oooook#
+##w::Q::::X:::::tttt:::::X:::Q:::kkkkkk#
+##w:::::::::::::tttt::::::::::::Ðw######
+##w;22;;;;;;;;;;;;;;;;;;;;;;;;22;w######
+##wL;G;;;;;;;;;;;;;;;;;;;;;;;;;;Lw######
+##w;;;;;;;G;;;;R;ÌÌ;R;G;;;;;A;;;Ùw######
+##w;;G;;A;;;Z;;;;11;;;;;;;;;;;Q;;w######
+##w;;;Q;;;;;;;;;;ÅÅ;;G;;A;;;G;;;;w######
+##w;;;;G;;;;G;;;;11;;;;;;;X;;;;;;w######
+##wR;;ø;;;GÙ;;;;;ÄÄ;;;;;G;G;;;G;;w######
+##wwww;wwwwwwwwww;;wwwwwwwwwwwwwww######
+#####w,w#######wË..Üw###################
+#####w,wwwwwww#wL--Kw###################
+#####w,wwÞdKRw#w----w###################
+#####wKwwddddddd-ÃÃÜw###################
+#####w,wwdAddw#wÚ---w###################
+#####w,wwRddRw#w---Cw###################
+#####w,wwwwwww#wK---w###################
+#####w,w#######wËÂÂÜw###################
+#####wÛwwwwwwwwww..wwwwwwwwwwww#########
+#####w,,Y,,Ù,,,RL..L,,,,,,,,,Yw#########
+#####w,,,,,,,,,,,..,,,,,,,,,,,w#########
+#####wÙG,G,G,G,,,ÁÁ,,,G,G,G,G,w#########
+#####w,,,,,,,,,,,ÁÁS,,,,,,,,,Ùw#########
+#####wL,,,,,,,,,,..,,,,,,,,R,Lw#########
+#####w,G,G,G,G,,,MM,,,,,,,,,,,w#########
+#####w,,,,,,,,,,,O,,,,G,G,G,G,w#########
+#####w,,R,,,,,,,,,,,,,,,,,,,,,w#########
+#####wY,,,Q,,,G,,,,,,G,,,Q,,,Yw#########
+#####wwwwwwwwwwwwwwwwwwwwwwwwww#########
+########################################
+
+[entities]
+// The waking hollow: the open grave you climb out of, rows of headstones, the first shrine, and the
+// wicket gate in its north-west corner, barred from the far side.
+M = hint text="{W A S D} walk. The {mouse} looks about.|Climb out of the grave and follow the path north."
+O = open_grave
+S = save_statue
+Á = hint text="A shrine. Press {E} beside it to pray:|it mends you and records your journey."
+G = gravestone
+Y = tree kind=dead
+R = urn
+L = torch radius=6
+Û = door from=n model=grille on=,
+// The sunken lane between the grave walls, and the Rusted Sword left against one of them.
+// Iron lanterns on posts along it, their candles still burning.
+Ë = grave_lantern yaw=0 on=-
+Ü = grave_lantern yaw=180 on=-
+Â = hint text="Something lies against the wall ahead.|Press {E} to open a chest."
+C = chest item=rusted_sword
+Ã = hint text="Open {Belongings} with {Tab}, choose a weapon and press {1}|to hold it as your {Primary}."
+// The fallen crypt off the lane: urns, a worn chest and one husk in the dark.
+Þ = chest item=red_tonic count=2 gold=25 model=worn
+A = ashen_husk
+K = cobweb
+// The field of headstones: husks wander the lower field, mourners kneel at the graves on the terrace.
+Ä = hint text="{Left mouse} swings your Primary. Hold it for a heavy blow."
+Å = hint text="Every blow and every sprint ({Shift}) spends stamina.|Step back and let it refill."
+Ì = hint text="Urns break when struck, and spill what they hold.|The {wheel} picks a quick item; {middle mouse} uses it."
+X = mourner
+Z = brazier radius=8
+// Crows on the walls' merlons (each over the face its marker stands before) and in the dead trees.
+Ù = crow
+Ð = tree kind=dead crows=1
+ø = hint text="A narrow way runs south behind the graves.|A barred door opens from the side its bar is on."
+Æ = hint text="Ash lies thick on the chapel steps.|Many of the Ashen came this way. None came back."
+// The ossuary off the terrace: a bone walker among the niches, and what the dead were left with.
+B = bone_walker model=grave
+ß = chest item=leather_gloves gold=20 model=worn
+N = skull_niche
+Ú = bones
+// The chapel: the Flame Bolt's scroll on the altar by its west wall, a cold brazier, stone coffins
+// down its aisles, and its far door sealed in silk.
+Ç = hint text="Silk seals the chapel's far door. No blade will cut it."
+D = altar item=scroll_flame model=ash said="Behind the altar, the carved flame dies to cold stone."
+È = hint text="A scroll: choose it in {Belongings} to learn its spell,|then press {2} on the spell to ready it as your {Secondary}."
+É = hint text="{Right mouse} casts your Secondary's spell.|Burn the silk."
+W = secret_wall model=web on=c
+U = brazier unlit radius=7
+P = pillar
+Q = sarcophagus
+V = candles
+// The belfry: a stair up to the bell's landing, and the balcony walk that drops onto the terrace.
+Ñ = chest item=grave_lily gold=25 model=worn
+ð = hint text="The walk ends in a drop to the terrace.|There is no climbing back."
+// The shrine court before the great door.
+T = save_statue
+Ê = hint text="A great door, and something waiting behind it.|Pray at the shrine first, then press {E} at the door."
+// The Sexton's pyre yard, and the cemetery's gate out to Harrowmere, shut until its keeper falls.
+F = door boss=sexton_dead on=a
+J = sexton
+// Its yard, ash-grey mist lying over it: stone mourners bowed either side of the gate, fenced family
+// plots along its walls, three pyres it rakes its fire from, and heaps of the ash it shovels. Dead trees
+// in the corners.
+Ö = mourning_statue yaw=90
+Õ = grave_railing
+Ø = ash_mound
+E = exit map=harrowmere at=2,22,0 label=Leave_the_cemetery model=cemetery_gate yaw=90 oneway requires=sexton_dead shut="The gate will not yield while its keeper stands."
+// Round turrets crowning the yard's four corners, rising over its walls.
+Ý = corner_turret on=v
+// A cold grey light falling on the gate, so its stone shows against the dark beyond it.
+Ó = light y=4.5 color=0.5,0.52,0.62 radius=7
