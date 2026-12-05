@@ -15,6 +15,7 @@ from ashen_vault.render.parts import (
     DARK_IRON,
     IRON,
     LEATHER,
+    PASSAGE_DARK,
     WHITE,
     _bar,
     _dim,
@@ -939,3 +940,57 @@ def lyra_ruin(r, seed):
             r.part("cube", 0.12, -0.05, 0, 0.12, 0.3, 0.26, _dim(stone, 1.06))
             r.part("cone", -0.04, 0.32, 0, 0.3, 0.3, 0.3, dark)
             _fracture(r, 0, -0.22, 0, 0.2, dark, head)
+
+
+# --- the iron stair -------------------------------------------------------------------------------
+
+STAIR_IRON = (78, 74, 76)  # black iron, a shade warm with rust
+STAIR_WORN = (112, 104, 98)  # a tread's nosing, worn bright by the gaolers' boots
+STAIR_FOOT = 0.8  # where its flight starts, out along +X from its tile's middle
+STAIR_HEAD = -2.6  # where its flight goes up through the roof, back toward the wall behind
+STAIR_WALL = -3.0  # the face of the wall behind: the far side of the tile behind its own
+STAIR_HATCH = -1.3  # the hatch's near edge: it runs from here back to the wall, two metres of headroom in
+STAIR_HALF = 0.55  # half the flight's width
+STAIR_RAIL = 0.95  # the handrail's height over the stringers
+STAIR_STEP = 0.27  # each tread's rise
+
+
+def iron_stair(r, height=5.4):
+    """The way back up to the gaol yard: a plain, steep flight of iron from the floor at its tile's +X
+    side back over the tile behind it (-X) up through a square hatch in the roof against the wall,
+    black with the dark of the climb beyond. Plate treads between two stringers, a handrail on
+    balusters either side, a pair of braced legs under its middle and two hangers up into the hatch's
+    iron frame. `height` is the roof's height over the floor. It fills its own tile and the one behind
+    (`world.iron_stair_footprint`)."""
+    span = STAIR_FOOT - STAIR_HEAD
+    treads = max(int(height / STAIR_STEP) - 1, 4)
+
+    def at(y):  # how far along the flight is at a height
+        return STAIR_FOOT - y / height * span
+
+    for z in (-STAIR_HALF, STAIR_HALF):
+        _bar(r, (STAIR_FOOT, 0.05, z), (STAIR_HEAD, height, z), 0.1, STAIR_IRON)  # the stringer
+        _bar(r, (STAIR_FOOT, 0.05 + STAIR_RAIL, z * 1.05), (at(height - 0.3), height - 0.3 + STAIR_RAIL, z * 1.05),
+             0.05, _dim(STAIR_IRON, 1.12))  # fmt: skip
+        r.part("cube", STAIR_FOOT, 0.03, z, 0.26, 0.06, 0.2, STAIR_IRON)  # its foot plate
+        for y in (0.0, height * 0.25, height * 0.5):  # balusters up the flight, below the hatch
+            r.part("cube", at(y), y + STAIR_RAIL / 2 + 0.05, z * 1.05, 0.035, STAIR_RAIL, 0.035, STAIR_IRON)
+        leg = at(height * 0.45)  # its legs down to the floor
+        r.part("cube", leg, height * 0.225, z, 0.09, height * 0.45, 0.09, _dim(STAIR_IRON, 0.85))
+        r.part("cube", leg, 0.04, z, 0.22, 0.08, 0.22, STAIR_IRON)
+        _bar(
+            r, (STAIR_HEAD + 0.1, height, z), (STAIR_HEAD + 0.1, height - 0.7, z), 0.04, STAIR_IRON
+        )  # hanger
+    _bar(r, (at(height * 0.45), 0.4, -STAIR_HALF), (at(height * 0.45), height * 0.45 - 0.3, STAIR_HALF), 0.05,
+         _dim(STAIR_IRON, 0.85))  # fmt: skip
+    for k in range(1, treads + 1):
+        y = k * height / (treads + 1)
+        r.part("cube", at(y), y, 0, 0.26, 0.05, STAIR_HALF * 2 - 0.08, STAIR_IRON)  # the tread
+        r.part(
+            "cube", at(y) + 0.11, y + 0.028, 0, 0.04, 0.012, STAIR_HALF * 2 - 0.1, STAIR_WORN
+        )  # its nosing
+    hatch = (STAIR_HATCH + STAIR_WALL) / 2, STAIR_HATCH - STAIR_WALL
+    r.part("cube", hatch[0], height - 0.02, 0, hatch[1], 0.03, 1.5, PASSAGE_DARK)  # the black of the climb
+    for z in (-1, 1):  # its iron frame, set into the rock
+        r.part("cube", hatch[0], height - 0.06, z * 0.78, hatch[1] + 0.12, 0.08, 0.1, STAIR_IRON)
+    r.part("cube", STAIR_HATCH, height - 0.06, 0, 0.1, 0.08, 1.66, STAIR_IRON)

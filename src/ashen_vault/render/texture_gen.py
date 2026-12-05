@@ -14,6 +14,7 @@ def all_textures():
         "flagstone": flagstone(),
         "cathedral_floor": cathedral_floor(),
         "rough_stone": rough_stone(),
+        "hewn_rock": hewn_rock(),
         "wood_plank": wood_plank(),
         "door_wood": door_wood(),
         "plaster": plaster(),
@@ -259,6 +260,39 @@ def cathedral_floor():
 
 def rough_stone():
     return build(lambda x, y: tint([84, 80, 76], 0.6 + fbm(x, y, 31) * 0.6))
+
+
+def hewn_rock():
+    """The Breach under the gaol yard: grey-brown rock cut out by the gaolers' picks, laid in thin,
+    waving beds parted by dark seams, each bed scored with short slanting pick marks (a bright worn
+    lip above each groove), the odd block of it pale where a slab split away, and damp seeping down
+    from the seams in dark streaks."""
+    bed_h = SIZE / 6  # six beds to the tile, so it repeats seamlessly
+
+    def px(x, y):
+        n = fbm(x, y, 1501)
+        bed = y + 3 * math.sin(x * math.tau / SIZE) + noise(x, y, 16, 1502) * 6  # the beds wave and wander
+        row, v = int(bed // bed_h) % 6, bed % bed_h
+        if v < 1.2:
+            return tint([26, 24, 22], 0.85 + n * 0.3)  # the seam between two beds
+        k = 0.6 + hash_(row, 0, 1503) * 0.18 + (n - 0.5) * 0.3
+        if v < 2.4:
+            k *= 0.8  # the bed's lip, shadowed by the one above
+        # The pick marks: short grooves slanting down to the left, staggered along each bed.
+        along = (x + row * 3 - v * 0.9) % SIZE
+        if 1.5 < v < bed_h - 1.2 and hash_(int(along // 8), row, 1504) > 0.35:
+            if along % 8 < 1.1:
+                k *= 0.6  # the groove
+            elif along % 8 < 2.0:
+                k *= 1.16  # its worn lip
+        if noise(x, y, 8, 1505) > 0.72:
+            k *= 1.18  # a fresh face where a slab split away
+        seep = noise(x, 0, 4, 1506) * 0.7 + noise(x, y, 8, 1507) * 0.3
+        if seep > 0.62:
+            k *= 1 - (seep - 0.62) * 1.1 * (1 - v / (bed_h + 3))  # damp seeping down from the seam
+        return tint([100, 92, 84], k)
+
+    return build(px)
 
 
 def ash_skin():

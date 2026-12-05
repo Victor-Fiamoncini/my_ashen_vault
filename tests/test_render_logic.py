@@ -617,6 +617,8 @@ def test_keep_props_lift_lever_and_fire_draw():
     models.roots(r, 0.5, 2, 3.4)
     models.wall_roots(r, 0.5, 2, 3.4)
     models.wall_roots(r, 1.5, 7, 4.0)
+    models.ground_roots(r, 3)
+    models.ground_roots(r, 8)
     models.winch(r)  # no lift in reach: a slack length of chain
     run = winches.Cable(
         ((-0.55, 0.95, 0.0), (-0.55, 3.2, 0.0), (2.0, 3.2, 0.0), (2.0, 3.2, -4.0)), ceilings=(3.4,) * 4
@@ -2361,6 +2363,7 @@ def test_every_way_between_maps_is_built_in_detail():
         forge_models,
         models,
         moon_models,
+        prison_models,
         sewer_models,
         sunken_models,
         town_models,
@@ -2381,6 +2384,7 @@ def test_every_way_between_maps_is_built_in_detail():
         "sewer_grate": lambda r: sewer_models.sewer_grate(r, 0.3),
         "gaol_grate": lambda r: town_models.gaol_grate(r, 0.3),
         "sewer_ladder": lambda r: sewer_models.sewer_ladder(r, 0.3),
+        "iron_stair": lambda r: prison_models.iron_stair(r),
         "vesper_gate": lambda r: moon_models.vesper_gate(r, 0.0, 0.3),
         "vesper_gate open": lambda r: moon_models.vesper_gate(r, 1.0, 0.3),
         "cistern_breach": lambda r: sunken_models.cistern_breach(r, 0.3),
@@ -2418,6 +2422,35 @@ def test_a_sewer_ladder_climbs_into_the_dark_not_a_glow():
         assert not any(glow for _, _, glow in gpu.parts), height
         y, rgb, _ = max(gpu.parts, key=lambda p: p[0])
         assert y == pytest.approx(height - 0.02) and rgb == parts.PASSAGE_DARK, height
+
+
+def test_the_prisons_iron_stair_climbs_over_the_tile_behind_up_through_a_hatch_in_the_roof():
+    """The flight rises from its own tile's +X side back over the tile behind (-X) into a black hatch
+    in the roof against the wall, whatever the roof's height; nothing of it glows, leaves the two tiles
+    or rises through the roof."""
+    from ashen_vault.render import prison_models
+
+    class Gpu:
+        def __init__(self):
+            self.parts = []
+
+        def to_matrix(self, m):
+            return m
+
+        def draw_part(self, kind, m, rgb, tex="white", glow=False):
+            self.parts.append((m[3], m[7], rgb, glow))
+
+    for height in (4.0, 5.4, 7.0):
+        gpu = Gpu()
+        prison_models.iron_stair(rig.Rig(gpu), height)
+        assert not any(glow for *_, glow in gpu.parts)
+        assert min(x for x, *_ in gpu.parts) > prison_models.STAIR_WALL - 0.05
+        assert max(x for x, *_ in gpu.parts) < 1.0  # inside its own tile's +X edge
+        assert min(y for _, y, *_ in gpu.parts) > -0.1
+        assert max(y for _, y, *_ in gpu.parts) <= height
+        (hatch,) = [(x, y) for x, y, rgb, _ in gpu.parts if rgb == parts.PASSAGE_DARK]
+        assert hatch[1] == pytest.approx(height, abs=0.05)
+        assert prison_models.STAIR_WALL < hatch[0] < prison_models.STAIR_HATCH
 
 
 def test_town_and_fortress_statues_and_carts_are_detailed():

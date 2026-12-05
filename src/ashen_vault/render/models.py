@@ -6419,6 +6419,52 @@ def wall_roots(r, t, seed, ceil_h):
             thick = max(thick * 0.8, 0.025)
 
 
+ROOT_SOIL = (96, 78, 58)  # a root's length still caked in the earth it heaved up through
+HEAVED_EARTH = (64, 50, 38)
+
+
+def ground_roots(r, seed):
+    """Old roots heaved up through the ground at the foot of the wall behind (-X): a hump of broken
+    earth where they force their way out, clods thrown off it, and from it a few thick roots snaking
+    out over the floor, arching up and diving back under, thinning as they go, rootlets clawing into
+    the ground off them; one climbs a little way up the wall's foot and one snapped stub juts up."""
+    r.part("sphere", -0.62, 0.0, 0.0, 1.1, 0.34, 1.6, HEAVED_EARTH)  # the heave
+    for k in range(5):  # clods thrown off it
+        a = k * 1.3 + seed
+        r.part("cube", -0.5 + math.cos(a) * 0.5, 0.04, math.sin(a) * 0.7, 0.14, 0.08, 0.12, HEAVED_EARTH,
+               ry=a)  # fmt: skip
+    count = 4 + seed % 2
+    for i in range(count):  # fanning out from the heave, low over the floor, and diving back under
+        z0 = -0.7 + i * 1.4 / (count - 1) + ((seed * 5 + i * 3) % 5 - 2) * 0.04
+        fan = (i - (count - 1) / 2) * 0.32 + ((seed + i) % 3 - 1) * 0.1
+        reach = 1.5 + ((seed + i * 7) % 4) * 0.18
+        hump = 0.12 + ((seed * 3 + i) % 3) * 0.07
+        twice = (seed + i) % 3 == 0  # it surfaces twice, an arch and then another
+        segs = 10
+        thick = 0.2 - i % 2 * 0.05
+        prev = (-0.9, 0.14, z0)
+        for k in range(1, segs + 1):
+            u = k / segs
+            d = u * reach
+            arch = abs(math.sin(math.pi * u * 2)) if twice else math.sin(math.pi * u)
+            pt = (-0.9 + math.cos(fan) * d, 0.14 * (1 - u) + hump * arch - 0.05 * u,
+                  z0 + math.sin(fan) * d + math.sin(u * 4.0 + i * 1.7 + seed) * 0.07)  # fmt: skip
+            _bar(r, prev, pt, thick, ROOT_SOIL if k in (1, segs) else ROOT_DARK if k % 3 else ROOT)
+            if k in (4, 7):  # a rootlet off it, clawing into the earth
+                side = 1 if (i + k) % 2 else -1
+                _bar(r, pt, (pt[0] + 0.06, 0.0, pt[2] + side * 0.16), max(thick * 0.3, 0.025), ROOT_SOIL)
+            prev = pt
+            thick = max(thick * 0.9, 0.045)
+    z = ((seed * 7) % 5 - 2) * 0.15
+    _bar(r, (-0.97, 0.05, z), (-0.93, 0.7, z + 0.15), 0.14, ROOT_DARK)  # up the wall's foot
+    _bar(r, (-0.93, 0.7, z + 0.15), (-0.95, 1.3, z - 0.05), 0.09, ROOT)
+    _bar(r, (-0.95, 1.3, z - 0.05), (-0.96, 1.7, z + 0.1), 0.05, ROOT)
+    _bar(r, (-0.93, 0.7, z + 0.15), (-0.95, 1.0, z + 0.5), 0.05, ROOT_DARK)  # a rootlet off it
+    sz = -z * 0.8
+    _bar(r, (-0.4, 0.0, sz), (-0.25, 0.65, sz + 0.1), 0.16, ROOT_DARK)  # the snapped stub
+    r.part("cube", -0.25, 0.67, sz + 0.1, 0.14, 0.05, 0.14, (196, 178, 140))  # its pale broken end
+
+
 WINCH_LINK = (104, 102, 108)  # the winch's chain, a little brighter than its iron so it reads
 
 

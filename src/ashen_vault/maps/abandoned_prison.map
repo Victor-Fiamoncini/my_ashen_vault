@@ -23,7 +23,7 @@ edge_tex = prison_brick
 // so its bars rise into the wall over it.
 [legend]
 # = wall tex=prison_brick top=20
-\ = wall tex=rough_stone top=18
+\ = wall tex=hewn_rock top=12
 @ = wall tex=prison_brick top=20
 | = wall tex=prison_brick top=7 thin=0.4
 ! = wall tex=prison_brick top=7
@@ -48,7 +48,7 @@ _ = floor tex=flagstone h=6 ceil=9.2 side=prison_brick dark=0.45
 * = floor tex=flagstone h=6 ceil=15 side=prison_brick
 Ƕ = floor tex=flagstone h=6 ceil=11 side=prison_brick
 ^ = floor tex=flagstone h=6 ceil=10 side=prison_brick dark=0.2
-s = floor tex=dirt h=6 ceil=18 side=rough_stone
+s = floor tex=dirt h=6 ceil=11.4 side=hewn_rock ceil_tex=hewn_rock
 o = floor tex=dirt h=-3.4 side=prison_brick pit
 m = floor tex=flagstone h=0 ceil=21 side=prison_brick chasm
 Ŕ = floor tex=dirt h=3.6 side=rough_stone
@@ -120,11 +120,11 @@ g = floor tex=flagstone h=0 ceil=3.2 side=prison_brick
 ##############ÿ;;;;;;;;;;;;;X##V,,î,,,,,,û##
 ##############;ƀ;X;;ā;ā;;X;;;##,,,,,ý,Ɓ,,,##
 ##################\\\s\\\##;#########,#p####
-##################\sssss\##;123456789,#p####
-##################\ssĄss\##############p####
-##################\sssss\ǦćĔpǦppĉďƐppćppǦƑƓ#
-##################\săąss\ČƔpċpĊƑĈppƕpĈĘppĔĎ#
-##################\sssss\čpĈƐpĔpćpƔǦƖĉƑppĘǦ#
+##################\ęĚsġĝ\##;123456789,#p####
+##################\ġğĄĞġ\##############p####
+##################\ĚsssĚ\ǦćĔpǦppĉďƐppćppǦƑƓ#
+##################\ĬăąĭĮ\ČƔpċpĊƑĈppƕpĈĘppĔĎ#
+##################\ġğsěı\čpĈƐpĔpćpƔǦƖĉƑppĘǦ#
 ##################\\\\\\\###################
 ############################################
 
@@ -311,9 +311,25 @@ r = scree on=Ŕ
 Ā = barrel on=;
 ā = rubble on=;
 Ă = hint text="Stand on a cage's plate to ride it.|A plate at each landing calls it to you." on=.
-ă = light y=6 color=0.85,0.9,1.0 radius=13 on=s
+ă = light y=4.6 color=0.85,0.9,1.0 radius=13 on=s
 Ą = light y=2.4 color=0.7,0.76,0.9 radius=8 on=s
-ą = exit map=harrowmere at=12,25,90 label=Climb_the_ladder model=sewer_ladder yaw=-90 on=s
+// The Breach, where the gaol yard's grate drops you: a cave the gaolers hewed out of the rock
+// (`hewn_rock`), its roof 5.4 m up. A plain iron stair, their way down, climbs over the tile behind it
+// up through a hatch in that roof against the wall, to the yard. The Lost Watch made camp at its foot
+// (a fire, their stores) before going on in; the roots of the town above break in low through the
+// rock walls and heave up out of the floor along them, among rubble, webs and bones older than the camp.
+ą = exit map=harrowmere at=12,25,90 label=Climb_the_stair model=iron_stair yaw=-90 on=s
+ę = rubble on=s
+Ě = wall_roots rise=3.6 on=s
+ġ = ground_roots on=s
+ě = inkcaps on=s
+ĝ = cobweb on=s
+Ğ = mushrooms on=s
+ğ = bones on=s
+Ĭ = shackles on=s
+ĭ = ground_torch radius=8 on=s
+Į = crate on=s
+ı = barrel on=s
 ć = spikes on=p
 Ĉ = spikes phase=0.9 on=p
 ĉ = spikes phase=1.8 on=p

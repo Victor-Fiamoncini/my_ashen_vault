@@ -297,8 +297,9 @@ BLOCKING_PROPS = (
     "rotten_palisade",
 )
 # Ways to another map that fill their tile, so you take them by facing them and interacting: the well
-# and the gaol's grate in Harrowmere's plaza.
-BLOCKING_EXITS = ("well", "gaol_grate")
+# and the gaol's grate in Harrowmere's plaza, and the iron stair up out of the prison (which fills the
+# tile behind it too: `iron_stair_footprint`).
+BLOCKING_EXITS = ("well", "gaol_grate", "iron_stair")
 # How high a low blocking prop reaches above its floor, in metres: a shot flying higher passes over it
 # (a bolt over a table, a casket or a barrel). Anything not listed stands full height.
 PROP_TOP = {
@@ -351,6 +352,7 @@ WALL_PROPS = (
     "cobweb",
     "skull_niche",
     "wall_roots",
+    "ground_roots",
     "winch",
     "shelf_fungus",
     "shelf",
@@ -445,7 +447,16 @@ STATIC_PROPS = frozenset(
         *("balcony", "window", "stained_window", "rose_window", "crest_plaque", "pew", "shelf"),
         *("bed", "cupboard", "fence", "bench", "hand_cart", "hay_wagon", "cargo", "tree"),
         *("gargoyle_statue", "pillar", "sarcophagus", "headsman_block", "rack", "rubble", "scree", "bones"),
-        *("shackles", "cobweb", "mushrooms", "slag_heap", "ingot_pile", "gatehouse", "bastion"),
+        *(
+            "shackles",
+            "cobweb",
+            "mushrooms",
+            "ground_roots",
+            "slag_heap",
+            "ingot_pile",
+            "gatehouse",
+            "bastion",
+        ),
         *("gravestone", "open_grave", "cemetery_gate", "mourning_statue", "grave_railing"),
         *("shop_sign", "forge_bellows", "grindstone", "town_statue", "forge_statue", "ore_cart"),
         *("roof_turret", "wall_tower", "rampart_bay", "crenels", "crenel_corner"),
@@ -1322,6 +1333,12 @@ class World:
             if p.tx == tx and p.tz == tz and self._blocks(p):
                 return True
             if p.kind == "outside_stair" and (tx, tz) in stair_footprint(p):
+                return True
+            if (
+                p.kind == "exit"
+                and p.props.get("model") == "iron_stair"
+                and (tx, tz) in iron_stair_footprint(p)
+            ):
                 return True
             if p.kind == "energy_core" and (tx, tz) in core_footprint(p):
                 return True
@@ -3912,6 +3929,13 @@ def stair_footprint(p):
     sz = -1 if flag(p.props, "flip") else 1
     dx, dz = rround(-math.sin(p.yaw)) * sz, rround(math.cos(p.yaw)) * sz
     return {(p.tx + dx * k, p.tz + dz * k) for k in range(int(p.props.get("run", "2")))}
+
+
+def iron_stair_footprint(p):
+    """The tiles the prison's iron stair (`exit model=iron_stair`) fills: its own, where its flight
+    starts, and the one behind it (its local -X, away from its facing), which it climbs over to the
+    landing at the wall, as `prison_models.iron_stair` draws it."""
+    return {(p.tx, p.tz), (p.tx - rround(math.cos(p.yaw)), p.tz - rround(math.sin(p.yaw)))}
 
 
 def hinged(props):

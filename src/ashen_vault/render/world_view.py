@@ -1090,6 +1090,8 @@ def _draw_exit(view, rig, p, t):
         moon_models.argent_portal(rig, t)
     elif p.props.get("model") == "sunken_stair":
         sunken_models.sunken_stair(rig, t)
+    elif p.props.get("model") == "iron_stair":
+        prison_models.iron_stair(rig, view._ceil_h(p))
     elif p.props.get("model") == "sewer_ladder":  # set back against the wall behind it, if any
         behind = world.map[p.tx - rround(math.cos(p.yaw)), p.tz - rround(math.sin(p.yaw))]
         sewer_models.sewer_ladder(rig, t, view._ceil_h(p), LADDER_BACK if behind.solid else 0.0)
@@ -1353,7 +1355,10 @@ PROP_DRAWERS = {
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),
     "roots": lambda view, rig, p, t: models.roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
-    "wall_roots": lambda view, rig, p, t: models.wall_roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
+    "wall_roots": lambda view, rig, p, t: models.wall_roots(  # its rent under the ceiling, or `rise=` up
+        rig, t, p.tx * 5 + p.tz * 3, float(p.props["rise"]) if "rise" in p.props else view._ceil_h(p)
+    ),
+    "ground_roots": lambda view, rig, p, t: models.ground_roots(rig, p.tx * 7 + p.tz * 3),
     "winch": _draw_winch,
     "headsman_block": lambda view, rig, p, t: models.headsman_block(rig, p.tx + p.tz),
     "meat_hooks": lambda view, rig, p, t: models.meat_hooks(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),

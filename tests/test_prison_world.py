@@ -526,18 +526,19 @@ def test_every_rack_in_the_prison_stands_against_a_wall():
 
 
 WARDENS_HALL_BRAZIERS = {(15, 2), (27, 2), (15, 7), (27, 7)}  # the boss arena's, left as they are
-SOUTH_YARD_TORCH, GUARD_HALL_SCONCE = (17, 36), (36, 47)
+SOUTH_YARD_TORCH, BREACH_CAMPFIRE, GUARD_HALL_SCONCE = (17, 36), (22, 52), (36, 47)
 SCONCE_CLEARANCE = 3  # tiles: no fire stands free nearer a sconce than this
 
 
 def test_the_prisons_free_standing_fires_are_planted_torches_clear_of_its_sconces():
     """Outside the Warden's Hall no fire stands free within 3 tiles of a sconce, and every one that
-    stands free is a planted torch: the one on the south yard's open floor."""
+    stands free is a planted torch: the one on the south yard's open floor, and the Lost Watch's at the
+    iron stair's foot."""
     _game, world = prison()
     fires = [p for p in world.props if p.kind in ("torch", "brazier", "ground_torch")]
     sconces = [(p.tx, p.tz) for p in fires if p.kind == "torch" and p.wall]
     free = [p for p in fires if not p.wall and (p.tx, p.tz) not in WARDENS_HALL_BRAZIERS]
-    assert {(p.tx, p.tz) for p in free} == {SOUTH_YARD_TORCH}
+    assert {(p.tx, p.tz) for p in free} == {SOUTH_YARD_TORCH, BREACH_CAMPFIRE}
     for p in free:
         assert p.kind == "ground_torch", (p.tx, p.tz)
         assert all(math.hypot(p.tx - sx, p.tz - sz) > SCONCE_CLEARANCE for sx, sz in sconces), (p.tx, p.tz)
@@ -1094,3 +1095,54 @@ def test_the_prisons_walls_are_its_own_banded_brick():
     _game, world = prison()
     walls = {world.map[tx, tz].wall_tex for tx in range(world.map.width) for tz in range(world.map.depth)}
     assert "prison_brick" in walls and "stone_brick" not in walls
+
+
+THE_BREACH = (19, 49, 23, 53)  # the cave at the foot of the way in from the gaol yard
+
+
+def test_the_iron_stair_fills_its_tile_and_the_one_it_climbs_over_to_the_wall():
+    """The iron stair starts beside where you land and climbs back over the tile behind it, up through
+    a hatch in the cave's roof against the wall: both tiles are solid, the way out of the cave to the
+    great hall stays open, and its roof is low enough for the flight to reach."""
+    _game, world = prison()
+    (stair,) = [p for p in world.props if p.kind == "exit" and p.props.get("model") == "iron_stair"]
+    behind = (stair.tx - round(math.cos(stair.yaw)), stair.tz - round(math.sin(stair.yaw)))
+    assert world.blocked_tile(stair.tx, stair.tz) and world.blocked_tile(*behind)
+    back = (behind[0] - round(math.cos(stair.yaw)), behind[1] - round(math.sin(stair.yaw)))
+    assert world.map[back].solid  # its hatch is against the wall
+    tile = world.map[stair.tx, stair.tz]
+    assert 4 <= tile.ceil - tile.floor <= 6
+    sx, sz = (int(v) for v in world.map.meta["start"][:2])
+    assert not world.blocked_tile(sx, sz) and abs(sx - stair.tx) + abs(sz - stair.tz) == 1
+
+
+def test_the_breach_is_walled_and_roofed_in_rock_hewn_by_picks():
+    """The cave the gaolers cut under the yard is its own rock, not the prison's brick, on its walls,
+    its floor's sides and its roof."""
+    _game, world = prison()
+    x0, z0, x1, z1 = THE_BREACH
+    for tx in range(x0 - 1, x1 + 2):
+        for tz in range(z0 - 1, z1 + 2):
+            tile = world.map[tx, tz]
+            assert tile.wall_tex == "hewn_rock", (tx, tz)  # a wall's face, or a floor's sides
+            assert tile.solid or tile.ceil_tex == "hewn_rock", (tx, tz)
+
+
+def test_roots_break_into_the_breach_low_through_its_walls_and_up_out_of_its_floor():
+    """Under the town, the Breach's rock is broken by roots where they can be seen: heaved up out of the
+    floor at the walls' feet and creeping down the walls from rents a few metres up, not 18 m away under
+    its vault. None of them stands in the way."""
+    from ashen_vault.world.world import STATIC_PROPS, WALL_PROPS
+
+    _game, world = prison()
+    cave = [p for p in world.props if _inside(THE_BREACH, p)]
+    ground = [p for p in cave if p.kind == "ground_roots"]
+    wall = [p for p in cave if p.kind == "wall_roots"]
+    assert "ground_roots" in WALL_PROPS and "ground_roots" in STATIC_PROPS
+    assert len(ground) >= 4 and len(wall) >= 3
+    assert not [p for p in cave if p.kind == "roots"]  # they would hang out of sight
+    for p in ground + wall:
+        assert world.map.wall_yaw(p.tx, p.tz) is not None, (p.tx, p.tz)
+        assert not world.blocked_tile(p.tx, p.tz), (p.tx, p.tz)
+    for p in wall:
+        assert float(p.props["rise"]) <= 4.0, (p.tx, p.tz)

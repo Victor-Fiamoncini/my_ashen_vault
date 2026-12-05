@@ -226,7 +226,7 @@ def _near(seen, e):
 
 
 def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door():
-    """You climb down the ladder into the gaol's shaft, come in through the breach to the gatehouse,
+    """You climb down the iron stair into the gaol's shaft, come in through the breach to the gatehouse,
     go down to the yards and through the Spindle's cage to the north yard, raise the West Range's bars
     for the Cell Key, open the Warders' Quarters with it and ride their lift up to Brother Marrow's
     gallery and the chapel, where the Warden's Key lies on the altar. Only the Warden's lift goes on
@@ -234,9 +234,9 @@ def test_abandoned_prison_opens_in_order_from_the_gaol_shaft_to_the_wardens_door
     m = _prison()
     sx, sz = (int(v) for v in m.meta["start"][:2])
     shaft = m[sx, sz]
-    assert shaft.ceil - shaft.floor >= 10 and shaft.dark == 0  # the tall shaft, lit through the grate above
-    (ladder,) = _spec(m, "exit", map="harrowmere")
-    assert ladder.props["model"] == "sewer_ladder" and abs(ladder.tx - sx) + abs(ladder.tz - sz) == 1
+    assert shaft.ceil - shaft.floor >= 5 and shaft.dark == 0  # the Breach, its roof over the stair's hatch
+    (stair,) = _spec(m, "exit", map="harrowmere")
+    assert stair.props["model"] == "iron_stair" and abs(stair.tx - sx) + abs(stair.tz - sz) == 1
     (cell_key,) = _spec(m, "chest", item="cell_key")
     (quarters,) = _spec(m, "door", key="cell_key")
     (boss,) = _spec(m, "door", key="warden_key")
@@ -476,14 +476,14 @@ def test_every_harrowmere_house_roof_covers_a_house_with_someone_living_in_it():
         assert inside, (roof.tx, roof.tz)
 
 
-def test_the_gaol_grate_and_the_prisons_ladder_lead_to_each_other():
-    """The barred pit in the gaol yard drops you at the foot of the prison's ladder; the ladder climbs
+def test_the_gaol_grate_and_the_prisons_iron_stair_lead_to_each_other():
+    """The barred pit in the gaol yard drops you at the foot of the prison's iron stair; the stair climbs
     back up to stand you in the yard beside the grate. The yard is walled, its one gate opening on the
     west avenue, and Hollis keeps it."""
     town, prison = MapLoader.load_file(map_path("harrowmere")), _prison()
     (grate,) = _spec(town, "exit", map="abandoned_prison")
     (ladder,) = _spec(prison, "exit", map="harrowmere")
-    assert grate.props["model"] == "gaol_grate" and ladder.props["model"] == "sewer_ladder"
+    assert grate.props["model"] == "gaol_grate" and ladder.props["model"] == "iron_stair"
     tx, tz = (int(v) for v in grate.props["at"].split(",")[:2])
     assert prison[tx, tz].walkable and abs(tx - ladder.tx) + abs(tz - ladder.tz) == 1
     bx, bz = (int(v) for v in ladder.props["at"].split(",")[:2])
