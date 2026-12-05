@@ -2,6 +2,7 @@
 
 import math
 import random
+from collections import Counter
 
 import pytest
 
@@ -544,6 +545,42 @@ def test_the_butcher_drops_his_cleaver_and_stays_dead():
     assert butcher(world) is None
 
 
+# The Butcher's leavings: his Slaughter Hall (x 1-10, z 1-7) and the antechamber before its door (x 6-10,
+# z 9-11), up the Keepers' lift.
+SLAUGHTER_HALL = (1, 1, 10, 7)
+BUTCHERS_ANTECHAMBER = (6, 9, 10, 11)
+LEAVINGS = ("carcass", "blood_pool", "gaoler_remains", "skeleton")
+
+
+def _inside(box, p):
+    x0, z0, x1, z1 = box
+    return x0 <= p.tx <= x1 and z0 <= p.tz <= z1
+
+
+def test_the_butchers_hall_and_its_antechamber_are_strewn_with_meat_blood_dead_gaolers_and_bones():
+    """Meat on the floor, blood, the gaolers he cut down and the bare skeletons of older kills lie
+    through the Slaughter Hall and the antechamber before its door, and nowhere else in the prison:
+    scenery only, blocking nothing, so the fight and the way to it stay clear. A gaoler out in the open
+    lies on his face; by a wall he slumps or sits against it."""
+    from ashen_vault.render import world_view
+
+    _game, world = prison()
+    for box, least in ((SLAUGHTER_HALL, (3, 3, 3, 3)), (BUTCHERS_ANTECHAMBER, (1, 1, 2, 2))):
+        found = Counter(p.kind for p in world.props if _inside(box, p))
+        assert all(found[k] >= n for k, n in zip(LEAVINGS, least, strict=True)), (box, found)
+    assert any(p.kind == "meat_hooks" and _inside(BUTCHERS_ANTECHAMBER, p) for p in world.props)
+    for p in world.props:
+        if p.kind not in LEAVINGS:
+            continue
+        assert _inside(SLAUGHTER_HALL, p) or _inside(BUTCHERS_ANTECHAMBER, p), (p.kind, p.tx, p.tz)
+        assert not world.blocked_tile(p.tx, p.tz), (p.tx, p.tz)
+        assert "item" not in p.props and "gold" not in p.props, (p.tx, p.tz)
+        if p.kind == "gaoler_remains":
+            assert world_view._lying(p) == (None if p.wall else "face_down"), (p.tx, p.tz)
+    assert any(p.kind == "gaoler_remains" and not p.wall for p in world.props)  # one fell out in the open
+    assert any(p.kind == "gaoler_remains" and p.wall for p in world.props)
+
+
 def test_the_prisons_lifts_are_jail_cages_open_toward_their_landings():
     _game, world = prison()
     lifts = [p for p in world.terrain.platforms if p.kind == "lift"]
@@ -805,18 +842,33 @@ def test_the_west_cells_lever_raises_every_cell_front_at_once():
     assert not any(world.blocked_tile(g.tx, g.tz) for g in gates)
 
 
-def _plain_doors(world):
-    return [p for p in world.props if p.kind == "door" and doors.is_plain(p.props)]
+def _swinging_doors(world):
+    return [p for p in world.props if p.kind == "door" and doors.swings_away(p.props)]
+
+
+def test_the_prison_has_no_wooden_doors_only_its_iron_cell_doors_and_two_boss_doors():
+    """Every door in the prison is its strap-iron cell door, locked or not, but the two great doors to
+    the Warden's and the Butcher's lairs, which keep their own."""
+    _game, world = prison()
+    found = [p for p in world.props if p.kind == "door"]
+    bosses = {p.props["boss"] for p in found if p.props.get("boss")}
+    assert bosses == {"boss_dead", "butcher_dead"}
+    others = [p for p in found if not p.props.get("boss")]
+    assert len(others) == 4  # the Keepers' Walk's, the Cell Key's, the south yard's and the chapel's
+    assert all(p.props.get("model") == "cell" for p in others), [(p.tx, p.tz) for p in others]
+    assert not any(doors.is_plain(p.props) for p in found)
 
 
 @pytest.mark.parametrize("before", (-1, 1))
-def test_a_plain_wooden_door_swings_open_away_from_whoever_opens_it(before):
-    """Every plain wooden door in the prison opens on its hinge, toward the side you are not
-    standing on: the side it was opened from is the world's to keep, not the renderer's guess."""
+def test_every_cell_door_swings_open_away_from_whoever_opens_it(before):
+    """Every cell door in the prison opens on its hinge toward the side you are not standing on: the
+    side it was opened from is the world's to keep, and its leaf is drawn swung back that way."""
+    from ashen_vault.render import bounds, world_view
+
     game, world = prison()
-    plain = _plain_doors(world)
-    assert len(plain) >= 2
-    for door in plain:
+    swinging = _swinging_doors(world)
+    assert len(swinging) == 4
+    for door in swinging:
         x, z = (
             (door.x + before * TileMap.TILE, door.z)
             if door.axis == "x"
@@ -827,17 +879,22 @@ def test_a_plain_wooden_door_swings_open_away_from_whoever_opens_it(before):
         near = {("x", -1): "w", ("x", 1): "e", ("z", -1): "n", ("z", 1): "s"}[door.axis, before]
         assert door.open_t > 0 and door.opened_from == near
         assert doors.swings_toward(door.axis, door.opened_from) == doors.OPPOSITE[near]
+        door.open_t = 1.0
+        lo, hi = bounds.measure(lambda r, d=door: world_view._draw_door(world.view, r, d, 0.0))
+        k = 0 if door.axis == "x" else 2  # the world axis it blocks: its leaf swings out along it
+        away = (lo[k] < -1.2 and hi[k] < 0.4) if before > 0 else (hi[k] > 1.2 and lo[k] > -0.4)
+        assert away, (door.tx, door.tz, lo, hi)
 
 
 def test_only_the_unlocked_wooden_doors_are_plain():
-    """Locked doors, boss doors and the other styles keep their own look and are not hinged."""
+    """Locked doors, boss doors and the other styles keep their own look and are not hinged as a plain
+    door is; of those only a cell door swings away from whoever opens it too."""
     assert doors.is_plain({}) and doors.is_plain({"from": "n"}) and doors.is_plain({"model": "wood"})
     for props in ({"key": "cell_key"}, {"boss": "boss_dead"}, {"model": "cell"}, {"model": "iron"},
                   {"model": "grille"}, {"model": "stone"}, {"seal": "gate", "model": "sealed"}):  # fmt: skip
         assert not doors.is_plain(props)
-    _, world = prison()
-    keyed = next(p for p in world.props if p.kind == "door" and p.props.get("key") == "cell_key")
-    assert keyed not in _plain_doors(world)
+        assert doors.swings_away(props) == (props.get("model") == "cell")
+    assert doors.swings_away({}) and doors.swings_away({"key": "cell_key", "model": "cell"})
 
 
 def test_a_door_found_open_swings_away_from_its_barred_side_or_a_set_way():
@@ -846,18 +903,18 @@ def test_a_door_found_open_swings_away_from_its_barred_side_or_a_set_way():
     assert doors.swings_toward("x", None) in ("e", "w") and doors.swings_toward("z", None) in ("n", "s")
     assert doors.swings_toward("z", "w") in ("n", "s")  # a side it has no face on: its own way
     _, world = prison()
-    door = next(p for p in _plain_doors(world) if "from" not in p.props)
+    door = next(p for p in _swinging_doors(world) if "from" not in p.props)
     _, world = prison(flags=(door.key,))
     found = next(p for p in world.props if p.key == door.key)
     assert found.open_t == 1.0 and found.opened_from is None
 
 
 @pytest.mark.parametrize("before", (-1, 1))
-def test_a_plain_door_remembers_the_side_it_was_opened_from_across_a_reload(before):
+def test_a_cell_door_remembers_the_side_it_was_opened_from_across_a_reload(before):
     """The side a door was opened from is saved with it, so after a reload (or a trip out and back)
     its leaf still lies on the far side from where you stood, never flipped onto yours."""
     game, world = prison()
-    door = next(p for p in _plain_doors(world) if "from" not in p.props)
+    door = next(p for p in _swinging_doors(world) if "from" not in p.props)
     x, z = (
         (door.x + before * TileMap.TILE, door.z)
         if door.axis == "x"
@@ -870,47 +927,10 @@ def test_a_plain_door_remembers_the_side_it_was_opened_from_across_a_reload(befo
     assert found.open_t == 1.0 and found.opened_from == door.opened_from
 
 
-def test_the_cell_key_door_is_walled_up_over_its_lintel_and_rises_into_that_wall():
-    """A locked door with no `model` keeps its banded leaf, rising as it opens, but over it a block of
-    the passage's own wall closes the opening up to the ceiling, as over a plain door: no dark gap
-    between its leaf and the 4.4 m ceiling of the way from the south yard to the Warders' Quarters."""
-    from ashen_vault.render import bounds, models, rig, world_view
-
-    class _Texes:
-        def __init__(self):
-            self.texes = []
-
-        def to_matrix(self, m):
-            return m
-
-        def draw_part(self, _kind, _matrix, _rgb, tex="white", glow=False):
-            self.texes.append(tex)
-
-    _game, world = prison()
-    door = next(p for p in world.props if p.kind == "door" and p.props.get("key") == "cell_key")
-    assert (door.tx, door.tz) == (29, 33) and not doors.is_plain(door.props)
-    ceiling = world.map[door.tx, door.tz].ceil - world.map[door.tx, door.tz].floor
-    assert ceiling == pytest.approx(4.4)
-
-    def box(open_t):
-        door.open_t = open_t
-        return bounds.measure(lambda r: world_view._draw_door(world.view, r, door, 0.0))
-
-    (lo, hi) = box(0.0)
-    assert hi[1] == pytest.approx(ceiling) and lo[1] == pytest.approx(0.0)  # floor to ceiling, no gap
-    gpu = _Texes()
-    world_view._draw_door(world.view, rig.Rig(gpu), door, 0.0)
-    assert world_view._flank_tex(world, door) in gpu.texes and "door_wood" in gpu.texes
-    # Open, its leaf has risen up into that wall: nothing of it shows through the wall's faces.
-    leaf = bounds.measure(lambda r: models.door(r, 1.0, "x", frame=ceiling))
-    wall = bounds.measure(lambda r: models.door(r, 0.0, "x", frame=ceiling, wall_tex="stone_brick"))
-    assert leaf[0][1] >= models.GATE_LIFT - 0.01 and leaf[0][1] < models.GATE_H  # its foot under the wall
-    assert wall[0][0] <= leaf[0][0] and leaf[1][0] <= wall[1][0]  # within the wall's depth
-
-
-def test_the_cell_door_into_the_keepers_walk_stands_in_the_walls_own_brick_up_to_the_ceiling():
-    """The prison's one cell door is framed and walled over in the brick of the walls round it, as a
-    plain door is, so it looks built into the prison, with no gap between its masonry and the ceiling."""
+def test_every_cell_door_stands_in_the_walls_own_brick_up_to_the_ceiling():
+    """Each of the prison's cell doors, the Cell Key's among them, is framed and walled over in the brick
+    of the walls round it, so it looks built into the prison, with no gap between its masonry and the
+    ceiling; none of it is wood."""
     from ashen_vault.render import bounds, rig, world_view
 
     class _Texes:
@@ -924,10 +944,13 @@ def test_the_cell_door_into_the_keepers_walk_stands_in_the_walls_own_brick_up_to
             self.texes.add(tex)
 
     _game, world = prison()
-    door = next(p for p in world.props if p.kind == "door" and p.props.get("model") == "cell")
-    tile = world.map[door.tx, door.tz]
-    gpu = _Texes()
-    world_view._draw_door(world.view, rig.Rig(gpu), door, 0.0)
-    assert world_view._flank_tex(world, door) in gpu.texes
-    (_lo, hi) = bounds.measure(lambda r: world_view._draw_door(world.view, r, door, 0.0))
-    assert hi[1] == pytest.approx(tile.ceil - tile.floor)
+    cells = [p for p in world.props if p.kind == "door" and p.props.get("model") == "cell"]
+    assert (29, 33) in {(p.tx, p.tz) for p in cells}  # the Cell Key's door
+    for door in cells:
+        tile = world.map[door.tx, door.tz]
+        gpu = _Texes()
+        world_view._draw_door(world.view, rig.Rig(gpu), door, 0.0)
+        assert world_view._flank_tex(world, door) in gpu.texes, (door.tx, door.tz)
+        assert not gpu.texes & {"door_wood", "wood_plank", "timber"}, (door.tx, door.tz)
+        (_lo, hi) = bounds.measure(lambda r, d=door: world_view._draw_door(world.view, r, d, 0.0))
+        assert hi[1] == pytest.approx(tile.ceil - tile.floor), (door.tx, door.tz)

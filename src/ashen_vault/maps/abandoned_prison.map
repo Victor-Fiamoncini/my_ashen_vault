@@ -69,17 +69,17 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 
 [grid]
 ############################################
-#Ç^Ǘ^^^^Ǘ^^###=====R===R=====###############
-#^^Ƈ^^^^^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
-#^^É^^^^^^^###====P=====P===ǘ#####ǷǷĸĸÂĸĸǷǷ#
-#Ǘ^^^Æ^^^^Ǘ###Q======N=======#####ǸǸķķķķķǸǸ#
-#^^^^^^^È^^###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
-#ǧ^^È^^^^^Ê###ǘ===P=====P====#####ĿǶYY*YYǶŀ#
+#ÇĢǗ^^È^Ǘ^^###=====R===R=====###############
+#^^Ƈģ^^Ġ^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
+#^^É^^Ģ^^Ġ^###====P=====P===ǘ#####ǷǷĸĸÂĸĸǷǷ#
+#Ǘ^ġ^Æ^^^^Ǘ###Q======N=======#####ǸǸķķķķķǸǸ#
+#^^^Ġ^^ġÈ^Ģ###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
+#ǧģ^È^ġ^^ģÊ###ǘ===P=====P====#####ĿǶYY*YYǶŀ#
 #^^^^Ǘ^^^^^###=O===========O=#####ǶĽ**Ä**ĽǶ#
 #######C######===============#####ĿǶYY*YYǶŀ#
-######;;;;;##########A############ǶĽ**Ã**ĽÅ#
-######X;;;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
-######;;;;;######,,,,,,,,B;;W;;;;______#####
+######ĤĦ;;ħ##########A############ǶĽ**Ã**ĽÅ#
+######X;Ĥ;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
+######ĥĨĩ;ĥ######,,,,,,,,B;;W;;;;______#####
 #@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
 #~~~~ï~Þ@-Õ##########E########;#############
 #ǤÚ~~~~~@-Ò#####Ð...Ɔ....ÏĆ..|:#############
@@ -137,8 +137,11 @@ H = gate lever=none on=_
 I = gate lever=marrow_cell on=_
 J = lift top=6 model=cage on=m
 K = gate lever=walk_gate on=Ǐ
-L = door key=cell_key on=,
-M = door on=,
+// The prison has no wooden doors: every door but the two boss doors is its strap-iron cell door
+// (`model=cell`), swinging away from whoever opens it. The Cell Key's door into the Warders' Quarters
+// and the south yard's door from the guard hall:
+L = door key=cell_key model=cell on=,
+M = door model=cell on=,
 N = ashen_warden yaw=-90 on==
 O = brazier radius=10 on==
 P = pillar on==
@@ -162,7 +165,7 @@ Y = pew yaw=-90 on=*
 Ļ = old_idol yaw=90 on=Ƿ
 ļ = candles on=Ƿ
 Ľ = pillar on=Ƕ
-Ŏ = door on=_
+Ŏ = door model=cell on=_
 À = altar item=warden_key model=idol yaw=90 on=ĸ
 Â = light y=3 color=0.8,0.32,0.42 radius=10 on=ĸ
 Ã = light y=4.5 color=0.6,0.28,0.38 radius=9 on=*
@@ -183,7 +186,7 @@ Y = pew yaw=-90 on=*
 // The one torch in the Hanging Walk's passage.
 Ǒ = torch radius=9 on=Ǐ
 Ð = lever id=west_cells on=.
-// The barred door at the yard's end of the corridor into the Keepers' Walk: a cell door of strap iron.
+// The barred door at the yard's end of the corridor into the Keepers' Walk: a cell door too.
 ĵ = door model=cell on=-
 Ñ = hollow_inmate on=-
 Ò = prisoner_remains on=-
@@ -220,6 +223,20 @@ Y = pew yaw=-90 on=*
 å = lever id=walk_gate on=:
 æ = scree on=t
 r = scree on=Ŕ
+// The Butcher's leavings, in his Slaughter Hall and the antechamber before its door: meat on the floor
+// (`carcass`), blood spilt and dragged through (`blood_pool`), the gaolers he cut down (`gaoler_remains`,
+// slumped or sat against a wall, face down out in the open) and the bare bones of those he finished long
+// ago (`skeleton`, sprawled on their backs).
+Ġ = carcass on=^
+ġ = blood_pool on=^
+Ģ = gaoler_remains on=^
+ģ = skeleton on=^
+Ĥ = gaoler_remains on=;
+ĥ = skeleton on=;
+Ħ = blood_pool on=;
+ħ = carcass on=;
+Ĩ = bones on=;
+ĩ = meat_hooks on=;
 // The one fire standing free outside the Warden's Hall, out on the south yard's open floor, far from
 // any sconce: a torch planted in a cairn, like those round Harrowmere's gaol yard.
 ç = ground_torch radius=9 on=.

@@ -2436,6 +2436,77 @@ def test_the_lost_watch_lies_in_its_gear_in_every_pose_within_its_tile():
     assert all(len(v) > 1 for v in poses.values())  # and repeats of one pose still differ
 
 
+def _within_tile_and_low(draw, top):
+    from ashen_vault.render import bounds
+
+    (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(draw)
+    assert lo_y > -0.05 and hi_y < top, (lo_y, hi_y)
+    assert lo_x >= -1.0 and hi_x <= 1.0 and lo_z >= -1.0 and hi_z <= 1.0, (lo_x, hi_x, lo_z, hi_z)
+
+
+def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_and_his_blood_in_every_pose():
+    """A dead gaoler (`gaoler_remains`): bone in the riveted leather jerkin hacked open, his brass keys and
+    sackcloth hood, his cudgel and a pool of his blood by him, in any pose a body lies in (slumped, face
+    down, sat or sprawled), low on the floor inside his tile; nothing on him glows."""
+    from ashen_vault.render import prison_models
+
+    looks = {}
+    for pose in prison_models.REMAINS_POSES:
+        for seed in range(3):
+            gpu = _GlowGpu()
+            prison_models.gaoler_remains(rig.Rig(gpu), seed, pose)
+            assert gpu.glows == 0, pose
+            colours = {rgb for _, rgb, _ in gpu.looks}
+            want = {parts.BONE, prison_models.GAOLER_JERKIN, prison_models.GAOLER_KEYS, prison_models.GORE}
+            assert want <= colours, (pose, want - colours)
+            assert prison_models.SACKCLOTH in colours, pose  # on his head, or torn off beside him
+            _within_tile_and_low(lambda r, s=seed, p=pose: prison_models.gaoler_remains(r, s, p), 1.6)
+            looks.setdefault(pose, set()).add(tuple(round(y, 2) for _, y in gpu.parts))
+    assert set(looks) == {"slumped", "face_down", "sat", "sprawled"}
+    assert len({min(v) for v in looks.values()}) == len(looks)  # each pose lays him out its own way
+    seeded = _GlowGpu()
+    prison_models.gaoler_remains(rig.Rig(seeded), 1)  # with no pose, as his seed has a watchman lie
+    posed = _GlowGpu()
+    prison_models.gaoler_remains(rig.Rig(posed), 1, prison_models.watch_pose(1))
+    assert seeded.parts == posed.parts
+
+
+def test_a_skeleton_sprawls_on_its_back_all_bare_bone_flat_on_the_floor():
+    """A whole skeleton (`skeleton`): only bone, nothing worn, sprawled flat on its back by default, arms
+    and legs flung wide, inside its tile."""
+    from ashen_vault.render import bounds, prison_models
+
+    for seed in range(4):
+        gpu = _GlowGpu()
+        prison_models.skeleton(rig.Rig(gpu), seed)
+        assert gpu.glows == 0
+        bone = {parts.BONE, parts._dim(parts.BONE, 0.9), parts._dim(parts.BONE, 0.92)}
+        bone |= {parts._dim(parts.BONE, 0.95), parts._dim(parts.BONE, 0.85), parts._dim(parts.BONE, 0.78)}
+        others = {rgb for _, rgb, _ in gpu.looks} - bone
+        assert all(max(rgb) < 60 or rgb[0] > 150 for rgb in others), others  # bone, or its dark hollows
+        _within_tile_and_low(lambda r, s=seed: prison_models.skeleton(r, s), 0.45)  # flat: lying down
+        (lo, hi) = bounds.measure(lambda r, s=seed: prison_models.skeleton(r, s))
+        assert hi[2] - lo[2] > 1.2, seed  # its arms flung wide
+
+
+def test_the_butchers_carcasses_lie_in_blood_inside_their_tile_as_ribs_or_joints():
+    """The Butcher's leavings (`carcass`): raw meat in a pool of blood, a split side of ribs or a heap of
+    hacked joints by seed, low on the floor inside its tile; a `blood_pool` lies flat on it."""
+    from ashen_vault.render import prison_models
+
+    cuts = {}
+    for seed in range(4):
+        gpu = _GlowGpu()
+        prison_models.carcass(rig.Rig(gpu), seed)
+        colours = {rgb for _, rgb, _ in gpu.looks}
+        assert {prison_models.MEAT, parts.BONE, prison_models.GORE} <= colours, seed
+        _within_tile_and_low(lambda r, s=seed: prison_models.carcass(r, s), 0.6)
+        cuts.setdefault(prison_models.carcass_cut(seed), set()).add(len(gpu.parts))
+    assert set(cuts) == set(prison_models.CARCASS_CUTS) and len(prison_models.CARCASS_CUTS) >= 2
+    for seed in range(3):
+        _within_tile_and_low(lambda r, s=seed: prison_models.blood_pool(r, s), 0.05)
+
+
 def test_lyras_altar_holds_out_the_argent_sigil_until_it_is_taken_within_its_tile():
     """Vesperholm's altar of Lyra: the old god behind it, six arms out, all of it inside its tile (it
     stands on the end of a bridge one tile wide); what she holds is drawn in her hands until taken,
@@ -3415,13 +3486,15 @@ def test_the_prisons_cell_door_is_its_own_plain_strap_iron_leaf_swinging_on_its_
     cemetery's and the Hollow's alone. It is drawn every frame, so it stays lean."""
     from ashen_vault.render import bounds
 
-    def box(open_t):
-        return bounds.measure(lambda r: models.door(r, open_t, "x", style="cell", frame=3.2))
+    def box(open_t, swing=-1):
+        return bounds.measure(lambda r: models.door(r, open_t, "x", style="cell", frame=3.2, swing=swing))
 
     (lo, hi), (open_lo, open_hi) = box(0.0), box(1.0)
     assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
     assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
-    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # swung back into the passage behind it, off the yard
+    assert open_lo[0] < -1.2 and open_hi[0] < 0.4  # swung back to -X, against the passage's wall
+    (other_lo, other_hi) = box(1.0, swing=1)
+    assert other_hi[0] > 1.2 and other_lo[0] > -0.4  # or the other way: away from whoever opened it
     (leaf_lo, leaf_hi) = bounds.measure(lambda r: models._cell_leaf(r, 1.34, 2.22, True))
     assert leaf_lo[1] >= 0 and leaf_hi[1] <= models.CELL_TOP  # under the lintel
     gpu = _RecordingGpu()

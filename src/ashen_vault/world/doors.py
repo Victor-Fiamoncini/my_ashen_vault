@@ -1,8 +1,8 @@
-"""Doors: which side lifts a one-way door's bar, and which way a plain wooden door swings.
+"""Doors: which side lifts a one-way door's bar, and which way a hinged door swings.
 
 `door from=n|s|e|w` is barred on that side and can only be opened from there. A plain wooden door
-(no key, no boss, no seal, no other model) hangs on one jamb and swings open away from whoever
-opened it. North is toward row 0 (smaller z), west toward column 0 (smaller x)."""
+(no key, no boss, no seal, no other model) and a cell door (`model=cell`, locked or not) hang on one
+jamb and swing open away from whoever opened it. North is toward row 0 (smaller z), west toward column 0 (smaller x)."""
 
 SIDES = ("n", "s", "e", "w")
 OPPOSITE = {"n": "s", "s": "n", "e": "w", "w": "e"}
@@ -29,6 +29,12 @@ def opens_from(side, door_x, door_z, px, pz):
 def is_plain(props):
     """Whether a door's map properties make it a plain wooden door: hinged, with stone over it."""
     return not any(props.get(k) for k in ("key", "boss", "seal")) and props.get("model", "wood") == "wood"
+
+
+def swings_away(props):
+    """Whether a door's leaf swings open away from whoever opened it: a plain wooden door's or a cell
+    door's (`model=cell`)."""
+    return is_plain(props) or props.get("model") == "cell"
 
 
 def side_of(axis, door_x, door_z, px, pz):

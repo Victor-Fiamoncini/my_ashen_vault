@@ -276,7 +276,7 @@ def test_abandoned_prison_is_dark_but_for_its_lights():
     """The cell block's aisles lose most of the little light there is; the chapel and the shaft don't."""
     m = _prison()
     assert sum(m.meta["ambient"]) < 0.25
-    (cell_door,) = _spec(m, "door", model="cell")  # the corridor into the Keepers' Walk
+    (cell_door,) = [d for d in _spec(m, "door", model="cell") if (d.tx, d.tz) == (15, 15)]  # Keepers' Walk
     assert m[cell_door.tx - 1, cell_door.tz].dark >= 0.4
     (altar,) = [s for s in m.entities if s.kind == "altar"]
     assert m[altar.tx - 1, altar.tz].dark == 0

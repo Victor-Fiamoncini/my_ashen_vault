@@ -2486,8 +2486,8 @@ def door(
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
-    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), swinging on its hinges too in
-    a frame of `wall_tex`;
+    "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
+    `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
     -1 along the slab's local X), under a block of `wall_tex` up to `frame`. Any other style is a slab of
     `tex` rising GATE_LIFT as it opens; given a `wall_tex` (a locked wooden door), a block of that wall
@@ -2505,7 +2505,7 @@ def door(
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
             return
         if style == "cell":
-            cell_door(r, open_t, frame, wall_tex or "stone_brick")
+            cell_door(r, open_t, frame, wall_tex or "stone_brick", swing)
             return
         if style == "plank":
             plank_door(r, open_t, frame, swing, wall_tex or "stone_brick")
@@ -2582,13 +2582,14 @@ CELL_STONE = (96, 90, 84)  # the prison's dressed stone (its chapel's vault)
 CELL_IRON = (58, 54, 52)  # strap iron, black with grime
 
 
-def cell_door(r, open_t, frame, wall_tex="stone_brick"):
+def cell_door(r, open_t, frame, wall_tex="stone_brick", swing=-1):
     """The Abandoned Prison's cell door (`door model=cell`): one leaf of flat strap iron, plain and
     heavy, its straps woven into a square lattice riveted through at every crossing, a solid kick plate along
     its foot, a food hatch shut at waist height and a great box lock on its latch side, hung on two
     long strap hinges of the same black iron. It stands in plain wall: jambs, a lintel, plinths, a sill
     and the masonry over it up to `frame` (the ceiling), all of the walls' own brick (`wall_tex`) in
-    their own tint. It blocks movement along X and swings open away from +X, back against the wall."""
+    their own tint. It blocks movement along X and swings open toward `swing` (+1 or -1 along X: away
+    from whoever opened it, `world/doors.py`), back against the passage's wall."""
     half, top = CELL_HALF, CELL_TOP
     frame = max(frame, top + 0.4)
     for z in (-1, 1):  # the jambs, deep enough to show the walls' thickness
@@ -2602,8 +2603,8 @@ def cell_door(r, open_t, frame, wall_tex="stone_brick"):
     for y in (0.35, top - 0.35):  # the pintles it hangs on, leaded into the jamb
         r.part("cube", 0, y, -half + 0.03, 0.12, 0.1, 0.1, CELL_IRON)
     k = min(max(open_t, 0.0), 1.0)
-    swing = k * k * (3 - 2 * k)
-    with r.at(0, 0, -half + 0.05, ry=-swing * CELL_SWING):
+    turn = k * k * (3 - 2 * k)
+    with r.at(0, 0, -half + 0.05, ry=swing * turn * CELL_SWING):
         _cell_leaf(r, 2 * half - 0.1, top - 0.08, open_t <= 0.0)
 
 

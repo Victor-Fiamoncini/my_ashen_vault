@@ -912,12 +912,19 @@ def _draw_door(view, rig, p, t):
             frame = _flank_top(world, p) - tile.floor
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
+        swing = door_swing(p) if doors.swings_away(p.props) else 1
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
+                    swing=swing, wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
+
+
+def _lying(p):
+    """How a dead gaoler lies: his `pose=`, or else as his seed has it if a wall is at his back to slump
+    or sit against, face down if he fell out in the open."""
+    return p.props.get("pose") or (None if p.wall else "face_down")
 
 
 def door_swing(p):
-    """Which way along its slab's local X a plain door's leaf swings: toward the side the world says
+    """Which way along its slab's local X a hinged door's leaf swings: toward the side the world says
     (`doors.swings_toward`), away from whoever opened it."""
     return DOOR_BARS[p.axis, doors.swings_toward(p.axis, p.opened_from)]
 
@@ -1321,6 +1328,14 @@ PROP_DRAWERS = {
     "sarcophagus": lambda view, rig, p, t: models.sarcophagus(rig, p.tx * 5 + p.tz),
     "prisoner_remains": lambda view, rig, p, t: prison_models.prisoner_remains(rig, p.tx * 5 + p.tz * 3),
     "watchman_remains": lambda view, rig, p, t: prison_models.watchman_remains(rig, p.tx + p.tz * 2),
+    "gaoler_remains": lambda view, rig, p, t: prison_models.gaoler_remains(
+        rig, p.tx * 5 + p.tz * 7, _lying(p)
+    ),
+    "skeleton": lambda view, rig, p, t: prison_models.skeleton(
+        rig, p.tx * 3 + p.tz * 5, p.props.get("pose", "sprawled")
+    ),
+    "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
+    "blood_pool": lambda view, rig, p, t: prison_models.blood_pool(rig, p.tx * 5 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
     "cage": lambda view, rig, p, t: (
