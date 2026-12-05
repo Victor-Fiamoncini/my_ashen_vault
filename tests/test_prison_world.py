@@ -407,6 +407,7 @@ def test_the_lost_watch_lies_along_the_way_in_blocking_nothing_and_carrying_noth
 # Keepers' Walk (two), the Ossuary Cells (two), the guard hall, Punishment Row (by the iron maiden and at
 # its east end) and the Slaughter Hall.
 CHAINED_PRISONERS = {(10, 22), (10, 14), (5, 20), (1, 14), (39, 41), (25, 51), (40, 51), (1, 6)}
+CHAINED_PRISONERS |= {(29, 51), (35, 53), (42, 53)}  # more of them along Punishment Row
 
 
 def test_the_prisons_chained_dead_hang_against_walls_along_its_dark_ways():
@@ -421,6 +422,7 @@ def test_the_prisons_chained_dead_hang_against_walls_along_its_dark_ways():
 # Loose piles of bones on the floors: two of the West Range's cells, the north and south yards, Punishment
 # Row and the Ossuary Cells.
 BONE_PILES = {(14, 19), (14, 23), (24, 17), (19, 37), (30, 53), (6, 16)}
+BONE_PILES |= {(27, 51), (41, 52), (20, 34), (23, 32)}  # Punishment Row's and the hold's
 
 
 def test_loose_bones_lie_in_the_cells_yards_punishment_row_and_ossuary_blocking_nothing():
@@ -441,7 +443,8 @@ PUNISHMENT_ROW = (25, 51, 42, 53)
 # the guard hall and the passage up to the door.
 WAY_IN = ((14, 40, 28, 47), (27, 48, 37, 49), (31, 38, 42, 47))
 NEW_BONE_WALKERS = {(30, 18): EAST_GALLERY, (14, 37): WEST_GALLERY, (12, 29): WEST_GALLERY}
-NEW_BONE_CRAWLERS = {(6, 18): OSSUARY_CELLS, (38, 52): PUNISHMENT_ROW}
+NEW_BONE_WALKERS |= {(26, 52): PUNISHMENT_ROW, (34, 53): PUNISHMENT_ROW}
+NEW_BONE_CRAWLERS = {(6, 18): OSSUARY_CELLS, (38, 52): PUNISHMENT_ROW, (41, 53): PUNISHMENT_ROW}
 
 
 def _within(at, box):
@@ -549,7 +552,11 @@ def test_the_butcher_drops_his_cleaver_and_stays_dead():
 # z 9-11), up the Keepers' lift.
 SLAUGHTER_HALL = (1, 1, 10, 7)
 BUTCHERS_ANTECHAMBER = (6, 9, 10, 11)
-LEAVINGS = ("carcass", "blood_pool", "gaoler_remains", "skeleton")
+LEAVINGS = ("carcass", "gaoler_remains", "skeleton")
+# The hold, the pit in the south yard, where the dead were thrown down.
+THE_HOLD = (20, 32, 23, 34)
+# Where the prison's dead gaolers and bare skeletons lie: the Butcher's rooms, Punishment Row and the hold.
+DEAD_GROUNDS = (SLAUGHTER_HALL, BUTCHERS_ANTECHAMBER, PUNISHMENT_ROW, THE_HOLD)
 
 
 def _inside(box, p):
@@ -557,28 +564,74 @@ def _inside(box, p):
     return x0 <= p.tx <= x1 and z0 <= p.tz <= z1
 
 
-def test_the_butchers_hall_and_its_antechamber_are_strewn_with_meat_blood_dead_gaolers_and_bones():
-    """Meat on the floor, blood, the gaolers he cut down and the bare skeletons of older kills lie
-    through the Slaughter Hall and the antechamber before its door, and nowhere else in the prison:
-    scenery only, blocking nothing, so the fight and the way to it stay clear. A gaoler out in the open
-    lies on his face; by a wall he slumps or sits against it."""
+def test_the_butchers_hall_and_its_antechamber_are_strewn_with_meat_dead_gaolers_and_bones_but_no_blood():
+    """Meat on the floor, the gaolers he cut down and the bare skeletons of older kills lie through the
+    Slaughter Hall and the antechamber before its door: scenery only, blocking nothing, so the fight and
+    the way to it stay clear, and no blood spilt anywhere. His meat lies nowhere else; the dead gaolers
+    and skeletons lie only there, on Punishment Row and in the hold. A gaoler out in the open lies on his
+    face unless posed; by a wall he slumps or sits against it."""
     from ashen_vault.render import world_view
 
     _game, world = prison()
-    for box, least in ((SLAUGHTER_HALL, (3, 3, 3, 3)), (BUTCHERS_ANTECHAMBER, (1, 1, 2, 2))):
+    for box, least in ((SLAUGHTER_HALL, (3, 3, 3)), (BUTCHERS_ANTECHAMBER, (1, 2, 2))):
         found = Counter(p.kind for p in world.props if _inside(box, p))
         assert all(found[k] >= n for k, n in zip(LEAVINGS, least, strict=True)), (box, found)
     assert any(p.kind == "meat_hooks" and _inside(BUTCHERS_ANTECHAMBER, p) for p in world.props)
+    assert not any(p.kind == "blood_pool" for p in world.props)
     for p in world.props:
         if p.kind not in LEAVINGS:
             continue
-        assert _inside(SLAUGHTER_HALL, p) or _inside(BUTCHERS_ANTECHAMBER, p), (p.kind, p.tx, p.tz)
+        butchers = (SLAUGHTER_HALL, BUTCHERS_ANTECHAMBER) if p.kind == "carcass" else DEAD_GROUNDS
+        assert any(_inside(box, p) for box in butchers), (p.kind, p.tx, p.tz)
         assert not world.blocked_tile(p.tx, p.tz), (p.tx, p.tz)
         assert "item" not in p.props and "gold" not in p.props, (p.tx, p.tz)
-        if p.kind == "gaoler_remains":
+        if p.kind == "gaoler_remains" and "pose" not in p.props:
             assert world_view._lying(p) == (None if p.wall else "face_down"), (p.tx, p.tz)
     assert any(p.kind == "gaoler_remains" and not p.wall for p in world.props)  # one fell out in the open
     assert any(p.kind == "gaoler_remains" and p.wall for p in world.props)
+
+
+def test_the_hold_holds_the_dead_thrown_down_into_it():
+    """The pit in the south yard is the prison's hold: dead gaolers, skeletons and loose bones lie down on
+    its floor, scenery only, under its light."""
+    _game, world = prison()
+    found = Counter(p.kind for p in world.props if _inside(THE_HOLD, p))
+    assert found["gaoler_remains"] >= 2 and found["skeleton"] >= 2 and found["bones"] >= 2, found
+    for p in world.props:
+        if _inside(THE_HOLD, p) and p.kind in (*LEAVINGS, "bones"):
+            assert world.map[p.tx, p.tz].pit, (p.tx, p.tz)
+            assert p.y == world.map[p.tx, p.tz].floor, (p.tx, p.tz)  # down on the hold's floor
+
+
+def test_punishment_row_is_a_gauntlet_of_staggered_spikes_and_blades_strewn_with_its_dead():
+    """Punishment Row, from its door (39, 51) west to the chest by the iron maiden: two rows of spikes
+    across all three of its lanes, each lane a third of a cycle out of step with the next so the safe gap
+    walks across the row; three blades swinging across the whole width; Bone Walkers and Crawlers among
+    the dead gaolers, skeletons and chained prisoners of those who tried it before."""
+    from ashen_vault.world.hazards import Pendulum, SpikeTrap
+
+    _game, world = prison()
+    spikes = {
+        (h.tx, h.tz): h
+        for h in world.hazards
+        if isinstance(h, SpikeTrap) and _within((h.tx, h.tz), PUNISHMENT_ROW)
+    }
+    for x in (37, 32):
+        lane = [spikes[x, z] for z in (51, 52, 53)]
+        phases = sorted(round(h.t / SpikeTrap.PERIOD * 3) % 3 for h in lane)
+        assert phases == [0, 1, 2], (x, [h.t for h in lane])  # each a third of a cycle apart
+    blades = [h for h in world.hazards if isinstance(h, Pendulum) and _within((h.tx, h.tz), PUNISHMENT_ROW)]
+    assert len(blades) >= 3 and all(h.axis == "z" for h in blades)  # each swings across the row
+    foes = Counter(
+        e.type.id
+        for e in world.enemies
+        if _within((TileMap.tile_coord(e.x), TileMap.tile_coord(e.z)), PUNISHMENT_ROW)
+    )
+    assert foes["bone_walker"] >= 2 and foes["bone_crawler"] >= 2, foes
+    dead = Counter(p.kind for p in world.props if _within((p.tx, p.tz), PUNISHMENT_ROW))
+    assert dead["gaoler_remains"] >= 3 and dead["skeleton"] >= 3 and dead["prisoner_remains"] >= 4, dead
+    chest = next(p for p in world.props if p.kind == "chest" and (p.tx, p.tz) == (25, 53))
+    assert not world.blocked_tile(chest.tx + 1, chest.tz)  # still reached at the gauntlet's end
 
 
 def test_the_prisons_lifts_are_jail_cages_open_toward_their_landings():

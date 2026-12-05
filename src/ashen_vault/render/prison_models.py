@@ -406,8 +406,7 @@ def _watch_gear(r, pose, scatter):
 GAOLER_JERKIN = LEATHER
 SACKCLOTH = (110, 96, 72)
 GAOLER_KEYS = (150, 130, 80)  # brass, as on the living gaolers' rings
-GORE = (120, 22, 18)  # blood not yet dry
-GORE_DARK = (66, 14, 12)  # blood gone black
+GASH = (38, 30, 24)  # the jerkin's leather split open, dark inside
 
 
 def _gaoler_torso(r, seed):
@@ -420,7 +419,7 @@ def _gaoler_torso(r, seed):
         for dz in (-0.12, 0.12):
             r.part("cube", 0.132, y, dz, 0.02, 0.03, 0.03, _dim(IRON, 0.8))
     tilt = 0.5 + 0.1 * (seed % 3)
-    r.part("cube", 0.134, 0.3, 0, 0.02, 0.06, 0.44, GORE_DARK, rx=tilt)  # the wound, hacked across it
+    r.part("cube", 0.134, 0.3, 0, 0.02, 0.06, 0.44, GASH, rx=tilt)  # the gash, hacked across it
     r.part("cube", 0.136, 0.3, 0.02, 0.012, 0.03, 0.3, _dim(BONE, 0.8), rx=tilt)  # the ribs it laid bare
     r.part("cube", 0, 0.07, 0, 0.29, 0.06, 0.42, _dim(LEATHER, 0.7))  # the belt
     r.part("cyl", 0.08, 0.02, -0.22, 0.14, 0.02, 0.14, GAOLER_KEYS, rx=math.pi / 2)  # the ring of keys
@@ -456,17 +455,16 @@ def _cudgel(r):
 
 
 def _gaoler_gear(r, pose, scatter):
-    """What the gaoler dropped: his cudgel and the blood he lay in, his hood too when it was torn off."""
+    """What the gaoler dropped: his cudgel, his hood too when it was torn off."""
     spots = {
-        "slumped": ((0.35, 0.03, -0.55, 0.6), (0.0, 0.0)),
-        "face_down": ((0.1, 0.03, 0.7, -0.2), (0.2, 0.0)),
-        "sprawled": ((0.45, 0.03, -0.62, 0.3), (-0.1, 0.0)),
-        "sat": ((0.3, 0.03, 0.55, -0.4), (-0.2, 0.0)),
+        "slumped": (0.35, 0.03, -0.55, 0.6),
+        "face_down": (0.1, 0.03, 0.7, -0.2),
+        "sprawled": (0.45, 0.03, -0.62, 0.3),
+        "sat": (0.3, 0.03, 0.55, -0.4),
     }
-    (x, y, z, yaw), (pool_x, pool_z) = spots[pose]
+    x, y, z, yaw = spots[pose]
     with r.at(x, y, z, ry=yaw + scatter):
         _cudgel(r)
-    _blood(r, pool_x, pool_z, 0.75, int(abs(scatter) * 40) + len(pose))
     if pose == "face_down":
         with r.at(0.55, 0.15, -0.55, rz=-1.4, ry=scatter):
             _sack_hood(r)
@@ -590,7 +588,7 @@ REMAINS_POSES = (*WATCH_POSES, "sprawled")
 def gaoler_remains(r, seed, pose=None):
     """One of the prison's gaolers, cut down by the Butcher: bone in the riveted leather jerkin hacked
     open across the breast, the ring of keys still at his belt, the sackcloth hood over his skull, his
-    cudgel dropped beside him in a pool of his blood. He lies in `pose` (one of REMAINS_POSES), or as
+    cudgel dropped beside him. He lies in `pose` (one of REMAINS_POSES), or as
     `seed` has a watchman lie (`watch_pose`); slumped or sat, his back is to the wall behind (-X)."""
     _remains(r, seed, GAOLER_KIT, pose or watch_pose(seed))
 
@@ -614,23 +612,11 @@ MEAT_DARK = (90, 26, 22)
 FAT = (198, 178, 142)
 
 
-def _blood(r, x, z, size, seed):
-    """A pool of blood on the floor round (x, z) about `size` across: a few flat, overlapping spills,
-    the oldest gone black at their edges."""
-    for i in range(4):
-        a = seed * 1.1 + i * 1.7
-        d = 0 if i == 0 else size * 0.3
-        k = size * (1 - 0.18 * i)
-        r.part("cyl", x + math.cos(a) * d, 0.012 + 0.003 * i, z + math.sin(a) * d, k, 0.01, k * 0.8,
-               GORE_DARK if i % 2 == 0 else GORE, ry=a)  # fmt: skip
-
-
 def carcass(r, seed):
-    """The Butcher's leavings on the floor, in a pool of blood: a side of ribs split down its spine (a
+    """The Butcher's leavings on the floor: a side of ribs split down its spine (a
     slab of raw meat, a rind of fat along one edge, the white ribs across it), or joints hacked off and
     dropped in a heap, each a haunch round the white end of its bone, by `seed` (`carcass_cut`)."""
     with r.at(0, 0, 0, ry=seed * 1.3):
-        _blood(r, 0, 0, 1.0, seed)
         if carcass_cut(seed) == "side":
             with r.at(0, 0.07, 0, ry=0.2):
                 r.part("cube", 0, 0, 0, 1.0, 0.12, 0.5, MEAT)  # the slab
@@ -647,14 +633,6 @@ def carcass(r, seed):
                 r.part("cyl", 0, 0.17, 0, 0.17, 0.02, 0.15, MEAT_DARK)  # its cut face
                 r.part("cube", 0, 0.26, 0, 0.05, 0.18, 0.05, BONE)  # the bone's end
                 r.part("sphere", 0, 0.35, 0, 0.08, 0.07, 0.08, BONE)  # its knuckle
-
-
-def blood_pool(r, seed):
-    """Blood spilt on the floor, and a smear where something was dragged off through it toward +X."""
-    with r.at(0, 0, 0, ry=seed * 0.8):
-        _blood(r, -0.25, 0, 0.9, seed)
-        r.part("cube", 0.35, 0.013, 0.05, 0.9, 0.01, 0.22, GORE_DARK, ry=0.15)  # the drag mark
-        r.part("cube", 0.6, 0.016, 0.1, 0.4, 0.01, 0.12, GORE, ry=0.3)  # thinning out
 
 
 def old_idol(r, seed):

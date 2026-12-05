@@ -72,12 +72,12 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 #ÇĢǗ^^È^Ǘ^^###=====R===R=====###############
 #^^Ƈģ^^Ġ^È^###=O===========O=#####ĻļĸĸÀĸĸļĻ#
 #^^É^^Ģ^^Ġ^###====P=====P===ǘ#####ǷǷĸĸÂĸĸǷǷ#
-#Ǘ^ġ^Æ^^^^Ǘ###Q======N=======#####ǸǸķķķķķǸǸ#
-#^^^Ġ^^ġÈ^Ģ###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
-#ǧģ^È^ġ^^ģÊ###ǘ===P=====P====#####ĿǶYY*YYǶŀ#
+#Ǘ^^^Æ^^^^Ǘ###Q======N=======#####ǸǸķķķķķǸǸ#
+#^^^Ġ^^^È^Ģ###==ƈ===========Q#####ǶĽ**Ǖ**ĽǶ#
+#ǧģ^È^^^^ģÊ###ǘ===P=====P====#####ĿǶYY*YYǶŀ#
 #^^^^Ǘ^^^^^###=O===========O=#####ǶĽ**Ä**ĽǶ#
 #######C######===============#####ĿǶYY*YYǶŀ#
-######ĤĦ;;ħ##########A############ǶĽ**Ã**ĽÅ#
+######Ĥ;;;ħ##########A############ǶĽ**Ã**ĽÅ#
 ######X;Ĥ;ì######,S,,,,,T#ì;;;;;;#####Ŏ#####
 ######ĥĨĩ;ĥ######,,,,,,,,B;;W;;;;______#####
 #@@@@@@@@D#######UV,,,,,,#;;;;;;X###########
@@ -100,9 +100,9 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ###########âė_:|....Ï...ô....#,,ýø,,,í,#####
 ##############ê|Ï..Í......ĐÌ.#ù,,,,,,,U#####
 ###########á_Hä|.....Ɔ......Ï#,Ē,,,,,,û#####
-##############:|....oooo.....#,,,,,,,,ý#####
-###########_ò_:ræ...ooéo.....L,,,,,ü,,û#####
-##############:|....oooo.....#,,,,ú,,î,#####
+##############:|....ƋoƏƍ.....#,,,,,,,,ý#####
+###########_ò_:ræ...ooéƎ.....L,,,,,ü,,û#####
+##############:|....ƍƌoo.....#,,,,ú,,î,#####
 ###########ñ_H:|.....öö......#V,,,,,,,,#####
 ##############ê|.ç........Í.Ï#,ú,,ý,,,,#####
 ###########ó__Ė|.Ì.ē.........###############
@@ -119,9 +119,9 @@ g = floor tex=flagstone h=0 ceil=3.2 side=stone_brick
 ##################\\\s\\\##;#########,#p####
 ##################\sssss\##;123456789,#p####
 ##################\ssĄss\##############p####
-##################\sssss\ǦćppppppďĈpppppǦpp#
-##################\săąss\ČppċpĊpppppćpĘpppĎ#
-##################\sssss\čppppĔpĉpppppppppp#
+##################\sssss\ǦćĔpǦppĉďƐppćppǦƑƓ#
+##################\săąss\ČƔpċpĊƑĈppƕpĈĘppĔĎ#
+##################\sssss\čpĈƐpĔpćpƔǦƖĉƑppĘǦ#
 ##################\\\\\\\###################
 ############################################
 
@@ -224,16 +224,13 @@ Y = pew yaw=-90 on=*
 æ = scree on=t
 r = scree on=Ŕ
 // The Butcher's leavings, in his Slaughter Hall and the antechamber before its door: meat on the floor
-// (`carcass`), blood spilt and dragged through (`blood_pool`), the gaolers he cut down (`gaoler_remains`,
-// slumped or sat against a wall, face down out in the open) and the bare bones of those he finished long
-// ago (`skeleton`, sprawled on their backs).
+// (`carcass`), the gaolers he cut down (`gaoler_remains`, slumped or sat against a wall, face down out in
+// the open) and the bare bones of those he finished long ago (`skeleton`, sprawled on their backs).
 Ġ = carcass on=^
-ġ = blood_pool on=^
 Ģ = gaoler_remains on=^
 ģ = skeleton on=^
 Ĥ = gaoler_remains on=;
 ĥ = skeleton on=;
-Ħ = blood_pool on=;
 ħ = carcass on=;
 Ĩ = bones on=;
 ĩ = meat_hooks on=;
@@ -304,3 +301,20 @@ r = scree on=Ŕ
 č = chest item=red_tonic count=3 gold=150 model=banded on=p
 Ď = torch radius=9 on=p
 ď = torch radius=7 on=p
+// Punishment Row's gauntlet, run west from its door to the chest by the iron maiden: two rows of
+// spikes across all three lanes, each lane a third of a cycle behind the next so the gap walks across
+// the row (the east row's runs north to south, the west row's back), three blades swinging across it,
+// and Bone Walkers among the dead. Those who tried it before you lie along it: gaolers (face down where
+// they fell in the open, slumped against a wall), skeletons and more prisoners in their chains.
+ƕ = pendulum phase=0.8 on=p
+Ɛ = skeleton on=p
+Ɩ = skeleton pose=sat on=p
+Ƒ = gaoler_remains on=p
+Ɠ = cobweb on=p
+Ɣ = bone_walker on=p
+// The hold, the pit in the south yard: the dead thrown down into it, gaolers and prisoners' bones.
+Ƌ = skeleton on=o
+Ǝ = skeleton pose=face_down on=o
+ƌ = gaoler_remains on=o
+Ə = gaoler_remains pose=sprawled on=o
+ƍ = bones on=o

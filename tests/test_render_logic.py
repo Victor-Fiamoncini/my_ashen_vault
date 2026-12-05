@@ -2444,10 +2444,19 @@ def _within_tile_and_low(draw, top):
     assert lo_x >= -1.0 and hi_x <= 1.0 and lo_z >= -1.0 and hi_z <= 1.0, (lo_x, hi_x, lo_z, hi_z)
 
 
-def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_and_his_blood_in_every_pose():
+def _bloody(rgb):
+    """Whether a colour reads as spilt blood: deep red with little green or blue in it, other than the
+    Butcher's raw meat itself."""
+    from ashen_vault.render import prison_models
+
+    r, g, b = rgb
+    return rgb not in (prison_models.MEAT, prison_models.MEAT_DARK) and r > 60 and r > 3 * g and r > 3 * b
+
+
+def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_in_every_pose_with_no_blood():
     """A dead gaoler (`gaoler_remains`): bone in the riveted leather jerkin hacked open, his brass keys and
-    sackcloth hood, his cudgel and a pool of his blood by him, in any pose a body lies in (slumped, face
-    down, sat or sprawled), low on the floor inside his tile; nothing on him glows."""
+    sackcloth hood, his cudgel by him, in any pose a body lies in (slumped, face down, sat or sprawled),
+    low on the floor inside his tile; nothing on him glows, and no blood is spilt round him."""
     from ashen_vault.render import prison_models
 
     looks = {}
@@ -2457,8 +2466,9 @@ def test_a_gaoler_the_butcher_cut_down_lies_in_his_gear_and_his_blood_in_every_p
             prison_models.gaoler_remains(rig.Rig(gpu), seed, pose)
             assert gpu.glows == 0, pose
             colours = {rgb for _, rgb, _ in gpu.looks}
-            want = {parts.BONE, prison_models.GAOLER_JERKIN, prison_models.GAOLER_KEYS, prison_models.GORE}
+            want = {parts.BONE, prison_models.GAOLER_JERKIN, prison_models.GAOLER_KEYS, prison_models.GASH}
             assert want <= colours, (pose, want - colours)
+            assert not any(_bloody(rgb) for rgb in colours), pose
             assert prison_models.SACKCLOTH in colours, pose  # on his head, or torn off beside him
             _within_tile_and_low(lambda r, s=seed, p=pose: prison_models.gaoler_remains(r, s, p), 1.6)
             looks.setdefault(pose, set()).add(tuple(round(y, 2) for _, y in gpu.parts))
@@ -2489,9 +2499,9 @@ def test_a_skeleton_sprawls_on_its_back_all_bare_bone_flat_on_the_floor():
         assert hi[2] - lo[2] > 1.2, seed  # its arms flung wide
 
 
-def test_the_butchers_carcasses_lie_in_blood_inside_their_tile_as_ribs_or_joints():
-    """The Butcher's leavings (`carcass`): raw meat in a pool of blood, a split side of ribs or a heap of
-    hacked joints by seed, low on the floor inside its tile; a `blood_pool` lies flat on it."""
+def test_the_butchers_carcasses_lie_inside_their_tile_as_ribs_or_joints_with_no_blood_round_them():
+    """The Butcher's leavings (`carcass`): raw meat, a split side of ribs or a heap of hacked joints by
+    seed, low on the floor inside its tile, with no pool of blood under it."""
     from ashen_vault.render import prison_models
 
     cuts = {}
@@ -2499,12 +2509,11 @@ def test_the_butchers_carcasses_lie_in_blood_inside_their_tile_as_ribs_or_joints
         gpu = _GlowGpu()
         prison_models.carcass(rig.Rig(gpu), seed)
         colours = {rgb for _, rgb, _ in gpu.looks}
-        assert {prison_models.MEAT, parts.BONE, prison_models.GORE} <= colours, seed
+        assert {prison_models.MEAT, parts.BONE} <= colours, seed
+        assert not any(_bloody(rgb) for rgb in colours), seed
         _within_tile_and_low(lambda r, s=seed: prison_models.carcass(r, s), 0.6)
         cuts.setdefault(prison_models.carcass_cut(seed), set()).add(len(gpu.parts))
     assert set(cuts) == set(prison_models.CARCASS_CUTS) and len(prison_models.CARCASS_CUTS) >= 2
-    for seed in range(3):
-        _within_tile_and_low(lambda r, s=seed: prison_models.blood_pool(r, s), 0.05)
 
 
 def test_lyras_altar_holds_out_the_argent_sigil_until_it_is_taken_within_its_tile():

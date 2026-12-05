@@ -1335,7 +1335,6 @@ PROP_DRAWERS = {
         rig, p.tx * 3 + p.tz * 5, p.props.get("pose", "sprawled")
     ),
     "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
-    "blood_pool": lambda view, rig, p, t: prison_models.blood_pool(rig, p.tx * 5 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
     "cage": lambda view, rig, p, t: (
