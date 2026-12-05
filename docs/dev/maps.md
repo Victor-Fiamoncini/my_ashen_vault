@@ -440,7 +440,9 @@ How `.map` files work and what can stand on a tile.
   three sockets dark; open, they shine and moonlight pours through), `chapel_door` (the Vigil Chapel's, both ends: oak leaves strapped in silver under a moonstone arch, a moon rosette over it), else a `rope`, hung from a beam just under its tile's ceiling, so it climbs a tall shaft, with the daylit mouth of the well above it there); each is a landmark of some detail (`test_every_way_between_maps_is_built_in_detail`), and one set against a wall shows black passage through it (`parts.PASSAGE_DARK`), never the wall, so the way on stays unseen; a cold `light` hangs over the cemetery's gate on both sides, and a warm one before the north road's Cinderhold end, so their stone shows. An `exit` with `boss=<dead_flag>` is a way on to a boss on another map: the compass
   points at it while that boss lives (`World.boss_target`), except a lair's `rear` door, reached only
   from inside it. `exit requires=<flag> shut="..."` stays shut
-  (saying `shut=`) until that flag is set (`World.exit_open`), and `exit oneway` never leads back: going
+  (saying `shut=`) until that flag is set (`World.shut_line`, which `World.exit_open` asks); an exit
+  to a map the current edition shuts stays shut whatever its `requires=`, saying the edition's line for
+  that map (`world/edition.py`), and `exit oneway` never leads back: going
   through records the journey on the far side at once, so you wake by its shrines, and sets `left:<map>`
   (`Game._take_exit`). `hint text="Line one.|Line two."` is a tutorial hint, not a prop (`world/hints.py`):
   put its marker on every tile of the way past it, keep it to two lines that fit the screen

@@ -93,8 +93,10 @@ def _menu_texts():
 
     from ashen_vault import dialogue, game
     from ashen_vault.input import CONTROLS
+    from ashen_vault.world import edition
 
-    texts = [*game.ENDING, *game.PAUSE_OPTIONS, *dialogue.SHOP_NAMES.values()]
+    texts = [*game.PAUSE_OPTIONS, *dialogue.SHOP_NAMES.values()]
+    texts += [t for e in edition.EDITIONS.values() for t in (*e.ending, *e.shut.values())]
     texts += [t for row in CONTROLS for t in row]
     tree = ast.parse((SRC / "dialogue.py").read_text())
     texts += [

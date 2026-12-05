@@ -59,6 +59,9 @@ ASHEN_VAULT_SAVE=/tmp/ashen_test_save.json \
   flag keeps its comma (`--flags door:abandoned_prison:29,38` starts with that door open).
   `--afflict poison,toxic` starts with those ailments taking hold (bleed and frost hurt, corrosion wears
   your gear), to check their screen borders.
+- `--edition v2` plays the cut of the realm the v2 release ships (docs/adr/0001): the ways out to shut
+  areas stay shut and the Ember Sigil alone rings the Silent Bell. Without it you play the full game.
+  `--map` starts on any map whatever the edition.
 - A `--map` start skips the area's title card, so screenshots stay clear. To see the card, walk
   through an exit (or start a New Game or load a save without `--map`).
 - Combat rolls are random, so HP can vary between runs; positions, scenes, flags and items do not.

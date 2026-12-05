@@ -10,6 +10,7 @@ from ashen_vault.player.items import Items
 from ashen_vault.player.player import Player
 from ashen_vault.player.stats import Stats
 from ashen_vault.save.slots import SLOTS, SlotSummary, slot_path
+from ashen_vault.world import edition
 from ashen_vault.world.map_loader import MapLoader
 
 VERSION = 7
@@ -166,7 +167,7 @@ class SaveSystem:
             p = data["player"]
             return SlotSummary(
                 slot=self.slot,
-                map=data["map"],
+                map=edition.current().wakes_on(data["map"]),  # where it will wake
                 level=int(p["stats"]["level"]),
                 play_time=float(p.get("play_time", 0.0)),
                 saved_at=os.path.getmtime(self.path),
@@ -209,9 +210,20 @@ class SaveSystem:
             player.sync_rot()
             if p.get("spell"):
                 player.equip_spell(p["spell"])
-            return data["map"], player, set(data["flags"])
+            return wake_on(data["map"], player), player, set(data["flags"])
         except (ValueError, KeyError, TypeError, AttributeError):
             return None
+
+
+def wake_on(map_name, player):
+    """The map a loaded save wakes on. One the current edition shuts (a save from a fuller build) is
+    left for Harrowmere, and the player is set beside its shrine; flags, items and gear are kept."""
+    home = edition.current().wakes_on(map_name)
+    if home != map_name:
+        from ashen_vault.world.world import home_spot  # the whole World module, only when needed
+
+        player.x, player.z, player.yaw = home_spot(MapLoader.load_file(map_path(home)))
+    return home
 
 
 _TILE_TAIL = re.compile(r"-?\d+(:|$)")  # a tile's second coordinate, and anything after it

@@ -6,9 +6,10 @@
     uv run python tools/screenshots.py --table         # print the README's gallery table
 
 Each shot is a smoke run with its own throwaway save, so the player's real save is never touched.
-The gear in each shot is gear the player could hold by then: the --level and --equip follow the
-game's progression (cemetery, town, sewers, Old Harrowmere, prison, hollow, the Sallow Fen and the
-Cinderhold, Vesperholm).
+Every shot is taken in the edition the release ships (`EDITION`), so the gallery shows only areas a
+player of that release can reach. The gear in each shot is gear the player could hold by then: the
+--level and --equip follow the game's progression (cemetery, town and its Green Trail, prison, sewers,
+Old Harrowmere).
 """
 
 import argparse
@@ -22,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screenshots"
+EDITION = "v2"  # the release the README describes (docs/adr/0001)
+PRISON_GEAR = "--level 4 --equip primary=spiked_club,secondary=round_shield,body=ringmail,hands=chain_mitts"
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,13 @@ class Shot:
 
 SHOTS = [
     Shot(
+        "cemetery",
+        "--map ashen_cemetery --equip primary=none,secondary=none,body=none,hands=none --smoke 600",
+        "Waking in the Cemetery of Ashes",
+        "Waking bare-handed in the Cemetery of Ashes: grey ash underfoot between soot-stained walls lit by "
+        "torches, an urn at the foot of one and the path running north between them under a grey sky",
+    ),
+    Shot(
         "village",
         "--map harrowmere --at=26,28,-110 --equip primary=hatchet,secondary=buckler --smoke 40",
         "The Silent Bell, at the heart of Harrowmere",
@@ -42,11 +52,32 @@ SHOTS = [
         "a hatchet and a buckler in hand",
     ),
     Shot(
-        "cemetery",
-        "--map ashen_cemetery --equip primary=none,secondary=none,body=none,hands=none --smoke 40",
-        "Waking in the Cemetery of Ashes, by its first shrine",
-        "Waking bare-handed in the Cemetery of Ashes: grey ash underfoot between soot-stained walls, "
-        "a shrine's flame burning in its iron dish, the first hint below",
+        "green_trail",
+        "--map harrowmere --at=47,22,0 --level 2 --equip primary=hatchet,secondary=buckler --smoke 40",
+        "The Carters' Road, where the Green Trail leaves Harrowmere's east gate",
+        "A dirt road under a grey dusk sky between bare black trees, a milestone in its verge, "
+        "a hatchet in hand",
+    ),
+    Shot(
+        "combat",
+        "--map abandoned_prison --at 33,44,0 --level 4 --equip primary=claymore,body=ringmail,hands=chain_mitts "
+        "--smoke 100",
+        "The Abandoned Prison's Claymore, against a Bone Walker",
+        "A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in the torchlit guard hall",
+    ),
+    Shot(
+        "hanging_walk",
+        f"--map abandoned_prison --at=15,27,0 {PRISON_GEAR} --smoke 60",
+        "The Hanging Walk, across the Abandoned Prison's Well",
+        "A narrow stone walkway with low parapets crossing a dark shaft, gibbet cages hung from beams "
+        "either side and a burning cinder wisp drifting along it, a spiked club and round shield in hand",
+    ),
+    Shot(
+        "jonathan",
+        f'--map abandoned_prison --at=21,8,-90 {PRISON_GEAR} --smoke 330 --script "wait:5.2"',
+        "Jonathan, Royal Executioner, in the Warden's Hall",
+        "Jonathan, Royal Executioner, a hooded giant in black plate with glowing eyes and a great axe, "
+        "bearing down across the Warden's Hall, his health bar above",
     ),
     Shot(
         "cistern",
@@ -54,6 +85,14 @@ SHOTS = [
         "--smoke 40",
         "The Cistern, where the sewers meet",
         "The sewers' cistern: brick pillars, a grate in the floor and its shrine's flame burning in the dark",
+    ),
+    Shot(
+        "sodden_pall",
+        "--map harrow_sewers --at=41,13,-90 --level 5 --equip primary=spiked_club,secondary=round_shield "
+        '--smoke 330 --script "wait:4.5"',
+        "The Sodden Pall, in its flooded cistern",
+        "The Sodden Pall, a great bell of green ooze with a dark hollow at its heart, risen on a slimy "
+        "tiled floor, its health bar above, a spiked club and round shield in hand",
     ),
     Shot(
         "harrowmere_chasm",
@@ -66,61 +105,10 @@ SHOTS = [
     Shot(
         "vigil_chapel",
         "--map vigil_chapel --at=8,19,-90 --level 6 --equip primary=spiked_club,secondary=round_shield "
-        "--smoke 60",
+        "--smoke 600",
         "The Vigil Chapel, the one hall the fall never reached",
         "A dim moonstone nave, a red runner between dark pews leading to a faint glow on the altar, "
         "tall pillars either side",
-    ),
-    Shot(
-        "combat",
-        "--map abandoned_prison --at 33,44,0 --level 4 --equip primary=claymore,body=ringmail,hands=chain_mitts "
-        "--smoke 100",
-        "The Abandoned Prison's Claymore, against a Bone Walker",
-        "A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in the torchlit guard hall",
-    ),
-    Shot(
-        "verdant_hollow",
-        "--map verdant_hollow --at=40,30,0 --level 5 --equip primary=katana,secondary=spell:veil --smoke 40",
-        "The Verdant Hollow, through the cave at the end of Harrowmere's green trail",
-        "A vine-walled path under the canopy of the Verdant Hollow",
-    ),
-    Shot(
-        "cinderhold_bridge",
-        "--map cinderhold --at=29,52,-90 --level 7 --equip primary=moonless_tachi,secondary=spell:veil "
-        '--smoke 60 --script "look_up:0.15"',
-        "The long bridge to the Cinderhold, up Harrowmere's north road",
-        "A long stone bridge leading to a black fortress under a smoky red sky: a crenellated great wall "
-        "with burning windows rising from the lava, a gatehouse, a bastion, a great keep and smelter stacks",
-    ),
-    Shot(
-        "keep_hall",
-        "--map cinder_keep --at=17,18,180 --level 9 --equip primary=slagbreaker --smoke 40",
-        "The great hall of the Cinderhold Keep",
-        "The Cinderhold Keep's great hall: iron pillars and a brazier, a forge golem standing among them",
-    ),
-    Shot(
-        "vesperholm",
-        "--map vesperholm --at=21,63,-90 --level 10 --equip primary=stormbrand,secondary=spell:ward "
-        '--smoke 60 --script "look_up:0.25"',
-        "Vesperholm, the Moonbound City, under a moon that never sets",
-        "Lantern Square in Vesperholm, pale stone and silver roofs under a huge moon and a sky full of stars",
-    ),
-    Shot(
-        "herrans_castle",
-        "--map herrans_castle --at=19,72,-90 --level 12 --equip primary=stormbrand,secondary=spell:ward "
-        '--smoke 60 --script "look_up:0.25"',
-        "Herran's Castle, on the mountain behind Vesperholm",
-        "A long causeway over a gorge in the storm, a grafted footman on it, gothic towers and a black "
-        "mountain under the moon beyond",
-    ),
-    Shot(
-        "herran",
-        "--map herrans_castle --at=23,5,0 --level 12 "
-        "--equip primary=stormbrand,secondary=spell:ward,body=brigandine,hands=iron_gauntlets "
-        '--smoke 520 --script "interact wait:0.8 forward:1.4 wait:5.5"',
-        "Herran, the Many-Handed, in his anatomy theatre",
-        "Herran rising in his anatomy theatre under its broken iron dome, open to the storm, "
-        "his health bar above",
     ),
 ]
 
@@ -129,7 +117,16 @@ def take(shot, out):
     """Runs one smoke run into out/<name>.png with a throwaway save; returns its smoke: line."""
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, ASHEN_VAULT_SAVE=str(Path(tmp) / "save.json"))
-        cmd = ["uv", "run", "ashen-vault", *shlex.split(shot.args), "--shot", str(out / f"{shot.name}.png")]
+        cmd = [
+            "uv",
+            "run",
+            "ashen-vault",
+            "--edition",
+            EDITION,
+            *shlex.split(shot.args),
+            "--shot",
+            str(out / f"{shot.name}.png"),
+        ]
         run = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
     lines = [ln for ln in run.stdout.splitlines() if ln.startswith("smoke:")]
     if run.returncode or not lines:

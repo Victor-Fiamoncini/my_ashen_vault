@@ -1,5 +1,6 @@
 from ashen_vault import dialogue
 from ashen_vault.player.player import Player
+from ashen_vault.world import edition
 
 
 class FakeGame:
@@ -607,3 +608,72 @@ def test_the_townsfolks_talk_turns_as_the_roads_out_are_won():
     _, crying = talk("ottilie", FakeGame())
     _, sleeping = talk("ottilie", FakeGame(flags={"boss_dead", "spider_dead", "gargoyles_dead"}))
     assert "north" in crying and "sleep" in sleeping
+
+
+# The v2 edition (ADR 0001): only the Ember Sigil can be won, so it alone unseals and rings the bell.
+UNREACHABLE = ("green trail", "north road", "Vesper street", "Herran's castle", "Hollow Peak", "Lyra's")
+
+
+def test_v2_odrin_greets_with_the_prophecy_of_five_but_sends_you_only_where_you_can_go():
+    with edition.chosen("v2"):
+        g = FakeGame()
+        _, text = talk("odrin", g)
+    assert "prophecy" in text and "five sigils" in text and "Ember Sigil" in text
+    assert "gaol" in text and "sewers" in text
+    assert not any(place in text for place in UNREACHABLE)
+    assert "quest" in g.flags and g.player.inventory.gold == 60
+
+
+def test_v2_odrin_before_the_ember_sigil_points_to_the_gaol_and_the_sewers():
+    with edition.chosen("v2"):
+        _, text = talk("odrin", FakeGame(flags={"quest"}))
+    assert "gaol" in text and "sewers" in text
+    assert not any(place in text for place in UNREACHABLE)
+
+
+def test_v2_odrin_shown_the_ember_sigil_unseals_the_bell_and_keeps_the_prophecy_of_five():
+    with edition.chosen("v2"):
+        g = FakeGame(flags={"quest", "sigil_taken"}, items=["ember_sigil"])
+        _, text = talk("odrin", g)
+        assert dialogue.BELL_UNSEALED in g.flags and not g.finished
+        assert g.player.inventory.has("ember_sigil")
+        assert "five" in text and "ring the Silent Bell" in text
+        _, again = talk("odrin", g)
+        assert "bell" in again and again != text
+
+
+def test_v2_odrin_after_the_executioner_falls_sends_you_for_the_ember_sigil():
+    with edition.chosen("v2"):
+        _, text = talk("odrin", FakeGame(flags={"quest", "boss_dead"}))
+    assert "Executioner has fallen" in text
+
+
+def test_v2_the_bell_rings_out_with_the_ember_sigil_alone_and_refuses_without_it():
+    with edition.chosen("v2"):
+        lines, ends = dialogue.bell(set(), ["ember_sigil"])  # Odrin has not seen it yet
+        assert not ends
+        lines, ends = dialogue.bell({dialogue.BELL_UNSEALED}, [])
+        assert not ends and "Ember Sigil" in " ".join(lines)
+        lines, ends = dialogue.bell({dialogue.BELL_UNSEALED}, ["ember_sigil"])
+        assert ends and lines
+
+
+def test_the_full_edition_still_wants_all_five_sigils_at_the_bell():
+    with edition.chosen("full"):
+        assert not dialogue.bell({dialogue.BELL_UNSEALED}, ["ember_sigil"])[1]
+        g = FakeGame(flags={"quest", "sigil_taken"}, items=["ember_sigil"])
+        talk("odrin", g)
+        assert dialogue.BELL_UNSEALED not in g.flags
+
+
+def test_every_edition_has_its_own_bell_and_odrin_lines():
+    """A new edition needs its lines in each table, or a conversation would fail mid-game."""
+    for table in (
+        dialogue.BELL_RINGS,
+        dialogue.BELL_WANTS,
+        dialogue.ODRIN_UNSEALS,
+        dialogue.ODRIN_WAITING,
+        dialogue.ODRIN_SENDS,
+        dialogue.ODRIN_GUIDES,
+    ):
+        assert set(table) == set(edition.EDITIONS)

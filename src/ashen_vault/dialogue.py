@@ -2,7 +2,7 @@
 is an optional callable run with the game when the conversation closes."""
 
 from ashen_vault.player import stash
-from ashen_vault.world import loot, relics
+from ashen_vault.world import edition, loot, relics
 
 SHOPS = {
     # Pell deals in what came in by boat or up out of the gaol's pit: scrolls and odd salvage.
@@ -166,9 +166,10 @@ SIGIL_FALLEN = {
 
 
 def _sigil_lines(flags, held):
-    """For each sigil you still lack: where it lies if its keeper is dead, else how to find it."""
+    """For each of the edition's sigils you still lack: where it lies if its keeper is dead, else how
+    to find it."""
     lines = []
-    for item in relics.ENDING_RELICS:
+    for item in edition.current().bell_relics:
         if item in held:
             continue
         flag, fallen = SIGIL_FALLEN[item]
@@ -179,49 +180,107 @@ def _sigil_lines(flags, held):
     return lines
 
 
-# Set once Odrin has seen every sigil of the prophecy in your hands: the Silent Bell is unsealed, and
-# ringing it (`bell`) ends the game. You keep the sigils until then: the Enthroned and Odrin both count
+# Set once Odrin has seen every sigil the edition asks for in your hands (all five of the prophecy in
+# the full game, the Ember Sigil alone in v2): the Silent Bell is unsealed, and ringing it (`bell`)
+# ends the game. You keep the sigils until then: the Enthroned and Odrin both count
 # the ones you carry. TODO(story): the descent below the bell will take the ending's place.
 BELL_UNSEALED = "bell_unsealed"
 
 
+# What the bell says in each edition once unsealed: as it rings out, and when you lack its sigils.
+BELL_RINGS = {
+    "full": "The sigils burn in your hands, and the cracked bronze swings at your touch.",
+    "v2": "The sigil burns in your hand, and the cracked bronze swings at your touch.",
+}
+BELL_WANTS = {
+    "full": "The bell will not swing. It wants every sigil in the hand that rings it.",
+    "v2": "The bell will not swing. It wants the Ember Sigil in the hand that rings it.",
+}
+
+
 def bell(flags, held):
     """What touching the Silent Bell says, and whether it rings out and ends the game: only once Odrin
-    has unsealed it and you still carry every sigil."""
-    if BELL_UNSEALED in flags and len(held) == len(relics.ENDING_RELICS):
-        return ["The sigils burn in your hands, and the cracked bronze swings at your touch."], True
+    has unsealed it and you still carry every sigil the edition asks for."""
+    ed = edition.current()
+    if BELL_UNSEALED in flags and all(i in held for i in ed.bell_relics):
+        return [BELL_RINGS[ed.name]], True
     if BELL_UNSEALED in flags:
-        return ["The bell will not swing. It wants every sigil in the hand that rings it."], False
+        return [BELL_WANTS[ed.name]], False
     return [
         "The cracked bronze is cold, yet it hums under your palm.",
         "A whisper rises from the stones: {the secret lies below}.",
     ], False
 
 
+# Odrin's lines that change with the edition: unsealing the bell, sending you to it once unsealed,
+# where the intro sends you after the prophecy, and his guidance before you hold a sigil.
+ODRIN_UNSEALS = {
+    "full": [
+        "Ember, leaf, iron, silver... and gold. All five. I never thought to see them in one hand.",
+        "Listen: the ground is quiet, the roots are still, the forges are cooling.",
+        "And over Vesperholm the moon is going down, for the first time since the king turned to stone.",
+        "His sister Ilvane wed the moon on the fourth sigil, so that her city would never see a death.",
+        "And Herran, her brother, bent the fifth to his own flesh. Lyra's children, the both of them.",
+        "But the moon keeps all it shines on as it is: her people as shades, the king as stone.",
+        "It was him at the rope, wasn't it? From inside the stone. The moon keeps the living. Not ash.",
+        "Keep them. The prophecy never said to give them to me. The bell was sealed with all five.",
+        "Go down to the plaza and ring the Silent Bell with the sigils in your hand.",
+    ],
+    "v2": [
+        "The Ember Sigil. Warm as a hearthstone... and listen: the bell on the plaza is humming.",
+        "The prophecy names five sigils: ember, leaf, iron, silver and gold. One is in your hand.",
+        "The others lie past the fallen cave, the choked road and the dark gate. Their time is not yet.",
+        "But the ember was the first seal ever set on that bell, and the bell still answers to it.",
+        "Keep it. The prophecy never said to give it to me.",
+        "Go down to the plaza and ring the Silent Bell with the sigil in your hand.",
+    ],
+}
+ODRIN_WAITING = {
+    "full": "Go on, Ashen. The bell is waiting on the plaza. Ring it with the sigils in your hand.",
+    "v2": "Go on, Ashen. The bell is waiting on the plaza. Ring it with the Ember Sigil in your hand.",
+}
+ODRIN_SENDS = {
+    "full": [
+        "Deep in the Abandoned Prison the Ember Sigil sits in the Warden's hall. That is one.",
+        "The next is the Verdant Sigil. A green trail has crept up to the east gate.",
+        "It ends at a cave, and beyond it a hollow has grown where no wood should be. Something nests there.",
+        "Then the Iron Sigil. Look north at night: the old fortress on the ridge glows again.",
+        "They call it the Cinderhold. The north road and its long bridge lead there. Its forges are lit.",
+        "The fourth is the Argent Sigil. At the head of the Vesper street the Vesper Gate stands open.",
+        "Beyond it lies Vesperholm, the Moonbound City. Nobody remembers the gate shut, nor who opened it.",
+        "The fifth, the Auric Sigil, was never the king's. Herran keeps it, in his castle on the Hollow Peak.",
+        "Lyra's altar in Vesperholm holds the Argent Sigil. Take it up, and the way to him will show itself.",
+    ],
+    "v2": [
+        "Deep in the Abandoned Prison the Ember Sigil sits in the Warden's hall. That is one.",
+        "Climb down through the grate in the gaol yard, off the west avenue.",
+        "The other four lie past ways the town can no longer use. The cave has fallen in, the road is choked,",
+        "and the Vesper Gate has gone dark. Perhaps they will open in time. I cannot say.",
+        "Under the streets the sewers run down to stones older than the town. There are grates in every corner.",
+        "What waits below them, I do not know. You need not go. But none of it is asleep.",
+    ],
+}
+ODRIN_GUIDES = {
+    "full": [
+        "The grate in the gaol yard leads down into the old prison. The green trail east leads to the hollow's cave.",
+        "The north road climbs to the Cinderhold. Its bridge crosses a gorge of fire.",
+        "The Vesper street runs up to the Vesper Gate. It stands open on Vesperholm, under the moon.",
+        "In Lyra's chapel above Vesperholm, a portal opens to Herran's castle on the mountain.",
+    ],
+    "v2": [
+        "The grate in the gaol yard leads down into the old prison. The Ember Sigil waits in the Warden's hall.",
+        "The sewer grates in the town's corners lead down into the sewers, and below them, older halls still.",
+    ],
+}
+
+
 def odrin(game, flags, inv):
-    held = relics.held(inv.has)
-    if len(held) == len(relics.ENDING_RELICS):
+    ed = edition.current()
+    held = ed.held(inv.has)
+    if len(held) == len(ed.bell_relics):
         if BELL_UNSEALED in flags:
-            return (
-                "Odrin",
-                ["Go on, Ashen. The bell is waiting on the plaza. Ring it with the sigils in your hand."],
-                None,
-            )
-        return (
-            "Odrin",
-            [
-                "Ember, leaf, iron, silver... and gold. All five. I never thought to see them in one hand.",
-                "Listen: the ground is quiet, the roots are still, the forges are cooling.",
-                "And over Vesperholm the moon is going down, for the first time since the king turned to stone.",
-                "His sister Ilvane wed the moon on the fourth sigil, so that her city would never see a death.",
-                "And Herran, her brother, bent the fifth to his own flesh. Lyra's children, the both of them.",
-                "But the moon keeps all it shines on as it is: her people as shades, the king as stone.",
-                "It was him at the rope, wasn't it? From inside the stone. The moon keeps the living. Not ash.",
-                "Keep them. The prophecy never said to give them to me. The bell was sealed with all five.",
-                "Go down to the plaza and ring the Silent Bell with the sigils in your hand.",
-            ],
-            lambda g: g.flags.add(BELL_UNSEALED),
-        )
+            return "Odrin", [ODRIN_WAITING[ed.name]], None
+        return "Odrin", list(ODRIN_UNSEALS[ed.name]), lambda g: g.flags.add(BELL_UNSEALED)
     if "quest" not in flags:
 
         def after(g):
@@ -240,15 +299,7 @@ def odrin(game, flags, inv):
                 "Whoever wakes to the bell must win the five sigils, and the king on the stone throne shall rise.",
                 "The Enthroned. Our king, turned to stone in his chair in the cathedral, longer than anyone remembers.",
                 "You are not the first to wake. The cemetery you climbed out of is full of the ones who failed.",
-                "Deep in the Abandoned Prison the Ember Sigil sits in the Warden's hall. That is one.",
-                "The next is the Verdant Sigil. A green trail has crept up to the east gate.",
-                "It ends at a cave, and beyond it a hollow has grown where no wood should be. Something nests there.",
-                "Then the Iron Sigil. Look north at night: the old fortress on the ridge glows again.",
-                "They call it the Cinderhold. The north road and its long bridge lead there. Its forges are lit.",
-                "The fourth is the Argent Sigil. At the head of the Vesper street the Vesper Gate stands open.",
-                "Beyond it lies Vesperholm, the Moonbound City. Nobody remembers the gate shut, nor who opened it.",
-                "The fifth, the Auric Sigil, was never the king's. Herran keeps it, in his castle on the Hollow Peak.",
-                "Lyra's altar in Vesperholm holds the Argent Sigil. Take it up, and the way to him will show itself.",
+                *ODRIN_SENDS[ed.name],
                 "Take these. They are all an old bell-keeper has.",
             ],
             after,
@@ -257,16 +308,13 @@ def odrin(game, flags, inv):
     if held:
         felt = [SIGIL_HELD[i] for i in held]
         return "Odrin", [*felt, "Keep it close. The king will need every one of them.", *lines], None
-    dead = [SIGIL_FALLEN[i][1] for i in relics.ENDING_RELICS if SIGIL_FALLEN[i][1] in lines]
+    dead = [SIGIL_FALLEN[i][1] for i in ed.bell_relics if SIGIL_FALLEN[i][1] in lines]
     if dead:
         return "Odrin", dead, None
     return (
         "Odrin",
         [
-            "The grate in the gaol yard leads down into the old prison. The green trail east leads to the hollow's cave.",
-            "The north road climbs to the Cinderhold. Its bridge crosses a gorge of fire.",
-            "The Vesper street runs up to the Vesper Gate. It stands open on Vesperholm, under the moon.",
-            "In Lyra's chapel above Vesperholm, a portal opens to Herran's castle on the mountain.",
+            *ODRIN_GUIDES[ed.name],
             "Save your strength at the stone shrines. The old wardens built them for the Ashen. Many knelt there.",
         ],
         None,

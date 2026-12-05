@@ -8,7 +8,8 @@ from ashen_vault import map_path
 from ashen_vault.player.player import Player
 from ashen_vault.save import slots
 from ashen_vault.save.save_system import SaveSystem
-from ashen_vault.world.map_loader import map_title
+from ashen_vault.world import edition
+from ashen_vault.world.map_loader import MapLoader, map_title
 
 
 def test_slot_one_is_the_old_single_save_and_the_others_sit_beside_it(tmp_path):
@@ -290,3 +291,51 @@ def test_a_save_made_in_the_new_castle_stays_put(tmp_path):
     _old_save(s, "herrans_castle", player, ["chest:herrans_castle:2,2"], 4)
     _map, loaded, got = s.load()
     assert (loaded.x, loaded.z) == (9.0, 11.0) and got == {"chest:herrans_castle:2,2"}
+
+
+SHUT_IN_V2 = [
+    "vesperholm",
+    "cinderhold",
+    "verdant_hollow",
+    "cinder_keep",
+    "herrans_castle",
+    "herran_laboratory",
+]
+
+
+def _saved_on(tmp_path, map_name):
+    saves = SaveSystem(str(tmp_path / "save.json"))
+    p = Player()
+    p.x, p.z, p.yaw = 41.0, 77.0, 1.0
+    p.inventory.add("argent_sigil")
+    saves.save(map_name, p, {"duchess_dead", "argent_sigil_taken"})
+    return saves
+
+
+@pytest.mark.parametrize("map_name", SHUT_IN_V2)
+def test_v2_wakes_a_save_left_on_a_shut_map_at_harrowmere_shrine_keeping_all_it_holds(tmp_path, map_name):
+    from ashen_vault.world.world import home_spot
+
+    saves = _saved_on(tmp_path, map_name)
+    with edition.chosen("v2"):
+        name, player, flags = saves.load()
+        assert saves.load_spot() == (name, player.x, player.z, player.yaw)
+    assert name == "harrowmere"
+    assert (player.x, player.z, player.yaw) == home_spot(MapLoader.load_file(map_path("harrowmere")))
+    assert flags == {"duchess_dead", "argent_sigil_taken"} and player.inventory.has("argent_sigil")
+    with edition.chosen("v2"):
+        assert saves.summary().map == "harrowmere"  # the slot chooser names where it will wake
+
+
+def test_v2_leaves_a_save_on_its_own_maps_where_it_was(tmp_path):
+    saves = _saved_on(tmp_path, "old_harrowmere")
+    with edition.chosen("v2"):
+        name, player, _ = saves.load()
+    assert (name, player.x, player.z) == ("old_harrowmere", 41.0, 77.0)
+
+
+@pytest.mark.parametrize("map_name", SHUT_IN_V2)
+def test_the_full_edition_wakes_every_save_where_it_was(tmp_path, map_name):
+    with edition.chosen("full"):
+        name, player, _ = _saved_on(tmp_path, map_name).load()
+    assert (name, player.x, player.z) == (map_name, 41.0, 77.0)

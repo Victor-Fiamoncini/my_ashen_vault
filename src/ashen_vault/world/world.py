@@ -44,6 +44,7 @@ from ashen_vault.world import (
     crenels,
     crows,
     doors,
+    edition,
     elements,
     gibbets,
     hints,
@@ -3292,9 +3293,20 @@ class World:
 
     def exit_open(self, p):
         """Whether an exit lets you through: one with `requires=<flag>` stays shut until that flag is
-        set (the cemetery's gate, until the Sexton falls)."""
+        set (the cemetery's gate, until the Sexton falls), and one to a map the current edition shuts
+        never opens."""
+        return self.shut_line(p) is None
+
+    def shut_line(self, p):
+        """What a shut exit says when you try it, or None when it lets you through: the edition's line
+        for a map it shuts, else its own `shut=` words until its `requires=` flag is set."""
+        line = edition.current().shut_line(p.props["map"])
+        if line:
+            return line
         need = p.props.get("requires")
-        return not need or need in self.flags
+        if need and need not in self.flags:
+            return p.props.get("shut", "It will not open.").replace("_", " ")
+        return None
 
     def _interactable(self, p):
         if p.kind == "exit" and "hidden" in p.props and not self.exit_open(p):

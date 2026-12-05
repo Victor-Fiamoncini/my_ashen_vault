@@ -22,6 +22,12 @@ _Avoid_: moon chapel, moonlight sword chapel
 The chapel above Vesperholm that holds Lyra's altar and the Argent Sigil, and where the portal to Herran's Castle opens.
 _Avoid_: Vesperholm chapel
 
+### Releases
+
+**Edition**:
+The release switch that says which maps a build lets the player into, the line each shut way out says, the sigils that unseal and ring the Silent Bell, and the ending (`world/edition.py`, docs/adr/0001). The full edition opens everything; v2 opens the Cemetery of Ashes, Harrowmere and its Green Trail, the Abandoned Prison, the Harrow Sewers, Old Harrowmere and the Vigil Chapel.
+_Avoid_: demo mode, cut, build flavour
+
 ### Gods
 
 **Lyra the Embracer**:

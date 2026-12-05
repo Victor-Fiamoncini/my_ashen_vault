@@ -51,7 +51,7 @@ from ashen_vault.ui import belongings, compare, smallfont
 from ashen_vault.ui import hud as ui
 from ashen_vault.ui.tally import GoldTally
 from ashen_vault.util import clamp, rround
-from ashen_vault.world import darkness, doors, elements, footsteps, loot, relics, shots
+from ashen_vault.world import darkness, doors, edition, elements, footsteps, loot, relics, shots
 from ashen_vault.world.map_loader import map_title
 from ashen_vault.world.rest import RestSequence
 from ashen_vault.world.tile_map import TileMap
@@ -87,15 +87,6 @@ TITLE_Y, TITLE_STEP = 140, 14
 TITLE_ORBIT = (23, 22)  # the title camera circles Harrowmere's Silent Bell (its tile)
 # Comparing gear: a better stat green, a worse one red (keyed by compare.better).
 COMPARE_COLORS = {1: ui.color(120, 210, 110), -1: ui.color(225, 95, 80), 0: ui.TEXT}
-ENDING = [
-    "The bell of Harrowmere rings again.",
-    "Its note rolls down the grates into the drowned halls,",
-    "through the roots of the green hollow and the forges,",
-    "and over Vesperholm, where at last the moon goes down.",
-    "On the hill, the stone king stirs upon his throne.",
-    "",
-    "Thank you for playing the Ashen Vault demo.",
-]
 
 
 STORY_MAP = "ashen_cemetery"  # where a new game begins
@@ -115,6 +106,8 @@ class Game:
 
     def __init__(self, opts=None):
         self.opts = opts or {}
+        if self.opts.get("edition"):
+            edition.select(self.opts["edition"])  # else the current one: full, or the release script's
         pr.set_trace_log_level(pr.LOG_WARNING)
         pr.set_config_flags(pr.FLAG_WINDOW_RESIZABLE | pr.FLAG_VSYNC_HINT)
         pr.init_window(W * 3, H * 3, "Ashen Vault")
@@ -1232,12 +1225,13 @@ class Game:
                 self.message(loot.spare_message(spare))
 
     def _take_exit(self, prop):
-        """Goes through an exit. One with `requires=<flag>` stays shut until that flag is set (its
-        `shut=` words say why). A `oneway` exit never leads back: you are recorded on the far side at
+        """Goes through an exit, unless it is shut (`World.shut_line` says why: the edition shuts its
+        map, or its `requires=<flag>` is not yet set). A `oneway` exit never leads back: you are recorded on the far side at
         once (so you wake by its shrine, not behind you) and a `left:<map>` flag remembers it."""
-        if not self.world.exit_open(prop):
+        shut = self.world.shut_line(prop)
+        if shut:
             self.sfx("door", 0.5)
-            self.message(prop.props.get("shut", "It will not open.").replace("_", " "))
+            self.message(shut)
             return
         left = self.world.name
         self._travel(prop.props["map"], prop.props["at"])
@@ -1883,7 +1877,7 @@ class Game:
         return True
 
     def finish_game(self):
-        for item_id in relics.ENDING_RELICS:
+        for item_id in edition.current().bell_relics:  # only the sigils that rang the bell
             self.player.inventory.remove(item_id)
         self.flags.add("ending")
         self._audio.play("bell")
@@ -2466,7 +2460,7 @@ class Game:
 
     def _draw_ending(self):
         pr.draw_rectangle(0, 0, W, H, ui.color(0, 0, 0, rround(min(self._ending_t * 100, 230))))
-        for i, l in enumerate(ENDING):
+        for i, l in enumerate(edition.current().ending):
             ui.text_centered(l, W // 2, 70 + i * 14)
         if self._ending_t > 2:
             ui.text_centered("Press Enter", W // 2, 190, ui.DIM)

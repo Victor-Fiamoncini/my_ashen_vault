@@ -214,3 +214,13 @@ Equipment, combat, spells, shops, saves and the story.
   Bell with all five in hand (`dialogue.bell`) plays the ending. The Enthroned stirs a stage further for
   each you carry (`dialogue.ENTHRONED_LINES`, six stages), and at five confesses he rang the bell. What
   lies below the plaza, which will take the ending's place, is still a `TODO(story)` in `game.py`.
+- The edition (`world/edition.py`, docs/adr/0001) is the release switch. The full edition, the default,
+  is the story above. In v2 (`--edition v2`; the release build's `packaging/entry.py` selects it) only
+  the Cemetery of Ashes, Harrowmere (with the Green Trail), the Abandoned Prison, the Harrow Sewers, Old
+  Harrowmere and the Vigil Chapel open. An exit to any other map stays shut with the edition's line for
+  that map (`World.shut_line`), whatever its `requires=`. The edition's `bell_relics` replace all five
+  in Odrin's lines and at the bell: in v2 the Ember Sigil alone unseals and rings it, Odrin's text comes
+  from the `ODRIN_*` and `BELL_*` tables keyed by edition, and the ending plays the edition's lines and
+  takes only its sigils. A save left on a shut map wakes beside Harrowmere's first shrine
+  (`save_system.wake_on`), keeping its flags and items. New lines for a cut-down edition need an entry in
+  each of those tables.

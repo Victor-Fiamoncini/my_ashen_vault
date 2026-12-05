@@ -6,6 +6,11 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   another prop is opened first. A prop more than `world.INTERACT_RISE` (2 m) above or below your feet
   is out of reach.
 - The `smoke:` line includes the player's height (`y=`), handy for checking lifts.
+- The v2 edition: `--edition v2 --map harrowmere --at=40,2,-90 --script "wait:0.3 interact"` tries the
+  shut Vesper Gate (its line shows, the scene stays), and `--edition v2 --map harrowmere --at=24,22,180
+  --flags bell_unsealed,sigil_taken --equip hands=ember_sigil --smoke 300 --script "wait:0.3 interact
+  wait:3.5"` rings the Silent Bell into v2's ending (`--equip` puts any item in the pack first, so it
+  hands you the Ember Sigil, though it is no gear).
 - Ailment borders: `--map abandoned_prison --at 18,21,180 --smoke 60 --afflict
   bleed,corrosion,poison,toxic,rot,frost` shows them all combined; bleed's and corrosion's last only
   `ailments.FLARE_TIME` (2.5 s), so keep `--smoke` under 150 frames for those.

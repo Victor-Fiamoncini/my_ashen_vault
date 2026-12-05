@@ -13,16 +13,13 @@
 You are one of the Ashen, woken in a cemetery of ashes by a single toll of Harrowmere's bell, though no
 hand was on its rope. Old Odrin, the bell-keeper, knows the prophecy: whoever wakes must win five sigils
 to raise the king who sits turned to stone in the cathedral. Many Ashen woke before you. None came back.
-Beneath the grate in the old gaol's yard, the sealed cells of the Abandoned Prison have begun to stir, and at the end of a green trail out of the square a cave opens on the jungle of the
-Verdant Hollow, which has swallowed the old woodcutters' camp. Up the north road, past a long bridge over
-a gorge of fire, the forges of the Cinderhold burn again, and two iron gargoyles keep watch from its roof.
-Take up a rusted sword, bring back the Ember Sigil from the prison, the Verdant Sigil from the hollow and the
-Iron Sigil from the Cinderhold. In the town's north wall the Vesper Gate stands open on
-Vesperholm, a city drowned in the light of a full moon that never sets, where a duchess keeps the fourth
-sigil in her cathedral. The fifth was never the king's: in a castle of many towers built against the
-black mountain behind Vesperholm, Herran keeps it, Ilvane's brother, who wanted the many hands of their
-mother, the old god Lyra, and sewed the arms of beasts and men onto his own back. Bring all five
-home and let the bell sing again.
+Climb out of the Cemetery of Ashes past its Sexton, into Harrowmere's terraced streets and out along the
+Green Trail beyond its east gate. Beneath the grate in the old gaol's yard, the sealed cells of the
+Abandoned Prison have begun to stir, and in the Warden's Hall Jonathan, Royal Executioner, still keeps
+the Ember Sigil. Under the town the Harrow Sewers run down past the Sodden Pall's cistern to Old
+Harrowmere, the drowned first city, and to the Vigil Chapel, where the Vesper Moonbrand stands in the
+altar. The other seals lie beyond gates that will not open yet. Take up a rusted sword, bring the Ember
+Sigil home and let the bell ring again.
 
 ### Inspiration
 
@@ -45,52 +42,44 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/village.png" alt="The Silent Bell in its frame on Harrowmere's paved Bell Square, a cathedral tower behind, a hatchet and a buckler in hand"></td>
-    <td><img src="docs/screenshots/cemetery.png" alt="Waking bare-handed in the Cemetery of Ashes: grey ash underfoot between soot-stained walls, a shrine's flame burning in its iron dish, the first hint below"></td>
+    <td><img src="docs/screenshots/cemetery.png" alt="Waking bare-handed in the Cemetery of Ashes: grey ash underfoot between soot-stained walls lit by torches, an urn at the foot of one and the path running north between them under a grey sky"></td>
+    <td><img src="docs/screenshots/village.png" alt="The Silent Bell in its frame on Harrowmere's round plaza, the cathedral on its terrace behind, a hatchet and a buckler in hand"></td>
   </tr>
   <tr>
+    <td align="center"><sub>Waking in the Cemetery of Ashes</sub></td>
     <td align="center"><sub>The Silent Bell, at the heart of Harrowmere</sub></td>
-    <td align="center"><sub>Waking in the Cemetery of Ashes, by its first shrine</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/cistern.png" alt="The sewers' cistern: brick pillars, a grate in the floor and its shrine's flame burning in the dark"></td>
-    <td><img src="docs/screenshots/harrowmere_chasm.png" alt="Looking out from a ledge over a vast amber-lit chasm, ruined brick towers rising out of it and a plaza far below"></td>
+    <td><img src="docs/screenshots/green_trail.png" alt="A dirt road under a grey dusk sky between bare black trees, a milestone in its verge, a hatchet in hand"></td>
+    <td><img src="docs/screenshots/combat.png" alt="A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in the torchlit guard hall"></td>
   </tr>
   <tr>
-    <td align="center"><sub>The Cistern, where the sewers meet</sub></td>
-    <td align="center"><sub>Old Harrowmere, from the Breach Landing</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/vigil_chapel.png" alt="A dim moonstone nave, a red runner between dark pews leading to a faint glow on the altar, tall pillars either side"></td>
-    <td><img src="docs/screenshots/combat.png" alt="A claymore held in both hands, ringmail sleeves and chain mitts, facing a bone walker in a torchlit cell row"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>The Vigil Chapel, the one hall the fall never reached</sub></td>
+    <td align="center"><sub>The Carters' Road, where the Green Trail leaves Harrowmere's east gate</sub></td>
     <td align="center"><sub>The Abandoned Prison's Claymore, against a Bone Walker</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/verdant_hollow.png" alt="A vine-walled path under the canopy of the Verdant Hollow"></td>
-    <td><img src="docs/screenshots/cinderhold_bridge.png" alt="A long stone bridge leading to a black fortress under a smoky red sky: a crenellated great wall with burning windows rising from the lava, a gatehouse, a bastion, a great keep and smelter stacks"></td>
+    <td><img src="docs/screenshots/hanging_walk.png" alt="A narrow stone walkway with low parapets crossing a dark shaft, gibbet cages hung from beams either side and a burning cinder wisp drifting along it, a spiked club and round shield in hand"></td>
+    <td><img src="docs/screenshots/jonathan.png" alt="Jonathan, Royal Executioner, a hooded giant in black plate with glowing eyes and a great axe, bearing down across the Warden's Hall, his health bar above"></td>
   </tr>
   <tr>
-    <td align="center"><sub>The Verdant Hollow, through the cave at the end of Harrowmere's green trail</sub></td>
-    <td align="center"><sub>The long bridge to the Cinderhold, up Harrowmere's north road</sub></td>
+    <td align="center"><sub>The Hanging Walk, across the Abandoned Prison's Well</sub></td>
+    <td align="center"><sub>Jonathan, Royal Executioner, in the Warden's Hall</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/keep_hall.png" alt="The Cinderhold Keep's great hall: iron pillars and a brazier, a forge golem standing among them"></td>
-    <td><img src="docs/screenshots/vesperholm.png" alt="Lantern Square in Vesperholm, pale stone and silver roofs under a huge moon and a sky full of stars"></td>
+    <td><img src="docs/screenshots/cistern.png" alt="The sewers' cistern: brick pillars, a grate in the floor and its shrine's flame burning in the dark"></td>
+    <td><img src="docs/screenshots/sodden_pall.png" alt="The Sodden Pall, a great bell of green ooze with a dark hollow at its heart, risen on a slimy tiled floor, its health bar above, a spiked club and round shield in hand"></td>
   </tr>
   <tr>
-    <td align="center"><sub>The great hall of the Cinderhold Keep</sub></td>
-    <td align="center"><sub>Vesperholm, the Moonbound City, under a moon that never sets</sub></td>
+    <td align="center"><sub>The Cistern, where the sewers meet</sub></td>
+    <td align="center"><sub>The Sodden Pall, in its flooded cistern</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/herrans_castle.png" alt="A long causeway over a gorge in the storm, a grafted footman on it, gothic towers and a black mountain under the moon beyond"></td>
-    <td><img src="docs/screenshots/herran.png" alt="Herran rising in his anatomy theatre under its broken iron dome, open to the storm, his health bar above"></td>
+    <td><img src="docs/screenshots/harrowmere_chasm.png" alt="Looking out from a ledge over a vast amber-lit chasm, ruined brick towers rising out of it and a plaza far below"></td>
+    <td><img src="docs/screenshots/vigil_chapel.png" alt="A dim moonstone nave, a red runner between dark pews leading to a faint glow on the altar, tall pillars either side"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Herran's Castle, on the mountain behind Vesperholm</sub></td>
-    <td align="center"><sub>Herran, the Many-Handed, in his anatomy theatre</sub></td>
+    <td align="center"><sub>Old Harrowmere, from the Breach Landing</sub></td>
+    <td align="center"><sub>The Vigil Chapel, the one hall the fall never reached</sub></td>
   </tr>
 </table>
 
@@ -115,38 +104,24 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
 - **Spells taught by scrolls**: Flame Bolt, Mend, Lumen, Ashen Ward, Venom Dart, Veil of Mist, Pyre,
   Thunder Spear and Arcane Motes, found in chests or sold in town. Iron foes conduct lightning and
   shrug off fire; stone ones crack under blunt weapons.
-- **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the Royal Executioner's
-  great axe catches fire at half health, the Butcher swings his cleaver among the meat hooks, Mother Gnawl and
-  the Sodden Pall rule the sewers, the Keystone, the giant the first city stood on, rises in its sunken court, the Loom Mother calls her brood, the Mire Tyrant wallows on its island in the fen, two iron gargoyles take turns on
-  the keep's roof, Duchess Ilvane, the Moonwed, calls the moon down on you in her cathedral, and
-  two stone sentinels guard Herran's keep, where Herran, the Many-Handed, rakes you with eight grafted arms
-  in the anatomy theatre at its top. Die in
-  an arena and only fog remains at its door.
-- **Nine areas, hand-built**:
+- **Bosses behind great doors**: the Ashen Sexton fights with grave ash, the great axe of Jonathan,
+  Royal Executioner, catches fire at half health, the Butcher swings his cleaver among the meat hooks,
+  Mother Gnawl and the Sodden Pall rule the sewers, and the Keystone, the giant the first city stood on,
+  rises in its sunken court. Die in an arena and only fog remains at its door.
+- **Hand-built areas**:
   - the Cemetery of Ashes where you wake, a short first level that teaches as you go;
   - Harrowmere, a walled town of stone and half-timbered houses under clay-tile roofs, climbing in
     terraces from its harbour past the Silent Bell to the cathedral where the Enthroned sits, with a smith, an
-    herbalist, a trader and a swordsmith to trade with;
-  - the Harrow Sewers under its streets, four grates down to rats, slimes that split, the drowned and
-    leeches in the sludge;
-  - Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
-    chasm, a rift of daylight far overhead, stone golems that stand like statues and bell-keepers
-    whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel;
+    herbalist, a trader and a swordsmith to trade with, and beyond its east gate the Green Trail: the
+    Carters' Road, a dead orchard, a hedgerow, a ford, a trappers' rest and a gorge;
   - the Abandoned Prison below the gaol's grate: two floors of barred cells round one great Well, where
     hollow inmates still kneel, jail-cage lifts joining its yards and galleries, a captive monk behind his
     bars, a chapel to faceless old gods, a skull-walled ossuary and a row of traps;
-  - the Verdant Hollow at the end of the green trail: rafts, ledges, a log slope, spore pods, dark caves
-    and a canopy walk;
-  - the Cinderhold up the north road, a fortress of lava, flame jets and iron, its keep a map of its own,
-    reached across the Sallow Fen, a violet mire whose wading poisons you and whose three beacons
-    must be smothered before its gate opens;
-  - and Vesperholm, the Moonbound City behind the Vesper Gate in the town's north wall:
-    moonlit streets drowned in the light of a moon that never sets, a glass bridge over a gorge,
-    and a castle where the dead keep watch as pale shades;
-  - and through a portal in Lyra's Chapel, Herran's Castle, built against the black mountain behind
-    Vesperholm in a storm that never breaks: a long causeway over a gorge, a gate sealed by the two
-    wardens of its towers, vast dark halls, stone sentinels, and hidden in the rock beneath it a
-    laboratory of many-armed things sewn together from beasts and men.
+  - the Harrow Sewers under its streets, four grates down to rats, slimes that split, the drowned and
+    leeches in the sludge;
+  - and Old Harrowmere below them, the sunken first city: tiers of drowned towers and stairs over a sheer
+    chasm, a rift of daylight far overhead, stone golems that stand like statues and bell-keepers
+    whose mortar-light staves wake them, and once the Keystone falls, the untouched Vigil Chapel.
 - **Shortcuts and secrets**: barred doors, fastened lifts and drawbridges fold each area back onto its
   shrine; some walls aren't walls and some chests aren't chests.
 - **Dark places**: caves swallow your light until you burn Lumen or kindle the cold braziers, which
@@ -363,6 +338,7 @@ ASHEN_VAULT_SAVE=/tmp/test_save.json \
 - `--script "..."` drives input: `action` presses once, `action:1.5` holds for 1.5 s, `wait:1` pauses.
 - `--equip primary=katana,secondary=buckler,body=brigandine` starts with that gear, and `--level N` at
   that level (for equipment requirements only).
+- `--edition v2` plays the cut of the realm the v2 release ships; without it you play every area.
 - Set `ASHEN_VAULT_SAVE` to a throwaway path to keep test runs away from your real save.
 
 ## Contributing
