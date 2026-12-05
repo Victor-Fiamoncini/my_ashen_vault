@@ -34,3 +34,10 @@ def test_edition_picks_the_cut_down_release_and_defaults_to_none():
     assert parse_args(["--map", "harrowmere"]).edition is None
     with pytest.raises(SystemExit):
         parse_args(["--edition", "v9"])
+
+
+def test_remnant_names_the_map_and_tile_of_your_ashes():
+    from ashen_vault.__main__ import parse_args
+
+    assert parse_args(["--remnant", "harrowmere,30,21"]).remnant == "harrowmere,30,21"
+    assert parse_args([]).remnant is None

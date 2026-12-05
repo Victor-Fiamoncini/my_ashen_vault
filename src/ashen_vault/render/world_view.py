@@ -1060,7 +1060,7 @@ CRACK_TONES = {
 
 def _draw_exit(view, rig, p, t):
     world = view.world
-    if "hidden" in p.props and not world.exit_open(p):  # a way that is not there until its flag is set
+    if not world.exit_revealed(p):  # a way that is not there until its flag is set
         if p.props.get("model") == "argent_portal":  # Lyra's apse: the arch stands dormant till the sigil
             moon_models.argent_portal(rig, t, lit=False)
         return
@@ -1080,7 +1080,7 @@ def _draw_exit(view, rig, p, t):
         sewer_models.sewer_grate(rig, t)
     elif p.props.get("model") == "gaol_grate":
         town_models.gaol_grate(rig, t)
-    elif p.props.get("model") == "vesper_gate":  # it stands open once the three sigils are taken
+    elif p.props.get("model") == "vesper_gate":  # it stands open whenever its way out is open
         moon_models.vesper_gate(rig, 1.0 if world.exit_open(p) else 0.0, t)
     elif p.props.get("model") == "cistern_breach":
         sunken_models.cistern_breach(rig, t)

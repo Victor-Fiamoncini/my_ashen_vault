@@ -25,8 +25,14 @@ _Avoid_: Vesperholm chapel
 ### Releases
 
 **Edition**:
-The release switch that says which maps a build lets the player into, the line each shut way out says, the sigils that unseal and ring the Silent Bell, and the ending (`world/edition.py`, docs/adr/0001). The full edition opens everything; v2 opens the Cemetery of Ashes, Harrowmere and its Green Trail, the Abandoned Prison, the Harrow Sewers, Old Harrowmere and the Vigil Chapel.
+The release switch that says which maps a build lets the player into, the line each shut way out says, the sigils that unseal and ring the Silent Bell, and the ending (`world/edition.py`, docs/adr/0001). The full edition opens everything; v2 opens the Cemetery of Ashes, Harrowmere and its Green Trail, the Abandoned Prison, the Harrow Sewers, Old Harrowmere, the Vigil Chapel and Vesperholm (with Lyra's Chapel), and keeps the portal to Herran's Castle shut.
 _Avoid_: demo mode, cut, build flavour
+
+### Death
+
+**Remnant**:
+The smouldering heap of ashes left where you last stood on solid ground when you died, holding all the gold you carried; gather it on your next life to get the gold back, or lose it for good if you die first.
+_Avoid_: bloodstain, corpse gold, dropped gold, souls
 
 ### Gods
 
