@@ -46,17 +46,18 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   bloom on the far bank), `--at=88,22,90` (the Trappers' Rest), `--at=87,25,90 --script "wait:0.3 interact"`
   (Sorrel the trapper's lines), `--at=92,22,0` (the Gorge, shelf fungus on its cliffs) and `--at=101,22,0` (the
   cave mouth, its lantern on the shoring timbers), `--map verdant_hollow`
-  (Mossmouth, the dark cave you arrive in), `--at=23,46,180 --equip left=spell:pyre --script "cast"`
-  (kindle Mossmouth's cold brazier), `--at=34,46,0 --equip left=spell:pyre --script "cast"` (burn the
-  web on the Veil's cell), `--at=19,31,-90` (the Shrine Glade, the grille door north of it; `--at=17,28,-90
-  --script interact` tries it from its wrong side), `--at=5,42,-90` (the Mire), `--at=6,56,0` (the Root
-  Caverns), `--at=10,55,-90 --script "interact wait:2.5 strafe_l:2"` (lower the drawbridge and cross),
-  `--at=40,30,0` (the Thorn Thicket), `--at=46,43,90` (the jetty out to the Stilt Hut), `--at=48,26,-90`
-  (the ledges over the ravine), `--at=56,13,-90` (the log slope), `--at=42,6,-90 --script "wait:0.3
-  forward:1.2 wait:2.5"` (through the lodge's rotten boards into its cellar, the Briar Key), `--at=31,22,90
-  --script "wait:0.3 forward:1.1 wait:8"` (ride the rim lift down), `--at=34,5,180` (the Canopy Walk),
-  `--at=23,15,180` (the Totem Hollow), `--at=11,11,-90` (the Loom Mother),
-  `--at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
+  (Mossmouth, the cave you arrive in), `--at=22,55,180 --equip left=spell:pyre --script "cast"` (kindle
+  Mossmouth's cold brazier), `--at=23,57,90 --equip left=spell:pyre --script "cast"` (burn the web on the
+  Veil's cell), `--at=29,43,-90` (the Great Field from the shrine's knoll, north over the field to the
+  Greenwater), `--at=31,36,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
+  `--at=9,33,180` (the Burrow's mouth), `--at=54,40,0` (the Grotto's mouth), `--at=53,22,-90 --script
+  "forward:2"` (out along the log to the reed islet), `--at=11,23,-90` (the Old Span from its foot),
+  `--at=13,15,0` (the Greenwater from the span's pier), `--at=11,4,180` (the House's door), `--at=6,7,180`
+  (its cellar stair down to the Briar Key), `--at=43,29,-90` (the Undertunnel's mouth), `--at=43,17,-90`
+  (in the culvert under the river), `--at=43,6,-90 --script "wait:0.3 interact"` (its gate, barred from
+  this side), `--at=43,4,90 --script "wait:0.3 interact"` (lift its bar from the bank path),
+  `--flags door:verdant_hollow:46,4 --at=48,4,0` (the Loom Mother),
+  `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
   forward:2.5 interact"` (open the hut's door and walk in to Corvane; below `--level 5` they stay silent), `--map harrowmere --at=10,4,-90` (the north road's gate),
@@ -237,7 +238,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
-  Butcher's, `--map verdant_hollow --at=16,15,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`
+  Butcher's, `--map verdant_hollow --at=45,4,0` the Loom Mother's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.
 - `--level` only sets the level (for equipment requirements); HP and stats stay at level 1, so judge boss

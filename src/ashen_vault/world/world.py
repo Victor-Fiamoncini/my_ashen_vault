@@ -205,10 +205,12 @@ PLUNGE_MESSAGES = {
 DROWN_MESSAGES = {
     "sea": "You plunge into the sea, and it will not let you go.",
     "mire": "You step into a sink-hole, and the mire sucks you under.",
+    "river": "The Greenwater takes you, and will not give you back.",
 }
 DROWN_DEATHS = {
     "sea": "The sea drags you under.",
     "mire": "The mire closes over you.",
+    "river": "The Greenwater bears you away.",
 }
 HAZARD_MESSAGES = {
     "landed": "You land hard.",
@@ -223,8 +225,6 @@ LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer 
 PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once its Executioner has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
-    ("verdant_hollow", 31, 24): "rim_lift",
-    ("verdant_hollow", 18, 55): "root_lift",
     ("cinderhold", 19, 24): "smelt_lift",
 }
 

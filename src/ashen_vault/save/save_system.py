@@ -13,7 +13,7 @@ from ashen_vault.save.slots import SLOTS, SlotSummary, slot_path
 from ashen_vault.world import edition
 from ashen_vault.world.map_loader import MapLoader
 
-VERSION = 7
+VERSION = 8
 # Maps whose id changed: older saves name them by the old id, in the map, the remnant and the flags.
 RENAMED_MAPS = {"sunken_keep": "abandoned_prison"}
 # Maps whose grid grew on its north or west side, by (tiles across, tiles down), and the save version
@@ -26,14 +26,15 @@ TILE = 2.0  # metres a tile (`TileMap.TILE`)
 # and every flag naming the old map is dropped, since none of its tiles mean what they did. Herran's
 # Castle above the clouds, and the spire on it, became his castle on the Hollow Peak; Harrowmere was laid
 # out anew, square inside its walls, the cathedral turned to face the plaza; the Abandoned Prison was
-# rebuilt round its Well of cells, on two floors; the Verdant Hollow was laid out anew round its Shrine Glade.
+# rebuilt round its Well of cells, on two floors; the Verdant Hollow was laid out anew round its Shrine Glade,
+# then again round its Great Field and the Greenwater.
 REBUILT_MAPS = {
     "herrans_castle": ("herrans_castle", 4),
     "herran_spire": ("herrans_castle", 4),
     "harrowmere": ("harrowmere", 5),
     "abandoned_prison": ("abandoned_prison", 6),
     "sunken_keep": ("abandoned_prison", 6),
-    "verdant_hollow": ("verdant_hollow", 7),
+    "verdant_hollow": ("verdant_hollow", 8),
 }
 # Items taken out of the game with nothing to replace them (`Items.RENAMED` has those with): an older
 # save loses them, from its pack, its hands and body, its quick slots and its shrine store.

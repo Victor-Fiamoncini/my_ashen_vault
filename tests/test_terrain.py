@@ -168,16 +168,14 @@ def test_mud_slows_the_player(river):
 
 
 def test_verdant_hollow_has_its_river():
+    """The Hollow rides no rafts, lifts, ledges or boards any more: the Greenwater is crossed on the Old
+    Span's stone. Its rapids run west along the field's shore, and its deep water drowns you."""
     from ashen_vault import map_path
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
-    h = terrain.Terrain(m)
-    assert {p.kind for p in h.platforms} == {"raft", "plank", "ledge", "boards", "lift", "bridge"}
-    for p in h.platforms:
-        tx, tz = TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)
-        assert m[tx, tz].needs_footing or p.kind == "boards"
-    assert any(t.flow for _, _, t in m.each_tile())
-    assert any(t.hurt for _, _, t in m.each_tile())
+    assert terrain.Terrain(m).platforms == []
+    assert any(t.flow and t.flow[0] < 0 for _, _, t in m.each_tile())
+    assert any(t.drown == "river" for _, _, t in m.each_tile())
 
 
 HIGHLAND = """[meta]

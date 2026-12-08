@@ -52,7 +52,7 @@ LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, a
 
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
 
-WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates are the jungle's rough timber
+WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where any lift's call plates would be the jungle's rough timber
 CASTLE_LIFT_MAPS = ("herrans_castle",)  # where a cage lift's call plates bear Herran's hand
 
 FALL_LIP = 0.4  # metres below the vault a waterfall without its own `top` spills from
