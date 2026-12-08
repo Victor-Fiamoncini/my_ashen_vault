@@ -92,3 +92,33 @@ _Avoid_: Ashen Warden, the Warden (for him)
 **Lost Watch**:
 The squad Harrowmere's town watch sent down into the Abandoned Prison after it was shut, who never came back; their remains lie along the way in, each fallen further than the last.
 _Avoid_: dead guards, guard corpses
+
+### The Verdant Hollow
+
+**Greenwater**:
+The river that rises as the stream crossing the Green Trail at the Greenwater Ford and runs on into the Verdant Hollow as a great river, deep and fast, across the far side of the Great Field.
+_Avoid_: the river, the lake
+
+**Great Field**:
+The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Undertunnel and the Old Span.
+_Avoid_: the meadow, the clearing, the hub
+
+**Old Span**:
+The long stone bridge over the Greenwater, the only way across to the far bank.
+_Avoid_: the bridge, the stone bridge
+
+**The House**:
+The lone house on the Greenwater's far bank, empty, with the Briar Key in its cellar.
+_Avoid_: the hut, the lodge, the cabin
+
+**Burrow**:
+The small earth cave off the Great Field's west trail, where the Venom Dart scroll lies.
+_Avoid_: west cave, mini cave
+
+**Grotto**:
+The small dripstone cave off the Great Field's east trail, where the Great Iron Hammer lies.
+_Avoid_: east cave, mini cave
+
+**Undertunnel**:
+The dry culvert under the Greenwater from the Great Field to the Loom's door, barred by a gate that opens only from the far bank.
+_Avoid_: tunnel, shortcut cave
