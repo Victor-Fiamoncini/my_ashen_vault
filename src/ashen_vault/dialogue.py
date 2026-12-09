@@ -604,9 +604,9 @@ def sorrel_lines(flags):
         "I went into the Hollow for pelts. Up in the canopy there's silk strung tree to tree, thick as sailcloth.",
         "Something big walks it. I heard her before I ever saw the webs move.",
         "A blade won't part that silk, nor the green that's grown over the old ways. Fire will. Carry a flame.",
-        "Past the field runs the Greenwater, wide and fast. Only the Old Span crosses it. Don't try to swim.",
+        "Past the field the Greenwater runs at the bottom of a gorge. Only the Old Span crosses it. Mind the edge.",
         "There's a house on the far bank, empty now. The Briar Key hung in its cellar, last I looked.",
-        "An old culvert runs under the river, but its gate is barred from the far side. Open it on your way.",
+        "An old culvert runs under the river, a lift down to it at each end. Its gate's barred from the far side.",
     ]
 
 

@@ -2274,20 +2274,30 @@ BRIDGE_DECK = 1.1  # metres of masonry under a great bridge's paving, down to it
 BRIDGE_ARCH = 2.2  # metres from an arch's crown down to where it springs from its piers
 BRIDGE_PIER = 0.9  # metres a pier stands along the span
 BRIDGE_SLICES = 4  # strips of spandrel walling each tile's arch is built of, along the span
+OLD_STONE = (124, 130, 108)  # the Old Span's weathered stone, greened over
+OLD_STONE_DARK = (82, 90, 70)
+OLD_PAVING = (176, 180, 156)  # tints its mossy cobbles
+OLD_MOSS = (64, 104, 46)  # the moss trailing down its faces
 
 
-def great_bridge(r, span, t, moving=False):
+def great_bridge(r, span, t, moving=False, old=False):
     """One tile of the great bridge of moonstone that rises out of Vesperholm's gorge: its deck paved in
     moon-paving, a balustraded parapet on its outer side (`span.sides`, -1 or +1 along local X), the
     walling under it curving down into round arches between its piers, each arch's keystone inlaid with a
     silver crescent; a pier stands on each of the tile's ends along local Z that `span.piers` names
     (-1, +1), plunging `span.depth` metres down to the gorge floor, a newel with a lantern of moon-glass
     on its parapet over the span's ends. Its deck is at y=0; `span.u` is (start, end) of the tile along
-    its arch, 0 and 1 at the piers. `moving` shakes grit off its underside as it rises."""
-    stone, dark = _dim(MOONSTONE, 1.1), MOONSTONE_DARK
+    its arch, 0 and 1 at the piers. `moving` shakes grit off its underside as it rises.
+    `old` builds the Verdant Hollow's Old Span on the same arches instead: weathered rough stone, mossy
+    cobbles, a plain low parapet wall, moss trailing down its faces, and no silver or lanterns."""
+    stone, dark = (OLD_STONE, OLD_STONE_DARK) if old else (_dim(MOONSTONE, 1.1), MOONSTONE_DARK)
+    masonry = "rough_stone" if old else "moonstone"
     h = T / 2
-    r.part("cube", 0, -0.06, 0, T, 0.12, T, FACADE, tex="moon_paving")  # the paving
-    r.part("cube", 0, -0.12 - BRIDGE_DECK / 2, 0, T, BRIDGE_DECK, T, stone, tex="moonstone")
+    if old:
+        r.part("cube", 0, -0.06, 0, T, 0.12, T, OLD_PAVING, tex="cobble_moss")  # the paving
+    else:
+        r.part("cube", 0, -0.06, 0, T, 0.12, T, FACADE, tex="moon_paving")  # the paving
+    r.part("cube", 0, -0.12 - BRIDGE_DECK / 2, 0, T, BRIDGE_DECK, T, stone, tex=masonry)
     u0, u1 = span.u
     step = T / BRIDGE_SLICES
     for i in range(BRIDGE_SLICES):  # the spandrels, deeper toward the piers where the arch springs
@@ -2297,41 +2307,51 @@ def great_bridge(r, span, t, moving=False):
             continue
         z = -h + step * (i + 0.5)
         y = -0.12 - BRIDGE_DECK - drop / 2
-        r.part("cube", 0, y, z, T, drop, step + 0.01, _dim(stone, 0.92), tex="moonstone")
-    if u0 <= 0.5 <= u1:  # the keystone over the arch's crown, a crescent inlaid in silver on each face
+        r.part("cube", 0, y, z, T, drop, step + 0.01, _dim(stone, 0.92), tex=masonry)
+    if (
+        u0 <= 0.5 <= u1 and not old
+    ):  # the keystone over the arch's crown, a crescent inlaid in silver on each face
         z = -h + T * (0.5 - u0) / max(u1 - u0, 1e-6)
         for side in (-1, 1):
             x = side * (h + 0.04)
-            r.part("cube", x, -0.12 - BRIDGE_DECK - 0.1, z, 0.12, 0.7, 0.5, dark, tex="moonstone")
+            r.part("cube", x, -0.12 - BRIDGE_DECK - 0.1, z, 0.12, 0.7, 0.5, dark, tex=masonry)
             for k in range(5):
                 a = math.pi * (0.15 + 0.7 * k / 4)
                 r.part("cube", x + side * 0.07, -0.12 - BRIDGE_DECK + 0.02 - math.sin(a) * 0.22,
                        z + math.cos(a) * 0.18, 0.03, 0.07, 0.07, SILVER, glow=True)  # fmt: skip
     for x in (-h + 0.06, h - 0.06):  # string courses under the parapet, along both faces
-        r.part("cube", x, -0.16, 0, 0.18, 0.1, T, dark, tex="moonstone")
-    for side in span.sides:  # the balustrade
+        r.part("cube", x, -0.16, 0, 0.18, 0.1, T, dark, tex=masonry)
+    for side in span.sides if old else ():  # the low parapet wall, and moss trailing down the face below it
+        x = side * (h - 0.2)
+        r.part("cube", x, 0.4, 0, 0.4, 0.8, T, stone, tex=masonry)
+        r.part("cube", x, 0.84, 0, 0.5, 0.1, T + 0.02, dark, tex=masonry)  # its coping
+        for k in range(3):
+            z = -h + T * (k + 0.5) / 3 + (span.u[0] * 7 % 1 - 0.5) * 0.3
+            drop = 0.6 + 1.6 * ((span.u[0] * 5 + k * 0.37) % 1)
+            r.part("cube", side * (h + 0.03), -drop / 2, z, 0.06, drop, 0.35, OLD_MOSS, tex="vine_wall")
+    for side in () if old else span.sides:  # the balustrade
         x = side * (h - 0.16)
-        r.part("cube", x, 0.08, 0, 0.32, 0.16, T, dark, tex="moonstone")  # its plinth
+        r.part("cube", x, 0.08, 0, 0.32, 0.16, T, dark, tex=masonry)  # its plinth
         for k in range(4):
             z = -h + T * (k + 0.5) / 4
-            r.part("cyl", x, 0.48, z, 0.16, 0.64, 0.16, stone, tex="moonstone")  # a baluster
-            r.part("sphere", x, 0.42, z, 0.22, 0.2, 0.22, stone, tex="moonstone")  # its belly
-        r.part("cube", x, 0.86, 0, 0.36, 0.12, T, stone, tex="moonstone")  # the handrail
+            r.part("cyl", x, 0.48, z, 0.16, 0.64, 0.16, stone, tex=masonry)  # a baluster
+            r.part("sphere", x, 0.42, z, 0.22, 0.2, 0.22, stone, tex=masonry)  # its belly
+        r.part("cube", x, 0.86, 0, 0.36, 0.12, T, stone, tex=masonry)  # the handrail
         r.part("cube", x, 0.94, 0, 0.2, 0.04, T, SILVER)  # silvered along its top
     for end in span.piers:
         z = end * (h - BRIDGE_PIER / 2)
         top = -0.12 - BRIDGE_DECK - BRIDGE_ARCH
         tall = span.depth + top
-        r.part("cube", 0, top - tall / 2, z, T + 0.2, tall, BRIDGE_PIER, stone, tex="moonstone")
+        r.part("cube", 0, top - tall / 2, z, T + 0.2, tall, BRIDGE_PIER, stone, tex=masonry)
         for x in (-1, 1):  # cutwater buttresses down its faces
-            r.part("cube", x * (h + 0.22), top - tall / 2, z, 0.44, tall, 0.5, dark, tex="moonstone")
-            r.part("cone", x * (h + 0.22), top + 0.4, z, 0.44, 0.8, 0.5, dark, tex="moonstone")
-        r.part("cube", 0, top + 0.1, z, T + 0.36, 0.2, BRIDGE_PIER + 0.2, dark, tex="moonstone")  # impost
-        if end in span.ends:  # a newel over the span's end, a lantern burning amber on it
+            r.part("cube", x * (h + 0.22), top - tall / 2, z, 0.44, tall, 0.5, dark, tex=masonry)
+            r.part("cone", x * (h + 0.22), top + 0.4, z, 0.44, 0.8, 0.5, dark, tex=masonry)
+        r.part("cube", 0, top + 0.1, z, T + 0.36, 0.2, BRIDGE_PIER + 0.2, dark, tex=masonry)  # impost
+        if end in span.ends and not old:  # a newel over the span's end, a lantern burning amber on it
             for side in span.sides:
                 x = side * (h - 0.16)
-                r.part("cube", x, 0.7, z, 0.46, 1.4, 0.46, dark, tex="moonstone")
-                r.part("cube", x, 1.44, z, 0.56, 0.1, 0.56, stone, tex="moonstone")
+                r.part("cube", x, 0.7, z, 0.46, 1.4, 0.46, dark, tex=masonry)
+                r.part("cube", x, 1.44, z, 0.56, 0.1, 0.56, stone, tex=masonry)
                 r.part("cube", x, 1.7, z, 0.24, 0.36, 0.24, FLAME_GLASS, glow=True)
                 r.part("cone", x, 2.0, z, 0.34, 0.24, 0.34, IRON)
     if moving:  # grit and chips of stone pouring off it as it grinds up

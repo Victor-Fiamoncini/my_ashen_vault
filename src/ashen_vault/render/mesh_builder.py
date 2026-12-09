@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from ashen_vault.util import rround
-from ashen_vault.world import lintels, sea
+from ashen_vault.world import gorge, lintels, sea
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.vault import Vault
 from ashen_vault.world.world import KINDLING
@@ -268,6 +268,9 @@ class MeshBuilder:
         # edge go into a batch of their own, which `World` draws with the sea's thinner fog.
         self.open_sea = sea.is_open(map_)
         self.sea = Batch()
+        # On a map whose gorge is open (`world/gorge.py`), its chasm runs on past the grid's edges.
+        self.open_gorge = gorge.is_open(map_)
+        self._open_rim = gorge.open_rim(map_)  # edge tiles the gorge and its banks run on past
         self._into = None  # the batch quads go into instead of their texture's, while it is set
         self._model_light = {}  # light for models, by spot on a MODEL_LIGHT_GRID
 
@@ -394,6 +397,8 @@ class MeshBuilder:
                 self._build_open(tx, tz, tile)
         if self.open_sea:
             self._build_far_sea()
+        if self.open_gorge:
+            self._build_far_gorge()
         if self.vault is not None:
             self._build_vault()
         return self
@@ -428,6 +433,57 @@ class MeshBuilder:
         finally:
             self._into = None
 
+    def _build_far_gorge(self):
+        """The gorge past the grid's edges: its river, its cliffs, its banks and the forest on them,
+        each face cut as fine as its distance from the edge allows."""
+        for reach in gorge.reaches(self.map):
+            for x0, z0, x1, z1 in gorge.river_cells(reach):
+                self._far_flat(reach.tex, x0, z0, x1, z1, reach.floor, shade=0.85)
+            for c in gorge.cliffs(reach):
+                self._far_face(
+                    reach.wall_tex, (c.x0, c.z), (c.x1, c.z), c.low, c.high, (0.0, 0.0, float(c.facing))
+                )
+            stands = gorge.stands(reach)
+            for g in gorge.bank_strips(reach, stands):
+                self._far_flat(g.tex, g.x0, g.z0, g.x1, g.z1, g.y)
+            for st in stands:
+                self._far_flat(gorge.FOREST_TOP, st.x0, st.z0, st.x1, st.z1, st.top)
+                for a, b, normal in (
+                    ((st.x0, st.z0), (st.x1, st.z0), (0.0, 0.0, -1.0)),
+                    ((st.x0, st.z1), (st.x1, st.z1), (0.0, 0.0, 1.0)),
+                    ((st.x0, st.z0), (st.x0, st.z1), (-1.0, 0.0, 0.0)),
+                    ((st.x1, st.z0), (st.x1, st.z1), (1.0, 0.0, 0.0)),
+                ):
+                    self._far_face(gorge.FOREST_SIDE, a, b, st.base, st.top, normal)
+
+    def _far_flat(self, tex, x0, z0, x1, z1, y, shade=1.0):
+        """A level face past the grid, in squares about as large as its shorter side."""
+        size = max(2 * SEG, min(x1 - x0, z1 - z0))
+        nx, nz = max(1, round((x1 - x0) / size)), max(1, round((z1 - z0) / size))
+        for i in range(nx):
+            for j in range(nz):
+                ax, bx = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
+                az, bz = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                pts = [(ax, y, az), (ax, y, bz), (bx, y, bz), (bx, y, az)]
+                uvs = [(p[0] / T, p[2] / T) for p in pts]
+                self._quad(tex, pts, uvs, (0.0, 1.0, 0.0), shade)
+
+    def _far_face(self, tex, a, b, y0, y1, normal):
+        """An upright face past the grid from `a` to `b` (x, z), y0 to y1, in squares about as large
+        as its shorter side."""
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        size = max(2 * SEG, min(length, y1 - y0))
+        cols, rows = max(1, round(length / size)), max(1, math.ceil((y1 - y0) / size))
+        shade = 0.9 if normal[0] == 0 else 0.78
+        for i in range(cols):
+            pa = (a[0] + (b[0] - a[0]) * i / cols, a[1] + (b[1] - a[1]) * i / cols)
+            pb = (a[0] + (b[0] - a[0]) * (i + 1) / cols, a[1] + (b[1] - a[1]) * (i + 1) / cols)
+            for r in range(rows):
+                ya, yb = y0 + (y1 - y0) * r / rows, y0 + (y1 - y0) * (r + 1) / rows
+                pts = [(pa[0], ya, pa[1]), (pb[0], ya, pb[1]), (pb[0], yb, pb[1]), (pa[0], yb, pa[1])]
+                uvs = [((p[0] + p[2]) / T, -p[1] / T) for p in pts]
+                self._quad(tex, pts, uvs, normal, shade)
+
     def roof(self, tile):
         """Height of a ceilinged open tile's roof seen from above, on a map with `[meta] roofs = true`
         (its legend's `roof=`, never less than `ROOF_SLAB` over its ceiling); None anywhere else."""
@@ -453,8 +509,8 @@ class MeshBuilder:
             nb = self.map[tx + dx, tz + dz]
             if nb.thin:
                 continue  # the slab draws its own faces, out at its margin
-            if open_sea and not self.map.inside(tx + dx, tz + dz):
-                continue  # the sea runs on past the edge: no lip of the map's rim stands out of it
+            if (open_sea or (tx, tz) in self._open_rim) and not self.map.inside(tx + dx, tz + dz):
+                continue  # the sea or the gorge runs on past the edge: no lip of the map's rim stands there
             if nb.solid:
                 top = tile.ceil if tile.ceil is not None else nb.top
                 if top > tile.floor:

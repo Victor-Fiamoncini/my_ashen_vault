@@ -47,6 +47,7 @@ from ashen_vault.world import (
     edition,
     elements,
     gibbets,
+    gorge,
     hints,
     loot,
     ramparts,
@@ -200,17 +201,16 @@ DROP_MESSAGE = "You step off into empty air, and fall!"  # an edge over a lethal
 # Going over a chasm's brink, keyed by its `fall=` (the legend's); a chasm without one says nothing.
 PLUNGE_MESSAGES = {
     "gorge": "You fall from the mountain into the gorge, and the storm swallows your cry.",
+    "river": "You fall into the Greenwater's gorge, and the river bears you away.",
 }
 # Going into deep water, and dying in it, keyed by the water's `drown=` (the legend's; "sea" if unset).
 DROWN_MESSAGES = {
     "sea": "You plunge into the sea, and it will not let you go.",
     "mire": "You step into a sink-hole, and the mire sucks you under.",
-    "river": "The Greenwater takes you, and will not give you back.",
 }
 DROWN_DEATHS = {
     "sea": "The sea drags you under.",
     "mire": "The mire closes over you.",
-    "river": "The Greenwater bears you away.",
 }
 HAZARD_MESSAGES = {
     "landed": "You land hard.",
@@ -544,6 +544,11 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 # hedgerow's waystone is a `milestone carved`, facing the path) and the snare blooms long dead on the
 # far bank of its ford (`models.withered_bloom`), decor that never wakes. Both stand in their tiles and
 # are baked.
+# The Verdant Hollow's trees past the grid's edges, along its open gorge (`world/gorge.py`): baked, and
+# drawn as far as the eye can see, so the forest runs on beside the river into the fog.
+FAR_TREE = "far_tree"
+LANDMARKS = (*LANDMARKS, FAR_TREE)
+STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
 GREEN_TRAIL = ("milestone", "withered_bloom")
 BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
@@ -1055,6 +1060,7 @@ class World:
         self._dress_ramparts()
         self._dress_crenels()
         self._dress_cracks()
+        self._plant_far_forest()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -3918,6 +3924,26 @@ class World:
                     yaw=0.0,
                 )
             )
+
+    def _plant_far_forest(self):
+        """The trees along the gorge's banks past the grid's edges (`world/gorge.py`): only seen,
+        baked and drawn out to the fog."""
+        for reach in gorge.reaches(self.map):
+            for t in gorge.trees(reach):
+                tx, tz = TileMap.tile_coord(t.x), TileMap.tile_coord(t.z)
+                self.props.append(
+                    Prop(
+                        kind=FAR_TREE,
+                        x=t.x,
+                        z=t.z,
+                        y=t.y,
+                        tx=tx,
+                        tz=tz,
+                        props={"seed": str(t.seed)},
+                        key=f"{FAR_TREE}:{self.name}:{t.x:.1f},{t.z:.1f}",
+                        yaw=t.seed % 360 * math.pi / 180,
+                    )
+                )
 
     def _dress_cracks(self):
         """Great cracks down the cavern's tall walls (`world/wall_cracks.py`), kept clear of doors,

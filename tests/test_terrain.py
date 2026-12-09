@@ -167,15 +167,19 @@ def test_mud_slows_the_player(river):
     assert (slow.z - TileMap.center(6, 2)[1]) == pytest.approx((fast.z - TileMap.center(7, 1)[1]) * 0.5)
 
 
-def test_verdant_hollow_has_its_river():
-    """The Hollow rides no rafts, lifts, ledges or boards any more: the Greenwater is crossed on the Old
-    Span's stone. Its rapids run west along the field's shore, and its deep water drowns you."""
+def test_verdant_hollow_has_its_gorge():
+    """The Greenwater runs at the bottom of a gorge you fall to your death in: no rafts, ledges or boards
+    cross it, only the Old Span's stone arches and the fallen log, standing from the start; the two
+    lifts of the Undertunnel go down under it."""
     from ashen_vault import map_path
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
-    assert terrain.Terrain(m).platforms == []
-    assert any(t.flow and t.flow[0] < 0 for _, _, t in m.each_tile())
-    assert any(t.drown == "river" for _, _, t in m.each_tile())
+    kinds = {(p.kind, p.model) for p in terrain.Terrain(m).platforms}
+    assert kinds == {("bridge", "old"), ("bridge", "log"), ("lift", "")}
+    assert not [p for p in terrain.Terrain(m).platforms if p.locked]
+    river = [t for _, _, t in m.each_tile() if t.fall == "river"]
+    assert river and all(t.chasm and t.floor_tex == "rapids" for t in river)
+    assert not any(t.drown or t.flow for _, _, t in m.each_tile())
 
 
 HIGHLAND = """[meta]
@@ -757,6 +761,74 @@ def test_a_stone_bridge_is_built_of_arches_between_piers_with_a_parapet_down_eac
     assert all(s.depth == 18 for s in spans.values())
     drawbridge = terrain.build_platforms(MapLoader(BRIDGE).parse())
     assert terrain.bridge_spans(drawbridge) == {}  # a drawbridge swings on its hinge instead
+
+
+OLD_SPAN = """[meta]
+name = Old Span
+start = 1 1 0
+
+[legend]
+# = wall tex=stone top=3
+. = floor tex=stone h=0
+p = floor tex=stone h=0
+_ = floor tex=stone h=-10 chasm
+
+[grid]
+#####
+#...#
+#bbb#
+#bbb#
+#ppp#
+#bbb#
+#bbb#
+#...#
+#####
+
+[entities]
+b = bridge rise=10 deck=0 model=old on=_
+"""
+
+
+def test_a_stone_bridge_without_a_lever_stands_from_the_start():
+    m = MapLoader(OLD_SPAN).parse()
+    spans = [p for p in terrain.build_platforms(m) if p.kind == "bridge"]
+    assert len(spans) == 12 and all(not p.locked and p.afloat and p.model == "old" for p in spans)
+    assert all(p.risen_y == pytest.approx(0.0) for p in spans)
+
+
+def test_a_pier_of_solid_ground_splits_a_stone_bridge_into_two_runs_of_arches():
+    """The rows either side of a pier are two spans, each with its own ends and arches."""
+    spans = terrain.bridge_spans(terrain.build_platforms(MapLoader(OLD_SPAN).parse()))
+    assert set(spans) == {(x, z) for x in (1, 2, 3) for z in (2, 3, 5, 6)}
+    assert spans[2, 2].ends == (-1,) and spans[2, 3].ends == (1,)  # the north run ends at the pier
+    assert spans[2, 5].ends == (-1,) and spans[2, 6].ends == (1,)  # and the south run starts from it
+    assert spans[2, 5].u == (0.0, 0.5) and spans[2, 6].u == (0.5, 1.0)
+    assert all(s.depth == 10 for s in spans.values())
+
+
+UNDER = """[meta]
+name = Under
+start = 1 1 0
+
+[legend]
+# = wall tex=stone top=3
+. = floor tex=stone h=0
+c = floor tex=stone h=-12 ceil=-10
+
+[grid]
+#####
+#..c#
+#####
+"""
+
+
+def test_no_one_steps_down_through_the_rock_over_a_room_below():
+    """A tile whose ceiling is at or under your feet is rock between you and the room beneath it:
+    you cannot walk into it from above, only from its own level."""
+    m = MapLoader(UNDER).parse()
+    assert not collision.passable(m, 3, 1, 0.0)
+    assert collision.passable(m, 3, 1, -12.0)
+    assert collision.passable(m, 2, 1, 0.0)
 
 
 def test_a_lift_opens_only_toward_its_landings():

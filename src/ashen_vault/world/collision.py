@@ -23,6 +23,8 @@ def passable(map_, tx, tz, from_floor, blocked=None, floating=None):
         return False
     if tile.ceil is not None and tile.ceil - tile.floor < BODY_HEIGHT:
         return False
+    if tile.ceil is not None and tile.ceil <= from_floor:
+        return False  # rock between you and the room under it (a culvert beside a lift's top)
     return not (blocked and blocked(tx, tz))
 
 

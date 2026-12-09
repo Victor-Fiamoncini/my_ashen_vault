@@ -3606,6 +3606,34 @@ def cave_mouth(r, t):
             r.part("cube", -0.58, 2.3 - length, z + sway, 0.08, 0.06, 0.1, (64, 104, 52))
 
 
+LOG_RADIUS = 0.8  # metres: the Verdant Hollow's fallen trunk, wide enough to walk
+
+
+def fallen_log(r, seed):
+    """One tile's length of a great fallen trunk lying along local Z, its top at y=0: furrowed bark,
+    a mossy back, and here and there a snapped branch, by `seed`."""
+    r.part("cyl", 0, -LOG_RADIUS, 0, 2 * LOG_RADIUS, 2.02, 2 * LOG_RADIUS, BARK, tex="bark", rx=math.pi / 2)
+    r.part("cube", 0, -0.04, 0, 0.9, 0.1, 2.0, MOSS, tex="leaf_litter")  # the moss along its back
+    for k in range(2):
+        z = -0.6 + 1.2 * k
+        side = 1 if (seed + k) % 2 else -1
+        r.part("cube", side * (LOG_RADIUS - 0.05), -0.5, z, 0.12, 0.5, 0.4, MOSS, tex="leaf_litter")
+    if seed % 3 == 0:  # a snapped branch jutting from its flank
+        side = 1 if seed % 2 else -1
+        r.part(
+            "cyl",
+            side * (LOG_RADIUS + 0.4),
+            -0.35,
+            0.3,
+            0.22,
+            1.0,
+            0.22,
+            DARK_BARK,
+            tex="bark",
+            rz=side * 1.1,
+        )
+
+
 def bridge(r, lowered):
     """A drawbridge of lashed timbers, hinged on the -X edge of its tile. Raised, it stands upright
     against the far bank; `lowered` (0..1) swings it down flat across the gap (deck at y=0)."""

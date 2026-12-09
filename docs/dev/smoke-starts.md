@@ -52,9 +52,11 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Greenwater), `--at=31,36,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
   `--at=9,33,180` (the Burrow's mouth), `--at=54,40,0` (the Grotto's mouth), `--at=53,22,-90 --script
   "forward:2"` (out along the log to the reed islet), `--at=11,23,-90` (the Old Span from its foot),
-  `--at=13,15,0` (the Greenwater from the span's pier), `--at=11,4,180` (the House's door), `--at=6,7,180`
-  (its cellar stair down to the Briar Key), `--at=43,29,-90` (the Undertunnel's mouth), `--at=43,17,-90`
-  (in the culvert under the river), `--at=43,6,-90 --script "wait:0.3 interact"` (its gate, barred from
+  `--at=13,15,0` (the Greenwater's gorge from the span's pier), `--at=58,21,-20` and `--at=6,21,200` (the
+  gorge running on out of sight past the east and west edges), `--at=11,4,180` (the House's door),
+  `--at=6,7,180` (its cellar stair down to the Briar Key), `--at=43,29,-90` (the Undertunnel's mouth),
+  `--at=43,23,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),
+  `--at=43,17,-90` (in the culvert under the river), `--at=43,6,-90 --script "wait:0.3 interact"` (its gate, barred from
   this side), `--at=43,4,90 --script "wait:0.3 interact"` (lift its bar from the bank path),
   `--flags door:verdant_hollow:46,4 --at=48,4,0` (the Loom Mother),
   `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2

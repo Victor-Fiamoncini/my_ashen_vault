@@ -11,18 +11,21 @@ atlas = verdant_hollow
 torch = 8 0.7 0.78 0.55
 start = 34 55 180
 default = #
+open_gorge = true
 edge_top = 6
 edge_tex = vine_wall
 
 // The jungle through the cave at the end of Harrowmere's green trail: one great open field in dense forest,
-// falling north to the Greenwater, the giant river on its horizon. You arrive in Mossmouth, the cave where
+// falling north to the Greenwater, the giant river ten metres down its gorge, which runs on out of sight
+// past both edges (`open_gorge`). You arrive in Mossmouth, the cave where
 // the Pyre scroll lies by a cold brazier (and, behind a web, the Veil), and climb north out onto the knoll
 // where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
 // (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
-// only crossing, and the old track north-east to the Undertunnel, a culvert under the river. Over the
-// span, the far bank lies wooded and dim: the House, the Briar Key in its cellar, and the bank path east
-// to the Loom's door. The Undertunnel's gate beside that door opens only from the bank path: the way back
-// to the Loom Mother. The culvert's roof is drawn as the river over it (`roofs`, `roof_tex=rapids`).
+// only crossing, on its stone arches, and the old track north-east to the Undertunnel, a culvert under
+// the gorge, a lift down to it at each end. Over the span, the far bank lies wooded and dim: the House,
+// the Briar Key in its cellar, and the bank path east to the Loom's door. The Undertunnel's gate beside
+// that door opens only from the bank path: the way back to the Loom Mother. The culvert's roof is drawn
+// as the river over it (`roofs`, `roof_tex=rapids`).
 
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
@@ -33,128 +36,126 @@ c = wall tex=log_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
 | = wall tex=rough_stone top=1.4 cap=rough_stone thin=0.4
-= = wall tex=cliff_rock top=-0.6 cap=rapids
-~ = water tex=rapids h=-0.6 side=mud drown=river
-w = floor tex=rapids h=-0.5 side=mud flow=-0.8,0 slow=0.8
+= = wall tex=cliff_rock top=-10 cap=rapids
+~ = floor tex=rapids h=-10 side=cliff_rock chasm fall=river lining=cliff_rock
 ; = floor tex=cobble_moss h=-0.4 side=mud
-i = floor tex=grass h=-0.2 side=mud
-l = floor tex=bark h=-0.3 side=bark
+i = floor tex=grass h=-0.2 side=cliff_rock
 d = floor tex=leaf_litter h=0.4 side=bark dark=0.25
 f = floor tex=grass h=0.2 side=bark
 g = floor tex=grass h=0 side=bark
 h = floor tex=grass h=0.4 side=bark
 j = floor tex=grass h=0.8 side=bark
 k = floor tex=leaf_litter h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy
-m = floor tex=grass h=0.6 side=bark
-n = floor tex=jungle_floor h=0 side=bark dark=0.15
-p = floor tex=dirt_path h=0.4 side=bark dark=0.2
-q = floor tex=jungle_floor h=0.8 side=bark dark=0.15
-r = floor tex=jungle_floor h=0.2 side=bark dark=0.15
-s = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock
+l = floor tex=grass h=0.6 side=bark
+m = floor tex=jungle_floor h=0 side=bark dark=0.15
+n = floor tex=dirt_path h=0.4 side=bark dark=0.2
+p = floor tex=jungle_floor h=0.8 side=bark dark=0.15
+q = floor tex=jungle_floor h=0.2 side=bark dark=0.15
+r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock
+s = floor tex=cobble_moss h=-0.4 side=cliff_rock
 u = floor tex=dirt_path h=0.6 side=bark
 v = floor tex=jungle_floor h=0.6 side=bark dark=0.15
+w = floor tex=leaf_litter h=0.4 side=cliff_rock dark=0.25
 x = floor tex=dirt_path h=0.4 side=bark
 y = floor tex=grass h=1.2 side=bark
-z = floor tex=rough_stone h=0.4 side=rough_stone
-0 = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
-1 = floor tex=grass h=1 side=bark
-2 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-3 = floor tex=dirt_path h=1.2 side=bark
-4 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
-5 = floor tex=jungle_floor h=0.4 side=bark dark=0.15
-6 = floor tex=dirt_path h=0.2 side=bark
-7 = floor tex=dirt_path h=0 side=bark
-8 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
-9 = floor tex=dirt_path h=1 side=bark
-, = floor tex=dirt_path h=0.8 side=bark
-. = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-- = floor tex=rough_stone h=-3 ceil=-1.2 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-0.6 roof_tex=rapids
+z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
+0 = floor tex=grass h=1 side=bark
+1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
+2 = floor tex=dirt_path h=1.2 side=bark
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
+4 = floor tex=jungle_floor h=0.4 side=bark dark=0.15
+5 = floor tex=dirt_path h=0.2 side=bark
+6 = floor tex=dirt_path h=0 side=bark
+7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
+8 = floor tex=dirt_path h=1 side=bark
+9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=rapids
+, = floor tex=rough_stone h=0.4 side=rough_stone
+. = floor tex=dirt_path h=0.8 side=bark
+- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock
-% = water tex=bog h=0.2 side=rough_stone
-^ = floor tex=rough_stone h=-3 ceil=-0.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-& = floor tex=rough_stone h=0.2 side=rough_stone
-_ = floor tex=rough_stone h=0 side=rough_stone
-: = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-! = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-? = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-< = floor tex=rough_stone h=-0.6 ceil=2 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-> = floor tex=rough_stone h=-1.2 ceil=1.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-( = floor tex=rough_stone h=-1.8 ceil=0.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-) = floor tex=rough_stone h=-2.4 ceil=0.2 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-+ = floor tex=dirt_path h=0.6 side=bark dark=0.15
-$ = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock
-@ = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock
-{ = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
-} = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-α = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
-β = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy
-γ = floor tex=dirt_path h=0.4 side=bark dark=0.15
-δ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy
-ε = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
+% = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
+^ = water tex=bog h=0.2 side=rough_stone
+& = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
+_ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
+: = floor tex=rough_stone h=0.2 side=rough_stone
+! = floor tex=rough_stone h=0 side=rough_stone
+? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
+< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
+> = floor tex=dirt_path h=0.6 side=bark dark=0.15
+( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock
+) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock
++ = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
+$ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
+@ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy
+α = floor tex=dirt_path h=0.4 side=bark dark=0.15
+β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy
+γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
 
 [grid]
 ##############################################bbbbbbbbbbbbbbbbbb
 #dddddddddddAdBCdDDDDDdDDDddDdDdDDdDDddddEddDDbkkFkkkFkkkFkkkkkb
 #ccccccccccdddddddDdddddDDdDDddDdDdDDDDDdddDDdbkkktGkkkkkkGtkkkb
-#cH222222IcdddddddddddddddddddDdddDdJdDdddDdDKbkkkkkkkkkkkkkGkFb
-#c222222222pppppppppppppppppppppppppppppppppppLkkkkkMkkkkkkkkkkb
-#ccccccc2ccppppppppppppppppppppppppppppppdoNoKbkkkkkkkkkkkkkkkkb
-#c..O:!222cppddddddDddddDDddddDdDDdddDddddo?odbkkkkkkkkkkkkkGkkb
-#cP..:!22QcppdddDDDDdDDdddDdJdDdddDDddddddo<oDbkkktGkkkkkkGtkkkb
-#c.R.cc22ScppddDDddddDDdDddddddDDdDDDddDDDo>oDbkkkkkkkkkkkkkkkFb
-#ccccccccccppddDddddDddDddDDDddDddddDdDdDDo(oDbkFkkkkkkFkkkkkkkb
-#dddddddddpppDdddddddddDdDddddddDdDddddDddo)oDbbbbbbbbbbbbbbbbbb
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~~~~~~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~~~~~~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~iii~~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~iiTiTii~~~~~~#
-#~~~~~~~|zzUzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~iTiViii~~~~~~#
-#~~~~~~~|zzzzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~iiiii~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~~l~~~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~~l~~~~~~~~~#
-#~~~~~~~~|zzz|~~~~~~~~~~~~~~~~~~~~~~~~~~~~=-=~~~~~~~~l~~~~~~~~~#
-#wwwwwwww|zzz|wwwwwwwwwwwwwwwwwwwwwwwwwwwwo^owwwwwwwwlwwwwwwwww#
-#;;;;;;;;;&&&;;;;;;;;;;;;;;;;;;;;;;;;;;;;;oWo;;;;;;;;;;;;;;;;;;#
-#;;;;;;;;;___;;;;;;;;;;;;;;;;;;;;;;;;;;;;;o^o;;;;;;;;;;;;;;;;;;#
-#XXXXXXXnng77gggggggggggggggggggggggggggggo)ogggggggggnnXXXXXXX#
-#XXXXXnXnXg7777gYgggggggggggggggggggggggggo(ogggggggggnnXXXXXXX#
-#XXXXXnXXXgg7777gggggggggggggggggggZggggggoÀoYggggggggXnXXXXXXX#
-#XXXXnXXXXgggg777gÁÁÁgggggggggggggggggggggo<ogggggggggXnnnnXXXX#
-#XXXXXXnXXggggg777ÁÁÁÁggggggggggggggggYYggo?oggggggYggXXXXnXXXX#
-#ÂÂÂÂrÂÂÂÂffffff666ÃÄÄffffffffffffffffffffffffffÄÄÄfffrÂÂÂÂÂÂÂÂ#
-#eeeeeeeerffffÅff666ÄÄfffffffffffffffÅfffff6ffffÄÄÄfffrÂÂÂÂÂÂÂÂ#
-#eeeeeeeeÂfffÅÅÅff666ffffffffffÆfÇffffffÈf6ffffÄÄÃÄÄffrÂrrÂÂÂÂÂ#
-#eeÉ44eeerfffffffÈf666fffffffÆfÊfÆffÅffff6ffffffÄÄÄfffrÂÂÂÂÂÂÂÂ#
-#e4Ë4Ì4eerffffffffff666fffffffÊÊÊfffffff6fffffffÄÄÄfffrÂrÂÂÂÂÂÂ#
-#e44e4ÍαβγxxhhhhhhhhhxxxhhhhhÎÎÎÎÎhhhhhxhhhhhhhhhhhhhh5ÏÏÏÏÏÏÏÏ#
-#e444Ë4eeexxxxxhhhhhhhxxxhhhÐhÎÎÎhÐhhhxhhhhhhhhÑhhhhhhÏ5ÏÏÏÏÏÏÏ#
-#eÒ44ÓÔee5hxxxxxxhÑhhhhxxxhhhhhÎhhhhhxhhhhhhhhÑÑhhhhhh5eeeeeeee#
-#e4Ì44eee5hhhhxxxxÑhhhhhxxhhhhÐhÐhhhxhhhhhhhhÑhÑÑÑhhhhÏeeeeeeee#
-#eeeeeeee5hhhhhhxxxÑÑhhhÕxxhhhhhhhhxhhhhhhhhhhÑhÑhhhhhÏeeeÖ00ee#
-#eeeeeeeeØmmmmmmmuuuummmmuuumÙmmmÚummmmmmmmmmmmÚmmmmmmØee000ÛÜe#
-#ØØØØvvvØØmmmmmmmmuuuummmmu91111mummmÝÝÝmmmmmmmmmmmmmmvee0%%00e#
-#ØØØØØvØØvmmmmmmmmmmuuumm1999y1191mmÝÝÞÝÝmmmmmuuuuuuuu+δε0%%0ße#
-#ØØØØØvØØØmmmmmÝmmmmmàuu11y333y3y11mmÝÝÝmmmuuuuuuuuuuu+ee0%%e0e#
-#ØØØØvØØØØmmmÝÝÝÝÝmmmmu993yy33yyyy11mmmuuuuuuuummmÚmmmveeá0000e#
-#âââââââââjjãããäãããjjj19333yyyyyyyy19,,,,,,,jjjjjååjjjâee0Û00æe#
-#ââââqâqââjjjãããããjjjj11y333yçyyy3399,,,jjjjãããããjåjjjqeee0è00e#
-#âââââââqqjjjjjãjjjjjjé1yy333yy333399jjååjjãããäãããjjjjqeeeeeeee#
-#âââââqââqåjåjåjåjjjååå11yy33yy33311jjååååjjãããããåååjåqââqâââââ#
-#âââqqâqââåååjåååååjjjjj11yyyyyyy11åjåjjjjååjjåjjjååjjâqqââââââ#
-#############aaaaaaaaaaaaa$$aaaaaaaaaaaaaa######################
-#############aaaaaaaaaaaaa@êaaaaaaaaaaaaaa######################
-#############aaaaaaaaaaaaa{{aaaaaaaaaaaaaa######################
-#############aaaaaaaaësssssaaaaaaaaaaaaaaa######################
-#############aaaaaaassasìsíaaaaaaaaaaaaaaa######################
-#############aaaaaaaîssssssaaaaaaaaaaaaaaa######################
-#############aaaaaaasssssssïïï888ð8aaaaaaa######################
-#############aaaaaaañssssssïïï8ò888óaaaaaa######################
-#############aaaaaaasssôsssïïïõ8888aaaaaaa######################
-#############aaaaaaasssssasaaaaaaaaaaaaaaa######################
-#############aaaaaaaaassssaaaaaaaaaaaaaaaa######################
-#############aaaaaaaaaaöaaaaaaaaaaaaaaaaaa######################
-#############aaaaaaaaaøsëaaaaaaaaaaaaaaaaa######################
-#############aaaaaaaaasùsaaaaaaaaaaaaaaaaa######################
+#cH111111IcdddddddddddddddddddDdddDdJdDdddDdDKbkkkkkkkkkkkkkGkFb
+#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnLkkkkkMkkkkkkkkkkb
+#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNoKbkkkkkkkkkkkkkkkkb
+#c--O?<111cnnddddddDddddDDddddDdDDdddDddddo&odbkkkkkkkkkkkkkGkkb
+#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oDbkkktGkkkkkkGtkkkb
+#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oDbkkkkkkkkkkkkkkkFb
+#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oDbkFkkkkkkFkkkkkkkb
+Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~iii~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iiWiWii~~~~~~~
+~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iWiYiii~~~~~~~
+~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~iiiii~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
+Γsssssssss:::sssssssssssssssssssssssssssssoÀossssssssssssssssssΓ
+Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;o%o;;;;;;;;;;;;;;;;;;Δ
+#ÁÁÁÁÁÁÁmmg66gggggggggggggggggggggggggggggoÂogggggggggmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁmÁg6666gÃgggggggggggggggggggggggggo%ogggggggggmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁÁÁgg6666gggggggggggggggggggÄggggggoÅoÃggggggggÁmÁÁÁÁÁÁÁ#
+#ÁÁÁÁmÁÁÁÁgggg666gÆÆÆgggggggggggggggggggggo%ogggggggggÁmmmmÁÁÁÁ#
+#ÁÁÁÁÁÁmÁÁggggg666ÆÆÆÆggggggggggggggggÃÃggo%oggggggÃggÁÁÁÁmÁÁÁÁ#
+#ÇÇÇÇqÇÇÇÇffffff555ÈÉÉffffffffffffffffffffffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeqffffÊff555ÉÉfffffffffffffffÊfffff5ffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeÇfffÊÊÊff555ffffffffffËfÌffffffÍf5ffffÉÉÈÉÉffqÇqqÇÇÇÇÇ#
+#eeÎ33eeeqfffffffÍf555fffffffËfÏfËffÊffff5ffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
+#e3Ð3Ñ3eeqffffffffff555fffffffÏÏÏfffffff5fffffffÉÉÉfffqÇqÇÇÇÇÇÇ#
+#e33e3Ò{}αxxhhhhhhhhhxxxhhhhhÓÓÓÓÓhhhhhxhhhhhhhhhhhhhh4ÔÔÔÔÔÔÔÔ#
+#e333Ð3eeexxxxxhhhhhhhxxxhhhÕhÓÓÓhÕhhhxhhhhhhhhÖhhhhhhÔ4ÔÔÔÔÔÔÔ#
+#eØ33ÙÚee4hxxxxxxhÖhhhhxxxhhhhhÓhhhhhxhhhhhhhhÖÖhhhhhh4eeeeeeee#
+#e3Ñ33eee4hhhhxxxxÖhhhhhxxhhhhÕhÕhhhxhhhhhhhhÖhÖÖÖhhhhÔeeeeeeee#
+#eeeeeeee4hhhhhhxxxÖÖhhhÛxxhhhhhhhhxhhhhhhhhhhÖhÖhhhhhÔeeeÜzzee#
+#eeeeeeeeÝllllllluuuulllluuulÞlllßullllllllllllßllllllÝeezzzàáe#
+#ÝÝÝÝvvvÝÝlllllllluuuullllu80000lulllâââllllllllllllllveez^^zze#
+#ÝÝÝÝÝvÝÝvlllllllllluuull0888y0080llââãââllllluuuuuuuu>βγz^^zäe#
+#ÝÝÝÝÝvÝÝÝlllllâlllllåuu00y222y2y00llâââllluuuuuuuuuuu>eez^^eze#
+#ÝÝÝÝvÝÝÝÝlllâââââllllu882yy22yyyy00llluuuuuuuulllßlllveeæzzzze#
+#çççççççççjjèèèéèèèjjj08222yyyyyyyy08.......jjjjjêêjjjçeezàzzëe#
+#ççççpçpççjjjèèèèèjjjj00y222yìyyy2288...jjjjèèèèèjêjjjpeeezízze#
+#çççççççppjjjjjèjjjjjjî0yy222yy222288jjêêjjèèèéèèèjjjjpeeeeeeee#
+#çççççpççpêjêjêjêjjjêêê00yy22yy22200jjêêêêjjèèèèèêêêjêpççpççççç#
+#çççppçpççêêêjêêêêêjjjjj00yyyyyyy00êjêjjjjêêjjêjjjêêjjçppçççççç#
+#############aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
+#############aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
+#############aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
+#############aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
+#############aaaaaaarrarñròaaaaaaaaaaaaaaa######################
+#############aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
+#############aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
+#############aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
+#############aaaaaaarrrúrrrôôôû7777aaaaaaa######################
+#############aaaaaaarrrrraraaaaaaaaaaaaaaa######################
+#############aaaaaaaaarrrraaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaýrðaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaarþraaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaaaaaaaaaaaaaaaaaaaa######################
 ################################################################
 
@@ -166,78 +167,85 @@ D = tree on=d
 E = chest item=red_tonic count=3 gold=90 model=worn on=d
 F = cocoon on=k
 G = cobweb on=k
-H = table on=2
-I = barrel on=2
+H = table on=1
+I = barrel on=1
 J = bark_husk on=d
 K = totem on=d
-L = door key=briar_key boss=spider_dead on=p
+L = door key=briar_key boss=spider_dead on=n
 M = loom_mother yaw=180 on=k
-N = door from=n model=grille on=}
-O = barrel on=.
-P = cobweb on=.
-Q = hearth on=2
-R = chest item=briar_key on=.
-S = cobweb on=2
-T = fen_reeds on=i
-U = bark_husk on=z
-V = chest item=blue_moss count=3 gold=150 model=worn on=i
-W = cobweb on=^
-X = tree on=n
-Y = tree on=g
-Z = bark_husk on=g
-À = shelf_fungus on=>
-Á = fen_reeds on=g
-Â = tree on=r
-Ã = snare_bloom on=f
-Ä = fen_reeds on=f
-Å = tree on=f
-Æ = milestone on=f
-Ç = bones on=f
-È = bark_husk on=f
-É = cobweb on=4
-Ê = hint text="Words worn into the standing stones:|Fire answers the green." on=f
-Ë = roots on=4
-Ì = mire_slime on=4
-Í = bones on=4
-Î = hint text="Words worn into the standing stones:|Fire answers the green." on=h
-Ï = tree on=5
-Ð = milestone on=h
-Ñ = tree on=h
-Ò = chest item=scroll_venom gold=40 on=4
-Ó = spore_pod every=4.2 on=4
-Ô = mushrooms on=4
-Õ = bark_husk on=x
-Ö = giant_mushroom on=0
-Ø = tree on=v
-Ù = bones on=m
-Ú = tree on=m
-Û = fungus radius=8 on=0
-Ü = stump_mimic item=flamberge on=0
-Ý = fen_reeds on=m
-Þ = snare_bloom on=m
-ß = shelf_fungus on=0
-à = mushrooms on=u
-á = mushrooms on=0
-â = tree on=q
-ã = fen_reeds on=j
-ä = snare_bloom on=j
-å = tree on=j
-æ = chest item=great_iron_hammer on=0
-ç = save_statue on=y
-è = bones on=0
-é = tree on=1
-ê = shelf_fungus on=@
-ë = cobweb on=s
-ì = mire_slime on=s
-í = shelf_fungus on=s
-î = chest item=scroll_pyre gold=20 on=s
-ï = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse." on=*
-ð = cobweb on=8
-ñ = brazier unlit on=s
-ò = roots on=8
-ó = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180 on=8
-ô = roots on=s
-õ = shelf_fungus on=8
-ö = secret_wall model=web top=3.6 on=s
-ø = bones on=s
-ù = chest item=scroll_veil gold=120 on=s
+N = door from=n model=grille on=&
+O = barrel on=-
+P = cobweb on=-
+Q = hearth on=1
+R = chest item=briar_key on=-
+S = cobweb on=1
+T = tree on=w
+Γ = tree on=s
+Δ = tree on=;
+U = lift top=0.4 on=$
+V = bridge rise=10.4 deck=0.4 model=old on=~
+W = fen_reeds on=i
+X = bark_husk on=,
+Y = chest item=blue_moss count=3 gold=150 model=worn on=i
+Z = bridge deck=-0.3 model=log on=~
+À = lift top=0 start=top on=@
+Á = tree on=m
+Â = cobweb on=%
+Ã = tree on=g
+Ä = bark_husk on=g
+Å = shelf_fungus on=%
+Æ = fen_reeds on=g
+Ç = tree on=q
+È = snare_bloom on=f
+É = fen_reeds on=f
+Ê = tree on=f
+Ë = milestone on=f
+Ì = bones on=f
+Í = bark_husk on=f
+Î = cobweb on=3
+Ï = hint text="Words worn into the standing stones:|Fire answers the green." on=f
+Ð = roots on=3
+Ñ = mire_slime on=3
+Ò = bones on=3
+Ó = hint text="Words worn into the standing stones:|Fire answers the green." on=h
+Ô = tree on=4
+Õ = milestone on=h
+Ö = tree on=h
+Ø = chest item=scroll_venom gold=40 on=3
+Ù = spore_pod every=4.2 on=3
+Ú = mushrooms on=3
+Û = bark_husk on=x
+Ü = giant_mushroom on=z
+Ý = tree on=v
+Þ = bones on=l
+ß = tree on=l
+à = fungus radius=8 on=z
+á = stump_mimic item=flamberge on=z
+â = fen_reeds on=l
+ã = snare_bloom on=l
+ä = shelf_fungus on=z
+å = mushrooms on=u
+æ = mushrooms on=z
+ç = tree on=p
+è = fen_reeds on=j
+é = snare_bloom on=j
+ê = tree on=j
+ë = chest item=great_iron_hammer on=z
+ì = save_statue on=y
+í = bones on=z
+î = tree on=0
+ï = shelf_fungus on=)
+ð = cobweb on=r
+ñ = mire_slime on=r
+ò = shelf_fungus on=r
+ó = chest item=scroll_pyre gold=20 on=r
+ô = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse." on=*
+õ = cobweb on=7
+ö = brazier unlit on=r
+ø = roots on=7
+ù = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180 on=7
+ú = roots on=r
+û = shelf_fungus on=7
+ü = secret_wall model=web top=3.6 on=r
+ý = bones on=r
+þ = chest item=scroll_veil gold=120 on=r
