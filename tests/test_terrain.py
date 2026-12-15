@@ -304,7 +304,7 @@ def test_logs_miss_you_in_a_side_notch():
     assert h.logs  # the log is still rolling along the lane
 
 
-def test_spore_clouds_choke_and_slow():
+def test_spore_clouds_choke():
     _m, h = highland([("#g.....3#", "#g..P..3#")])
     body = Body(4, 4)
     body.spore_t = 0.0
@@ -343,7 +343,7 @@ def test_one_spore_cloud_warns_and_a_second_poisons():
     assert any(took) and built.poisoned
 
 
-def test_spores_slow_the_player():
+def test_spores_do_not_slow_the_player():
     from ashen_vault.player.player import Player
 
     m, _ = highland()
@@ -354,7 +354,8 @@ def test_spores_slow_the_player():
     a.walk(m, 1, 0, 0.1)
     b.walk(m, 1, 0, 0.1)
     start = TileMap.center(2, 4)[1]
-    assert (b.z - start) == pytest.approx((a.z - start) * Player.SPORED)
+    assert b.z - start > 0
+    assert b.z - start == pytest.approx(a.z - start)
 
 
 def test_walking_under_floorboards_in_the_cellar_keeps_you_on_the_cellar_floor():
