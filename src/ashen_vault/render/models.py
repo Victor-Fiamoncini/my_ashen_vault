@@ -3754,25 +3754,6 @@ def mushrooms(r, seed):
         r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, (70, 96, 50))  # the moss they sit in
 
 
-def totem(r, seed, t):
-    """A carved post: stacked faces with staring painted eyes, crowned by a ring of feathers."""
-    wood = (104, 76, 50)
-    r.part("cyl", 0, 1.2, 0, 0.5, 2.4, 0.5, wood, tex="bark")
-    for k in range(3):
-        y = 0.5 + k * 0.72
-        r.part("cube", 0.24, y, 0, 0.1, 0.5, 0.5, (88, 62, 40))  # the face plank
-        for z in (-0.12, 0.12):
-            r.part("cube", 0.3, y + 0.08, z, 0.03, 0.08, 0.1, (230, 220, 190))
-            r.part("cube", 0.31, y + 0.08, z, 0.03, 0.05, 0.04, (30, 24, 20))
-        r.part("cube", 0.3, y - 0.12, 0, 0.03, 0.06, 0.3, (170, 50, 40) if k % 2 == 0 else (60, 120, 140))
-        r.part("cube", 0.3, y + 0.2, 0, 0.03, 0.04, 0.4, (200, 170, 60))
-    sway = math.sin(t * 1.4 + seed) * 0.08
-    for k in range(6):
-        a = k * math.tau / 6
-        with r.at(math.cos(a) * 0.2, 2.45, math.sin(a) * 0.2, ry=-a, rz=-0.4 + sway):
-            r.part("cube", 0.15, 0.2, 0, 0.06, 0.45, 0.12, (180, 60, 40) if k % 2 else (230, 220, 200))
-
-
 CAVE_TIMBER = (88, 64, 42)
 
 

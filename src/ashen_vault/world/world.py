@@ -249,7 +249,6 @@ BLOCKING_PROPS = (
     "headsman_block",
     "bonfire",
     "giant_mushroom",
-    "totem",
     "anvil",
     "chimney",
     "gargoyle_statue",

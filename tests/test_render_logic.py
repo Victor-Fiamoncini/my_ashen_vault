@@ -671,7 +671,6 @@ def test_jungle_fires_mushrooms_bridge_and_wooden_lever_draw():
     models.giant_mushroom(r, 3, 0.5)
     models.shelf_fungus(r, 2, 0.5)
     models.mushrooms(r, 4)
-    models.totem(r, 1, 0.5)
     models.cave_mouth(r, 0.5)
     models.secret_wall(r, 1.4, 0.0, tex="web_wall")
     for id_ in ("venom", "veil", "pyre"):

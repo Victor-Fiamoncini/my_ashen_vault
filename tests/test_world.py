@@ -100,7 +100,7 @@ def test_separate_pushes_apart():
 STATIC_BLOCKERS = (
     *("barrel", "crate", "urn", "iron_maiden", "save_statue", "well", "npc"),
     *("altar", "table", "rack", "rubble", "cocoon", "frog_idol"),
-    *("pillar", "sarcophagus", "headsman_block", "bonfire", "giant_mushroom", "totem"),
+    *("pillar", "sarcophagus", "headsman_block", "bonfire", "giant_mushroom"),
     *("anvil", "chimney", "gargoyle_statue", "forge_hearth", "quench_trough", "crucible", "impaler"),
     *("pew", "bed", "cupboard", "fence", "lamp_post", "tree"),
     *("banner_pole", "fountain", "bench", "hand_cart", "hay_wagon", "cargo", "flying_buttress"),
@@ -992,7 +992,8 @@ def test_the_great_field_falls_from_the_shrines_knoll_to_the_river_walled_by_for
     m = _verdant()
     sx, sz = _hollow_places(m)["shrine"]
     assert m[sx, sz].floor == pytest.approx(1.2) and m[sx, sz].open_sky
-    meadow = {(tx, tz) for tx, tz, t in m.each_tile() if t.floor_tex == "grass" and t.walkable and tz < sz}
+    grass = {(tx, tz) for tx, tz, t in m.each_tile() if t.floor_tex == "grass" and t.walkable and tz < sz}
+    meadow = {t for t in grass if m[t].dark == 0}  # the same grass runs on, shaded, under the forest
     meadow = {t for t in meadow if t[1] > min(z for _, z in _hollow_places(m)["river"])}
     assert len(meadow) > 600 and all(m[t].open_sky and m[t].dark == 0 for t in meadow)
     for tx, tz in meadow:

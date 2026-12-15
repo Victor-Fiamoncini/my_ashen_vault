@@ -1335,7 +1335,6 @@ PROP_DRAWERS = {
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
     "shelf_fungus": lambda view, rig, p, t: models.shelf_fungus(rig, p.tx * 3 + p.tz * 7, t),
     "mushrooms": lambda view, rig, p, t: models.mushrooms(rig, p.tx * 7 + p.tz * 5),
-    "totem": lambda view, rig, p, t: models.totem(rig, p.tx * 3 + p.tz, t),
     "chest": lambda view, rig, p, t: models.chest(rig, p.open_t > 0, p.props.get("model", "wood")),
     "door": _draw_door,
     "gate": _draw_gate,

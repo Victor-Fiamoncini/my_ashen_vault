@@ -41,22 +41,22 @@ e = wall tex=cliff_rock top=6 cap=canopy
 ~ = floor tex=rapids h=-10 side=cliff_rock chasm fall=river lining=cliff_rock
 ; = floor tex=cobble_moss h=-0.4 side=mud
 i = floor tex=grass h=-0.2 side=cliff_rock
-d = floor tex=leaf_litter h=0.4 side=bark dark=0.25
+d = floor tex=grass h=0.4 side=bark dark=0.25
 f = floor tex=grass h=0.2 side=bark
 g = floor tex=grass h=0 side=bark
 h = floor tex=grass h=0.4 side=bark
 j = floor tex=grass h=0.8 side=bark
-k = floor tex=leaf_litter h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy
+k = floor tex=grass h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy
 l = floor tex=grass h=0.6 side=bark
-m = floor tex=jungle_floor h=0 side=bark dark=0.15
+m = floor tex=grass h=0 side=bark dark=0.15
 n = floor tex=dirt_path h=0.4 side=bark dark=0.2
-p = floor tex=jungle_floor h=0.8 side=bark dark=0.15
-q = floor tex=jungle_floor h=0.2 side=bark dark=0.15
+p = floor tex=grass h=0.8 side=bark dark=0.15
+q = floor tex=grass h=0.2 side=bark dark=0.15
 r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock
 s = floor tex=cobble_moss h=-0.4 side=cliff_rock
 u = floor tex=dirt_path h=0.6 side=bark
-v = floor tex=jungle_floor h=0.6 side=bark dark=0.15
-w = floor tex=leaf_litter h=0.4 side=cliff_rock dark=0.25
+v = floor tex=grass h=0.6 side=bark dark=0.15
+w = floor tex=grass h=0.4 side=cliff_rock dark=0.25
 x = floor tex=dirt_path h=0.4 side=bark
 y = floor tex=grass h=1.2 side=bark
 z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
@@ -64,7 +64,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
 2 = floor tex=dirt_path h=1.2 side=bark
 3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
-4 = floor tex=jungle_floor h=0.4 side=bark dark=0.15
+4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
 7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
@@ -93,16 +93,16 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
-ο = floor tex=jungle_floor h=0.6 side=bark dark=0.35
-ς = floor tex=jungle_floor h=0.2 side=bark dark=0.5
+ο = floor tex=grass h=0.6 side=bark dark=0.35
+ς = floor tex=grass h=0.2 side=bark dark=0.5
 
 [grid]
 ##############################################bbbbbbbbbbbbbbbbbb
 #ddddddddddρAdBCρDDDDDρDDDddDdDρDDdDDdρddEdρDDbkkFkτkFkkkFτkkkkb
 #ccccccccccdddddddDdddddDDdDDddDdDdDDDDDdddDDdbkkktGkkkkkkGtkkkb
-#cH111111IcdddddddddddddddddddDdddDdJdDdddDdDKbkkkkkkkkkkkkkGkFb
+#cH111111IcdddddddddddddddddddDdddDdJdDdddDdDdbkkkkkkkkkkkkkGkFb
 #c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnLkkkkkMkkkkkkkkkτb
-#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNoKbkkkkkkkkkkkkkkkkb
+#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodbkkkkkkkkkkkkkkkkb
 #c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμodbkkkkkkkkkkkkkGkkb
 #cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oDbkkktGkkkkkkGtkkkb
 #c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oDbkkkkkkkkkkkkkkkFb
@@ -173,7 +173,6 @@ G = cobweb on=k
 H = table on=1
 I = barrel on=1
 J = bark_husk on=d
-K = totem on=d
 L = door key=briar_key boss=spider_dead on=n
 M = loom_mother yaw=180 on=k
 N = door from=n model=withy on=&
