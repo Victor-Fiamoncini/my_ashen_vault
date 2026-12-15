@@ -107,7 +107,8 @@ STATIC_BLOCKERS = (
     *("gravestone", "cemetery_gate", "grave_lantern", "dead_cypress", "huge_rotten_tree"),
     *("moon_lamp", "veiled_statue", "silver_tree"),
     *("candelabra", "gate_statue", "vat", "dissecting_table", "specimen_cage", "lab_bench", "bookcase"),
-    "telescope",
+    *("telescope", "mourning_statue", "broken_statue", "surgical_trolley", "drawers", "withered_bloom"),
+    *("dry_fountain", "silk_guest", "silk_watchman", "great_loom", "counterweight", "cage"),
 )
 
 
@@ -833,33 +834,34 @@ def _climbs_back_to(m, goal, open_tiles=()):
 
 
 def _hollow_places(m):
-    """The Hollow's places, found by what stands there: the shrine, the Loom's door (and the bank
-    path before it), the Undertunnel's barred gate, the Old Span (its stone arches and the open-sky
+    """The Hollow's places, found by what stands there: the shrine, the castle's gatehouse door (and the
+    forecourt before it), the Undertunnel's barred gate, the Old Span (its stone arches and the open-sky
     stone of its pier and ramps) and the river at the bottom of its gorge."""
     (shrine,) = _spec(m, "save_statue")
     (door,) = _spec(m, "door", key="briar_key")
-    (gate,) = [s for s in _spec(m, "door") if s.props.get("from")]
+    (gate,) = _spec(m, "door", model="withy")
+    (postern,) = [s for s in _spec(m, "door") if s.props.get("from") and s is not gate]
     river = {(tx, tz) for tx, tz, t in m.each_tile() if t.fall == "river"}
     span = {
         (tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.open_sky and t.floor_tex == "rough_stone"
     } | {(s.tx, s.tz) for s in _spec(m, "bridge", model="old")}
-    front = next(
-        (door.tx + dx, door.tz) for dx in (-1, 1) if m[door.tx + dx, door.tz].open_sky
-    )  # the bank path's end, outside the lair
+    front = (door.tx, door.tz + 1)  # the forecourt, outside the gatehouse
+    assert m[front].open_sky
     return {
         "shrine": (shrine.tx, shrine.tz),
         "door": door,
         "front": front,
         "gate": gate,
+        "postern": postern,
         "river": river,
         "span": span,
     }
 
 
 def test_verdant_hollow_is_solvable():
-    """The honest way through: every chest and the boss can be reached with only the key and the web
-    opened, the Veil only once the web burns. The Undertunnel's barred gate is the one shortcut: never
-    needed, but it joins two places you can already reach. Wherever you can go, you can climb back out."""
+    """The honest way through: every chest and the boss can be reached with both shortcuts (the
+    Undertunnel's gate and the castle's postern) still barred, the Veil only once its web burns. Each
+    shortcut joins two places you can already reach. Wherever you can go, you can climb back out."""
     m = _verdant()
     start = tuple(int(v) for v in m.meta["start"][:2])
     reach = _reachable(m, start)
@@ -869,24 +871,113 @@ def test_verdant_hollow_is_solvable():
     assert (boss.tx, boss.tz) not in reach  # behind the locked door
     doors = [(s.tx, s.tz) for s in m.entities if s.kind in ("door", "gate", "secret_wall")]
     barred = [(s.tx, s.tz) for s in _spec(m, "door") if s.props.get("from")]
-    assert len(barred) == 1 and not _spec(m, "gate") and not _spec(m, "lever")
+    assert len(barred) == 2 and not _spec(m, "lever")
     honest = [d for d in doors if d not in barred]
     opened = _reachable(m, start, open_tiles=honest)
     assert (boss.tx, boss.tz) in opened
     (veil,) = _spec(m, "chest", item="scroll_veil")
-    (web,) = _spec(m, "secret_wall", model="web")
+    (web,) = [s for s in _spec(m, "secret_wall", model="web") if s.tz > veil.tz - 8]
     assert (veil.tx, veil.tz) not in reach
     assert (veil.tx, veil.tz) in _reachable(m, start, open_tiles=[(web.tx, web.tz)])
     for s in _spec(m, "chest"):
         assert (s.tx, s.tz) in opened, s.props
-    # The shortcut joins two places the honest route already reaches.
-    (tx, tz) = barred[0]
-    assert {(tx, tz - 1), (tx, tz + 1)} <= opened or {(tx - 1, tz), (tx + 1, tz)} <= opened
+    for tx, tz in barred:
+        assert {(tx, tz - 1), (tx, tz + 1)} <= opened or {(tx - 1, tz), (tx + 1, tz)} <= opened
     assert not [p for p in terrain.build_platforms(m) if p.locked]  # no lift or bridge waits on a lever
     # Every tile you can get to, you can climb back out of.
     full = _reachable(m, start, open_tiles=doors)
     back = _climbs_back_to(m, start, open_tiles=doors)
     assert full <= back, full - back
+
+
+def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
+    """The castle in the order it is meant to be walked: the Briar Key opens the gatehouse, fire its web,
+    the three hearths the grand stair's silk, the right thread the portcullis, and then her door. What
+    each step needs lies within reach before it, the next place does not, and at every step you can walk
+    back to the shrine."""
+    m = _verdant()
+    start = tuple(int(v) for v in m.meta["start"][:2])
+    at = _hollow_places(m)
+    (queen,) = _spec(m, "loom_mother")
+    (lair,) = _spec(m, "door", boss="spider_dead")
+    (gate,) = _spec(m, "gate")
+    (weight,) = _spec(m, "counterweight", lever=gate.props["lever"])
+    (treasury,) = _spec(m, "secret_wall", line="monarchs")
+    (web,) = [
+        s for s in _spec(m, "secret_wall", model="web") if s.tz < at["door"].tz and "seal" not in s.props
+    ]
+    silk = _spec(m, "secret_wall", seal="grand_stair")
+    hearths = _spec(m, "brazier", seal="grand_stair")
+    strands = _spec(m, "silk_strand")
+    assert len(silk) == 3 and len(hearths) == 3 and len(strands) == 4
+    assert sum(s.props["to"] == f"{weight.tx},{weight.tz}" for s in strands) == 1
+    loads = {f"{s.tx},{s.tz}" for s in (*_spec(m, "brood_sack"), weight)}
+    assert {s.props["to"] for s in strands} == loads and len(loads) == 4  # each holds its own
+
+    def touch(reach, s):  # you can stand beside it
+        return any((s.tx + dx, s.tz + dz) in reach for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    (key,) = _spec(m, "chest", item="briar_key")
+    steps = [  # (what opens, what it takes, what it lets you reach)
+        ([at["door"]], [key], [web]),
+        ([web], [web], hearths),
+        (silk, hearths, [*strands, *_spec(m, "royal_portrait")]),
+        ([gate], strands, [lair]),
+        ([treasury], _spec(m, "royal_portrait"), _spec(m, "chest", item="lucianas_needle")),
+        ([lair], [lair], [queen]),
+    ]
+    opened = []
+    for opens, needs, beyond in steps:
+        before = _reachable(m, start, open_tiles=opened)
+        assert all(touch(before, s) for s in needs), opens[0].props
+        assert not any(touch(before, s) for s in beyond), opens[0].props
+        opened += [(s.tx, s.tz) for s in opens]
+        after = _reachable(m, start, open_tiles=opened)
+        assert all(touch(after, s) for s in beyond), opens[0].props
+        assert after <= _climbs_back_to(m, start, open_tiles=opened)
+
+
+def test_the_castles_postern_is_barred_from_inside_and_makes_the_walk_back_to_her_short():
+    """The postern opens only from the thread room's side, beside the portcullis, and lets out on the
+    forecourt, so with the Undertunnel's gate open too the walk back from the shrine is short."""
+    m = _verdant()
+    at = _hollow_places(m)
+    postern, gate = at["postern"], at["gate"]
+    (lair,) = _spec(m, "door", boss="spider_dead")
+    (portcullis,) = _spec(m, "gate")
+    goal = (lair.tx, lair.tz + 1)
+    outside = (postern.tx, postern.tz + 1)
+    assert postern.props["from"] == "n"
+    start = tuple(int(v) for v in m.meta["start"][:2])
+    shut = _reachable(m, start)
+    assert outside in shut and (postern.tx, postern.tz - 1) not in shut
+    assert abs(postern.tx - portcullis.tx) + abs(postern.tz - portcullis.tz) <= 10
+    ways = [(s.tx, s.tz) for s in m.entities if s.kind in ("door", "gate", "secret_wall")]
+    shortcuts = {(postern.tx, postern.tz), (gate.tx, gate.tz)}
+    through = [w for w in ways if w not in shortcuts]
+    long_way = _steps(m, at["shrine"], goal, through)
+    by_postern = _steps(m, at["shrine"], goal, [*through, (postern.tx, postern.tz)])
+    by_both = _steps(m, at["shrine"], goal, ways)
+    assert by_both < by_postern < long_way, (by_both, by_postern, long_way)
+    assert by_both * 3 <= long_way * 2, "at least a third shorter"
+
+
+def test_the_castles_towers_stand_over_the_trees_seen_from_the_shrines_knoll():
+    """Nothing as tall stands between the shrine and at least three of the towers."""
+    m = _verdant()
+    (shrine,) = _spec(m, "save_statue")
+    eye = m[shrine.tx, shrine.tz].floor + 1.6
+    seen = 0
+    for s in _spec(m, "loom_tower"):
+        top = float(s.props["height"])
+        n = abs(shrine.tz - s.tz)
+        clear = True
+        for k in range(1, n):
+            x, z = shrine.tx + (s.tx - shrine.tx) * k / n, shrine.tz + (s.tz - shrine.tz) * k / n
+            t = m[round(x), round(z)]
+            clear &= (t.top or 0 if t.solid else t.floor) < eye + (top - eye) * k / n
+        seen += clear
+    assert seen >= 3
 
 
 def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms():
@@ -910,9 +1001,9 @@ def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms(
 
 
 def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
-    """From the shrine the Loom's door is a long walk at first: north over the Old Span, past the House
-    and east along the bank path. Once its gate is opened from the bank path, the Undertunnel runs
-    under the Greenwater's gorge from the field to beside the door, a lift down to it and another up
+    """From the shrine the castle is a long walk at first: north over the Old Span, past the House and
+    east along the bank path. Once its gate is opened from the bank path, the Undertunnel runs
+    under the Greenwater's gorge from the field to the castle's forecourt, a lift down to it and another up
     out of it, and the walk back is short."""
     m = _verdant()
     at = _hollow_places(m)
@@ -921,9 +1012,9 @@ def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
     long_way = _steps(m, at["shrine"], at["front"], web)
     short_way = _steps(m, at["shrine"], at["front"], [*web, (gate.tx, gate.tz)])
     assert long_way > 80 and long_way - short_way > 25, (long_way, short_way)
-    # The gate stands beside the Loom's door, across the river from the field.
+    # The gate stands at the castle's forecourt, across the river from the field.
     door = at["door"]
-    assert abs(gate.tx - door.tx) + abs(gate.tz - door.tz) <= 5
+    assert abs(gate.tx - door.tx) + abs(gate.tz - door.tz) <= 12
     assert gate.props["from"] == "n" and gate.tz < min(z for _, z in at["river"])
     # The culvert runs under the river: its roof is drawn as the water over it, never above it.
     under = [(tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.roof_tex == "rapids"]
@@ -1033,7 +1124,10 @@ def test_verdant_hollow_caves_are_dark_but_readable_with_a_cold_fire_and_new_spe
     assert 0.3 <= m[sx, sz].dark <= 0.6
     assert max(t.dark for _, _, t in m.each_tile()) <= 0.6
     cold = [s for s in m.entities if s.kind in ("brazier", "bonfire") and "unlit" in s.props]
-    assert len(cold) == 1 and all(m[s.tx, s.tz].dark >= 0.5 for s in cold)
+    castle = [s for s in cold if "seal" in s.props]  # Luciana's three hearths, across the river
+    assert len(castle) == 3 and all(m[s.tx, s.tz].dark >= 0.3 for s in castle)
+    cold = [s for s in cold if s not in castle]
+    assert len(cold) == 1 and m[cold[0].tx, cold[0].tz].dark >= 0.5
     scrolls = {s.props.get("item") for s in _spec(m, "chest")}
     assert {"scroll_pyre", "scroll_venom", "scroll_veil"} <= scrolls
     (pyre,) = _spec(m, "chest", item="scroll_pyre")

@@ -25,6 +25,9 @@ class EnemyType:
     # chasm and swoops down to strike (`dive`), then lands to fight on foot (`Enemy.landed`); see
     # `Enemy.fly` and `World.enemy_y`.
     fly: float | None = None
+    # Waits this high overhead on a thread (lower under a low ceiling), still, until you come within
+    # `enemy.DROP_RANGE` under it or strike it; then it drops on you and fights on foot.
+    hang: float | None = None
     mouth: float | None = None  # height its shots leave from, if not the usual chest height
     boss: bool = False
     drop: str | None = None
@@ -32,6 +35,8 @@ class EnemyType:
     once: bool = False  # stays dead: shrine rests don't bring it back
     # Global flag set when this boss dies; while it is set the boss does not respawn.
     dead_flag: str | None = None
+    # Message shown as a boss of ash rises, when not "<name> rises from the ashes!".
+    rising: str | None = None
     # Message shown when this boss falls.
     epitaph: str | None = None
     # Ranged enemies with a bite: inside this distance they bite instead of shooting.
@@ -51,7 +56,7 @@ class EnemyType:
     # "slam", "eruption", "hook", "breath", "dive", "exhale", "ashfall", "spadeful", "grasp",
     # "dust_devil", "knell", "fireball", "bile", "engulf", "shed", "tail_lash", "squeal",
     # "frost_lance", "blink", "moonbeam", "moonfall", "toll", "quake", "hurl", "slab_smash",
-    # "pillar_crush", "fault_line", "core_beam", "shard_rain", "core_nova", "spew".
+    # "pillar_crush", "fault_line", "core_beam", "shard_rain", "core_nova", "spew", "spring".
     moves: tuple = ()
     # Enemy type a boss calls to its side once, when it drops to half HP.
     brood: str | None = None
@@ -126,7 +131,7 @@ class EnemyType:
 
     @property
     def called(self):
-        """How a message names it: "The Loom Mother", "The Butcher", but plain "Mother Gnawl"."""
+        """How a message names it: "The Butcher", but plain "Mother Gnawl"."""
         return self.name if self.proper or self.name.startswith("The ") else f"The {self.name}"
 
 
@@ -342,7 +347,8 @@ class EnemyTypes:
             ),
             EnemyType(
                 id="loom_mother",
-                name="Loom Mother",
+                name="Luciana, the Loom Mother",
+                proper=True,
                 hp=240,
                 speed=2.4,
                 damage=19,
@@ -354,12 +360,13 @@ class EnemyTypes:
                 gold=range(100, 101),
                 radius=1.3,
                 height=2.5,
-                tall=1.8,
+                tall=2.7,
                 boss=True,
                 drop="verdant_sigil",
                 dead_flag="spider_dead",
                 rise="ash",
-                epitaph="The Loom Mother curls up and is still. Something green glows in the silk.",
+                rising="The ash draws itself up into a crown, a gown, and eight long arms.",
+                epitaph="Luciana folds her arms, all eight, and is still. Something green glows in the silk.",
                 poise=16,
                 moves=("sweep", "web", "pounce"),
                 brood="loom_brood",
@@ -381,6 +388,49 @@ class EnemyTypes:
                 height=0.75,
                 tall=0.6,
                 inflicts=(("poison", 30),),
+            ),
+            EnemyType(
+                id="rafter_spider",
+                name="Rafter Spider",
+                hp=22,
+                speed=2.6,
+                damage=9,
+                reach=1.6,
+                sight=11,
+                windup=0.45,
+                recover=0.8,
+                exp=16,
+                gold=range(3, 9),
+                radius=0.5,
+                height=0.9,
+                tall=0.8,
+                hang=4.4,
+                moves=("spring",),
+                inflicts=(("poison", 35),),
+                flammable=True,
+            ),
+            EnemyType(
+                id="silk_spinner",
+                name="Silk Spinner",
+                hp=35,
+                speed=1.0,
+                damage=8,
+                reach=9.0,
+                sight=12,
+                windup=0.9,
+                recover=1.9,
+                exp=22,
+                gold=range(6, 14),
+                radius=0.65,
+                height=1.2,
+                tall=1.1,
+                poise=4,
+                ranged=True,
+                bite_reach=1.8,
+                mouth=0.7,
+                shot="web",
+                shot_rgb=(230, 230, 220),
+                flammable=True,
             ),
             EnemyType(
                 id="gaoler",

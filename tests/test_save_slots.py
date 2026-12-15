@@ -157,6 +157,36 @@ def test_a_save_from_the_old_jungle_wakes_in_mossmouth(tmp_path):
     assert got == {"spider_dead", "lever:root_bridge"}
 
 
+def test_a_save_from_before_the_hollow_grew_its_castle_wakes_where_it_was_made(tmp_path):
+    """The Verdant Hollow gained thirty rows to the north for Luciana's Castle: a save made there since
+    its Great Field was laid out wakes on the same spot, its remnant and tile flags moved with it."""
+    s = SaveSystem(str(tmp_path / "save.json"))
+    player = Player()
+    player.x, player.z = 59.0, 101.0
+    player.remnant = {"map": "verdant_hollow", "x": 21.0, "z": 31.0, "gold": 12}
+    flags = ["chest:verdant_hollow:11,1", "lit:verdant_hollow:20,56", "chest:harrowmere:11,1"]
+    _old_save(s, "verdant_hollow", player, flags, 8)
+    _map, loaded, got = s.load()
+    assert (loaded.x, loaded.z) == (59.0, 161.0)
+    assert (loaded.remnant["x"], loaded.remnant["z"]) == (21.0, 91.0)
+    assert got == {"chest:verdant_hollow:11,31", "lit:verdant_hollow:20,86", "chest:harrowmere:11,1"}
+
+
+def test_a_remnant_left_in_the_old_jungle_waits_at_the_hollows_start(tmp_path):
+    """Laid out anew and then grown: what is sent to the new start is not moved with the grid again."""
+    from ashen_vault.save.save_system import _start_spot
+
+    s = SaveSystem(str(tmp_path / "save.json"))
+    player = Player()
+    player.x, player.z = 37.0, 51.0
+    player.remnant = {"map": "verdant_hollow", "x": 37.0, "z": 51.0, "gold": 5}
+    _old_save(s, "verdant_hollow", player, [], 7)
+    _map, loaded, _flags = s.load()
+    start = _start_spot("verdant_hollow")
+    assert (loaded.x, loaded.z) == (start["x"], start["z"])
+    assert (loaded.remnant["x"], loaded.remnant["z"]) == (start["x"], start["z"])
+
+
 def _old_save(s, map_name, player, flags, version):
     s.save(map_name, player, set())
     with open(s.path, encoding="utf-8") as f:

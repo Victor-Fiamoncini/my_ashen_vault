@@ -6,6 +6,8 @@ from ashen_vault.ai.enemy import Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.world.tile_map import TileMap
 
+HANG_ROOM = 0.9  # metres a hanging spider's body takes up under the ceiling its thread is tied to
+
 
 def spawn_enemies(map_, flags, bosses=True):
     """Fresh enemies for every enemy entity in `map_`. A defeated boss (its `dead_flag` is set) stays dead;
@@ -30,7 +32,11 @@ def spawn_enemies(map_, flags, bosses=True):
         if type_.ambush:  # the chest mimic sits back against the wall like the chests it apes
             x, z = map_.seated(spec.tx, spec.tz, yaw)
         loot, look = spec.props.get("item"), spec.props.get("model")
-        enemies.append(Enemy(type_, x, z, yaw=yaw, marker=spec.marker, loot=loot, key=key, look=look))
+        enemy = Enemy(type_, x, z, yaw=yaw, marker=spec.marker, loot=loot, key=key, look=look)
+        tile = map_[spec.tx, spec.tz]
+        if type_.hang and tile.ceil is not None:  # up under a low ceiling, its thread is shorter
+            enemy.alt = max(min(type_.hang, tile.ceil - tile.floor - HANG_ROOM), 0.0)
+        enemies.append(enemy)
     return enemies
 
 

@@ -2,6 +2,8 @@ import math
 import random
 from dataclasses import dataclass
 
+from ashen_vault.util import rround
+
 DEATH_TIME = 2.4  # seconds a body takes to burn down to ash
 BOSS_DEATH_TIME = 4.5
 
@@ -101,7 +103,10 @@ MOVES = {
     "rampart_slam": (1.2, 9.0, 0.9),
     "whirlwind": (0.8, 6.5, 1.0),
     "sky_rend": (1.0, 9.0, 1.4),
+    # A Rafter Spider's own: a short hop at your face from a few steps off.
+    "spring": (0.5, 4.0, 1.2),
 }
+DROP_RANGE = 2.2  # metres: pass this close under a hanging spider and it drops on you
 COMBO_SWINGS = 3
 COMBO_GAP = 0.45  # seconds between the swings of a combo (scaled by a type's `tempo`: `Enemy.combo_gap`)
 MIN_WINDUP = 0.3  # a quick foe's tempo never cuts a windup shorter than this: the tell stays readable
@@ -159,6 +164,7 @@ COMBOS = {
 LEAPS = {
     "pounce": (POUNCE_SPEED, POUNCE_TIME),
     "sky_rend": (9.0, 0.9),
+    "spring": (9.0, 0.6),
 }
 SKY_REND_RANGE = (4.0, 12.0)
 SKY_REND_RADIUS = 2.6  # metres round where it comes down that the burst catches you
@@ -206,6 +212,12 @@ TRAIL_RATE = 0.35  # fraction of max HP the trail drains per second
 VEIL_NOTICE = 1.8  # a foe notices you through a Veil of Mist only this close
 VEIL_LOSE = 4.0  # a chaser loses you in the mist beyond this
 STATUS_TICK = 1.0  # seconds between the bites of poison or fire
+# A foe's bleed, built by your weapons that wound (`Item.inflicts`): full, the wound bursts for a share
+# of its HP; left alone, it closes. Only flesh bleeds.
+BLEED_FULL = 100.0
+BLEED_CLOSES = 6.0  # buildup lost per second
+BLEED_SHARE = 0.25
+BLEED_SHARE_BOSS = 0.08
 FLASH_TIME = 0.15  # seconds a body glows red after any direct blow, staggered or not
 # A boss's entrance (`EnemyType.rise`): one of ash waits as a smouldering heap until you step into its
 # lair, then builds itself from the feet up out of the burning ash; a statue cracks and tears free.
@@ -311,6 +323,7 @@ MOVE_SPECS = {
     "rampart_slam": MoveSpec(lo=RAMPART_RANGE[0], hi=RAMPART_RANGE[1], sight=True, lands="rampart_slam"),
     "whirlwind": MoveSpec(hi=0.4, hi_reach=True, close=True, lands="whirlwind"),
     "sky_rend": MoveSpec(lo=SKY_REND_RANGE[0], hi=SKY_REND_RANGE[1], sight=True),
+    "spring": MoveSpec(lo=2.0, hi=6.5, sight=True),
 }
 
 
@@ -405,6 +418,8 @@ class Enemy:
             if type_.perch
             else "ashes"
             if type_.rise == "ash"
+            else "hanging"
+            if type_.hang
             else "idle"
         )
         self.state_t = 0.0
@@ -423,8 +438,10 @@ class Enemy:
         self._target = None  # where a pounce is headed
         # Lingering harm: kind ("poison", "burn") -> [seconds left, HP per tick, time to next tick].
         self.status = {}
+        self.bleed = 0.0  # how far its wounds have opened, out of BLEED_FULL
         # A flyer's height over `ground`, the floor of the last solid tile it crossed (set by the world).
-        self.alt = type_.fly or 0.0
+        # A hanging spider's is its thread's length up, 0 once it has dropped (`EnemyType.hang`).
+        self.alt = type_.fly or type_.hang or 0.0
         self.ground = None
         self.landed = False  # a flyer that has spent its swoop and come down to fight on foot
 
@@ -475,9 +492,12 @@ class Enemy:
         self.state_t += dt
         self.flash_t = max(self.flash_t - dt, 0.0)
         self.guard_t = max(self.guard_t - dt, 0.0)
+        self.bleed = max(self.bleed - BLEED_CLOSES * dt, 0.0)
         self._update_trail(dt)
         if self.type.fly is not None:
             self.fly(dt)
+        elif self.alt > 0 and not self.hanging:
+            self.alt = max(self.alt - FALL_RATE * dt, 0.0)  # its thread let go, or it was slain on it
         if self.state in ("dead", "dormant"):
             return
         dist = math.hypot(world.player_x - self.x, world.player_z - self.z)
@@ -486,6 +506,15 @@ class Enemy:
                 self.rouse()
                 if hasattr(world, "rouse_twin"):
                     world.rouse_twin(self)
+            return
+        if self.hanging:
+            if world.player_alive and dist <= DROP_RANGE and not self._veiled(world, dist, VEIL_NOTICE):
+                self._switch("dropping")
+            return
+        if self.state == "dropping":
+            if self.alt <= 0:
+                self.face(world.player_x, world.player_z)
+                self._switch("chase")
             return
         if self.state == "ashes":
             ask = getattr(world, "rise_time", None)
@@ -612,6 +641,17 @@ class Enemy:
         else:
             self.status[kind] = [seconds, per_tick, STATUS_TICK]
 
+    def wound(self, amount):
+        """Opens its wounds by `amount`; returns the HP it loses if they burst with it, else 0 (apply it
+        without a stagger). Bone, iron, stone, wood, ash and spirits have no blood to lose."""
+        if not self.alive or self.type.material != "flesh":
+            return 0
+        self.bleed += amount
+        if self.bleed < BLEED_FULL:
+            return 0
+        self.bleed = 0.0
+        return max(rround(self.type.hp * (BLEED_SHARE_BOSS if self.type.boss else BLEED_SHARE)), 1)
+
     @property
     def afflicted(self):
         """The status to show: fire over poison, or None."""
@@ -655,6 +695,8 @@ class Enemy:
             self._switch("hurt")
         elif was_dormant:
             self._switch("chase")
+        elif self.hanging:  # only singed, its poison or fire ticking: it lets go all the same
+            self._switch("dropping")
         return False
 
     def _staggers(self, poise, heavy):
@@ -672,6 +714,11 @@ class Enemy:
     @property
     def dormant(self):
         return self.state == "dormant"
+
+    @property
+    def hanging(self):
+        """Still up on its thread, waiting for you to pass under it."""
+        return self.state == "hanging"
 
     @property
     def perched(self):
@@ -995,7 +1042,7 @@ class Enemy:
             if kind == "sky_rend":
                 world.sky_rend_land(self)
             elif math.hypot(world.player_x - self.x, world.player_z - self.z) <= self.radius + 1.2:
-                world.enemy_strike(self, MOVES["pounce"][2])
+                world.enemy_strike(self, MOVES[kind][2])
             self._switch("recover")
 
     def _dive(self, world, dt):

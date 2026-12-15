@@ -72,6 +72,7 @@ SLOTS_LIST = (40, 108, 240)  # the title's save slot chooser
 CONFIRM_LIST = (90, 120, 140)  # "Overwrite Slot N?" over it
 SHRINE_LIST = (110, 84, 100)  # what to do at a shrine
 SHRINE_OPTIONS = ["Rest", "Storage", "Leave"]
+READ_LABELS = {"royal_portrait": "Look at the portrait", "great_loom": "Look at the loom"}  # else "Read"
 STORE_SIDES = ("carried", "stored")
 # Brannoc's first row: not an item for sale but his mending (scene "repair").
 MEND_ROW = Item(
@@ -875,6 +876,11 @@ class Game:
             self.damage_enemy(target, dmg, 99.0 if jolt else a.poise * back, heavy=weapons.is_heavy(weapon))
             if elements.burns(target.type, element) and target.alive:
                 target.afflict("burn", *elements.WEAPON_BURN)
+            for kind, amount in weapon.inflicts:
+                burst = target.wound(amount) if kind == "bleed" else 0
+                if burst:
+                    self.message(f"{target.type.called} bleeds!")
+                    self.damage_enemy(target, burst, stagger=False)
             if a.pull and target.alive:
                 self._pull(target, a.pull)
         return targets
@@ -1141,6 +1147,8 @@ class Game:
             return "[E] Pass through the fog"
         if p.kind == "house_door":
             return "[E] Close door" if p.goal >= 1.0 else "[E] Open door"
+        if "read" in p.props:
+            return f"[E] {READ_LABELS.get(p.kind, 'Read')}"
         return {
             "npc": "[E] Talk",
             "chest": "[E] Open chest",
@@ -1174,6 +1182,9 @@ class Game:
         k = prop.kind
         if k == "npc":
             self._start_dialogue(*dialogue_data.for_npc(prop.props.get("id"), self))
+        elif "read" in prop.props:
+            lines = prop.props["read"].split("|")
+            self._start_dialogue(prop.props.get("title", ""), lines, None)
         elif k == "chest":
             self._open_chest(prop)
         elif k == "door" and self.world.fog_gate(prop):

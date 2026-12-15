@@ -88,6 +88,7 @@ def all_textures():
         "dirt_hill": dirt_hill(),
         "rotten_wood": rotten_wood(),
         "castle_stone": castle_stone(),
+        "loom_stone": loom_stone(),
         "castle_slate": castle_slate(),
         "castle_flags": castle_flags(),
         "mountain_rock": mountain_rock(),
@@ -1570,6 +1571,27 @@ def castle_stone():
         if abs(math.sin(x * 0.9 + noise(x, 0, 8, 1404) * 5)) < 0.08 and noise(x, y, 16, 1405) > 0.45:
             c = tint(c, 0.7)  # a streak of soot where the wet runs down
         return c
+
+    return build(px)
+
+
+def loom_stone():
+    """Luciana's walls: pale dressed blocks in even courses, gone green with the wood's damp, moss grown
+    thick along the joints and down the face under them."""
+
+    def px(x, y):
+        row = y // 16
+        xx = (x + (0 if row % 2 == 0 else 16)) % SIZE
+        n = fbm(x, y, 1701)
+        damp = noise(x, y, 16, 1702)
+        if y % 16 == 0 or xx % 32 == 0:
+            return tint([52, 70, 40], 0.6 + n * 0.5)  # moss packed in the joint
+        k = 0.7 + hash_(xx // 32, row, 1703) * 0.18 + (n - 0.5) * 0.28
+        if damp > 0.58 and y % 16 < 3 + damp * 9:
+            return tint([74, 92, 54], k)  # moss creeping down from it
+        if y % 16 == 15 or xx % 32 == 31:
+            k *= 0.8
+        return tint([124, 124, 108], k)
 
     return build(px)
 

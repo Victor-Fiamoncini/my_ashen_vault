@@ -58,7 +58,12 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   `--at=43,53,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),
   `--at=43,47,-90` (in the culvert under the river), `--at=43,36,-90 --script "wait:0.3 interact"` (its gate, barred from
   this side), `--at=43,34,90 --script "wait:0.3 interact"` (lift the withy gate's bar from the bank path),
-  `--flags door:verdant_hollow:46,34 --at=48,34,0` (the Loom Mother),
+  Luciana's Castle: `--at=48,33,-90` (the forecourt and its gatehouse), `--at=48,28,-90` (the first web),
+  `--at=47,20,70` (the Great Hall's feast), `--at=52,23,-90` (the silk over the grand stair),
+  `--at=41,23,180` (the chapel), `--at=41,27,160` (the loom room), `--at=55,22,-20` (the kitchen),
+  `--at=59,28,180` (Herran's cellar), `--at=45,16,0` (the Royal Gallery), `--at=58,16,-20` (the
+  bedchamber), `--at=33,19,20` (the thread room), `--at=31,20,90` (the postern, from the side it opens),
+  `--at=35,11,-90` with 215 frames (Luciana, the Loom Mother, risen),
   `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
@@ -240,7 +245,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
-  Butcher's, `--map verdant_hollow --at=45,34,0` the Loom Mother's, `--map cinder_keep --at=22,5,180`
+  Butcher's, `--map verdant_hollow --at=34,15,-90` Luciana's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.
 - `--level` only sets the level (for equipment requirements); HP and stats stay at level 1, so judge boss

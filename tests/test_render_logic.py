@@ -205,7 +205,10 @@ class _ExtentGpu:
         self.glows += glow
 
 
-JUNGLE_ENEMIES = ("snare_bloom", "bark_husk", "stump_mimic", "loom_mother", "loom_brood")
+JUNGLE_ENEMIES = (
+    *("snare_bloom", "bark_husk", "stump_mimic", "loom_mother", "loom_brood"),
+    *("rafter_spider", "silk_spinner"),
+)
 
 
 def _extent(type_id, state, state_t):
@@ -283,6 +286,8 @@ def test_dead_glowing_enemies_go_dark():
         "fen_lurk",
         "bilegut",
         "mire_tyrant",
+        "rafter_spider",
+        "silk_spinner",
     ):
         _, alive = _extent(type_id, "idle", 0.5)
         _, dead = _extent(type_id, "dead", 3.0)

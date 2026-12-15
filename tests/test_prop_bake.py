@@ -29,6 +29,7 @@ MAPS = (
 STATEFUL = {
     *world_mod.BREAKABLE_PROPS,
     *world_mod.KINDLING,
+    *world_mod.LOOM_PUZZLES,
     *("chest", "door", "gate", "lever", "pickup", "npc", "exit", "altar", "iron_maiden"),
     *("winch", "frog_idol", "mimic"),
 }

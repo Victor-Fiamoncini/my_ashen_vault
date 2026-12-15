@@ -115,7 +115,8 @@ Equipment, combat, spells, shops, saves and the story.
   in place of its category's (`weapons.HEAVY_OVERRIDES`, resolved by `weapons.moveset`, so ST, tempo, the
   charge, arts and secrets work unchanged): the Katana keeps the Lunging thrust, while the Moonless Tachi
   and the Nodachi cut a Reverse cut (`slash_left`, the katana's cut mirrored: high left down to low right,
-  the wrist rolled so the edge leads). Katanas cut their light with `katana_cut` (wound up with the blade
+  the wrist rolled so the edge leads). `weapons.LIGHT_OVERRIDES` does the same for lights: Luciana's
+  Needle, the Verdant Hollow's hidden reward, is a sword that only thrusts, and its wounds bleed (see enemies.md). Katanas cut their light with `katana_cut` (wound up with the blade
   still in view, then one long diagonal across the view), not the sword's `slash`. An attack's `lunge` carries you forward over a few frames
   (`Player.step_lunge`, `LUNGE_SPEED`), setting off `LUNGE_LEAD` of the swing before the blow lands; walls
   and fog stop it as they stop walking, it ends short of a foe's body (`collision.runs_into`,
@@ -192,7 +193,11 @@ Equipment, combat, spells, shops, saves and the story.
   of Vesperholm, wed the moon on the fourth, the Argent Sigil, so her city would never see a dawn or a
   death: the moon stopped over it, and it keeps whatever it shines on as it is, her people as pale shades
   and her brother as stone on his throne. With the fourth bent to the moon, the other three fell to
-  keepers who went bad (Jonathan, the king's executioner, the Loom Mother, the gargoyles). Older than the realm is Lyra the
+  keepers who went bad (Jonathan, the king's executioner, Luciana, the Loom Mother, the gargoyles).
+  Luciana ruled Harrowmere before the Enthroned (whether they were kin is never said): she fell ill and
+  withdrew to her castle in the wood, and Herran, come as her physician, gave her eight limbs, his first
+  patient. She keeps house there still, for guests wrapped in silk. The Green Patrol, whom Garrick sent up
+  the trail, lie through it: five bodies, each with a note or a word on the rooms round it. Older than the realm is Lyra the
   Embracer, the faceless old god of six hands held out palms up: the first city raised her colossi
   (broken now in Old Harrowmere's halls) and the prison's chapel still made its inmates kneel to her
   idols. Ilvane wed the moon on her altar: the Argent Sigil lies in Lyra's hands on the altar at the

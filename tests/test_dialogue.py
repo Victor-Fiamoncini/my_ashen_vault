@@ -746,3 +746,31 @@ def test_every_edition_has_its_own_bell_and_odrin_lines():
         dialogue.WYNN_SENDS,
     ):
         assert set(table) == set(edition.EDITIONS)
+
+
+# --- Luciana's Castle and the Green Patrol
+
+
+def test_garrick_tells_of_both_lost_squads_but_says_little():
+    _, told = talk("garrick", FakeGame())
+    assert "gaol" in told and "green trail" in told
+    assert "Six of us" not in told
+
+
+def test_berthe_and_sorrel_hint_at_the_queen_and_her_towers():
+    _, berthe = talk("berthe", FakeGame())
+    assert "queen" in berthe
+    _, sorrel = talk("sorrel", FakeGame())
+    assert "towers" in sorrel
+
+
+def test_odrins_hint_to_the_verdant_sigil_names_the_castle():
+    assert "castle" in dialogue.SIGIL_HINT["verdant_sigil"]
+
+
+def test_the_enthroned_has_one_line_for_luciana_once_she_is_dead_and_never_names_their_kinship():
+    _, before = talk("enthroned", FakeGame())
+    _, after = talk("enthroned", FakeGame(flags={"spider_dead"}))
+    assert after.startswith(before) and after != before
+    line = after.removeprefix(before)
+    assert not any(w in line.lower() for w in ("mother", "sister", "wife", "aunt", "daughter", "blood"))

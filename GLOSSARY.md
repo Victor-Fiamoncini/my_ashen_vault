@@ -132,5 +132,5 @@ The queen who ruled Harrowmere before the Enthroned, Herran's first patient, who
 _Avoid_: the spider, the spider boss, the old queen
 
 **Undertunnel**:
-The dry culvert under the Greenwater's gorge from the Great Field to the Loom's door, a lift down to it at each end, barred by a gate that opens only from the far bank.
+The dry culvert under the Greenwater's gorge from the Great Field to the forecourt of Luciana's Castle, a lift down to it at each end, barred by a gate that opens only from the far bank.
 _Avoid_: tunnel, shortcut cave

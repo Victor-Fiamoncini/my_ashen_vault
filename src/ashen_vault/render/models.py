@@ -13,6 +13,7 @@ from ashen_vault.render import (
     fen_models,
     forge_models,
     herran_models,
+    loom_models,
     moon_models,
     prison_models,
     sewer_models,
@@ -104,6 +105,8 @@ def enemy(r, e):
         "stump_mimic": stump_mimic,
         "loom_mother": loom_mother,
         "loom_brood": loom_brood,
+        "rafter_spider": loom_models.rafter_spider,
+        "silk_spinner": loom_models.silk_spinner,
         "gaoler": gaoler,
         "butcher": butcher,
         "bone_crawler": bone_crawler,
@@ -1357,7 +1360,13 @@ def stump_mimic(r, e, t):
 
 
 def loom_mother(r, e, t):
-    """Giant spider: eight jointed legs in a skittering gait, a swollen patterned abdomen, glowing eyes."""
+    """Luciana: the spider below (`_giant_spider`), the queen above (`loom_models.luciana`)."""
+    _giant_spider(r, e, t, queen=True)
+
+
+def _giant_spider(r, e, t, queen=False):
+    """Giant spider: eight jointed legs in a skittering gait, a swollen patterned abdomen, glowing eyes;
+    the `queen`'s carries her egg sac, and her own trunk over its head."""
     hurt = e.flashing
     body = hit_tint((150, 130, 150)) if hurt else SPIDER
     band = (196, 150, 90)
@@ -1385,7 +1394,9 @@ def loom_mother(r, e, t):
     with r.at(0, lift, 0, s=1.15, ry=spin), r.at(-1.0, 0, 0, rz=rear), r.at(1.0, 0, 0):
         bob = math.sin(gait * 2) * 0.04 * amp
         with r.at(0, bob, 0):
-            _spider_body(r, e, t, body, fang)
+            _spider_body(r, e, t, body, fang, queen)
+            if queen:
+                loom_models.luciana(r, e, t, rear, curl)
         for side in (1, -1):
             for i in range(4):
                 phase = gait + i * math.pi / 2 + (math.pi / 2 if side < 0 else 0)
@@ -1393,9 +1404,9 @@ def loom_mother(r, e, t):
 
 
 def loom_brood(r, e, t):
-    """A hatchling of the Loom Mother: the same spider, small and quick."""
+    """A hatchling of Luciana's: the same spider, small and quick."""
     with r.at(0, 0, 0, s=0.3):
-        loom_mother(r, e, t)
+        _giant_spider(r, e, t)
 
 
 def web_shot(r, t):
@@ -1406,7 +1417,7 @@ def web_shot(r, t):
         r.part("cube", -0.3, math.sin(a) * 0.15, math.cos(a) * 0.15, 0.7, 0.03, 0.03, (220, 220, 210))
 
 
-def _spider_body(r, e, t, body, fang):
+def _spider_body(r, e, t, body, fang, queen=False):
     breathe = 1 + math.sin(t * 1.6) * 0.03
     # Abdomen with a pale skull-like crest, banded sides and spinnerets.
     pale = (214, 200, 160)
@@ -1424,7 +1435,7 @@ def _spider_body(r, e, t, body, fang):
         for side in (1, -1):
             r.part("sphere", -0.1, 0.05, side * 0.88, 1.4, 0.6, 0.26, (150, 60, 50))
         r.part("cone", -1.18, -0.05, 0, 0.22, 0.36, 0.22, body, rz=math.pi / 2)
-    if e.type.id == "loom_mother":  # an egg sac slung under her abdomen, its brood stirring in it
+    if queen:  # an egg sac slung under her abdomen, its brood stirring in it
         with r.at(-1.45, 0.9, 0, rz=math.sin(t * 1.3) * 0.05):
             r.part("sphere", 0, 0, 0, 0.78, 0.5, 0.7, (226, 222, 204))
             for k in range(4):
@@ -2765,7 +2776,7 @@ BOSS_DOORS = {
     "butcher_dead": DoorStyle(
         (104, 70, 48), "wood_plank", (66, 58, 54), (96, 88, 82), "rough_stone", "ember"
     ),
-    # The Loom Mother: gnarled root-wood bound in silk, a cocoon over it, lit by pale green glow.
+    # Luciana's: gnarled root-wood bound in silk, a cocoon over it, lit by pale green glow.
     "spider_dead": DoorStyle((88, 74, 56), "bark", (60, 66, 56), (92, 100, 86), "rough_stone", "silk"),
     # The twin gargoyles: black riveted iron in a cracked, ember-veined arch, a stone beast on each jamb.
     "gargoyles_dead": DoorStyle(
@@ -4583,7 +4594,7 @@ def chains(r, t, ceil_h):
 
 
 def cocoon(r, seed, broken=False, t=1.0):
-    """A silk-wrapped bundle, the Loom Mother's larder, lashed to the floor with strands.
+    """A silk-wrapped bundle, Luciana's larder, lashed to the floor with strands.
     Cut open, it is a torn husk with something's leftovers inside; `t` (0 the cut, 1 settled) flings
     the shreds out to it."""
     silk = (222, 218, 204)

@@ -10,6 +10,7 @@ from ashen_vault.render import (
     forge_models,
     fortress_props,
     herran_models,
+    loom_models,
     models,
     moon_models,
     prison_models,
@@ -23,6 +24,7 @@ from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
 from ashen_vault.world import (
+    castle_puzzles,
     doors,
     fences,
     great_gate,
@@ -1637,3 +1639,46 @@ PROP_DRAWERS.update(
     }
 )
 CRACK_TONES["castle_stone"] = castle_props.CASTLE_CRACK
+
+
+# Luciana's Castle's (`render/loom_models.py`, `world.LOOM_DRESSING` and `world.LOOM_PUZZLES`).
+def _draw_silk_strand(view, rig, p, t):
+    """The strand runs to the very load it holds up (`castle_puzzles.load`), so what you trace with your
+    eyes is what will fall."""
+    held = castle_puzzles.load(view.world.props, p)
+    dx, dz = held.x - p.x, held.z - p.z
+    c, s = math.cos(p.yaw), math.sin(p.yaw)
+    to = (dx * c + dz * s, dz * c - dx * s)  # into the prop's own frame, which faces `yaw`
+    # each crosses at a height of its own, so no two run together under the rafters
+    loom_models.silk_strand(rig, to, p.open_t, t, loom_models.THREAD_HIGH - _castle_seed(p) % 4 * 0.3)
+
+
+PROP_DRAWERS.update(
+    {
+        "loom_tower": lambda view, rig, p, t: loom_models.loom_tower(
+            rig,
+            _castle_seed(p),
+            float(p.props.get("height", "22")),
+            float(p.props.get("width", "4.4")),
+            p.props.get("style", "round"),
+        ),
+        "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
+        "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
+        "web_span": lambda view, rig, p, t: loom_models.web_span(
+            rig, _castle_seed(p), float(p.props.get("span", "12"))
+        ),
+        "silk_guest": lambda view, rig, p, t: loom_models.silk_guest(
+            rig, _castle_seed(p), "crowned" in p.props
+        ),
+        "silk_watchman": lambda view, rig, p, t: loom_models.silk_watchman(
+            rig, _castle_seed(p), "seated" in p.props
+        ),
+        "great_loom": lambda view, rig, p, t: loom_models.great_loom(rig, _castle_seed(p)),
+        "silk_strand": _draw_silk_strand,
+        "counterweight": lambda view, rig, p, t: loom_models.counterweight(rig, p.open_t, t),
+        "brood_sack": lambda view, rig, p, t: loom_models.brood_sack(rig, p.open_t, t, _castle_seed(p)),
+        "royal_portrait": lambda view, rig, p, t: loom_models.royal_portrait(
+            rig, int(p.props["reign"]), view.world.candle_lit(p), t
+        ),
+    }
+)
