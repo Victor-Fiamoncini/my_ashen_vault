@@ -519,6 +519,11 @@ How `.map` files work and what can stand on a tile.
     uprights in a grave-stone frame that swings on its hinges instead of rising; a one-way door's
     drop-bar (`world_view.DOOR_BARS`) lies across it on the barred side and swings up first, then the
     leaf swings away from it. Under the open sky its masonry rises only to the walls either side, coped.
+  - `model=withy` is the Verdant Hollow's (`verdant_models.withy_gate`): a hurdle of sharpened sapling
+    stakes woven with green withies and lashed with vine, hung on rope loops between two bark-clad log
+    posts under a lintel log, moss and hanging vines over it and teal shelf fungus glowing up one post.
+    It opens as a grille does (its bar a stripped branch in two forked crooks), and the passage's own
+    wall (`world_view._flank_tex`) fills its jambs and the opening over its lintel.
   - `model=cell` is the Abandoned Prison's (`models.cell_door`), and every door there but its two boss
     doors is one, locked (the Cell Key's) or not: a plain leaf of riveted strap iron, a food hatch and a
     box lock, hung on hinges of the same black iron. Like a plain door it swings open away from whoever

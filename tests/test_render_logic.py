@@ -3638,6 +3638,38 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     assert parts_drawn(0) < parts_drawn(1) <= 90
 
 
+def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages_wall():
+    """The Verdant Hollow's plain door (`door model=withy`) is its own: a hurdle of woven saplings that,
+    as the cemetery's grille does, lifts its bar and then swings away from it, never rising. The hollow
+    uses it in place of the cemetery's grille, and it is drawn every frame, so it stays lean."""
+    from ashen_vault.render import bounds, verdant_models
+
+    def box(open_t, bar):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="withy", frame=3.0, bar=bar, wall_tex="cliff_rock")
+        )
+
+    def parts_drawn(bar):
+        gpu = _RecordingGpu()
+        models.door(rig.Rig(gpu), 0.0, "x", style="withy", frame=3.0, bar=bar, wall_tex="cliff_rock")
+        return len(gpu.parts)
+
+    (lo, hi), (open_lo, open_hi) = box(0.0, 1), box(1.0, 1)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert open_lo[0] < -1.2  # swung out to -X, away from the bar on +X
+    assert box(1.0, -1)[1][0] > 1.2  # and the other way round with the bar on -X
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: verdant_models._withy_leaf(r, 1.38, 2.25))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= verdant_models.WITHY_TOP  # under the lintel
+    assert parts_drawn(0) < parts_drawn(1) <= 110
+    doors_by_map = {
+        name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
+        for name in ("ashen_cemetery", "verdant_hollow")
+    }
+    assert "withy" in doors_by_map["verdant_hollow"] and "grille" not in doors_by_map["verdant_hollow"]
+    assert "withy" not in doors_by_map["ashen_cemetery"]
+
+
 def test_a_plain_wooden_door_swings_on_its_hinge_under_a_wall_of_the_passages_stone():
     """A plain wooden door (`style="plank"`) never rises into the masonry: one leaf hung on one jamb
     swings away from the side it was opened from (`swing`, along the slab's local X), in a dark timber

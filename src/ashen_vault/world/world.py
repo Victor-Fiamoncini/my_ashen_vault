@@ -3847,11 +3847,14 @@ class World:
 
     def _door_walled_to_flanks(self, e):
         """Whether door `e` stands under the sky between two walls with its masonry rising to their top
-        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame), so the
+        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame, a withy
+        gate's wall), so the
         crenels can run up to it from either side and close there."""
         if e.kind != "door" or self.map[e.tx, e.tz].ceil is not None:
             return False
-        if e.props.get("model") != "grille" and not (e.props.get("boss") and "great" not in e.props):
+        if e.props.get("model") not in ("grille", "withy") and not (
+            e.props.get("boss") and "great" not in e.props
+        ):
             return False
         pairs = (((e.tx - 1, e.tz), (e.tx + 1, e.tz)), ((e.tx, e.tz - 1), (e.tx, e.tz + 1)))
         return any(all(self.map[x, z].solid for x, z in pair) for pair in pairs)

@@ -1,0 +1,100 @@
+"""The Verdant Hollow's own models: the withy gate (`door model=withy`), the hollow's plain door. +X is
+forward, as in every model; a door blocks movement along X and spans its tile along Z."""
+
+import math
+
+from ashen_vault.render.parts import WHITE, _dim, _ease
+
+WITHY_HALF = 0.74  # half the width of a withy gate's opening, post to post
+WITHY_TOP = 2.45  # the underside of its lintel log
+WITHY_SWING = 1.62  # how far its leaf swings open (radians), back against the passage's wall
+WITHY_BAR_LIFT = 0.3  # the part of `open_t` spent lifting the bar before the leaf moves
+STAKE = (112, 88, 62)  # the hurdle's stakes, peeled pale where the bark is gone
+WITHY = (92, 104, 52)  # green withies woven through them
+LASHING = (70, 84, 40)  # vine bound round the joints
+POST = (86, 66, 46)  # the bark-clad posts and lintel
+MOSS = (64, 98, 44)
+VINE = (54, 96, 40)
+VINE_LEAF = (76, 128, 52)
+FUNGUS_CAP = (150, 120, 84)
+FUNGUS_GLOW = (90, 230, 210)
+
+
+def withy_gate(r, open_t, frame, bar=0, wall_tex="cliff_rock", t=0.0):
+    """The Verdant Hollow's plain door (`door model=withy`): a hurdle of sharpened sapling stakes woven
+    through with green withies and lashed with vine, hung on rope loops between two bark-clad log posts
+    under a lintel log, moss along the lintel, vines hanging over the opening and teal shelf fungus
+    glowing up one post. The passage's own wall (`wall_tex`) fills the jambs and the opening over the
+    lintel up to `frame`. It blocks movement along X. A one-way door (`bar` +1 or -1: the side, along
+    X, its bar is on) has a stripped branch laid across the doorway in two forked crooks there;
+    opening, the bar first swings up on its lashing and then the leaf swings away from that side."""
+    half, top = WITHY_HALF, WITHY_TOP
+    frame = max(frame, top + 0.4)
+    jamb = 1.0 - half  # from the post's face out to the tile's edge
+    for z in (-1, 1):
+        r.part("cube", 0, frame / 2, z * (1.0 - jamb / 2), 0.5, frame, jamb, WHITE, tex=wall_tex)
+        r.part("cyl", 0, (top + 0.3) / 2, z * (half + 0.1), 0.3, top + 0.3, 0.3, POST, tex="bark")  # post
+    with r.at(0, top + 0.16, 0, rx=math.pi / 2):  # the lintel log, its ends sunk in the wall
+        r.part("cyl", 0, 0, 0, 0.34, 2.0, 0.34, POST, tex="bark")
+    if frame > top + 0.32:  # the wall over it, up to the ceiling
+        r.part("cube", 0, (top + 0.32 + frame) / 2, 0, 0.4, frame - top - 0.32, 2 * half, WHITE, tex=wall_tex)
+    for z, d in ((-0.5, 0.5), (0.15, 0.62), (0.7, 0.42)):  # moss on the lintel
+        r.part("sphere", 0, top + 0.3, z, 0.42, 0.16, d, MOSS)
+    for k in range(6):  # vines hanging over the opening, stirring
+        z = -0.62 + k * 0.25
+        length = 0.3 + (k * 37 % 5) * 0.12
+        sway = math.sin(t * 1.2 + k * 1.7) * 0.03
+        for x in (-0.14, 0.14):
+            r.part("cube", x, top - length / 2, z + sway, 0.03, length, 0.04, VINE)
+        r.part("cube", 0.14 if k % 2 else -0.14, top - length, z + sway, 0.08, 0.1, 0.12, VINE_LEAF)
+    pulse = 1 + math.sin(t * 0.9) * 0.08
+    for k, y in enumerate((0.6, 1.0, 1.35)):  # shelf fungus up the post on the hinge side
+        w = 0.28 - k * 0.05
+        for x in (-1, 1):
+            r.part("sphere", x * 0.16, y, -half - 0.1, w, 0.08, w, FUNGUS_CAP)
+            r.part("cyl", x * 0.16, y - 0.04, -half - 0.1, w * 0.8 * pulse, 0.02, w * 0.8 * pulse,
+                   FUNGUS_GLOW, glow=True)  # fmt: skip
+    r.part("cube", 0, 0.02, 0, 0.5, 0.04, 2 * half, _dim(POST, 0.7), tex="bark")  # the trodden sill log
+    k = min(max(open_t, 0.0), 1.0)
+    lift = min(k / WITHY_BAR_LIFT, 1.0)
+    swing = _ease(max(k - WITHY_BAR_LIFT, 0.0) / (1 - WITHY_BAR_LIFT))
+    away = -1 if bar > 0 else 1  # the leaf swings away from the bar, into the far side's passage
+    for y in (0.45, top - 0.45):  # the rope loops it hangs on, round the post
+        r.part("cyl", 0, y, -half + 0.02, 0.14, 0.08, 0.14, LASHING)
+    with r.at(0, 0, -half + 0.05, ry=away * swing * WITHY_SWING):
+        _withy_leaf(r, 2 * half - 0.1, top - 0.2)  # its points clear of the lintel
+    if bar:  # the bar, lashed to the hinge-side crook, swinging up off the latch-side one
+        x = bar * 0.2
+        for z in (-1, 1):  # a forked crook on each post, its two tines
+            for tilt in (-0.4, 0.4):
+                r.part("cube", x, 1.18, z * (half - 0.02), 0.05, 0.26, 0.05, POST, rx=tilt)
+        with r.at(x, 1.26, -half + 0.06, rx=-lift * 1.35):
+            r.part("cyl", 0, 0, half - 0.06, 0.1, 2 * half - 0.08, 0.1, STAKE, tex="bark", rx=math.pi / 2)
+            r.part("cyl", 0, 0, 0.08, 0.14, 0.1, 0.14, LASHING, rx=math.pi / 2)  # its lashing
+
+
+def _withy_leaf(r, width, height):
+    """A withy gate's leaf, hung at z = 0 and reaching out to +Z by `width`: two thick stiles and
+    sharpened stakes between them, three withies woven in and out through the stakes, a brace on
+    each face, vine lashed round the joints of the stiles and a sprig still in leaf here and there."""
+    for z in (0.04, width - 0.04):  # the stiles
+        r.part("cyl", 0, height / 2, z, 0.12, height, 0.12, _dim(STAKE, 0.85), tex="bark")
+        r.part("cone", 0, height + 0.08, z, 0.12, 0.16, 0.12, STAKE)
+    n = 6
+    for i in range(n):  # the stakes, each a little taller or shorter, pointed
+        z = (i + 1) * width / (n + 1)
+        h = height - 0.12 + (i * 5 % 3) * 0.08
+        r.part("cyl", 0, h / 2, z, 0.08, h, 0.08, STAKE if i % 2 else _dim(STAKE, 1.1), tex="bark")
+        r.part("cone", 0, h + 0.06, z, 0.08, 0.12, 0.08, STAKE)
+    for j, y in enumerate((0.4, 1.15, height - 0.35)):  # the withies, in front then behind
+        x = 0.05 if j % 2 else -0.05
+        r.part("cube", x, y, width / 2, 0.04, 0.09, width, WITHY)
+        r.part("cube", -x, y + 0.1, width / 2, 0.04, 0.07, width, _dim(WITHY, 0.85))
+        for z in (0.04, width - 0.04):  # vine lashed round the stiles there
+            r.part("cube", 0, y + 0.05, z, 0.16, 0.12, 0.16, LASHING)
+    brace = math.hypot(width - 0.2, height - 1.0)
+    for face in (-1, 1):  # the braces, from the hinge's foot up to the latch
+        r.part("cube", face * 0.07, height / 2, width / 2, 0.04, 0.08, brace, _dim(STAKE, 0.8),
+               rx=-math.atan2(height - 1.0, width - 0.2))  # fmt: skip
+    for z, y in ((width * 0.3, 1.6), (width * 0.75, 0.75), (width * 0.55, height - 0.1)):  # sprigs in leaf
+        r.part("sphere", 0, y, z, 0.18, 0.12, 0.16, VINE_LEAF)

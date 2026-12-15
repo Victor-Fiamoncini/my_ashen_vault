@@ -18,6 +18,7 @@ from ashen_vault.render import (
     sewer_models,
     shapes,
     sunken_models,
+    verdant_models,
 )
 from ashen_vault.render.parts import (
     BLADE_REST,
@@ -2528,6 +2529,8 @@ def door(
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
+    "withy" is the Verdant Hollow's gate of woven saplings (`verdant_models.withy_gate`), swinging on its
+    rope loops away from its bar (`bar` as a grille's), the passage's `wall_tex` round it;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
     `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
@@ -2542,6 +2545,9 @@ def door(
             return
         if style == "grille":
             cemetery_models.grille_door(r, open_t, frame, bar, capped)
+            return
+        if style == "withy":
+            verdant_models.withy_gate(r, open_t, frame, bar, wall_tex or "cliff_rock", t)
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)

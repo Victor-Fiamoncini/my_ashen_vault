@@ -95,15 +95,15 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 
 [grid]
 ##############################################bbbbbbbbbbbbbbbbbb
-#dddddddddddAdBCdDDDDDdDDDddDdDdDDdDDddddEddDDbkkFkkkFkkkFkkkkkb
+#ddddddddddρAdBCρDDDDDρDDDddDdDρDDdDDdρddEdρDDbkkFkτkFkkkFτkkkkb
 #ccccccccccdddddddDdddddDDdDDddDdDdDDDDDdddDDdbkkktGkkkkkkGtkkkb
 #cH111111IcdddddddddddddddddddDdddDdJdDdddDdDKbkkkkkkkkkkkkkGkFb
-#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnLkkkkkMkkkkkkkkkkb
+#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnLkkkkkMkkkkkkkkkτb
 #ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNoKbkkkkkkkkkkkkkkkkb
-#c--O?<111cnnddddddDddddDDddddDdDDdddDddddo&odbkkkkkkkkkkkkkGkkb
+#c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμodbkkkkkkkkkkkkkGkkb
 #cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oDbkkktGkkkkkkGtkkkb
 #c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oDbkkkkkkkkkkkkkkkFb
-#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oDbkFkkkkkkFkkkkkkkb
+#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oDbτFkkkkτkFkkkkτkkb
 Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
@@ -117,45 +117,45 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
 Γsssssssss:::sssssssssssssssssssssssssssssoÀossssssssssssssssssΓ
 Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;o%o;;;;;;;;;;;;;;;;;;Δ
-#ÁÁÁÁÁÁÁmmg66gggggggggggggggggggggggggggggoÂogggggggggmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁmÁg6666gÃgggggggggggggggggggggggggo%ogggggggggmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁÁÁgg6666gggggggggggggggggggÄggggggoÅoÃggggggggÁmÁÁÁÁÁÁÁ#
-#ÁÁÁÁmÁÁÁÁgggg666gÆÆÆgggggggggggggggggggggo%ogggggggggÁmmmmÁÁÁÁ#
-#ÁÁÁÁÁÁmÁÁggggg666ÆÆÆÆggggggggggggggggÃÃggo%oggggggÃggÁÁÁÁmÁÁÁÁ#
-#ÇÇÇÇqÇÇÇÇffffff555ÈÉÉffffffffffffffffffffffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
-#eeeeeeeeqffffÊff555ÉÉfffffffffffffffÊfffff5ffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
-#eeeeeeeeÇfffÊÊÊff555ffffffffffËfÌffffffÍf5ffffÉÉÈÉÉffqÇqqÇÇÇÇÇ#
-#eeÎ33eeeqfffffffÍf555fffffffËfÏfËffÊffff5ffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
-#e3Ð3Ñ3eeqffffffffff555fffffffÏÏÏfffffff5fffffffÉÉÉfffqÇqÇÇÇÇÇÇ#
-#e33e3Ò{}αxxhhhhhhhhhxxxhhhhhÓÓÓÓÓhhhhhxhhhhhhhhhhhhhh4ÔÔÔÔÔÔÔÔ#
-#e333Ð3eeexxxxxhhhhhhhxxxhhhÕhÓÓÓhÕhhhxhhhhhhhhÖhhhhhhÔ4ÔÔÔÔÔÔÔ#
-#eØ33ÙÚee4hxxxxxxhÖhhhhxxxhhhhhÓhhhhhxhhhhhhhhÖÖhhhhhh4eeeeeeee#
-#e3Ñ33eee4hhhhxxxxÖhhhhhxxhhhhÕhÕhhhxhhhhhhhhÖhÖÖÖhhhhÔeeeeeeee#
-#eeeeeeee4hhhhhhxxxÖÖhhhÛxxhhhhhhhhxhhhhhhhhhhÖhÖhhhhhÔeeeÜzzee#
-#eeeeeeeeÝllllllluuuulllluuulÞlllßullllllllllllßllllllÝeezzzàáe#
-#ÝÝÝÝvvvÝÝlllllllluuuullllu80000lulllâââllllllllllllllveez^^zze#
+#ÁÁÁÁÁÁÁmmg66gδggggggggggggggggggδggggggggoÂogggggggggmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁmÁg6666gÃgggδgggggggggggggggggggggo%oggδggggggmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁÁÁgg6666gggggggggggggggggggÄggδgggoÅoÃggggggggÁmÁÁÁÁÁÁÁ#
+#ÁÁÁÁmÁÁÁÁιggg666gÆÆÆgggggggδgggggggggggggo%ogggggggggÁmmmmÁÁÁÁ#
+#ÁÁÁÁÁÁmÁÁggggg666ÆÆÆÆδgggggggggggggggÃÃggo%ogggggδÃggÁÁÁÁmÁÁÁÁ#
+#ÇÇÇÇφÇÇÇÇffffff555ÈÉÉfffffffffffffεffffffffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeqfεffÊff555ÉÉfffffffffffffffÊfffff5ffffÉÉÉffκqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeÇfffÊÊÊff555ffffεfffffËfÌffffffÍf5ffffÉÉÈÉÉffqÇqqÇÇÇÇÇ#
+#eeÎ33eeeqfffffffÍf555fffffffËfÏfËffÊffff5ffεfffÉÉÉfffqÇÇÇÇÇÇÇÇ#
+#e3Ð3Ñ3eeqffεfffffff555fffffεfÏÏÏfffffff5fffffffÉÉÉfffqÇqÇÇÇÇÇÇ#
+#e33e3Ò{ωαxxhhhhhhhhhxxxhhhhhÓÓÓÓÓhhhhhxhhhhhhhhhhhhhh4ÔÔÔÔÔÔÔÔ#
+#e333Ð3eeexxxxxhhhhhhζxxxhhhÕhÓÓÓhÕhhhxhhhζhhhhÖhhhhhhÔ4ÔÔÔÔÔÔÔ#
+#eØ33ÙÚee4hxxxxxxhÖhhhhxxxhhhhhÓhhhhhxhhhhhhhhÖÖhhhhhhπeeeeeeee#
+#e3Ñξ3eee4hhhζxxxxÖhhhhhxxhhhhÕhÕhhhxhhhhhhhhÖhÖÖÖhζhhÔeeeeeeee#
+#eeeeeeee4hhhhhhxxxÖÖhhhÛxxζhhhhhhhxhhhhhhhhhhÖhÖhhhhhÔeeeÜzzee#
+#eeeeeeeeÝllllllluuuulllluuulÞlηlßullllllllllllßllllllÝeezzzàáe#
+#ÝÝÝÝvvvÝÝλllllllluuuullllu80000lulllâââllllηlllllllllveez^^zze#
 #ÝÝÝÝÝvÝÝvlllllllllluuull0888y0080llââãââllllluuuuuuuu>βγz^^zäe#
-#ÝÝÝÝÝvÝÝÝlllllâlllllåuu00y222y2y00llâââllluuuuuuuuuuu>eez^^eze#
-#ÝÝÝÝvÝÝÝÝlllâââââllllu882yy22yyyy00llluuuuuuuulllßlllveeæzzzze#
+#ÝÝÝÝÝvÝÝÝllηllâlllllåuu00y222y2y00llâââllluuuuuuuuuuu>eez^^eze#
+#ÝÝÝÝvÝÝÝÝlllâââââllllu882yy22yyyy00llluuuuuuuulllßlηlψeeæzzzze#
 #çççççççççjjèèèéèèèjjj08222yyyyyyyy08.......jjjjjêêjjjçeezàzzëe#
-#ççççpçpççjjjèèèèèjjjj00y222yìyyy2288...jjjjèèèèèjêjjjpeeezízze#
-#çççççççppjjjjjèjjjjjjî0yy222yy222288jjêêjjèèèéèèèjjjjpeeeeeeee#
-#çççççpççpêjêjêjêjjjêêê00yy22yy22200jjêêêêjjèèèèèêêêjêpççpççççç#
-#çççppçpççêêêjêêêêêjjjjj00yyyyyyy00êjêjjjjêêjjêjjjêêjjçppçççççç#
+#ççççpçpççjjjèèèèèjjθj00y222yìyyy2288...jjjjèèèèèjêjjjpeeezízze#
+#çççççççppjθjjjèjjjjjjî0yy222yy222288jjêêjjèèèéèèèjjjjpeeeeeeee#
+#çççççpççpêjêjêjêjjjêêê00yy22yy22200jjêêêêθjèèèèèêêêjêpççpççççç#
+#çççppçυççêêêσêêêêêjjjσj00yyyyyyy0νêjêjjjσêêjjêjσjêêjjçυpçççççç#
 #############aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
 #############aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
 #############aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
-#############aaaaaaarrarñròaaaaaaaaaaaaaaa######################
+#############aaaaaaarχarñròaaaaaaaaaaaaaaa######################
 #############aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
 #############aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
 #############aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
 #############aaaaaaarrrúrrrôôôû7777aaaaaaa######################
-#############aaaaaaarrrrraraaaaaaaaaaaaaaa######################
+#############aaaaaaarχrrraraaaaaaaaaaaaaaa######################
 #############aaaaaaaaarrrraaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaýrðaaaaaaaaaaaaaaaaa######################
-#############aaaaaaaaarþraaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaarþχaaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaaaaaaaaaaaaaaaaaaaa######################
 ################################################################
 
@@ -173,7 +173,7 @@ J = bark_husk on=d
 K = totem on=d
 L = door key=briar_key boss=spider_dead on=n
 M = loom_mother yaw=180 on=k
-N = door from=n model=grille on=&
+N = door from=n model=withy on=&
 O = barrel on=-
 P = cobweb on=-
 Q = hearth on=1
@@ -249,3 +249,23 @@ Z = bridge deck=-0.3 model=log on=~
 ü = secret_wall model=web top=3.6 on=r
 ý = bones on=r
 þ = chest item=scroll_veil gold=120 on=r
+δ = mushrooms on=g
+ε = mushrooms on=f
+ζ = mushrooms on=h
+η = mushrooms on=l
+θ = mushrooms on=j
+ι = spore_pod every=5.1 on=g
+κ = spore_pod every=4.6 phase=1.7 on=f
+λ = spore_pod every=5.6 phase=3 on=l
+μ = shelf_fungus on=&
+ν = shelf_fungus on=0
+ξ = shelf_fungus on=3
+π = shelf_fungus on=4
+ρ = shelf_fungus on=d
+σ = shelf_fungus on=j
+τ = shelf_fungus on=k
+υ = shelf_fungus on=p
+φ = shelf_fungus on=q
+χ = shelf_fungus on=r
+ψ = shelf_fungus on=v
+ω = shelf_fungus on=}
