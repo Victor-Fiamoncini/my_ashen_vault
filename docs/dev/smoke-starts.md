@@ -46,19 +46,19 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   bloom on the far bank), `--at=88,22,90` (the Trappers' Rest), `--at=87,25,90 --script "wait:0.3 interact"`
   (Sorrel the trapper's lines), `--at=92,22,0` (the Gorge, shelf fungus on its cliffs) and `--at=101,22,0` (the
   cave mouth, its lantern on the shoring timbers), `--map verdant_hollow`
-  (Mossmouth, the cave you arrive in), `--at=22,55,180 --equip left=spell:pyre --script "cast"` (kindle
-  Mossmouth's cold brazier), `--at=23,57,90 --equip left=spell:pyre --script "cast"` (burn the web on the
-  Veil's cell), `--at=29,43,-90` (the Great Field from the shrine's knoll, north over the field to the
-  Greenwater), `--at=31,36,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
-  `--at=9,33,180` (the Burrow's mouth), `--at=54,40,0` (the Grotto's mouth), `--at=53,22,-90 --script
-  "forward:2"` (out along the log to the reed islet), `--at=11,23,-90` (the Old Span from its foot),
-  `--at=14,28,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=11,42,180` (the Sporefold's spore pods and giant mushrooms), `--at=4,47,90` (down the passage into the Deep Sporefold, its chest at the far end), `--at=20,34,180` (the field's meadow grass), `--at=13,15,0` (the Greenwater's gorge from the span's pier), `--at=58,21,-20` and `--at=6,21,200` (the
-  gorge running on out of sight past the east and west edges), `--at=11,4,180` (the House's door),
-  `--at=6,7,180` (its cellar stair down to the Briar Key), `--at=43,29,-90` (the Undertunnel's mouth),
-  `--at=43,23,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),
-  `--at=43,17,-90` (in the culvert under the river), `--at=43,6,-90 --script "wait:0.3 interact"` (its gate, barred from
-  this side), `--at=43,4,90 --script "wait:0.3 interact"` (lift the withy gate's bar from the bank path),
-  `--flags door:verdant_hollow:46,4 --at=48,4,0` (the Loom Mother),
+  (Mossmouth, the cave you arrive in), `--at=22,85,180 --equip left=spell:pyre --script "cast"` (kindle
+  Mossmouth's cold brazier), `--at=23,87,90 --equip left=spell:pyre --script "cast"` (burn the web on the
+  Veil's cell), `--at=29,73,-90` (the Great Field from the shrine's knoll, north over the field to the
+  Greenwater), `--at=31,66,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
+  `--at=9,63,180` (the Burrow's mouth), `--at=54,70,0` (the Grotto's mouth), `--at=53,52,-90 --script
+  "forward:2"` (out along the log to the reed islet), `--at=11,53,-90` (the Old Span from its foot),
+  `--at=14,58,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=11,72,180` (the Sporefold's spore pods and giant mushrooms), `--at=4,77,90` (down the passage into the Deep Sporefold, its chest at the far end), `--at=20,64,180` (the field's meadow grass), `--at=13,45,0` (the Greenwater's gorge from the span's pier), `--at=58,51,-20` and `--at=6,51,200` (the
+  gorge running on out of sight past the east and west edges), `--at=11,34,180` (the House's door),
+  `--at=6,37,180` (its cellar stair down to the Briar Key), `--at=43,59,-90` (the Undertunnel's mouth),
+  `--at=43,53,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),
+  `--at=43,47,-90` (in the culvert under the river), `--at=43,36,-90 --script "wait:0.3 interact"` (its gate, barred from
+  this side), `--at=43,34,90 --script "wait:0.3 interact"` (lift the withy gate's bar from the bank path),
+  `--flags door:verdant_hollow:46,34 --at=48,34,0` (the Loom Mother),
   `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
@@ -240,7 +240,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
-  Butcher's, `--map verdant_hollow --at=45,4,0` the Loom Mother's, `--map cinder_keep --at=22,5,180`
+  Butcher's, `--map verdant_hollow --at=45,34,0` the Loom Mother's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.
 - `--level` only sets the level (for equipment requirements); HP and stats stay at level 1, so judge boss

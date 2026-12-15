@@ -731,7 +731,7 @@ def test_the_green_trails_side_areas_and_all_its_way_lie_open_from_the_town():
 def test_verdant_hollow_loads_with_start_exit_boss_and_enemies():
     m = MapLoader.load_file(os.path.join(MAP_DIR, "verdant_hollow.map"))
     assert m.meta["name"] == "The Verdant Hollow"
-    assert (m.width, m.depth) == (64, 64)
+    assert (m.width, m.depth) == (64, 94)
     sx, sz = (int(v) for v in m.meta["start"][:2])
     assert m[sx, sz].walkable
     (back,) = _spec(m, "exit", map="harrowmere")
@@ -894,7 +894,7 @@ def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms(
     pods bursting on beats of their own, so a way through always opens somewhere, under giant mushrooms,
     and a passage down from it to a deeper, darker hollow, a plain wooden chest at its far end."""
     m = _verdant()
-    glade = {(tx, tz) for tx in range(2, 11) for tz in range(39, 57)}
+    glade = {(tx, tz) for tx in range(2, 11) for tz in range(69, 87)}
     pods = [s for s in _spec(m, "spore_pod") if (s.tx, s.tz) in glade]
     giants = [s for s in _spec(m, "giant_mushroom") if (s.tx, s.tz) in glade]
     assert len(pods) >= 10 and len(giants) >= 8
@@ -902,9 +902,9 @@ def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms(
     assert len(beats) >= 4  # never all at once
     (chest,) = [s for s in _spec(m, "chest") if (s.tx, s.tz) in glade]
     reach = _reachable(m, tuple(int(v) for v in m.meta["start"][:2]))
-    assert (chest.tx, chest.tz) in reach and chest.tz > 52  # deep, past the field's forest edge
+    assert (chest.tx, chest.tz) in reach and chest.tz > 82  # deep, past the field's forest edge
     assert chest.props.get("model", "wood") == "wood" and m[chest.tx, chest.tz].dark >= 0.5
-    assert sum(1 for tz in range(39, 47) if (9, tz) in reach) >= 2  # open to the field on two sides
+    assert sum(1 for tz in range(69, 77) if (9, tz) in reach) >= 2  # open to the field on two sides
     # The scenery mushrooms still dot the rest of the Hollow.
     assert sum(1 for s in _spec(m, "mushrooms") if (s.tx, s.tz) not in glade) > 20
 
@@ -1003,9 +1003,9 @@ def test_the_great_field_falls_from_the_shrines_knoll_to_the_river_walled_by_for
     assert len(trees) > 200
     west = min(x for x, _ in meadow)
     east = max(x for x, _ in meadow)
-    assert sum(1 for s in trees if s.tx < west and s.tz > 22) > 40  # the forest either side
-    assert sum(1 for s in trees if s.tx > east and s.tz > 22) > 40
-    assert not [s for s in trees if s.tz < sz and abs(s.tx - sx) <= 1 and s.tz > 20]  # the view north
+    assert sum(1 for s in trees if s.tx < west and s.tz > 52) > 40  # the forest either side
+    assert sum(1 for s in trees if s.tx > east and s.tz > 52) > 40
+    assert not [s for s in trees if s.tz < sz and abs(s.tx - sx) <= 1 and s.tz > 50]  # the view north
     stones = _spec(m, "milestone")
     assert len(stones) == 7
     cx = sum(s.tx for s in stones) / 7
