@@ -96,7 +96,7 @@ _Avoid_: dead guards, guard corpses
 ### The Verdant Hollow
 
 **Greenwater**:
-The river that rises as the stream crossing the Green Trail at the Greenwater Ford and runs on into the Verdant Hollow as a great river, deep and fast, across the far side of the Great Field.
+The river that rises as the stream crossing the Green Trail at the Greenwater Ford and runs on into the Verdant Hollow as a great river at the bottom of a sheer gorge, across the far side of the Great Field, running on out of sight past either end of it.
 _Avoid_: the river, the lake
 
 **Great Field**:
@@ -104,7 +104,7 @@ The open meadow out of Mossmouth, walled and broken by dense forest, falling gen
 _Avoid_: the meadow, the clearing, the hub
 
 **Old Span**:
-The long stone bridge over the Greenwater, the only way across to the far bank.
+The long stone bridge on arches over the Greenwater's gorge, a pier rising out of the river in its middle: the only way across to the far bank.
 _Avoid_: the bridge, the stone bridge
 
 **The House**:
@@ -120,5 +120,5 @@ The small dripstone cave off the Great Field's east trail, where the Great Iron 
 _Avoid_: east cave, mini cave
 
 **Undertunnel**:
-The dry culvert under the Greenwater from the Great Field to the Loom's door, barred by a gate that opens only from the far bank.
+The dry culvert under the Greenwater's gorge from the Great Field to the Loom's door, a lift down to it at each end, barred by a gate that opens only from the far bank.
 _Avoid_: tunnel, shortcut cave

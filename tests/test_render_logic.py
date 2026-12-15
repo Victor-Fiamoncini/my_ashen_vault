@@ -7,7 +7,7 @@ import random
 import pytest
 
 from ashen_vault import map_path, screen
-from ashen_vault.render import models, parts, rig, texture_gen, weapon_models
+from ashen_vault.render import models, parts, rig, texture_gen, verdant_models, weapon_models
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.ui import tinyfont
 from ashen_vault.world import gibbets, winches
@@ -671,7 +671,6 @@ def test_jungle_fires_mushrooms_bridge_and_wooden_lever_draw():
     models.giant_mushroom(r, 3, 0.5)
     models.shelf_fungus(r, 2, 0.5)
     models.mushrooms(r, 4)
-    models.totem(r, 1, 0.5)
     models.cave_mouth(r, 0.5)
     models.secret_wall(r, 1.4, 0.0, tex="web_wall")
     for id_ in ("venom", "veil", "pyre"):
@@ -2692,6 +2691,31 @@ def test_the_sewers_dressing_draws_and_hangs_on_its_wall():
     assert "drain_pipe" not in STATIC_PROPS  # its trickle of sludge pours on
 
 
+def test_each_jungle_mushroom_takes_one_of_several_looks():
+    """Mushroom clumps, glowing fungus, shelf fungus and giant mushrooms each draw in more than one
+    shape, picked by their seed, so the same pattern isn't repeated across a map."""
+
+    def shapes(draw, n):
+        """One drawing per look, the first seed that picks it: the parts' kinds and heights."""
+        out = {}
+        for seed in range(200):
+            look = models._variant(seed, n)
+            if look not in out:
+                gpu = _RecordingGpu()
+                draw(rig.Rig(gpu), seed)
+                out[look] = tuple((kind, round(y, 2)) for kind, y in gpu.parts)
+        assert sorted(out) == list(range(n))
+        return set(out.values())
+
+    assert len(shapes(models.mushrooms, 6)) == 6
+    assert len(shapes(lambda r, s: models.fungus(r, s, 0.0), 4)) == 4
+    assert len(shapes(lambda r, s: models.shelf_fungus(r, s, 0.0), 4)) == 4
+    assert len(shapes(lambda r, s: models.giant_mushroom(r, s, 0.0), 4)) == 4
+    assert len(shapes(verdant_models.grass_tuft, 4)) == 4  # the field's grass, the same way
+    looks = {models._variant(s, 6) for s in range(30)}
+    assert looks == set(range(6))
+
+
 def test_the_sewers_grow_their_own_mushrooms_and_the_sump_caps_light_the_dark():
     from ashen_vault.render import mesh_builder, sewer_models
     from ashen_vault.world.world import BLOCKING_PROPS, STATIC_PROPS
@@ -3636,6 +3660,38 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     (leaf_lo, leaf_hi) = bounds.measure(lambda r: cemetery_models._grille_leaf(r, 1.44, 2.52, True))
     assert leaf_lo[1] >= 0 and leaf_hi[1] <= cemetery_models.GRILLE_TOP  # under the lintel
     assert parts_drawn(0) < parts_drawn(1) <= 90
+
+
+def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages_wall():
+    """The Verdant Hollow's plain door (`door model=withy`) is its own: a hurdle of woven saplings that,
+    as the cemetery's grille does, lifts its bar and then swings away from it, never rising. The hollow
+    uses it in place of the cemetery's grille, and it is drawn every frame, so it stays lean."""
+    from ashen_vault.render import bounds, verdant_models
+
+    def box(open_t, bar):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="withy", frame=3.0, bar=bar, wall_tex="cliff_rock")
+        )
+
+    def parts_drawn(bar):
+        gpu = _RecordingGpu()
+        models.door(rig.Rig(gpu), 0.0, "x", style="withy", frame=3.0, bar=bar, wall_tex="cliff_rock")
+        return len(gpu.parts)
+
+    (lo, hi), (open_lo, open_hi) = box(0.0, 1), box(1.0, 1)
+    assert abs(lo[0]) < 0.4 and hi[0] < 0.4  # shut, all of it lies in the frame's depth
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert open_lo[0] < -1.2  # swung out to -X, away from the bar on +X
+    assert box(1.0, -1)[1][0] > 1.2  # and the other way round with the bar on -X
+    (leaf_lo, leaf_hi) = bounds.measure(lambda r: verdant_models._withy_leaf(r, 1.38, 2.25))
+    assert leaf_lo[1] >= 0 and leaf_hi[1] <= verdant_models.WITHY_TOP  # under the lintel
+    assert parts_drawn(0) < parts_drawn(1) <= 110
+    doors_by_map = {
+        name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
+        for name in ("ashen_cemetery", "verdant_hollow")
+    }
+    assert "withy" in doors_by_map["verdant_hollow"] and "grille" not in doors_by_map["verdant_hollow"]
+    assert "withy" not in doors_by_map["ashen_cemetery"]
 
 
 def test_a_plain_wooden_door_swings_on_its_hinge_under_a_wall_of_the_passages_stone():

@@ -18,6 +18,7 @@ from ashen_vault.render import (
     sewer_models,
     shapes,
     sunken_models,
+    verdant_models,
 )
 from ashen_vault.render.parts import (
     BLADE_REST,
@@ -2528,6 +2529,8 @@ def door(
     "sealed" is Herran's barbican gate (`herran_models.sealed_gate`), `eyes` of fire still burning on it;
     "grille" is the cemetery's wrought-iron door (`cemetery_models.grille_door`), swinging on its hinges,
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
+    "withy" is the Verdant Hollow's gate of woven saplings (`verdant_models.withy_gate`), swinging on its
+    rope loops away from its bar (`bar` as a grille's), the passage's `wall_tex` round it;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
     `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
@@ -2542,6 +2545,9 @@ def door(
             return
         if style == "grille":
             cemetery_models.grille_door(r, open_t, frame, bar, capped)
+            return
+        if style == "withy":
+            verdant_models.withy_gate(r, open_t, frame, bar, wall_tex or "cliff_rock", t)
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
@@ -3435,13 +3441,60 @@ def jungle_tree(r, seed, t):
             r.part("cube", vx, -0.3 - length / 2, vz, 0.05, length, 0.05, (60, 96, 40))
 
 
+def _variant(seed, n):
+    """Which of a prop's `n` looks a seed picks: scrambled, so neighbouring tiles rarely share one."""
+    return (seed * 2654435761 >> 7) % n
+
+
+FUNGUS_STEM = (190, 200, 170)
+FUNGUS_GLOW = (80, 220, 170)
+FUNGUS_BLUE = (90, 170, 240)
+
+
 def fungus(r, seed, t):
-    """A cluster of glowing toadstools."""
+    """Glowing toadstools, in one of four looks: a cluster of round caps, a tall lantern-cap with two
+    little ones at its foot, a scatter of tiny glowing buttons, or a tuft of blue pins on hair-thin
+    stems."""
     pulse = 1 + math.sin(t * 1.3 + seed) * 0.06
-    for k, (x, z, h) in enumerate(((0, 0, 0.55), (0.25, 0.18, 0.35), (-0.2, 0.22, 0.3), (0.1, -0.25, 0.25))):
-        r.part("cyl", x, h / 2, z, 0.08, h, 0.08, (190, 200, 170))
-        d = (0.42 - k * 0.06) * pulse
-        r.part("sphere", x, h, z, d, d * 0.45, d, (80, 220, 170), glow=True)
+    look = _variant(seed, 4)
+    if look == 0:  # the cluster
+        for k, (x, z, h) in enumerate(
+            ((0, 0, 0.55), (0.25, 0.18, 0.35), (-0.2, 0.22, 0.3), (0.1, -0.25, 0.25))
+        ):
+            r.part("cyl", x, h / 2, z, 0.08, h, 0.08, FUNGUS_STEM)
+            d = (0.42 - k * 0.06) * pulse
+            r.part("sphere", x, h, z, d, d * 0.45, d, FUNGUS_GLOW, glow=True)
+    elif look == 1:  # the lantern: a bell cap on a tall stem
+        r.part("cyl", 0, 0.45, 0, 0.1, 0.9, 0.1, FUNGUS_STEM, rz=0.08)
+        r.part("cone", 0.03, 0.98, 0, 0.5 * pulse, 0.32, 0.5 * pulse, (60, 150, 130))
+        r.part("cyl", 0.03, 0.83, 0, 0.42 * pulse, 0.04, 0.42 * pulse, FUNGUS_GLOW, glow=True)
+        for x, z, h in ((0.24, -0.16, 0.22), (-0.18, 0.2, 0.16)):
+            r.part("cyl", x, h / 2, z, 0.06, h, 0.06, FUNGUS_STEM)
+            r.part("sphere", x, h, z, 0.2 * pulse, 0.1, 0.2 * pulse, FUNGUS_GLOW, glow=True)
+    elif look == 2:  # a scatter of buttons through the litter
+        for k in range(9):
+            a = k * 2.4 + seed
+            d = 0.12 + k * 0.06
+            size = (0.12 + (k * 5 + seed) % 3 * 0.04) * pulse
+            r.part(
+                "sphere",
+                math.cos(a) * d,
+                size * 0.3,
+                math.sin(a) * d,
+                size,
+                size * 0.6,
+                size,
+                FUNGUS_GLOW,
+                glow=True,
+            )
+    else:  # blue pins
+        for k in range(7):
+            a = k * 0.9 + seed
+            lean = 0.12 + (k % 3) * 0.08
+            h = 0.3 + (k * 7 + seed) % 4 * 0.08
+            with r.at(math.cos(a) * 0.08, 0, math.sin(a) * 0.08, ry=-a, rz=-lean):
+                r.part("cyl", 0, h / 2, 0, 0.025, h, 0.025, FUNGUS_STEM)
+                r.part("sphere", 0, h, 0, 0.09 * pulse, 0.09 * pulse, 0.09 * pulse, FUNGUS_BLUE, glow=True)
 
 
 def bonfire(r, t, lit=True):
@@ -3498,65 +3551,207 @@ def bonfire(r, t, lit=True):
         )
 
 
+GIANT_STEM = (200, 190, 170)
+GIANT_CAP = (120, 70, 140)
+GIANT_GILLS = (170, 120, 255)
+GIANT_SPOT = (230, 220, 240)
+
+
+def _giant_cap(r, x, h, z, width, pulse, seed, cap=GIANT_CAP, spots=5):
+    """A broad toadstool cap at height `h`, violet gills glowing under it and pale spots on top."""
+    r.part("sphere", x, h + 0.1, z, width, width * 0.29, width, cap)
+    r.part("cyl", x, h - 0.05, z, width * 0.88 * pulse, 0.08, width * 0.88 * pulse, GIANT_GILLS, glow=True)
+    for k in range(spots):
+        a = k * 1.3 + seed
+        d = width * 0.25
+        r.part(
+            "sphere", x + math.cos(a) * d, h + width * 0.16, z + math.sin(a) * d, 0.22, 0.08, 0.22, GIANT_SPOT
+        )
+
+
 def giant_mushroom(r, seed, t):
-    """A toadstool taller than a man: a pale fibrous stem, a ragged skirt and a broad cap that
-    glows violet from the gills."""
-    h = 2.3 + (seed % 3) * 0.25
+    """A toadstool taller than a man, its cap glowing violet from the gills, in one of four looks:
+    a broad cap on a pale skirted stem; a pair, a young one budding from the old one's foot; a tall
+    bell with a drooping fringe of gills; or a squat old cap, flat as a table, brackets up its stem."""
+    pulse = 1 + math.sin(t * 1.1 + seed) * 0.05
+    look = _variant(seed, 4)
     lean = ((seed % 5) - 2) * 0.04
-    with r.at(0, 0, 0, rz=lean):
-        r.part("cyl", 0, h / 2, 0, 0.42, h, 0.42, (200, 190, 170))
-        r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (170, 160, 140))  # swollen foot
-        r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (220, 210, 196))  # the skirt
-        pulse = 1 + math.sin(t * 1.1 + seed) * 0.05
-        r.part("sphere", 0, h + 0.1, 0, 2.4, 0.7, 2.4, (120, 70, 140))
-        r.part("cyl", 0, h - 0.05, 0, 2.1 * pulse, 0.08, 2.1 * pulse, (170, 120, 255), glow=True)  # gills
-        for k in range(5):  # pale spots on the cap
-            a = k * 1.3 + seed
+    if look == 0:  # the broad cap
+        h = 2.3 + (seed % 3) * 0.25
+        with r.at(0, 0, 0, rz=lean):
+            r.part("cyl", 0, h / 2, 0, 0.42, h, 0.42, GIANT_STEM)
+            r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (170, 160, 140))  # swollen foot
+            r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (220, 210, 196))  # the skirt
+            _giant_cap(r, 0, h, 0, 2.4, pulse, seed)
+    elif look == 1:  # the pair
+        with r.at(-0.2, 0, -0.1, rz=lean):
+            r.part("cyl", 0, 1.25, 0, 0.4, 2.5, 0.4, GIANT_STEM)
+            r.part("cyl", 0, 0.15, 0, 0.58, 0.3, 0.58, (170, 160, 140))
+            _giant_cap(r, 0, 2.5, 0, 2.2, pulse, seed)
+        with r.at(0.55, 0, 0.45, rz=-0.25, rx=0.2):
+            r.part("cyl", 0, 0.65, 0, 0.24, 1.3, 0.24, GIANT_STEM)
+            _giant_cap(r, 0, 1.3, 0, 1.0, pulse, seed + 1, cap=(140, 82, 160), spots=3)
+    elif look == 2:  # the bell
+        h = 2.8 + (seed % 2) * 0.3
+        with r.at(0, 0, 0, rz=lean):
+            r.part("cyl", 0, h / 2, 0, 0.3, h, 0.3, (186, 176, 168))
+            r.part("cyl", 0, 0.12, 0, 0.5, 0.24, 0.5, (160, 150, 136))
+            r.part("cone", 0, h + 0.35, 0, 1.8, 1.1, 1.8, (104, 52, 128))
+            r.part("cyl", 0, h - 0.2, 0, 1.7 * pulse, 0.06, 1.7 * pulse, GIANT_GILLS, glow=True)
+            for k in range(8):  # the fringe of gills hanging from its rim
+                a = k * math.tau / 8 + seed
+                length = 0.25 + (k * 3 + seed) % 3 * 0.12
+                r.part(
+                    "cube",
+                    math.cos(a) * 0.82,
+                    h - 0.2 - length / 2,
+                    math.sin(a) * 0.82,
+                    0.06,
+                    length,
+                    0.06,
+                    GIANT_GILLS,
+                    glow=True,
+                )
+            r.part("sphere", 0, h + 0.88, 0, 0.3, 0.2, 0.3, GIANT_SPOT)
+    else:  # the old table
+        h = 1.7
+        r.part("cyl", 0, h / 2, 0, 0.62, h, 0.62, (176, 166, 148))
+        r.part("cyl", 0, 0.18, 0, 0.84, 0.36, 0.84, (150, 140, 122))
+        for k in range(3):  # brackets up the stem
+            a = k * 2.1 + seed
+            y = 0.5 + k * 0.38
+            r.part("sphere", math.cos(a) * 0.36, y, math.sin(a) * 0.36, 0.42, 0.1, 0.42, (150, 120, 84))
             r.part(
-                "sphere", math.cos(a) * 0.6, h + 0.38, math.sin(a) * 0.6, 0.22, 0.08, 0.22, (230, 220, 240)
+                "cyl",
+                math.cos(a) * 0.36,
+                y - 0.05,
+                math.sin(a) * 0.36,
+                0.3,
+                0.03,
+                0.3,
+                GIANT_GILLS,
+                glow=True,
             )
+        r.part("cyl", 0, h + 0.1, 0, 2.7, 0.3, 2.7, (96, 58, 118))
+        r.part("cyl", 0, h - 0.06, 0, 2.5 * pulse, 0.06, 2.5 * pulse, GIANT_GILLS, glow=True)
+        for k in range(7):  # warts across its flat top
+            a = k * 1.7 + seed
+            d = 0.3 + (k % 3) * 0.32
+            r.part("sphere", math.cos(a) * d, h + 0.26, math.sin(a) * d, 0.2, 0.08, 0.2, GIANT_SPOT)
+
+
+SHELF = (150, 120, 84)
+SHELF_TEAL = (90, 230, 210)
+SHELF_BLUE = (100, 170, 250)
+
+
+def _bracket(r, y, z, w, glow, pulse, x=-0.86):
+    r.part("sphere", x, y, z, w * 0.75, 0.12, w, SHELF)
+    r.part("cyl", x, y - 0.06, z, w * 0.6 * pulse, 0.03, w * 0.8 * pulse, glow, glow=True)
 
 
 def shelf_fungus(r, seed, t):
-    """Bracket fungi stepping up the wall at local -X, their undersides glowing teal."""
+    """Bracket fungi on the wall at local -X, their undersides glowing teal or blue, in one of four
+    looks: a stair of brackets stepping up the wall, a rosette of broad fans crowding one spot, a
+    scatter of small ones up two columns, or a low crowd at its foot with a lone one high above."""
     pulse = 1 + math.sin(t * 0.9 + seed) * 0.08
-    for k in range(4):
-        y = 0.7 + k * 0.42 + (seed + k) % 3 * 0.08
-        z = ((seed * 3 + k * 5) % 7 - 3) * 0.14
-        w = 0.6 - k * 0.08
-        r.part("sphere", -0.86, y, z, w * 0.75, 0.12, w, (150, 120, 84))
-        r.part("cyl", -0.86, y - 0.06, z, w * 0.6 * pulse, 0.03, w * 0.8 * pulse, (90, 230, 210), glow=True)
+    look = _variant(seed, 4)
+    glow = SHELF_BLUE if _variant(seed + 11, 3) == 0 else SHELF_TEAL
+    if look == 0:  # the stair
+        for k in range(4):
+            y = 0.7 + k * 0.42 + (seed + k) % 3 * 0.08
+            z = ((seed * 3 + k * 5) % 7 - 3) * 0.14
+            _bracket(r, y, z, 0.6 - k * 0.08, glow, pulse)
+    elif look == 1:  # the rosette
+        y0 = 1.0 + seed % 3 * 0.2
+        for k, (dy, z, w) in enumerate(
+            ((0, 0, 0.9), (0.16, -0.36, 0.62), (0.2, 0.38, 0.58), (-0.2, 0.1, 0.5))
+        ):
+            _bracket(r, y0 + dy, z, w, glow, pulse, x=-0.86 + k * 0.02)
+    elif look == 2:  # the scatter
+        for k in range(7):
+            y = 0.45 + k * 0.3 + (seed + k * 3) % 4 * 0.05
+            z = (-0.4 if k % 2 else 0.35) + ((seed + k) % 3 - 1) * 0.1
+            _bracket(r, y, z, 0.26 + (k * 5 + seed) % 3 * 0.06, glow, pulse)
+    else:  # the low crowd and its outrider
+        for k in range(5):
+            z = (k - 2) * 0.26 + (seed % 3 - 1) * 0.05
+            y = 0.3 + (k * 7 + seed) % 3 * 0.12
+            _bracket(r, y, z, 0.34 + (k + seed) % 2 * 0.1, glow, pulse)
+        _bracket(r, 2.1, ((seed % 5) - 2) * 0.15, 0.55, glow, pulse)
+
+
+MUSHROOM_STEM = (220, 210, 190)
 
 
 def mushrooms(r, seed):
-    """A small clump of brown and red caps in the leaf litter. They don't glow."""
-    for k in range(5):
-        a = k * 2.4 + seed
-        d = 0.18 + (k * 13 + seed) % 4 * 0.06
-        x, z = math.cos(a) * (0.15 + k * 0.08), math.sin(a) * (0.15 + k * 0.08)
-        h = 0.12 + (k + seed) % 3 * 0.08
-        r.part("cyl", x, h / 2, z, 0.05, h, 0.05, (220, 210, 190))
-        cap = (150, 40, 30) if (k + seed) % 3 == 0 else (130, 92, 56)
-        r.part("sphere", x, h, z, d, d * 0.5, d, cap)
-
-
-def totem(r, seed, t):
-    """A carved post: stacked faces with staring painted eyes, crowned by a ring of feathers."""
-    wood = (104, 76, 50)
-    r.part("cyl", 0, 1.2, 0, 0.5, 2.4, 0.5, wood, tex="bark")
-    for k in range(3):
-        y = 0.5 + k * 0.72
-        r.part("cube", 0.24, y, 0, 0.1, 0.5, 0.5, (88, 62, 40))  # the face plank
-        for z in (-0.12, 0.12):
-            r.part("cube", 0.3, y + 0.08, z, 0.03, 0.08, 0.1, (230, 220, 190))
-            r.part("cube", 0.31, y + 0.08, z, 0.03, 0.05, 0.04, (30, 24, 20))
-        r.part("cube", 0.3, y - 0.12, 0, 0.03, 0.06, 0.3, (170, 50, 40) if k % 2 == 0 else (60, 120, 140))
-        r.part("cube", 0.3, y + 0.2, 0, 0.03, 0.04, 0.4, (200, 170, 60))
-    sway = math.sin(t * 1.4 + seed) * 0.08
-    for k in range(6):
-        a = k * math.tau / 6
-        with r.at(math.cos(a) * 0.2, 2.45, math.sin(a) * 0.2, ry=-a, rz=-0.4 + sway):
-            r.part("cube", 0.15, 0.2, 0, 0.06, 0.45, 0.12, (180, 60, 40) if k % 2 else (230, 220, 200))
+    """Mushrooms in the leaf litter, which don't glow, in one of six looks: a clump of brown and red
+    caps, a few tall parasols, a fairy ring, two spotted red caps (one knocked over), a rotten stick
+    sprouting tiny orange caps, or a nest of white puffballs."""
+    look = _variant(seed, 6)
+    if look == 0:  # the clump
+        for k in range(5):
+            a = k * 2.4 + seed
+            d = 0.18 + (k * 13 + seed) % 4 * 0.06
+            x, z = math.cos(a) * (0.15 + k * 0.08), math.sin(a) * (0.15 + k * 0.08)
+            h = 0.12 + (k + seed) % 3 * 0.08
+            r.part("cyl", x, h / 2, z, 0.05, h, 0.05, MUSHROOM_STEM)
+            cap = (150, 40, 30) if (k + seed) % 3 == 0 else (130, 92, 56)
+            r.part("sphere", x, h, z, d, d * 0.5, d, cap)
+    elif look == 1:  # parasols
+        for k, (x, z, h, d) in enumerate(
+            ((0, 0, 0.55, 0.42), (0.3, 0.22, 0.42, 0.34), (-0.26, 0.18, 0.12, 0.14))
+        ):
+            with r.at(x, 0, z, rz=(k - 1) * 0.08):
+                r.part("cyl", 0, h / 2, 0, 0.045, h, 0.045, (214, 200, 172))
+                r.part("cyl", 0, h * 0.72, 0, 0.1, 0.03, 0.1, (200, 186, 160))  # the ring on the stem
+                r.part("cone", 0, h + 0.04, 0, d, 0.1 + d * 0.1, d, (176, 150, 112))
+                r.part("sphere", 0, h + 0.1, 0, d * 0.3, 0.06, d * 0.3, (110, 80, 54))  # the dark boss
+    elif look == 2:  # a fairy ring
+        for k in range(9):
+            a = k * math.tau / 9 + seed * 0.3
+            ring = 0.55 + (k * 3 + seed) % 3 * 0.04
+            h = 0.06 + (k + seed) % 3 * 0.03
+            d = 0.12 + (k * 5 + seed) % 3 * 0.03
+            x, z = math.cos(a) * ring, math.sin(a) * ring
+            r.part("cyl", x, h / 2, z, 0.03, h, 0.03, MUSHROOM_STEM)
+            r.part("sphere", x, h, z, d, d * 0.45, d, (196, 170, 120))
+    elif look == 3:  # spotted red caps
+        for x, z, h, d in ((0, 0, 0.32, 0.4), (0.26, -0.2, 0.18, 0.24)):
+            r.part("cyl", x, h / 2, z, 0.07, h, 0.07, (236, 230, 214))
+            r.part("sphere", x, h, z, d, d * 0.45, d, (176, 34, 26))
+            for k in range(5):
+                a = k * 1.25 + seed
+                r.part(
+                    "sphere",
+                    x + math.cos(a) * d * 0.28,
+                    h + d * 0.16,
+                    z + math.sin(a) * d * 0.28,
+                    0.05,
+                    0.03,
+                    0.05,
+                    (240, 236, 220),
+                )
+        with r.at(-0.32, 0.08, 0.18, rx=1.4, ry=seed):  # knocked over
+            r.part("cyl", 0, 0.1, 0, 0.06, 0.2, 0.06, (236, 230, 214))
+            r.part("sphere", 0, 0.2, 0, 0.26, 0.12, 0.26, (160, 30, 24))
+    elif look == 4:  # a rotten stick and its little orange caps
+        with r.at(0, 0.08, 0, ry=seed * 0.7):
+            r.part("cyl", 0, 0, 0, 0.16, 1.1, 0.16, (84, 62, 42), tex="bark", rz=math.pi / 2)
+            for k in range(8):
+                x = -0.45 + k * 0.13
+                side = 1 if k % 2 else -1
+                h = 0.06 + (k + seed) % 3 * 0.03
+                r.part("cyl", x, 0.06 + h / 2, side * 0.05, 0.025, h, 0.025, (230, 190, 130))
+                r.part("sphere", x, 0.06 + h, side * 0.05, 0.1, 0.05, 0.1, (214, 120, 40))
+    else:  # puffballs
+        for k, (x, z, d) in enumerate(
+            ((0, 0, 0.3), (0.24, 0.12, 0.2), (-0.18, 0.2, 0.16), (0.08, -0.24, 0.12))
+        ):
+            r.part(
+                "sphere", x, d * 0.4, z, d, d * 0.85, d, (226, 220, 204) if k % 2 == 0 else (206, 198, 176)
+            )
+        r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, (70, 96, 50))  # the moss they sit in
 
 
 CAVE_TIMBER = (88, 64, 42)
@@ -3604,6 +3799,34 @@ def cave_mouth(r, t):
         r.part("cube", -0.6, 2.3 - length / 2, z + sway, 0.05, length, 0.05, (80, 60, 40))
         if k % 2 == 0:  # a tuft of leaves on every other one
             r.part("cube", -0.58, 2.3 - length, z + sway, 0.08, 0.06, 0.1, (64, 104, 52))
+
+
+LOG_RADIUS = 0.8  # metres: the Verdant Hollow's fallen trunk, wide enough to walk
+
+
+def fallen_log(r, seed):
+    """One tile's length of a great fallen trunk lying along local Z, its top at y=0: furrowed bark,
+    a mossy back, and here and there a snapped branch, by `seed`."""
+    r.part("cyl", 0, -LOG_RADIUS, 0, 2 * LOG_RADIUS, 2.02, 2 * LOG_RADIUS, BARK, tex="bark", rx=math.pi / 2)
+    r.part("cube", 0, -0.04, 0, 0.9, 0.1, 2.0, MOSS, tex="leaf_litter")  # the moss along its back
+    for k in range(2):
+        z = -0.6 + 1.2 * k
+        side = 1 if (seed + k) % 2 else -1
+        r.part("cube", side * (LOG_RADIUS - 0.05), -0.5, z, 0.12, 0.5, 0.4, MOSS, tex="leaf_litter")
+    if seed % 3 == 0:  # a snapped branch jutting from its flank
+        side = 1 if seed % 2 else -1
+        r.part(
+            "cyl",
+            side * (LOG_RADIUS + 0.4),
+            -0.35,
+            0.3,
+            0.22,
+            1.0,
+            0.22,
+            DARK_BARK,
+            tex="bark",
+            rz=side * 1.1,
+        )
 
 
 def bridge(r, lowered):

@@ -6,7 +6,7 @@ import os
 import pytest
 
 from ashen_vault import MAP_DIR, map_path
-from ashen_vault.world import collision, terrain
+from ashen_vault.world import collision, gorge, terrain
 from ashen_vault.world.hazards import CrumbleFloor
 from ashen_vault.world.map_loader import MapError, MapLoader
 from ashen_vault.world.tile_map import Tile, TileMap
@@ -100,7 +100,7 @@ def test_separate_pushes_apart():
 STATIC_BLOCKERS = (
     *("barrel", "crate", "urn", "iron_maiden", "save_statue", "well", "npc"),
     *("altar", "table", "rack", "rubble", "cocoon", "frog_idol"),
-    *("pillar", "sarcophagus", "headsman_block", "bonfire", "giant_mushroom", "totem"),
+    *("pillar", "sarcophagus", "headsman_block", "bonfire", "giant_mushroom"),
     *("anvil", "chimney", "gargoyle_statue", "forge_hearth", "quench_trough", "crucible", "impaler"),
     *("pew", "bed", "cupboard", "fence", "lamp_post", "tree"),
     *("banner_pole", "fountain", "bench", "hand_cart", "hay_wagon", "cargo", "flying_buttress"),
@@ -731,7 +731,7 @@ def test_the_green_trails_side_areas_and_all_its_way_lie_open_from_the_town():
 def test_verdant_hollow_loads_with_start_exit_boss_and_enemies():
     m = MapLoader.load_file(os.path.join(MAP_DIR, "verdant_hollow.map"))
     assert m.meta["name"] == "The Verdant Hollow"
-    assert (m.width, m.depth) == (62, 62)
+    assert (m.width, m.depth) == (64, 64)
     sx, sz = (int(v) for v in m.meta["start"][:2])
     assert m[sx, sz].walkable
     (back,) = _spec(m, "exit", map="harrowmere")
@@ -741,22 +741,24 @@ def test_verdant_hollow_loads_with_start_exit_boss_and_enemies():
     assert town[tx, tz].walkable
     (cave,) = _spec(town, "exit", map="verdant_hollow")
     assert (tx, tz) == (cave.tx - 1, cave.tz)  # lands in front of the cave
-    assert [int(v) for v in cave.props["at"].split(",")[:2]] == [sx, sz]
+    assert [int(v) for v in cave.props["at"].split(",")[:3]] == [sx, sz, 180]  # facing west, into Mossmouth
     kinds = [s.kind for s in m.entities]
-    assert kinds.count("loom_mother") == 1
-    assert "snare_bloom" in kinds and "bark_husk" in kinds
-    assert "save_statue" in kinds
+    assert kinds.count("loom_mother") == 1 and kinds.count("save_statue") == 1
+    assert "snare_bloom" in kinds and "bark_husk" in kinds and "mire_slime" in kinds
     # The boss door needs a key that a chest on the map provides.
     keys = {s.props["key"] for s in m.entities if s.kind == "door" and s.props.get("key")}
     chest_items = {s.props.get("item") for s in m.entities if s.kind == "chest"}
     assert keys and keys <= chest_items
+    # Its weapons are still to be found: the hammer in a chest, the flamberge on a stump in wait.
+    assert "great_iron_hammer" in chest_items
+    assert _spec(m, "stump_mimic", item="flamberge")
 
 
-def _reachable(m, start, open_tiles=(), shortcuts=False, avoid=()):
-    """Tiles a walker can reach from `start`, honoring step heights; doors count as closed unless listed.
-    Fixed platforms (planks, ledges, floorboards) count as footing at their deck height. Locked
-    platforms (shortcut lifts, drawbridges) only count with `shortcuts`: a lift then links the
-    landings at its two ends."""
+def _walker(m, open_tiles=(), shortcuts=False, avoid=()):
+    """How a walker gets about `m`: (blocked tiles, moves), where `moves(tile)` lists the tiles one step
+    or one lift ride away, honoring step heights; doors count as closed unless listed. Fixed platforms
+    (planks, ledges, floorboards, bridges) count as footing at their deck height. Locked platforms
+    (shortcut lifts, drawbridges) only count with `shortcuts`; a lift links the landings at its two ends."""
     # Doors, gates and hidden walls block until opened; decor and breakables always count as
     # solid, so a crate or a cocoon can never be what cuts a path off.
     blocked = {
@@ -786,16 +788,25 @@ def _reachable(m, start, open_tiles=(), shortcuts=False, avoid=()):
     def floating(tx, tz):
         return (tx, tz) in decks
 
+    def moves(tile):
+        x, z = tile
+        out = list(links.get(tile, []))
+        for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            if collision.passable(m, *n, decks.get(tile, m[tile].floor), floating=floating):
+                out.append(n)
+        return [n for n in out if n not in blocked]
+
+    return blocked, moves
+
+
+def _reachable(m, start, open_tiles=(), shortcuts=False, avoid=()):
+    """Tiles a walker can reach from `start` (`_walker`)."""
+    _blocked, moves = _walker(m, open_tiles, shortcuts, avoid)
     seen = {start}
     todo = [start]
     while todo:
-        x, z = todo.pop()
-        steps = [(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        for n in steps + links.get((x, z), []):
-            if n in seen or n in blocked:
-                continue
-            ridden = n in links.get((x, z), [])
-            if ridden or collision.passable(m, *n, decks.get((x, z), m[x, z].floor), floating=floating):
+        for n in moves(todo.pop()):
+            if n not in seen:
                 seen.add(n)
                 todo.append(n)
     return seen
@@ -805,102 +816,245 @@ def _verdant():
     return MapLoader.load_file(os.path.join(MAP_DIR, "verdant_hollow.map"))
 
 
+def _climbs_back_to(m, goal, open_tiles=()):
+    """Every tile from which a walker can make its way to `goal` (the reverse of `_reachable`)."""
+    blocked, moves = _walker(m, open_tiles)
+    seen, todo = {goal}, [goal]
+    while todo:
+        x, z = todo.pop()
+        # Whatever can step or ride here: its neighbours, and the far landing of a lift beside it.
+        near = [(x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)]
+        near += [t for t in moves((x, z)) if t not in near]
+        for n in near:
+            if n not in seen and n not in blocked and m[n].walkable and (x, z) in moves(n):
+                seen.add(n)
+                todo.append(n)
+    return seen
+
+
+def _hollow_places(m):
+    """The Hollow's places, found by what stands there: the shrine, the Loom's door (and the bank
+    path before it), the Undertunnel's barred gate, the Old Span (its stone arches and the open-sky
+    stone of its pier and ramps) and the river at the bottom of its gorge."""
+    (shrine,) = _spec(m, "save_statue")
+    (door,) = _spec(m, "door", key="briar_key")
+    (gate,) = [s for s in _spec(m, "door") if s.props.get("from")]
+    river = {(tx, tz) for tx, tz, t in m.each_tile() if t.fall == "river"}
+    span = {
+        (tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.open_sky and t.floor_tex == "rough_stone"
+    } | {(s.tx, s.tz) for s in _spec(m, "bridge", model="old")}
+    front = next(
+        (door.tx + dx, door.tz) for dx in (-1, 1) if m[door.tx + dx, door.tz].open_sky
+    )  # the bank path's end, outside the lair
+    return {
+        "shrine": (shrine.tx, shrine.tz),
+        "door": door,
+        "front": front,
+        "gate": gate,
+        "river": river,
+        "span": span,
+    }
+
+
 def test_verdant_hollow_is_solvable():
-    """The honest way through: every chest, lever and the boss can be reached with only the key
-    and hidden walls opened. Barred doors, chained lifts and drawbridges are shortcuts: never needed,
-    but each one joins two places you can already reach."""
+    """The honest way through: every chest and the boss can be reached with only the key and the web
+    opened, the Veil only once the web burns. The Undertunnel's barred gate is the one shortcut: never
+    needed, but it joins two places you can already reach. Wherever you can go, you can climb back out."""
     m = _verdant()
     start = tuple(int(v) for v in m.meta["start"][:2])
     reach = _reachable(m, start)
-    at = {s.kind + ":" + (s.props.get("item") or s.props.get("id") or ""): (s.tx, s.tz) for s in m.entities}
-    assert at["chest:briar_key"] in reach
-    for s in _spec(m, "lever"):
-        assert (s.tx, s.tz) in reach, s.props
+    (key,) = _spec(m, "chest", item="briar_key")
+    assert (key.tx, key.tz) in reach
     (boss,) = _spec(m, "loom_mother")
     assert (boss.tx, boss.tz) not in reach  # behind the locked door
     doors = [(s.tx, s.tz) for s in m.entities if s.kind in ("door", "gate", "secret_wall")]
     barred = [(s.tx, s.tz) for s in _spec(m, "door") if s.props.get("from")]
+    assert len(barred) == 1 and not _spec(m, "gate") and not _spec(m, "lever")
     honest = [d for d in doors if d not in barred]
     opened = _reachable(m, start, open_tiles=honest)
     assert (boss.tx, boss.tz) in opened
-    # The caches behind the vine curtain and the web only open up once you get through them.
-    for gold in ("150", "120"):
-        (cache,) = [s for s in m.entities if s.kind == "chest" and s.props.get("gold") == gold]
-        assert (cache.tx, cache.tz) not in reach and (cache.tx, cache.tz) in opened
-    for s in m.entities:
-        if s.kind == "chest":
-            assert (s.tx, s.tz) in opened, s.props
-    # Each shortcut joins two places the honest route already reaches.
-    for tx, tz in barred:
-        assert {(tx, tz - 1), (tx, tz + 1)} <= opened or {(tx - 1, tz), (tx + 1, tz)} <= opened
-    for p in terrain.build_platforms(m):
-        if not p.locked:
-            continue
-        sx, sz = TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)
-        near = {(sx + dx, sz + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))}
-        sides = {round(m[t].floor, 1) for t in near & opened}
-        want = {p.low, p.high} if p.kind == "lift" else {round(p.deck, 1)}
-        assert sides >= want, (p.kind, sx, sz)
-        assert len(near & opened) >= 2, (p.kind, sx, sz)
-    # Every tile you can drop into, you can climb back out of.
-    full = _reachable(m, start, open_tiles=doors, shortcuts=True)
-    for tile in full:
-        assert start in _reachable(m, tile, open_tiles=doors, shortcuts=True), tile
+    (veil,) = _spec(m, "chest", item="scroll_veil")
+    (web,) = _spec(m, "secret_wall", model="web")
+    assert (veil.tx, veil.tz) not in reach
+    assert (veil.tx, veil.tz) in _reachable(m, start, open_tiles=[(web.tx, web.tz)])
+    for s in _spec(m, "chest"):
+        assert (s.tx, s.tz) in opened, s.props
+    # The shortcut joins two places the honest route already reaches.
+    (tx, tz) = barred[0]
+    assert {(tx, tz - 1), (tx, tz + 1)} <= opened or {(tx - 1, tz), (tx + 1, tz)} <= opened
+    assert not [p for p in terrain.build_platforms(m) if p.locked]  # no lift or bridge waits on a lever
+    # Every tile you can get to, you can climb back out of.
+    full = _reachable(m, start, open_tiles=doors)
+    back = _climbs_back_to(m, start, open_tiles=doors)
+    assert full <= back, full - back
+
+
+def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms():
+    """The mushroom part of the Hollow: a glade off the field's south-west corner, crowded with spore
+    pods bursting on beats of their own, so a way through always opens somewhere, under giant mushrooms,
+    and a passage down from it to a deeper, darker hollow, a plain wooden chest at its far end."""
+    m = _verdant()
+    glade = {(tx, tz) for tx in range(2, 11) for tz in range(39, 57)}
+    pods = [s for s in _spec(m, "spore_pod") if (s.tx, s.tz) in glade]
+    giants = [s for s in _spec(m, "giant_mushroom") if (s.tx, s.tz) in glade]
+    assert len(pods) >= 10 and len(giants) >= 8
+    beats = {(s.props.get("every"), s.props.get("phase", "0")) for s in pods}
+    assert len(beats) >= 4  # never all at once
+    (chest,) = [s for s in _spec(m, "chest") if (s.tx, s.tz) in glade]
+    reach = _reachable(m, tuple(int(v) for v in m.meta["start"][:2]))
+    assert (chest.tx, chest.tz) in reach and chest.tz > 52  # deep, past the field's forest edge
+    assert chest.props.get("model", "wood") == "wood" and m[chest.tx, chest.tz].dark >= 0.5
+    assert sum(1 for tz in range(39, 47) if (9, tz) in reach) >= 2  # open to the field on two sides
+    # The scenery mushrooms still dot the rest of the Hollow.
+    assert sum(1 for s in _spec(m, "mushrooms") if (s.tx, s.tz) not in glade) > 20
+
+
+def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
+    """From the shrine the Loom's door is a long walk at first: north over the Old Span, past the House
+    and east along the bank path. Once its gate is opened from the bank path, the Undertunnel runs
+    under the Greenwater's gorge from the field to beside the door, a lift down to it and another up
+    out of it, and the walk back is short."""
+    m = _verdant()
+    at = _hollow_places(m)
+    gate = at["gate"]
+    web = [(s.tx, s.tz) for s in _spec(m, "secret_wall")]
+    long_way = _steps(m, at["shrine"], at["front"], web)
+    short_way = _steps(m, at["shrine"], at["front"], [*web, (gate.tx, gate.tz)])
+    assert long_way > 80 and long_way - short_way > 25, (long_way, short_way)
+    # The gate stands beside the Loom's door, across the river from the field.
+    door = at["door"]
+    assert abs(gate.tx - door.tx) + abs(gate.tz - door.tz) <= 5
+    assert gate.props["from"] == "n" and gate.tz < min(z for _, z in at["river"])
+    # The culvert runs under the river: its roof is drawn as the water over it, never above it.
+    under = [(tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.roof_tex == "rapids"]
+    assert len(under) >= 10
+    water_h = {m[t].floor for t in at["river"]}
+    assert len(water_h) == 1
+    for t in under:
+        assert m[t].ceil <= m[t].floor + 2.2 and m[t].ceil + 0.6 <= min(water_h) + 1e-6
+        assert m[t].dark > 0
+    # A lift at each end of it: down from the field's shore, and up to the gate.
+    lifts = [p for p in terrain.build_platforms(m) if p.kind == "lift"]
+    assert len(lifts) == 2 and all(p.low < min(water_h) for p in lifts)
+    assert {TileMap.tile_coord(p.x) for p in lifts} == {t[0] for t in under}
+
+
+def test_the_greenwater_is_crossed_only_by_the_old_span():
+    """The Greenwater runs across the map's north part, about ten tiles wide, at the bottom of a gorge
+    ten metres deep that runs on past both edges: going over its brink is a fall to your death. Only
+    the Old Span, a long stone bridge on arches held by a husk sentry on the pier in its middle, crosses
+    it; a fallen log runs out to a rock islet with a chest of Blue Moss, and no farther."""
+    m = _verdant()
+    at = _hollow_places(m)
+    river, span = at["river"], at["span"]
+    rows = {z for _, z in river}
+    assert len(rows) >= 10 and all(m[t].chasm for t in river)
+    floor = max(m[t].floor for t in river)
+    banks = [  # the ground along both brinks (the culvert under the river is no bank)
+        m[n].floor
+        for x, z in river
+        for n in ((x, z - 1), (x, z + 1))
+        if m[n].walkable and m[n].open_sky and n not in river
+    ]
+    assert banks and all(h - floor >= 9.5 for h in banks)  # a sheer gorge, never a wade
+    assert {r.side for r in gorge.reaches(m)} == {-1, 1}  # running on past the west and east edges
+    assert max(z for _, z in span) - min(z for _, z in span) + 1 >= 10  # about twelve tiles, end to end
+    widths = {z: sum(1 for _, sz in span if sz == z) for z in rows}
+    assert max(widths.values()) > min(widths.values())  # it widens at its pier
+    (pier_z,) = {z for z, w in widths.items() if w == max(widths.values())} & {
+        s.tz for s in _spec(m, "bark_husk") if (s.tx, s.tz) in span
+    }
+    assert min(rows) < pier_z < max(rows)
+    pier = [t for t in span if t[1] == pier_z]
+    assert all(not m[t].chasm and m[t].walkable for t in pier)  # solid stone, out of the river
+    arches = {(s.tx, s.tz) for s in _spec(m, "bridge", model="old")}
+    assert arches and arches <= river and not any("lever" in s.props for s in _spec(m, "bridge"))
+    shrine = at["shrine"]
+    door = at["front"]
+    assert door in _reachable(m, shrine, open_tiles=[(at["gate"].tx, at["gate"].tz)])
+    # Without the span you never reach the far bank (the Undertunnel's gate is barred on this side);
+    # only the islet's chest, out along its log.
+    shore = _reachable(m, shrine, avoid=span)
+    assert door not in shore
+    (islet,) = _spec(m, "chest", item="blue_moss")
+    assert (islet.tx, islet.tz) in shore and min(rows) < islet.tz < max(rows)
+    log = {(s.tx, s.tz) for s in _spec(m, "bridge", model="log")}
+    assert log <= river and (islet.tx, islet.tz) not in _reachable(m, shrine, avoid=span | log)
+    far_bank = _reachable(m, door, avoid=span | {(at["gate"].tx, at["gate"].tz)})
+    assert not far_bank & shore
+
+
+def test_the_great_field_falls_from_the_shrines_knoll_to_the_river_walled_by_forest():
+    """The shrine stands on a knoll at the field's south end, open sky over it and the field. North of it
+    the meadow only ever falls toward the river; dense forest walls the field's east and west sides,
+    and the view north from the shrine is clear of trees. Seven standing stones ring its middle, and
+    their hint reads: fire answers the green. Trails lead off from the shrine."""
+    m = _verdant()
+    sx, sz = _hollow_places(m)["shrine"]
+    assert m[sx, sz].floor == pytest.approx(1.2) and m[sx, sz].open_sky
+    grass = {(tx, tz) for tx, tz, t in m.each_tile() if t.floor_tex == "grass" and t.walkable and tz < sz}
+    meadow = {t for t in grass if m[t].dark == 0}  # the same grass runs on, shaded, under the forest
+    meadow = {t for t in meadow if t[1] > min(z for _, z in _hollow_places(m)["river"])}
+    assert len(meadow) > 600 and all(m[t].open_sky and m[t].dark == 0 for t in meadow)
+    for tx, tz in meadow:
+        if (tx, tz - 1) in meadow:
+            assert m[tx, tz - 1].floor <= m[tx, tz].floor, (tx, tz)
+    trees = _spec(m, "tree")
+    assert len(trees) > 200
+    west = min(x for x, _ in meadow)
+    east = max(x for x, _ in meadow)
+    assert sum(1 for s in trees if s.tx < west and s.tz > 22) > 40  # the forest either side
+    assert sum(1 for s in trees if s.tx > east and s.tz > 22) > 40
+    assert not [s for s in trees if s.tz < sz and abs(s.tx - sx) <= 1 and s.tz > 20]  # the view north
+    stones = _spec(m, "milestone")
+    assert len(stones) == 7
+    cx = sum(s.tx for s in stones) / 7
+    cz = sum(s.tz for s in stones) / 7
+    hints = _spec(m, "hint")
+    ring = [h for h in hints if "Fire answers the green" in h.props["text"]]
+    assert ring and all(math.hypot(h.tx - cx, h.tz - cz) < 3 for h in ring)
+    trail = {(tx, tz) for tx, tz, t in m.each_tile() if t.floor_tex == "dirt_path"}
+    assert any(abs(x - sx) + abs(z - sz) <= 3 for x, z in trail)
+    blooms = _spec(m, "snare_bloom")
+    reeds = {(s.tx, s.tz) for s in _spec(m, "fen_reeds")}
+    hidden = [s for s in blooms if any((s.tx + dx, s.tz + dz) in reeds for dx in (-1, 1) for dz in (-1, 1))]
+    assert len(hidden) >= 3  # snare blooms lie hidden in the tall grass
+
+
+def test_verdant_hollow_caves_are_dark_but_readable_with_a_cold_fire_and_new_spells():
+    """Mossmouth eases from about 0.6 in its depths to about 0.35 at its mouth, and the Burrow, the
+    Grotto and the Undertunnel are about 0.55: dark, but none as dark as the old caves' 0.85."""
+    m = _verdant()
+    caves = [
+        t for _, _, t in m.each_tile() if t.walkable and t.ceil is not None and t.floor_tex != "wood_plank"
+    ]
+    assert caves and all(0.3 <= t.dark <= 0.6 for t in caves)
+    sx, sz = (int(v) for v in m.meta["start"][:2])
+    assert 0.3 <= m[sx, sz].dark <= 0.6
+    assert max(t.dark for _, _, t in m.each_tile()) <= 0.6
+    cold = [s for s in m.entities if s.kind in ("brazier", "bonfire") and "unlit" in s.props]
+    assert len(cold) == 1 and all(m[s.tx, s.tz].dark >= 0.5 for s in cold)
+    scrolls = {s.props.get("item") for s in _spec(m, "chest")}
+    assert {"scroll_pyre", "scroll_venom", "scroll_veil"} <= scrolls
+    (pyre,) = _spec(m, "chest", item="scroll_pyre")
+    assert abs(pyre.tx - cold[0].tx) + abs(pyre.tz - cold[0].tz) <= 3  # the scroll by its cold brazier
 
 
 def _steps(m, start, goal, open_tiles):
-    """Fewest tile steps from `start` to `goal`, walking as `_reachable` does (no shortcuts)."""
-    blocked = {
-        (s.tx, s.tz) for s in m.entities if s.kind in ("door", "gate", "secret_wall", *STATIC_BLOCKERS)
-    }
-    blocked -= set(open_tiles)
-    decks = {
-        (TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)): p.deck
-        for p in terrain.build_platforms(m)
-        if p.kind != "raft" and not p.locked
-    }
+    """Fewest tile steps (a lift ride counts as one) from `start` to `goal`, walking as `_reachable`
+    does (no shortcuts)."""
+    _blocked, moves = _walker(m, open_tiles)
     dist = {start: 0}
     frontier = [start]
     while frontier:
         nxt = []
-        for x, z in frontier:
-            for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
-                if n in dist or n in blocked:
-                    continue
-                if collision.passable(
-                    m, *n, decks.get((x, z), m[x, z].floor), floating=lambda tx, tz: (tx, tz) in decks
-                ):
-                    dist[n] = dist[(x, z)] + 1
+        for tile in frontier:
+            for n in moves(tile):
+                if n not in dist:
+                    dist[n] = dist[tile] + 1
                     nxt.append(n)
         frontier = nxt
     return dist.get(goal)
-
-
-def test_verdant_hollow_shortcuts_cut_the_way_to_the_boss():
-    """The boss door is a long way round from the glade's shrine at first: round by the thicket, the
-    ravine, the lodge and the Canopy Walk, through the hollow gate its lever opens. The grille door
-    from the Totem Hollow then opens straight back onto the glade."""
-    m = _verdant()
-    shrine = max(_spec(m, "save_statue"), key=lambda s: s.tz)  # the first shrine, in the glade
-    (boss_door,) = _spec(m, "door", key="briar_key")
-    (barred,) = [s for s in _spec(m, "door") if s.props.get("from")]
-    opened = [(s.tx, s.tz) for s in m.entities if s.kind in ("secret_wall", "gate")]
-    front = (boss_door.tx, boss_door.tz + 1)
-    here = (shrine.tx, shrine.tz - 1)
-    long_way = _steps(m, here, front, opened)
-    short_way = _steps(m, here, front, [*opened, (barred.tx, barred.tz)])
-    assert long_way > 80 and short_way < 25, (long_way, short_way)
-
-
-def test_verdant_hollow_has_dark_caves_with_cold_fires_and_new_spells():
-    m = _verdant()
-    sx, sz = (int(v) for v in m.meta["start"][:2])
-    assert m[sx - 3, sz].dark >= 0.8  # Mossmouth
-    cold = [s for s in m.entities if s.kind in ("brazier", "bonfire") and "unlit" in s.props]
-    assert cold and all(m[s.tx, s.tz].dark > 0 for s in cold)
-    scrolls = {s.props.get("item") for s in _spec(m, "chest")}
-    assert {"scroll_pyre", "scroll_venom", "scroll_veil"} <= scrolls
-    assert all(s.props.get("model") == "wood" for s in _spec(m, "lever"))
 
 
 AUTO = """[meta]

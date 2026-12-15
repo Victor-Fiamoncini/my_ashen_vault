@@ -167,17 +167,19 @@ def test_mud_slows_the_player(river):
     assert (slow.z - TileMap.center(6, 2)[1]) == pytest.approx((fast.z - TileMap.center(7, 1)[1]) * 0.5)
 
 
-def test_verdant_hollow_has_its_river():
+def test_verdant_hollow_has_its_gorge():
+    """The Greenwater runs at the bottom of a gorge you fall to your death in: no rafts, ledges or boards
+    cross it, only the Old Span's stone arches and the fallen log, standing from the start; the two
+    lifts of the Undertunnel go down under it."""
     from ashen_vault import map_path
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
-    h = terrain.Terrain(m)
-    assert {p.kind for p in h.platforms} == {"raft", "plank", "ledge", "boards", "lift", "bridge"}
-    for p in h.platforms:
-        tx, tz = TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)
-        assert m[tx, tz].needs_footing or p.kind == "boards"
-    assert any(t.flow for _, _, t in m.each_tile())
-    assert any(t.hurt for _, _, t in m.each_tile())
+    kinds = {(p.kind, p.model) for p in terrain.Terrain(m).platforms}
+    assert kinds == {("bridge", "old"), ("bridge", "log"), ("lift", "")}
+    assert not [p for p in terrain.Terrain(m).platforms if p.locked]
+    river = [t for _, _, t in m.each_tile() if t.fall == "river"]
+    assert river and all(t.chasm and t.floor_tex == "rapids" for t in river)
+    assert not any(t.drown or t.flow for _, _, t in m.each_tile())
 
 
 HIGHLAND = """[meta]
@@ -302,16 +304,17 @@ def test_logs_miss_you_in_a_side_notch():
     assert h.logs  # the log is still rolling along the lane
 
 
-def test_spore_clouds_choke_and_slow():
+def test_spore_clouds_choke():
     _m, h = highland([("#g.....3#", "#g..P..3#")])
     body = Body(4, 4)
     body.spore_t = 0.0
     pod = h.pods[0]
     assert pod.cloud == 0.0
-    hits, events = run(h, body, 0.1)
+    hits, events = run(h, body, 0.05)  # one frame: its first cough
     assert events[0] == "spores"
     assert body.spore_t == pytest.approx(terrain.SPORE_LINGER)
     assert hits == [(terrain.SPORE_DAMAGE, "Spores")]
+    assert h.afflicts == [("poison", terrain.SPORE_POISON)]
     run(h, body, terrain.SPORE_TIME)  # the cloud settles
     assert pod.cloud is None
     far = Body(1, 1)
@@ -321,7 +324,26 @@ def test_spore_clouds_choke_and_slow():
     assert hits == [] and far.spore_t == 0.0
 
 
-def test_spores_slow_the_player():
+def test_one_spore_cloud_warns_and_a_second_poisons():
+    """Each cough builds poison: a cloud walked through leaves you short of it, staying in the glade's
+    clouds lets it take hold."""
+    from ashen_vault.player import ailments
+
+    _m, h = highland([("#g.....3#", "#g..P..3#")])
+    body = Body(4, 4)
+    body.spore_t = 0.0
+    built = ailments.Ailments()
+    took = []
+    for _ in range(int(h.pods[0].every / 0.1) * 2):
+        h.update(0.1, body, lambda *_: None)
+        built.update(0.1, 100)
+        took += [built.build(kind, amount) for kind, amount in h.afflicts]
+        if len(took) == 2:
+            assert not any(took) and built.meters["poison"] > 0  # one cloud: a warning
+    assert any(took) and built.poisoned
+
+
+def test_spores_do_not_slow_the_player():
     from ashen_vault.player.player import Player
 
     m, _ = highland()
@@ -332,7 +354,8 @@ def test_spores_slow_the_player():
     a.walk(m, 1, 0, 0.1)
     b.walk(m, 1, 0, 0.1)
     start = TileMap.center(2, 4)[1]
-    assert (b.z - start) == pytest.approx((a.z - start) * Player.SPORED)
+    assert b.z - start > 0
+    assert b.z - start == pytest.approx(a.z - start)
 
 
 def test_walking_under_floorboards_in_the_cellar_keeps_you_on_the_cellar_floor():
@@ -759,6 +782,74 @@ def test_a_stone_bridge_is_built_of_arches_between_piers_with_a_parapet_down_eac
     assert all(s.depth == 18 for s in spans.values())
     drawbridge = terrain.build_platforms(MapLoader(BRIDGE).parse())
     assert terrain.bridge_spans(drawbridge) == {}  # a drawbridge swings on its hinge instead
+
+
+OLD_SPAN = """[meta]
+name = Old Span
+start = 1 1 0
+
+[legend]
+# = wall tex=stone top=3
+. = floor tex=stone h=0
+p = floor tex=stone h=0
+_ = floor tex=stone h=-10 chasm
+
+[grid]
+#####
+#...#
+#bbb#
+#bbb#
+#ppp#
+#bbb#
+#bbb#
+#...#
+#####
+
+[entities]
+b = bridge rise=10 deck=0 model=old on=_
+"""
+
+
+def test_a_stone_bridge_without_a_lever_stands_from_the_start():
+    m = MapLoader(OLD_SPAN).parse()
+    spans = [p for p in terrain.build_platforms(m) if p.kind == "bridge"]
+    assert len(spans) == 12 and all(not p.locked and p.afloat and p.model == "old" for p in spans)
+    assert all(p.risen_y == pytest.approx(0.0) for p in spans)
+
+
+def test_a_pier_of_solid_ground_splits_a_stone_bridge_into_two_runs_of_arches():
+    """The rows either side of a pier are two spans, each with its own ends and arches."""
+    spans = terrain.bridge_spans(terrain.build_platforms(MapLoader(OLD_SPAN).parse()))
+    assert set(spans) == {(x, z) for x in (1, 2, 3) for z in (2, 3, 5, 6)}
+    assert spans[2, 2].ends == (-1,) and spans[2, 3].ends == (1,)  # the north run ends at the pier
+    assert spans[2, 5].ends == (-1,) and spans[2, 6].ends == (1,)  # and the south run starts from it
+    assert spans[2, 5].u == (0.0, 0.5) and spans[2, 6].u == (0.5, 1.0)
+    assert all(s.depth == 10 for s in spans.values())
+
+
+UNDER = """[meta]
+name = Under
+start = 1 1 0
+
+[legend]
+# = wall tex=stone top=3
+. = floor tex=stone h=0
+c = floor tex=stone h=-12 ceil=-10
+
+[grid]
+#####
+#..c#
+#####
+"""
+
+
+def test_no_one_steps_down_through_the_rock_over_a_room_below():
+    """A tile whose ceiling is at or under your feet is rock between you and the room beneath it:
+    you cannot walk into it from above, only from its own level."""
+    m = MapLoader(UNDER).parse()
+    assert not collision.passable(m, 3, 1, 0.0)
+    assert collision.passable(m, 3, 1, -12.0)
+    assert collision.passable(m, 2, 1, 0.0)
 
 
 def test_a_lift_opens_only_toward_its_landings():

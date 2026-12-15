@@ -17,6 +17,7 @@ from ashen_vault.render import (
     sewer_models,
     sunken_models,
     town_models,
+    verdant_models,
 )
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
@@ -52,7 +53,7 @@ LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, a
 
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
 
-WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates are the jungle's rough timber
+WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates (the Undertunnel's) are rough timber
 CASTLE_LIFT_MAPS = ("herrans_castle",)  # where a cage lift's call plates bear Herran's hand
 
 FALL_LIP = 0.4  # metres below the vault a waterfall without its own `top` spills from
@@ -327,14 +328,18 @@ class WorldView:
             with rig.at(x, y, z):
                 models.thorn_plant(rig, tx * 7 + tz * 3, world._time, rise)
         for pl in world.terrain.platforms:
-            if math.hypot(pl.x - player.x, pl.z - player.z) > far:
+            stone = pl.kind == "bridge" and pl.rise
+            # A stone bridge is a landmark over its gorge, drawn as far as the eye can see.
+            if math.hypot(pl.x - player.x, pl.z - player.z) > (sight if stone else far):
                 continue
-            if pl.kind == "bridge" and pl.rise:  # a stone bridge, sunk in its chasm or rising out of it
+            if stone:  # a stone bridge, sunk in its chasm or rising out of it
                 y = pl.risen_y
                 self._model_light(gpu, pl.x, y + 0.5, pl.z)
                 span = world._bridge_spans[TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)]
                 with rig.at(pl.x, y, pl.z):
-                    moon_models.great_bridge(rig, span, world._time, moving=not pl.locked and not pl.afloat)
+                    moon_models.great_bridge(
+                        rig, span, world._time, moving=not pl.locked and not pl.afloat, old=pl.model == "old"
+                    )
                 continue
             self._model_light(gpu, pl.x, pl.deck + 0.5, pl.z)
             shake = math.sin(world._time * 40) * 0.03 * pl.creaking
@@ -359,6 +364,8 @@ class WorldView:
                             fen_models.rotten_drawbridge(rig, pl.lowered, *world._bridge_runs[tile])
                         elif pl.model == "watchtower":
                             fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
+                        elif pl.model == "log":
+                            models.fallen_log(rig, tile[0] * 7 + tile[1] * 3)
                         else:
                             models.bridge(rig, pl.lowered)
                 else:
@@ -907,7 +914,7 @@ def _draw_door(view, rig, p, t):
         style = p.props.get("model", "wood")
         frame = (tile.ceil - tile.floor) if tile.ceil is not None else DOOR_FRAME_SKY
         capped = style == "grille" and tile.ceil is None
-        walled = style == "wood"  # a locked wooden door: the wall closed over it, as over a plain one
+        walled = style in ("wood", "withy")  # the wall closed over it, as over a plain one
         if (capped or walled) and tile.ceil is None:  # under the sky, only as high as the walls either side
             frame = _flank_top(world, p) - tile.floor
         eyes = world.seal_eyes(p)
@@ -1012,6 +1019,13 @@ def _draw_tree(view, rig, p, t):  # `kind=cypress|pine|olive`, or one picked by 
     kind = p.props.get("kind", town_models.TREE_KINDS[seed % len(town_models.TREE_KINDS)])
     near = view._baking or math.hypot(p.x - world.player.x, p.z - world.player.z) < DETAIL_RANGE
     town_models.town_tree(rig, kind, seed, t, near)
+
+
+def _draw_far_tree(view, rig, p, t):  # a tree past the grid's edge, along the open gorge: always far off
+    seed = int(p.props["seed"])
+    town_models.town_tree(
+        rig, town_models.TREE_KINDS[seed % len(town_models.TREE_KINDS)], seed, t, near=False
+    )
 
 
 PEW_SEAT_X = 0.06  # a seated villager sits this far forward of the pew's middle, clear of its back
@@ -1321,7 +1335,6 @@ PROP_DRAWERS = {
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
     "shelf_fungus": lambda view, rig, p, t: models.shelf_fungus(rig, p.tx * 3 + p.tz * 7, t),
     "mushrooms": lambda view, rig, p, t: models.mushrooms(rig, p.tx * 7 + p.tz * 5),
-    "totem": lambda view, rig, p, t: models.totem(rig, p.tx * 3 + p.tz, t),
     "chest": lambda view, rig, p, t: models.chest(rig, p.open_t > 0, p.props.get("model", "wood")),
     "door": _draw_door,
     "gate": _draw_gate,
@@ -1364,6 +1377,7 @@ PROP_DRAWERS = {
     "meat_hooks": lambda view, rig, p, t: models.meat_hooks(rig, t, p.tx * 3 + p.tz, view._ceil_h(p)),
     "save_statue": lambda view, rig, p, t: models.save_statue(rig, t),
     "tree": _draw_tree,
+    "far_tree": _draw_far_tree,
     "jungle_tree": lambda view, rig, p, t: models.jungle_tree(rig, p.tx * 7 + p.tz, t),
     "fungus": lambda view, rig, p, t: models.fungus(rig, p.tx * 5 + p.tz, t),
     "pickup": lambda view, rig, p, t: models.pickup(rig, t, p.props.get("item")),
@@ -1474,6 +1488,10 @@ PROP_DRAWERS = {
         rig, p.tx * 7 + p.tz * 3, float(p.props.get("size", "1"))
     ),
     "fen_reeds": lambda view, rig, p, t: fen_models.fen_reeds(rig, p.tx * 7 + p.tz * 3),
+    "ceiling_roots": lambda view, rig, p, t: verdant_models.ceiling_roots(
+        rig, p.props["tuft"], view._ceil_h(p)
+    ),
+    "grass_tuft": lambda view, rig, p, t: verdant_models.grass_tuft(rig, p.tx * 7 + p.tz * 3),
     "sunken_hut": lambda view, rig, p, t: fen_models.sunken_hut(rig, p.tx * 7 + p.tz * 3),
     "stilt_posts": lambda view, rig, p, t: fen_models.stilt_posts(rig, p.tx * 7 + p.tz * 3),
     "moon_crystal": lambda view, rig, p, t: moon_models.moon_crystal(

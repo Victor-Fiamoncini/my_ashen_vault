@@ -40,6 +40,7 @@ from ashen_vault.player.player import Player
 from ashen_vault.player.spells import Spells
 from ashen_vault.util import rround
 from ashen_vault.world import (
+    ceiling_roots,
     collision,
     crenels,
     crows,
@@ -47,6 +48,7 @@ from ashen_vault.world import (
     edition,
     elements,
     gibbets,
+    gorge,
     hints,
     loot,
     ramparts,
@@ -200,6 +202,7 @@ DROP_MESSAGE = "You step off into empty air, and fall!"  # an edge over a lethal
 # Going over a chasm's brink, keyed by its `fall=` (the legend's); a chasm without one says nothing.
 PLUNGE_MESSAGES = {
     "gorge": "You fall from the mountain into the gorge, and the storm swallows your cry.",
+    "river": "You fall into the Greenwater's gorge, and the river bears you away.",
 }
 # Going into deep water, and dying in it, keyed by the water's `drown=` (the legend's; "sea" if unset).
 DROWN_MESSAGES = {
@@ -223,8 +226,6 @@ LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer 
 PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once its Executioner has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
-    ("verdant_hollow", 31, 24): "rim_lift",
-    ("verdant_hollow", 18, 55): "root_lift",
     ("cinderhold", 19, 24): "smelt_lift",
 }
 
@@ -249,7 +250,6 @@ BLOCKING_PROPS = (
     "headsman_block",
     "bonfire",
     "giant_mushroom",
-    "totem",
     "anvil",
     "chimney",
     "gargoyle_statue",
@@ -482,6 +482,7 @@ STATIC_PROPS = frozenset(
             "dead_cypress",
             "huge_rotten_tree",
             "fen_reeds",
+            "grass_tuft",
             "sunken_hut",
             "stilt_posts",
         ),
@@ -494,6 +495,7 @@ STATIC_PROPS = frozenset(
         *("lighthouse", "market_stall", "washing_line", "net_rack", "wreck", "town_debris"),
         *("fallen_watchtower", "rotten_palisade"),
         "wall_crack",
+        "ceiling_roots",
         "ash_mound",
         "spire",
     }
@@ -544,6 +546,11 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 # hedgerow's waystone is a `milestone carved`, facing the path) and the snare blooms long dead on the
 # far bank of its ford (`models.withered_bloom`), decor that never wakes. Both stand in their tiles and
 # are baked.
+# The Verdant Hollow's trees past the grid's edges, along its open gorge (`world/gorge.py`): baked, and
+# drawn as far as the eye can see, so the forest runs on beside the river into the fog.
+FAR_TREE = "far_tree"
+LANDMARKS = (*LANDMARKS, FAR_TREE)
+STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
 GREEN_TRAIL = ("milestone", "withered_bloom")
 BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
@@ -1055,6 +1062,8 @@ class World:
         self._dress_ramparts()
         self._dress_crenels()
         self._dress_cracks()
+        self._dress_ceilings()
+        self._plant_far_forest()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -3841,11 +3850,14 @@ class World:
 
     def _door_walled_to_flanks(self, e):
         """Whether door `e` stands under the sky between two walls with its masonry rising to their top
-        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame), so the
+        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame, a withy
+        gate's wall), so the
         crenels can run up to it from either side and close there."""
         if e.kind != "door" or self.map[e.tx, e.tz].ceil is not None:
             return False
-        if e.props.get("model") != "grille" and not (e.props.get("boss") and "great" not in e.props):
+        if e.props.get("model") not in ("grille", "withy") and not (
+            e.props.get("boss") and "great" not in e.props
+        ):
             return False
         pairs = (((e.tx - 1, e.tz), (e.tx + 1, e.tz)), ((e.tx, e.tz - 1), (e.tx, e.tz + 1)))
         return any(all(self.map[x, z].solid for x, z in pair) for pair in pairs)
@@ -3919,6 +3931,26 @@ class World:
                 )
             )
 
+    def _plant_far_forest(self):
+        """The trees along the gorge's banks past the grid's edges (`world/gorge.py`): only seen,
+        baked and drawn out to the fog."""
+        for reach in gorge.reaches(self.map):
+            for t in gorge.trees(reach):
+                tx, tz = TileMap.tile_coord(t.x), TileMap.tile_coord(t.z)
+                self.props.append(
+                    Prop(
+                        kind=FAR_TREE,
+                        x=t.x,
+                        z=t.z,
+                        y=t.y,
+                        tx=tx,
+                        tz=tz,
+                        props={"seed": str(t.seed)},
+                        key=f"{FAR_TREE}:{self.name}:{t.x:.1f},{t.z:.1f}",
+                        yaw=t.seed % 360 * math.pi / 180,
+                    )
+                )
+
     def _dress_cracks(self):
         """Great cracks down the cavern's tall walls (`world/wall_cracks.py`), kept clear of doors,
         gates, lifts, falls and of anything hung on the wall."""
@@ -3953,6 +3985,24 @@ class World:
                     },
                     key=None,
                     yaw=c.yaw,
+                )
+            )
+
+    def _dress_ceilings(self):
+        """Roots and twigs grown through the ceilings of `dress=roots` floors (`world/ceiling_roots.py`)."""
+        for tuft in ceiling_roots.tufts(self.map):
+            x, z = TileMap.center(tuft.tx, tuft.tz)
+            self.props.append(
+                Prop(
+                    kind="ceiling_roots",
+                    x=x,
+                    z=z,
+                    y=self.map[tuft.tx, tuft.tz].floor,
+                    tx=tuft.tx,
+                    tz=tuft.tz,
+                    props={"tuft": tuft},
+                    key=None,
+                    yaw=0.0,
                 )
             )
 

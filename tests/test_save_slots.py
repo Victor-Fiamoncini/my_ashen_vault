@@ -140,16 +140,16 @@ def test_a_save_from_the_old_prison_wakes_at_the_rebuilt_ones_start(tmp_path):
 
 
 def test_a_save_from_the_old_jungle_wakes_in_mossmouth(tmp_path):
-    """The Verdant Hollow was laid out anew round its Shrine Glade: an older save made there wakes in
-    Mossmouth, the new start; its tile flags go, while its boss, its levers and its key stay."""
+    """The Verdant Hollow was laid out anew round its Great Field: a save made in the Shrine Glade's
+    layout wakes in Mossmouth, the start; its tile flags go, while its boss's death, its old lever flags and its key stay."""
     from ashen_vault.save.save_system import _start_spot
 
     s = SaveSystem(str(tmp_path / "save.json"))
     player = Player()
-    player.x, player.z = 37.0, 51.0  # by the old clearing's shrine
+    player.x, player.z = 37.0, 51.0  # by the old glade's shrine
     player.inventory.add("briar_key")
     flags = ["spider_dead", "lever:root_bridge", "chest:verdant_hollow:41,3", "lift:verdant_hollow:33,15"]
-    _old_save(s, "verdant_hollow", player, flags, 6)
+    _old_save(s, "verdant_hollow", player, flags, 7)
     map_name, loaded, got = s.load()
     start = _start_spot("verdant_hollow")
     assert map_name == "verdant_hollow" and (loaded.x, loaded.z) == (start["x"], start["z"])

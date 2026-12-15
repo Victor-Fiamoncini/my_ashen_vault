@@ -313,10 +313,12 @@ def dirt():
 
 
 def grass():
+    """The Verdant Hollow's ground: dull, sickly olive turf, to sit with its withered `grass_tuft`s."""
+
     def px(x, y):
         n = fbm(x, y, 51)
         blade = 1.25 if hash_(x, y, 7) > 0.86 else 1.0
-        return tint([62, 92, 44], (0.62 + n * 0.5) * blade)
+        return tint([62, 72, 44], (0.62 + n * 0.5) * blade)
 
     return build(px)
 

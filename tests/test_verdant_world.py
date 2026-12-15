@@ -1,10 +1,12 @@
 """The jungle's new mechanics driven headless: darkness, fires you kindle, the new spells, one-way
-doors and the drawbridge."""
+doors. Each test stands beside what it needs (the cold brazier, the web), found on the map."""
 
 import math
+from functools import cache
 
 import pytest
 
+from ashen_vault import map_path
 from ashen_vault.ai.enemy import STATUS_TICK, VEIL_LOSE, VEIL_NOTICE, Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.player.spells import Spells
@@ -35,6 +37,27 @@ def jungle(at, yaw=0.0, flags=()):
     x, z = TileMap.center(*at)
     game.player.place(x, z, yaw, world.map)
     return game, world
+
+
+@cache
+def _hollow():
+    return MapLoader.load_file(map_path("verdant_hollow"))
+
+
+def spot(kind, dx=0, dz=0, **props):
+    """The tile `dx` east and `dz` south of the first `kind` on the Hollow's map (Mossmouth's cold
+    brazier, its web): tests stand there and place foes there, so they never hang on where the map
+    puts it. Every tile from beside it to there, along x and then along z, must be open floor."""
+    m = _hollow()
+    s = next(s for s in m.entities if s.kind == kind and all(s.props.get(k) == v for k, v in props.items()))
+    x, z = s.tx, s.tz
+    for _ in range(abs(dx)):
+        x += 1 if dx > 0 else -1
+        assert m[x, z].walkable, (kind, dx, dz, x, z)
+    for _ in range(abs(dz)):
+        z += 1 if dz > 0 else -1
+        assert m[x, z].walkable, (kind, dx, dz, x, z)
+    return x, z
 
 
 def prop(world, kind, **props):
@@ -111,7 +134,7 @@ def test_the_eye_adjusts_gradually():
 
 
 def test_a_cold_brazier_is_kindled_by_pyre_and_stays_lit():
-    game, world = jungle((23, 46), yaw=math.pi)
+    game, world = jungle(spot("brazier", 2), yaw=math.pi)
     brazier = prop(world, "brazier")
     assert not world.is_lit(brazier)
     before = len(world.view.builder.lights)
@@ -122,21 +145,21 @@ def test_a_cold_brazier_is_kindled_by_pyre_and_stays_lit():
     assert not world.kindle(brazier)  # already burning
     assert not world._interactable(brazier)
     # On the next visit it is still alight.
-    _, again = jungle((23, 46), flags=game.flags)
+    _, again = jungle(spot("brazier", 2), flags=game.flags)
     assert again.is_lit(prop(again, "brazier"))
 
 
 def test_pyre_only_reaches_what_is_in_front_and_close():
-    _, world = jungle((26, 46), yaw=math.pi)  # three tiles off
+    _, world = jungle(spot("brazier", 5), yaw=math.pi)  # five tiles off
     world.pyre(magic=4, gauge=1.0)
     assert not world.is_lit(prop(world, "brazier"))
-    _, world = jungle((22, 46), yaw=0.0)  # right beside it, facing away
+    _, world = jungle(spot("brazier", 1), yaw=0.0)  # right beside it, facing away
     world.pyre(magic=4, gauge=1.0)
     assert not world.is_lit(prop(world, "brazier"))
 
 
 def test_pyres_gout_rushes_out_to_its_reach_then_gutters():
-    game, world = jungle((23, 46), yaw=math.pi)
+    game, world = jungle(spot("brazier", 2), yaw=math.pi)
     world.pyre(magic=4, gauge=1.0)
     (gout,) = world.gouts
     assert gout.puffs() == []  # nothing yet: it has only just left your hand
@@ -157,7 +180,7 @@ def test_pyre_comes_back_faster_than_other_spells():
 
 
 def test_a_flame_bolt_flying_past_a_cold_brazier_lights_it():
-    game, world = jungle((25, 46), yaw=math.pi)
+    game, world = jungle(spot("brazier", 4), yaw=math.pi)
     world.fire_bolt(10)
     for _ in range(120):
         world._update_projectiles(1 / 60)
@@ -212,8 +235,8 @@ def test_spell_formulas_scale_with_magic():
 
 
 def test_venom_dart_poisons_what_it_strikes_and_the_poison_keeps_biting():
-    game, world = jungle((23, 46), yaw=0.0)
-    husk = foe(world, "bark_husk", (25, 46))
+    game, world = jungle(spot("brazier", 2), yaw=0.0)
+    husk = foe(world, "bark_husk", spot("brazier", 4))
     world.fire_bolt(1, effect="venom", rgb=(130, 220, 60))
     for _ in range(60):
         world._update_projectiles(1 / 60)
@@ -252,9 +275,9 @@ def test_lingering_harm_never_staggers():
 
 
 def test_pyre_burns_plant_foes_harder_and_sets_them_alight():
-    _, world = jungle((23, 46), yaw=0.0)
-    husk = foe(world, "bark_husk", (24, 46))
-    slime = foe(world, "mire_slime", (24, 47))
+    _, world = jungle(spot("brazier", 2), yaw=0.0)
+    husk = foe(world, "bark_husk", spot("brazier", 3))
+    slime = foe(world, "mire_slime", spot("brazier", 3, 1))
     world.pyre(magic=4, gauge=1.0)
     assert husk.type.flammable and not slime.type.flammable
     assert husk.type.hp - husk.hp == Spells.pyre_damage(4, 1.0, flammable=True)
@@ -263,7 +286,7 @@ def test_pyre_burns_plant_foes_harder_and_sets_them_alight():
 
 
 def test_a_web_wall_shrugs_off_blades_but_burns():
-    game, world = jungle((34, 46), yaw=0.0)
+    game, world = jungle(spot("secret_wall", dz=-2, model="web"), yaw=math.pi / 2)
     web = prop(world, "secret_wall", model="web")
     assert world.blocked_tile(web.tx, web.tz)
     assert web not in world.strike_props(reach=2.5)
@@ -291,7 +314,7 @@ def test_a_veil_of_mist_hides_you_from_ordinary_foes():
 
 
 def test_the_veil_lifts_when_you_strike():
-    game, _ = jungle((23, 46))
+    game, _ = jungle(spot("brazier", 2))
     p = game.player
     p.veil_t = Spells.VEIL_DURATION
     p.start_swing()
@@ -319,22 +342,10 @@ def test_a_door_without_a_side_opens_from_anywhere():
     assert doors.opens_from(None, 0, 0, 5, 5)
 
 
-def test_the_root_lever_lowers_the_drawbridge_for_good():
-    game, world = jungle((10, 55))
-    bridge = next(p for p in world.terrain.platforms if p.kind == "bridge")
-    assert bridge.locked and not bridge.afloat
-    world.pull_lever(prop(world, "lever", id="root_bridge"))
-    for _ in range(120):
-        world.update_terrain(1 / 60)
-    assert bridge.afloat
-    _, again = jungle((10, 55), flags=game.flags)
-    assert next(p for p in again.terrain.platforms if p.kind == "bridge").afloat
-
-
 def test_kindling_brightens_the_baked_mesh_as_a_full_rebake_would():
-    game, world = jungle((23, 46), yaw=math.pi)
+    game, world = jungle(spot("brazier", 2), yaw=math.pi)
     world.kindle(prop(world, "brazier"))
-    _, fresh = jungle((23, 46), flags=game.flags)
+    _, fresh = jungle(spot("brazier", 2), flags=game.flags)
     for tex, batch in fresh.view.builder.batches.items():
         assert world.view.builder.batches[tex].colors == pytest.approx(batch.colors, abs=1e-6), tex
 
@@ -347,8 +358,8 @@ def test_the_dead_cannot_be_poisoned():
 
 
 def test_poison_can_finish_a_foe_off():
-    game, world = jungle((23, 46))
-    husk = foe(world, "bark_husk", (28, 46))
+    game, world = jungle(spot("brazier", 2))
+    husk = foe(world, "bark_husk", spot("brazier", 7))
     husk.hp = 2
     husk.afflict("poison", 3, 5)
     for _ in range(int(STATUS_TICK * 60) + 2):
@@ -358,14 +369,14 @@ def test_poison_can_finish_a_foe_off():
 
 
 def test_a_shrine_rest_clears_the_veil():
-    game, _ = jungle((23, 46))
+    game, _ = jungle(spot("brazier", 2))
     game.player.veil_t = Spells.VEIL_DURATION
     game.player.revive()
     assert game.player.veil_t == 0.0
 
 
 def test_the_veil_wears_off_with_time():
-    game, _ = jungle((23, 46))
+    game, _ = jungle(spot("brazier", 2))
     p = game.player
     p.veil_t = 1.0
     p.update_timers(0.6)
