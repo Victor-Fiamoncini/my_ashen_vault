@@ -46,53 +46,53 @@ f = floor tex=grass h=0.2 side=bark
 g = floor tex=grass h=0 side=bark
 h = floor tex=grass h=0.4 side=bark
 j = floor tex=grass h=0.8 side=bark
-k = floor tex=grass h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy
+k = floor tex=grass h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy dress=roots
 l = floor tex=grass h=0.6 side=bark
 m = floor tex=grass h=0 side=bark dark=0.15
 n = floor tex=dirt_path h=0.4 side=bark dark=0.2
 p = floor tex=grass h=0.8 side=bark dark=0.15
 q = floor tex=grass h=0.2 side=bark dark=0.15
-r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock
+r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock dress=roots
 s = floor tex=cobble_moss h=-0.4 side=cliff_rock
 u = floor tex=dirt_path h=0.6 side=bark
 v = floor tex=grass h=0.6 side=bark dark=0.15
 w = floor tex=grass h=0.4 side=cliff_rock dark=0.25
 x = floor tex=dirt_path h=0.4 side=bark
 y = floor tex=grass h=1.2 side=bark
-z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
+z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
 0 = floor tex=grass h=1 side=bark
-1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
+1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
 2 = floor tex=dirt_path h=1.2 side=bark
-3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
 4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
-7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
+7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 8 = floor tex=dirt_path h=1 side=bark
 9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=rapids
 , = floor tex=rough_stone h=0.4 side=rough_stone
 . = floor tex=dirt_path h=0.8 side=bark
-- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-* = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock
+- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+* = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
 % = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 ^ = water tex=bog h=0.2 side=rough_stone
 & = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 _ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
 : = floor tex=rough_stone h=0.2 side=rough_stone
 ! = floor tex=rough_stone h=0 side=rough_stone
-? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
-< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof
+? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
 > = floor tex=dirt_path h=0.6 side=bark dark=0.15
-( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock
-) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock
-+ = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock
+( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
+) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock dress=roots
++ = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
 @ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
-{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
-} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
-β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy
-γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
+β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
+γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
 ο = floor tex=grass h=0.6 side=bark dark=0.35
 ς = floor tex=grass h=0.2 side=bark dark=0.5
 

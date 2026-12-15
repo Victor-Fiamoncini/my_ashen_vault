@@ -40,6 +40,7 @@ from ashen_vault.player.player import Player
 from ashen_vault.player.spells import Spells
 from ashen_vault.util import rround
 from ashen_vault.world import (
+    ceiling_roots,
     collision,
     crenels,
     crows,
@@ -494,6 +495,7 @@ STATIC_PROPS = frozenset(
         *("lighthouse", "market_stall", "washing_line", "net_rack", "wreck", "town_debris"),
         *("fallen_watchtower", "rotten_palisade"),
         "wall_crack",
+        "ceiling_roots",
         "ash_mound",
         "spire",
     }
@@ -1060,6 +1062,7 @@ class World:
         self._dress_ramparts()
         self._dress_crenels()
         self._dress_cracks()
+        self._dress_ceilings()
         self._plant_far_forest()
         self._respill_slain_loot()
         if (
@@ -3982,6 +3985,24 @@ class World:
                     },
                     key=None,
                     yaw=c.yaw,
+                )
+            )
+
+    def _dress_ceilings(self):
+        """Roots and twigs grown through the ceilings of `dress=roots` floors (`world/ceiling_roots.py`)."""
+        for tuft in ceiling_roots.tufts(self.map):
+            x, z = TileMap.center(tuft.tx, tuft.tz)
+            self.props.append(
+                Prop(
+                    kind="ceiling_roots",
+                    x=x,
+                    z=z,
+                    y=self.map[tuft.tx, tuft.tz].floor,
+                    tx=tuft.tx,
+                    tz=tuft.tz,
+                    props={"tuft": tuft},
+                    key=None,
+                    yaw=0.0,
                 )
             )
 

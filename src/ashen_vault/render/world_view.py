@@ -1488,6 +1488,9 @@ PROP_DRAWERS = {
         rig, p.tx * 7 + p.tz * 3, float(p.props.get("size", "1"))
     ),
     "fen_reeds": lambda view, rig, p, t: fen_models.fen_reeds(rig, p.tx * 7 + p.tz * 3),
+    "ceiling_roots": lambda view, rig, p, t: verdant_models.ceiling_roots(
+        rig, p.props["tuft"], view._ceil_h(p)
+    ),
     "grass_tuft": lambda view, rig, p, t: verdant_models.grass_tuft(rig, p.tx * 7 + p.tz * 3),
     "sunken_hut": lambda view, rig, p, t: fen_models.sunken_hut(rig, p.tx * 7 + p.tz * 3),
     "stilt_posts": lambda view, rig, p, t: fen_models.stilt_posts(rig, p.tx * 7 + p.tz * 3),

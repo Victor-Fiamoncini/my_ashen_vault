@@ -2,8 +2,9 @@
 forward, as in every model; a door blocks movement along X and spans its tile along Z."""
 
 import math
+import random
 
-from ashen_vault.render.parts import WHITE, _dim, _ease
+from ashen_vault.render.parts import WHITE, _bar, _dim, _ease
 
 WITHY_HALF = 0.74  # half the width of a withy gate's opening, post to post
 WITHY_TOP = 2.45  # the underside of its lintel log
@@ -166,3 +167,61 @@ def grass_tuft(r, seed):
                         GRASS[(j + k) % 4],
                         rz=-0.9,
                     )
+
+
+ROOTS = ((112, 90, 64), (92, 72, 50), (128, 106, 78))  # creeping roots, dark with age
+ROOT_TIP = (150, 130, 98)  # the young ends that hang
+TWIG = (84, 64, 46)
+
+
+def _hanging_root(r, rng, x, top, z, length):
+    """One root hanging from the ceiling: three crooked lengths, thinning and paling, twigs off it."""
+    rgb = rng.choice(ROOTS)
+    a = (x, top, z)
+    for k in range(3):
+        b = (a[0] + rng.uniform(-0.09, 0.09), a[1] - length / 3, a[2] + rng.uniform(-0.09, 0.09))
+        _bar(r, a, b, 0.055 - k * 0.014, ROOT_TIP if k == 2 else rgb)
+        if k < 2 and length > 0.35:  # a bare twig forking off the joint
+            turn = rng.uniform(0, math.tau)
+            out = rng.uniform(0.12, 0.26)
+            end = (b[0] + math.cos(turn) * out, b[1] - rng.uniform(-0.04, 0.12), b[2] + math.sin(turn) * out)
+            _bar(r, b, end, 0.018, TWIG)
+        a = b
+
+
+def ceiling_roots(r, tuft, ceil_h):
+    """One tile's share of the roots grown through a ceiling (`world/ceiling_roots.py`): thick ones
+    from each edge they cross meet in a knot near the middle, those over a wall creeping a little way
+    down it, with twigs splayed flat against the ceiling between them and roots hanging below."""
+    rng = random.Random(tuft.seed)
+    top = ceil_h - 0.03
+    knot = (rng.uniform(-0.35, 0.35), top, rng.uniform(-0.35, 0.35))
+    spots = [knot]
+    for x, z in (*tuft.links, *tuft.walls):
+        rgb = rng.choice(ROOTS)
+        bend = (
+            (x + knot[0]) / 2 + rng.uniform(-0.2, 0.2),
+            top - rng.uniform(0, 0.05),
+            (z + knot[2]) / 2 + rng.uniform(-0.2, 0.2),
+        )
+        _bar(r, (x, top, z), bend, 0.1, rgb)
+        _bar(r, bend, knot, 0.08, rgb)
+        spots.append(bend)
+        turn = rng.uniform(0, math.tau)
+        out = rng.uniform(0.3, 0.5)
+        tip = [
+            max(-0.95, min(0.95, v)) for v in (bend[0] + math.cos(turn) * out, bend[2] + math.sin(turn) * out)
+        ]
+        _bar(r, bend, (tip[0], top, tip[1]), 0.035, TWIG)  # a twig along the ceiling
+    for x, z in tuft.walls:  # down the wall's face from where it broke in
+        along = rng.uniform(-0.2, 0.2)
+        dx, dz = (0.0, along) if abs(x) > abs(z) else (along, 0.0)
+        drop = rng.uniform(0.3, 0.8)
+        mid = (x * 0.98 + dx, top - drop * 0.6, z * 0.98 + dz)
+        _bar(r, (x * 0.98, top, z * 0.98), mid, 0.07, ROOTS[1])
+        _bar(r, mid, (x * 0.98 - dx * 0.5, top - drop, z * 0.98 - dz * 0.5), 0.04, ROOTS[0])
+    for k in range(rng.randint(3, 6)):
+        x, _, z = spots[k % len(spots)]
+        x = max(-0.85, min(0.85, x + rng.uniform(-0.25, 0.25)))
+        z = max(-0.85, min(0.85, z + rng.uniform(-0.25, 0.25)))
+        _hanging_root(r, rng, x, top, z, tuft.hang * rng.uniform(0.4, 1.0))
