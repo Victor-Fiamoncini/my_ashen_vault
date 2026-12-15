@@ -17,6 +17,7 @@ from ashen_vault.render import (
     sewer_models,
     sunken_models,
     town_models,
+    verdant_models,
 )
 from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
@@ -1488,6 +1489,7 @@ PROP_DRAWERS = {
         rig, p.tx * 7 + p.tz * 3, float(p.props.get("size", "1"))
     ),
     "fen_reeds": lambda view, rig, p, t: fen_models.fen_reeds(rig, p.tx * 7 + p.tz * 3),
+    "grass_tuft": lambda view, rig, p, t: verdant_models.grass_tuft(rig, p.tx * 7 + p.tz * 3),
     "sunken_hut": lambda view, rig, p, t: fen_models.sunken_hut(rig, p.tx * 7 + p.tz * 3),
     "stilt_posts": lambda view, rig, p, t: fen_models.stilt_posts(rig, p.tx * 7 + p.tz * 3),
     "moon_crystal": lambda view, rig, p, t: moon_models.moon_crystal(

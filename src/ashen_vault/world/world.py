@@ -482,6 +482,7 @@ STATIC_PROPS = frozenset(
             "dead_cypress",
             "huge_rotten_tree",
             "fen_reeds",
+            "grass_tuft",
             "sunken_hut",
             "stilt_posts",
         ),

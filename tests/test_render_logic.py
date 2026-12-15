@@ -7,7 +7,7 @@ import random
 import pytest
 
 from ashen_vault import map_path, screen
-from ashen_vault.render import models, parts, rig, texture_gen, weapon_models
+from ashen_vault.render import models, parts, rig, texture_gen, verdant_models, weapon_models
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.ui import tinyfont
 from ashen_vault.world import gibbets, winches
@@ -2690,6 +2690,31 @@ def test_the_sewers_dressing_draws_and_hangs_on_its_wall():
     assert {"drain_pipe", "sluice_wheel", "outfall_grate"} <= set(WALL_PROPS)
     assert {"sluice_wheel", "outfall_grate", "rat_nest"} <= STATIC_PROPS
     assert "drain_pipe" not in STATIC_PROPS  # its trickle of sludge pours on
+
+
+def test_each_jungle_mushroom_takes_one_of_several_looks():
+    """Mushroom clumps, glowing fungus, shelf fungus and giant mushrooms each draw in more than one
+    shape, picked by their seed, so the same pattern isn't repeated across a map."""
+
+    def shapes(draw, n):
+        """One drawing per look, the first seed that picks it: the parts' kinds and heights."""
+        out = {}
+        for seed in range(200):
+            look = models._variant(seed, n)
+            if look not in out:
+                gpu = _RecordingGpu()
+                draw(rig.Rig(gpu), seed)
+                out[look] = tuple((kind, round(y, 2)) for kind, y in gpu.parts)
+        assert sorted(out) == list(range(n))
+        return set(out.values())
+
+    assert len(shapes(models.mushrooms, 6)) == 6
+    assert len(shapes(lambda r, s: models.fungus(r, s, 0.0), 4)) == 4
+    assert len(shapes(lambda r, s: models.shelf_fungus(r, s, 0.0), 4)) == 4
+    assert len(shapes(lambda r, s: models.giant_mushroom(r, s, 0.0), 4)) == 4
+    assert len(shapes(verdant_models.grass_tuft, 4)) == 4  # the field's grass, the same way
+    looks = {models._variant(s, 6) for s in range(30)}
+    assert looks == set(range(6))
 
 
 def test_the_sewers_grow_their_own_mushrooms_and_the_sump_caps_light_the_dark():

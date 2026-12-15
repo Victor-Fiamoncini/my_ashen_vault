@@ -98,3 +98,71 @@ def _withy_leaf(r, width, height):
                rx=-math.atan2(height - 1.0, width - 0.2))  # fmt: skip
     for z, y in ((width * 0.3, 1.6), (width * 0.75, 0.75), (width * 0.55, height - 0.1)):  # sprigs in leaf
         r.part("sphere", 0, y, z, 0.18, 0.12, 0.16, VINE_LEAF)
+
+
+# Sickly, half-dead grass: dull olive blades with withered, straw-brown ones among them.
+GRASS = ((66, 82, 44), (82, 92, 52), (54, 66, 38), (104, 96, 62))
+GRASS_SEED = (118, 104, 74)  # a seed head gone to dry husk
+GRASS_FLOWER = ((150, 142, 116), (116, 98, 110), (138, 118, 70))  # faded, wilting flowers
+
+
+def _blades(r, x, z, count, height, seed, spread=0.5):
+    """A tuft: thin tapering blades fanning out from one spot, each leaning its own way."""
+    for k in range(count):
+        a = k * 2.39 + seed
+        lean = 0.15 + (k * 7 + seed) % 4 * 0.1
+        h = height * (0.6 + (k * 5 + seed) % 5 * 0.1)
+        with r.at(x + math.cos(a) * 0.04, 0, z + math.sin(a) * 0.04, ry=-a, rz=-lean * spread * 2):
+            r.part("pyramid", 0, h / 2, 0, 0.1, h, 0.04, GRASS[(k + seed) % len(GRASS)])
+
+
+def grass_tuft(r, seed):
+    """Short meadow grass spread over its tile, in one of four looks: a few loose tufts, a dense
+    clump with seed heads standing out of it, tufts and a sprinkle of small wild flowers, or a long
+    swathe flattened one way, as if something passed through it."""
+    look = (seed * 2654435761 >> 7) % 4
+    spots = [
+        (math.cos(k * 2.1 + seed) * (0.3 + k * 0.17), math.sin(k * 2.1 + seed) * (0.3 + k * 0.17))
+        for k in range(5)
+    ]
+    if look == 0:  # loose tufts
+        for k, (x, z) in enumerate(spots):
+            _blades(r, x, z, 7, 0.65 + (k + seed) % 3 * 0.12, seed + k)
+    elif look == 1:  # a dense clump and its seed heads
+        _blades(r, 0.1, -0.1, 13, 0.85, seed, spread=0.4)
+        for k in range(3):
+            a = k * 2.1 + seed
+            x, z = 0.1 + math.cos(a) * 0.1, -0.1 + math.sin(a) * 0.1
+            with r.at(x, 0, z, ry=-a, rz=-0.12):
+                r.part("cube", 0, 0.55, 0, 0.025, 1.1, 0.025, GRASS[1])
+                r.part("sphere", 0, 1.14, 0, 0.05, 0.14, 0.05, GRASS_SEED)
+        for x, z in spots[3:]:
+            _blades(r, x, z, 6, 0.55, seed + 3)
+    elif look == 2:  # tufts and wild flowers
+        for k, (x, z) in enumerate(spots[:4]):
+            _blades(r, x, z, 7, 0.6, seed + k)
+        for k in range(6):
+            a = k * 1.9 + seed
+            d = 0.25 + k * 0.12
+            h = 0.3 + (k + seed) % 3 * 0.08
+            x, z = math.cos(a) * d, math.sin(a) * d
+            r.part("cube", x, h / 2, z, 0.015, h, 0.015, GRASS[0])
+            r.part("sphere", x, h, z, 0.1, 0.05, 0.1, GRASS_FLOWER[(k + seed) % len(GRASS_FLOWER)])
+    else:  # a swathe, combed flat one way
+        lay = seed * 0.9
+        for k in range(6):
+            x, z = (k - 2.5) * 0.3 * math.cos(lay), (k - 2) * 0.32 * math.sin(lay)
+            with r.at(x, 0, z, ry=-lay):
+                for j in range(4):
+                    h = 0.55 + (j + k + seed) % 3 * 0.12
+                    r.part(
+                        "pyramid",
+                        0.08,
+                        h * 0.35,
+                        (j - 1.5) * 0.08,
+                        0.1,
+                        h,
+                        0.04,
+                        GRASS[(j + k) % 4],
+                        rz=-0.9,
+                    )

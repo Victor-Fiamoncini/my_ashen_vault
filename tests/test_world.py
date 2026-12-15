@@ -889,6 +889,26 @@ def test_verdant_hollow_is_solvable():
     assert full <= back, full - back
 
 
+def test_the_sporefold_is_a_glade_of_staggered_spore_pods_under_giant_mushrooms():
+    """The mushroom part of the Hollow: a glade off the field's south-west corner, crowded with spore
+    pods bursting on beats of their own, so a way through always opens somewhere, under giant mushrooms,
+    and a passage down from it to a deeper, darker hollow, a plain wooden chest at its far end."""
+    m = _verdant()
+    glade = {(tx, tz) for tx in range(2, 11) for tz in range(39, 57)}
+    pods = [s for s in _spec(m, "spore_pod") if (s.tx, s.tz) in glade]
+    giants = [s for s in _spec(m, "giant_mushroom") if (s.tx, s.tz) in glade]
+    assert len(pods) >= 10 and len(giants) >= 8
+    beats = {(s.props.get("every"), s.props.get("phase", "0")) for s in pods}
+    assert len(beats) >= 4  # never all at once
+    (chest,) = [s for s in _spec(m, "chest") if (s.tx, s.tz) in glade]
+    reach = _reachable(m, tuple(int(v) for v in m.meta["start"][:2]))
+    assert (chest.tx, chest.tz) in reach and chest.tz > 52  # deep, past the field's forest edge
+    assert chest.props.get("model", "wood") == "wood" and m[chest.tx, chest.tz].dark >= 0.5
+    assert sum(1 for tz in range(39, 47) if (9, tz) in reach) >= 2  # open to the field on two sides
+    # The scenery mushrooms still dot the rest of the Hollow.
+    assert sum(1 for s in _spec(m, "mushrooms") if (s.tx, s.tz) not in glade) > 20
+
+
 def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
     """From the shrine the Loom's door is a long walk at first: north over the Old Span, past the House
     and east along the bank path. Once its gate is opened from the bank path, the Undertunnel runs

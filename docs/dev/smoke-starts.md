@@ -52,7 +52,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Greenwater), `--at=31,36,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
   `--at=9,33,180` (the Burrow's mouth), `--at=54,40,0` (the Grotto's mouth), `--at=53,22,-90 --script
   "forward:2"` (out along the log to the reed islet), `--at=11,23,-90` (the Old Span from its foot),
-  `--at=14,28,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=13,15,0` (the Greenwater's gorge from the span's pier), `--at=58,21,-20` and `--at=6,21,200` (the
+  `--at=14,28,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=11,42,180` (the Sporefold's spore pods and giant mushrooms), `--at=4,47,90` (down the passage into the Deep Sporefold, its chest at the far end), `--at=20,34,180` (the field's meadow grass), `--at=13,15,0` (the Greenwater's gorge from the span's pier), `--at=58,21,-20` and `--at=6,21,200` (the
   gorge running on out of sight past the east and west edges), `--at=11,4,180` (the House's door),
   `--at=6,7,180` (its cellar stair down to the Briar Key), `--at=43,29,-90` (the Undertunnel's mouth),
   `--at=43,23,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),

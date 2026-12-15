@@ -22,7 +22,8 @@ edge_tex = vine_wall
 // where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
 // (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
 // only crossing, on its stone arches, and the old track north-east to the Undertunnel, a culvert under
-// the gorge, a lift down to it at each end. Over the span, the far bank lies wooded and dim: the House,
+// the gorge, a lift down to it at each end. Off the field's south-west corner lies the Sporefold, a glade
+// of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
 // the Briar Key in its cellar, and the bank path east to the Loom's door. The Undertunnel's gate beside
 // that door opens only from the bank path: the way back to the Loom Mother. The culvert's roof is drawn
 // as the river over it (`roofs`, `roof_tex=rapids`).
@@ -92,6 +93,8 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy
+ο = floor tex=jungle_floor h=0.6 side=bark dark=0.35
+ς = floor tex=jungle_floor h=0.2 side=bark dark=0.5
 
 [grid]
 ##############################################bbbbbbbbbbbbbbbbbb
@@ -117,40 +120,40 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
 Γsssssssss:::sssssssssssssssssssssssssssssoÀossssssssssssssssssΓ
 Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;o%o;;;;;;;;;;;;;;;;;;Δ
-#ÁÁÁÁÁÁÁmmg66gδggggggggggggggggggδggggggggoÂogggggggggmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁmÁg6666gÃgggδgggggggggggggggggggggo%oggδggggggmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁÁÁgg6666gggggggggggggggggggÄggδgggoÅoÃggggggggÁmÁÁÁÁÁÁÁ#
-#ÁÁÁÁmÁÁÁÁιggg666gÆÆÆgggggggδgggggggggggggo%ogggggggggÁmmmmÁÁÁÁ#
-#ÁÁÁÁÁÁmÁÁggggg666ÆÆÆÆδgggggggggggggggÃÃggo%ogggggδÃggÁÁÁÁmÁÁÁÁ#
-#ÇÇÇÇφÇÇÇÇffffff555ÈÉÉfffffffffffffεffffffffffffÉÉÉfffqÇÇÇÇÇÇÇÇ#
-#eeeeeeeeqfεffÊff555ÉÉfffffffffffffffÊfffff5ffffÉÉÉffκqÇÇÇÇÇÇÇÇ#
-#eeeeeeeeÇfffÊÊÊff555ffffεfffffËfÌffffffÍf5ffffÉÉÈÉÉffqÇqqÇÇÇÇÇ#
-#eeÎ33eeeqfffffffÍf555fffffffËfÏfËffÊffff5ffεfffÉÉÉfffqÇÇÇÇÇÇÇÇ#
-#e3Ð3Ñ3eeqffεfffffff555fffffεfÏÏÏfffffff5fffffffÉÉÉfffqÇqÇÇÇÇÇÇ#
-#e33e3Ò{ωαxxhhhhhhhhhxxxhhhhhÓÓÓÓÓhhhhhxhhhhhhhhhhhhhh4ÔÔÔÔÔÔÔÔ#
-#e333Ð3eeexxxxxhhhhhhζxxxhhhÕhÓÓÓhÕhhhxhhhζhhhhÖhhhhhhÔ4ÔÔÔÔÔÔÔ#
-#eØ33ÙÚee4hxxxxxxhÖhhhhxxxhhhhhÓhhhhhxhhhhhhhhÖÖhhhhhhπeeeeeeee#
-#e3Ñξ3eee4hhhζxxxxÖhhhhhxxhhhhÕhÕhhhxhhhhhhhhÖhÖÖÖhζhhÔeeeeeeee#
-#eeeeeeee4hhhhhhxxxÖÖhhhÛxxζhhhhhhhxhhhhhhhhhhÖhÖhhhhhÔeeeÜzzee#
-#eeeeeeeeÝllllllluuuulllluuulÞlηlßullllllllllllßllllllÝeezzzàáe#
-#ÝÝÝÝvvvÝÝλllllllluuuullllu80000lulllâââllllηlllllllllveez^^zze#
-#ÝÝÝÝÝvÝÝvlllllllllluuull0888y0080llââãââllllluuuuuuuu>βγz^^zäe#
-#ÝÝÝÝÝvÝÝÝllηllâlllllåuu00y222y2y00llâââllluuuuuuuuuuu>eez^^eze#
-#ÝÝÝÝvÝÝÝÝlllâââââllllu882yy22yyyy00llluuuuuuuulllßlηlψeeæzzzze#
-#çççççççççjjèèèéèèèjjj08222yyyyyyyy08.......jjjjjêêjjjçeezàzzëe#
-#ççççpçpççjjjèèèèèjjθj00y222yìyyy2288...jjjjèèèèèjêjjjpeeezízze#
-#çççççççppjθjjjèjjjjjjî0yy222yy222288jjêêjjèèèéèèèjjjjpeeeeeeee#
-#çççççpççpêjêjêjêjjjêêê00yy22yy22200jjêêêêθjèèèèèêêêjêpççpççççç#
-#çççppçυççêêêσêêêêêjjjσj00yyyyyyy0νêjêjjjσêêjjêjσjêêjjçυpçççççç#
-#############aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
-#############aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
-#############aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
-#############aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
-#############aaaaaaarχarñròaaaaaaaaaaaaaaa######################
-#############aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
-#############aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
-#############aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
-#############aaaaaaarrrúrrrôôôû7777aaaaaaa######################
+#ÁÁÁÁÁÁÁmmg66gδggбббggббgбgббggббδббббggббoÂoббббббббgmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁmÁб6666бÃбббδбббgббgбббббббgggбббgo%oббδббggбgmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁÁÁgg6666gббббббgббббgggббgбÄббδбббoÅoÃgбgббggбÁmÁÁÁÁÁÁÁ#
+#ÁÁÁÁmÁÁÁÁιббg666бÆÆÆgбgббgбδgбgбббgбgббббo%oбббgбббббÁmmmmÁÁÁÁ#
+#ÁÁÁÁÁÁmÁÁgбббб666ÆÆÆÆδббббббббgббgggбÃÃббo%oбббgбδÃббÁÁÁÁmÁÁÁÁ#
+#ÇÇÇÇφÇÇÇÇвввfвв555ÈÉÉвffввввffввввεвввввввввfffÉÉÉвввqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeqвεfвÊff555ÉÉввfffввввввввввÊввввf5вввfÉÉÉfвκqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeÇвffÊÊÊвв555fвfвεввfввËвÌfввввfÍв5вffвÉÉÈÉÉffqÇqqÇÇÇÇÇ#
+#eeÎ33eeeqfввввfвÍв555ввввввfËfÏвËffÊвввв5вfεffвÉÉÉвfвqÇÇÇÇÇÇÇÇ#
+#e3Ð3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
+#e33e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
+#e333Ð3eeexxxxxггhгггζxxxгггÕhÓÓÓгÕгггxгhгζггhhÖггггггÔ4ÔÔÔÔÔÔÔ#
+#eØ33ÙÚee4гxxxxxxгÖгггhxxxhгггhÓгггhгxггггhггhÖÖггhhггπeeeeeeee#
+#e3Ñξ3eee4гггζxxxxÖггггhxxгhггÕгÕггhxhhhhгhгhÖгÖÖÖhζггÔeeeeeeee#
+#eeeeeeee4гггггhxxxÖÖhггÛxxζhгhhгггxгhhггhhггhÖгÖhгггhÔeeeÜzzee#
+#eeeeeeeeÝдддlддluuuulдlдuuuдÞдηдßulддlдllддддlßдддllдÝeezzzàáe#
+#ÝÝΘοΨΘÝÝÝλllдддддuuuuддддu8жжж0lulllâââдддlηдlдlдllддveez^^zze#
+#ÝοΛοΘοΞοοlllдlllдддuuulдж888y0ж8жlдââãââддддluuuuuuuu>βγz^^zäe#
+#ÝΦοΠοΦοΛοдlηддâllдддåuuжжз222з2зж0дlâââllluuuuuuuuuuu>eez^^eze#
+#ÝΘΞοΘΨοΘÝlддâââââдllдu882зз22ззззж0lддuuuuuuuuддlßдηдψeeæzzzze#
+#çοοΣοΠοοçееèèèéèèèеееж8222ззззyзззж8.......jеjееêêjееçeezàzzëe#
+#çΘΠοΦοΞοοjееèèèèèееθj0жз222зìyзз2288...jjеjèèèèèеêеjjpeeezízze#
+#çΨοΛΘοΣοοjθееjèееееjеîжзy222зз222288jеêêееèèèéèèèjеееpeeeeeeee#
+#çΨΘοοΘΨÝçêеêеêеêеjеêêêжжзз22зy22200jеêêêêθеèèèèèêêêеêpççpççççç#
+#çççςςçυççêêêσêêêêêеееσе00ззyзyзyжνêеêjеjσêêjеêjσеêêееçυpçççççç#
+####ςς#######aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
+####Ϟς#######aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
+###ϣςςϣ######aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
+##ϡςϟςςςϣ####aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
+##ϣςςϣςϞς####aaaaaaarχarñròaaaaaaaaaaaaaaa######################
+##ςϞςςςςϠ####aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
+##Ϡςϣϟςϣς####aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
+###ςςςϟςϣ####aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
+####ϣςϢϣ#####aaaaaaarrrúrrrôôôû7777aaaaaaa######################
 #############aaaaaaarχrrraraaaaaaaaaaaaaaa######################
 #############aaaaaaaaarrrraaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
@@ -269,3 +272,26 @@ Z = bridge deck=-0.3 model=log on=~
 χ = shelf_fungus on=r
 ψ = shelf_fungus on=v
 ω = shelf_fungus on=}
+// The Sporefold, a glade in the south-west woods: spore pods bursting out of step under giant mushrooms.
+Θ = giant_mushroom on=ο
+Λ = spore_pod every=3.8 on=ο
+Ξ = spore_pod every=4.4 phase=1.3 on=ο
+Π = spore_pod every=5 phase=2.6 on=ο
+Σ = spore_pod every=4.1 phase=0.7 on=ο
+Φ = fungus radius=4 on=ο
+Ψ = mushrooms on=ο
+// Down the passage south, the deeper hollow, darker and lower, the chest in a nook at its far end.
+Ϟ = spore_pod every=3.6 phase=0.4 on=ς
+ϟ = spore_pod every=4.6 phase=2.1 on=ς
+Ϡ = fungus radius=4 on=ς
+ϡ = mushrooms on=ς
+Ϣ = chest item=bitter_root count=3 gold=220 on=ς
+ϣ = giant_mushroom on=ς
+// Short meadow grass over the open field.
+б = grass_tuft on=g
+в = grass_tuft on=f
+г = grass_tuft on=h
+д = grass_tuft on=l
+е = grass_tuft on=j
+ж = grass_tuft on=0
+з = grass_tuft on=y
