@@ -310,10 +310,11 @@ def test_spore_clouds_choke_and_slow():
     body.spore_t = 0.0
     pod = h.pods[0]
     assert pod.cloud == 0.0
-    hits, events = run(h, body, 0.1)
+    hits, events = run(h, body, 0.05)  # one frame: its first cough
     assert events[0] == "spores"
     assert body.spore_t == pytest.approx(terrain.SPORE_LINGER)
     assert hits == [(terrain.SPORE_DAMAGE, "Spores")]
+    assert h.afflicts == [("poison", terrain.SPORE_POISON)]
     run(h, body, terrain.SPORE_TIME)  # the cloud settles
     assert pod.cloud is None
     far = Body(1, 1)
@@ -321,6 +322,25 @@ def test_spore_clouds_choke_and_slow():
     pod.t = 0.0
     hits, _ = run(h, far, 0.2)
     assert hits == [] and far.spore_t == 0.0
+
+
+def test_one_spore_cloud_warns_and_a_second_poisons():
+    """Each cough builds poison: a cloud walked through leaves you short of it, staying in the glade's
+    clouds lets it take hold."""
+    from ashen_vault.player import ailments
+
+    _m, h = highland([("#g.....3#", "#g..P..3#")])
+    body = Body(4, 4)
+    body.spore_t = 0.0
+    built = ailments.Ailments()
+    took = []
+    for _ in range(int(h.pods[0].every / 0.1) * 2):
+        h.update(0.1, body, lambda *_: None)
+        built.update(0.1, 100)
+        took += [built.build(kind, amount) for kind, amount in h.afflicts]
+        if len(took) == 2:
+            assert not any(took) and built.meters["poison"] > 0  # one cloud: a warning
+    assert any(took) and built.poisoned
 
 
 def test_spores_slow_the_player():

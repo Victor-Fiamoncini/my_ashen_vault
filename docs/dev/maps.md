@@ -275,7 +275,9 @@ How `.map` files work and what can stand on a tile.
   `world.bridge_runs` gives each tile its place along it, and `fen_models.rotten_drawbridge` draws it;
   a `bridge model=log` with no lever is the Verdant Hollow's fallen trunk, lying across its gap from
   the start, `models.fallen_log`), `log_chute to=tx,tz every= speed= logs=` (a log rack that only
-  releases while someone climbs its slope) and `spore_pod every=`.
+  releases while someone climbs its slope) and `spore_pod every=` (its cloud chokes for
+  `SPORE_DAMAGE` and builds `SPORE_POISON` poison each cough: walk through one cloud and the meter
+  falls short, linger for a second and you are poisoned).
   Hazard entities: `spikes`, `pendulum`, `crumble`, `flame_jet dir=n|s|e|w len= every= phase=` (a
   nozzle on the wall behind its tile firing `len` tiles along `dir`) and `magma_vent radius= every=
   count= phase=` (stands in a lava chasm; lobs bombs at open-sky solid ground within `radius` metres,

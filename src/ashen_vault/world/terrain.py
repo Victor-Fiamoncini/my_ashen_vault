@@ -59,6 +59,7 @@ SPORE_R = 1.8  # cloud radius
 SPORE_LINGER = 1.2  # seconds the spores keep you sluggish after you leave the cloud
 SPORE_TICK = 0.8  # seconds between choking coughs
 SPORE_DAMAGE = 3
+SPORE_POISON = 35  # poison each cough builds: one cloud walked through warns, a second poisons
 BRIDGE_DROP = 1.4  # seconds a drawbridge takes to swing down once its lever is pulled
 BRIDGE_RISE = 7.0  # seconds a stone bridge takes to grind up out of its chasm (`bridge rise=`)
 LIFT_SPEED = 2.2  # m/s a lift climbs or sinks at
@@ -748,7 +749,8 @@ class Terrain:
         they went over a chasm's brink and "fell_dead" when a plunge or a drop of FALL_LETHAL killed them,
         "landed" after a hard landing, "log" when a log struck, "logs_first"/"logs_next"/"logs_last"
         when a log tips off a pile, "spores" when a cloud first engulfs, "lift_unlocked" when a locked
-        lift ends its first ride (`unlocked` lists it), else None. A lift's landing call plates call it."""
+        lift ends its first ride (`unlocked` lists it), else None. A lift's landing call plates call it.
+        Each cough in a spore cloud, like each tick in a fouled mire, adds to `afflicts`."""
         event = None
         self.sounds = []
         self.unlocked = []
@@ -887,6 +889,7 @@ class Terrain:
         if self._spore_t <= 0:
             self._spore_t = SPORE_TICK
             hurt(SPORE_DAMAGE, "Spores")
+            self.afflicts.append(("poison", SPORE_POISON))
         return "spores" if first else None
 
     def _hear(self, x, z, body, name, volume):
