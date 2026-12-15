@@ -836,6 +836,8 @@ class Enemy:
         level = level is None or level(self)
         if t.blow and t.bite_reach and dist <= t.bite_reach and level:
             return self._begin_windup("bite")
+        if t.keeps and dist < t.keeps and self._back_away(world, dt):
+            return None
         # One that fights only with its moves (no plain `blow`) closes in until one of them is ready.
         in_range = t.blow and dist <= t.reach and (level or t.ranged)
         if t.ranged and in_range:
@@ -851,6 +853,14 @@ class Enemy:
         direction = -1.0 if (self.type.ranged and dist < 4.0) or aloft else 1.0
         speed = self.type.speed * self.stride * (LAND_PACE if self.landed else 1.0)
         self._step(world, math.cos(self.yaw) * direction, math.sin(self.yaw) * direction, speed * dt)
+
+    def _back_away(self, world, dt):
+        """Gives ground, still facing you. Returns whether there was any to give: at less than half its
+        pace it is cornered."""
+        x, z = self.x, self.z
+        pace = self.type.speed * self.stride * dt
+        self._step(world, -math.cos(self.yaw), -math.sin(self.yaw), pace)
+        return math.hypot(self.x - x, self.z - z) > pace / 2
 
     def behind_me(self, px, pz):
         """Whether (px, pz) lies in the arc behind its back that a tail lash sweeps."""

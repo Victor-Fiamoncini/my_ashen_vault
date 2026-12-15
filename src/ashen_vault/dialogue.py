@@ -125,7 +125,7 @@ SIGIL_HELD = {
 SIGIL_HINT = {
     "ember_sigil": "The Ember Sigil waits in the Warden's hall. Climb down through the gaol's grate, in its yard off the west avenue.",
     "verdant_sigil": (
-        "The Verdant Sigil is in the hollow, in the old queen's castle over the river. Go out by the "
+        "The Verdant Sigil is in the hollow, in Queen Luciana's castle over the river. Go out by the "
         "east gate and follow the green trail. Take a light."
     ),
     "iron_sigil": (

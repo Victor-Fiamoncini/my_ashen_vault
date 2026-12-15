@@ -166,8 +166,8 @@ Behaviour flags, special moves, bosses and the rules every enemy model must keep
   (`models.thorn_shot`, the Snare Bloom's, and Thornlash's Thorn Volley, whose thorns poison).
   A type's `hang` (the Rafter Spider) is how far up it waits on its thread, less under a low ceiling
   (`spawns.HANG_ROOM`): it drops when you pass within `enemy.DROP_RANGE` beneath or strike it, then fights
-  on foot with `spring`, a short leap that poisons. The Silk Spinner keeps its distance and slows you with
-  `web`. Both are `flammable`.
+  on foot with `spring`, a short leap that poisons. A ranged type's `keeps` (the Silk Spinner) is how near
+  it lets you come before it backs away; cornered, it shoots regardless, webs that slow you. Both are `flammable`.
   A weapon's `inflicts` (Luciana's Needle) opens a foe's wounds (`Enemy.wound`): at `BLEED_FULL` it loses
   `BLEED_SHARE` of its HP at once (`BLEED_SHARE_BOSS` for a boss), and between blows they close again.
   Only foes of `flesh` bleed.

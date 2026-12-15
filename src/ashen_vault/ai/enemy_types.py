@@ -41,6 +41,9 @@ class EnemyType:
     epitaph: str | None = None
     # Ranged enemies with a bite: inside this distance they bite instead of shooting.
     bite_reach: float | None = None
+    # Ranged enemies that shy from you: nearer than this they back away, and shoot only once clear or
+    # when there is no room behind them.
+    keeps: float | None = None
     # Color of the projectiles a ranged enemy fires.
     shot_rgb: tuple = (255, 120, 40)
     # What its shots look like when they are not plain bolts of light: "arrow", "thorn", "lance" (a
@@ -427,6 +430,7 @@ class EnemyTypes:
                 poise=4,
                 ranged=True,
                 bite_reach=1.8,
+                keeps=4.5,
                 mouth=0.7,
                 shot="web",
                 shot_rgb=(230, 230, 220),

@@ -1,20 +1,24 @@
-"""Luciana's Castle in the Verdant Hollow, played headless: its three puzzles, its postern and its foes."""
+"""Luciana's Castle in the Verdant Hollow, played headless: its three puzzles, its foes and the Needle."""
 
 import math
+import os
 
 import pytest
 
+from ashen_vault import MAP_DIR
 from ashen_vault.ai.enemy import Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.ai.spawns import spawn_enemies
 from ashen_vault.player import weapons
 from ashen_vault.player.items import Items
 from ashen_vault.render.rig import Rig
+from ashen_vault.world import castle_puzzles
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import World
 from test_prison_world import FakeGame
 
 HOLLOW = "verdant_hollow"
+MAPS = sorted(f.removesuffix(".map") for f in os.listdir(MAP_DIR) if f.endswith(".map"))
 
 
 def castle(flags=()):
@@ -152,6 +156,17 @@ def test_one_burst_of_fire_parts_one_thread():
         assert [q.key for q in props(world, "silk_strand") if q.open_t > 0] == [p.key]
 
 
+@pytest.mark.parametrize(("at", "yaw"), [((41, 13), math.pi / 2), ((33, 22), -math.pi / 2)])
+def test_fire_lights_nothing_through_a_wall(at, yaw):
+    """The gallery's candles hang behind the backyard's south wall, and the thread room lies behind the
+    chapel's north one: fire in one room leaves the next alone."""
+    game, world = castle()
+    world.player.place(*TileMap.center(*at), yaw, world.map)
+    before, said = set(game.flags), list(game.messages)
+    world.flame_cone(3.2, lambda e: None)
+    assert (game.flags, game.messages) == (before, said)
+
+
 def test_a_flame_bolt_parts_the_thread_it_is_aimed_at():
     _game, world = castle()
     world.enemies = []
@@ -226,6 +241,22 @@ def test_the_portraits_hang_out_of_order_and_the_sergeants_note_gives_the_order(
     assert places == sorted(places)
 
 
+def test_every_puzzle_of_fire_and_silk_on_every_map_is_whole():
+    """Each thread holds something up, each weight has its gate, each seal its hearths and silk, and each
+    line of portraits its wall and one reign apiece."""
+    for world in (World(FakeGame(), name) for name in MAPS):
+        for p in props(world, "silk_strand"):
+            held = castle_puzzles.load(world.props, p)
+            if held.kind == "counterweight":
+                assert props(world, "gate", lever=held.props["lever"])
+        for web in (p for p in props(world, "secret_wall") if "seal" in p.props):
+            assert castle_puzzles.hearths(world.props, web.props["seal"])
+        for line in {p.props["line"] for p in props(world, "royal_portrait")}:
+            reigns = [int(p.props["reign"]) for p in castle_puzzles.portraits(world.props, line)]
+            assert reigns == list(range(1, len(reigns) + 1))
+            assert props(world, "secret_wall", line=line)
+
+
 # --- what can be read
 
 
@@ -243,9 +274,8 @@ def test_notes_and_bodies_can_be_read_as_often_as_you_like():
 def test_what_is_read_fits_its_box():
     from ashen_vault.ui import hud
 
-    _game, world = castle()
     width = hud.DIALOGUE_W - 2 * hud.PANEL_PAD
-    for p in world.props:
+    for p in (p for name in MAPS for p in World(FakeGame(), name).props):
         for line in p.props.get("read", "").split("|"):
             assert len(hud.wrap(line, width)) <= 2, line
 
@@ -293,11 +323,10 @@ def test_a_rafter_spider_slain_on_its_thread_falls_to_the_floor():
 
 
 def test_every_rafter_spider_hangs_clear_of_your_head_and_under_its_ceiling():
-    _game, world = castle()
-    hung = [e for e in world.enemies if e.type.id == "rafter_spider"]
-    for e in hung:
-        tile = world.map.tile_at(e.x, e.z)
-        assert tile.floor + 2.0 <= world.enemy_y(e) <= tile.ceil - e.type.tall
+    for world in (World(FakeGame(), name) for name in MAPS):
+        for e in (e for e in world.enemies if e.type.hang):
+            tile = world.map.tile_at(e.x, e.z)
+            assert tile.floor + 2.0 <= world.enemy_y(e) <= tile.ceil - e.type.tall
 
 
 def test_a_silk_spinners_web_slows_you():
@@ -308,6 +337,27 @@ def test_a_silk_spinners_web_slows_you():
             break
     assert world.player.webbed_t > 0 and "Sticky silk binds your legs!" in game.messages
     assert math.dist((spinner.x, spinner.z), (world.player.x, world.player.z)) > 3.0, "it keeps its distance"
+
+
+@pytest.mark.parametrize("gap", [2.2, 3.0, 3.8])
+def test_a_silk_spinner_backs_away_from_you_before_it_spits(gap):
+    _game, world, spinner = lone("silk_spinner")
+    player = world.player
+    player.place(spinner.x + gap, spinner.z, math.pi, world.map)
+    spinner.alert()
+    run(world, 4.0)
+    assert math.dist((spinner.x, spinner.z), (player.x, player.z)) >= 3.9
+
+
+def test_a_cornered_silk_spinner_still_spits():
+    _game, world, spinner = lone("silk_spinner", at=(43, 25))
+    world.player.place(spinner.x + 3.0, spinner.z, math.pi, world.map)
+    spinner.alert()
+    for _ in range(160):
+        world.update(0.05)
+        if world.player.webbed_t > 0:
+            break
+    assert world.player.webbed_t > 0
 
 
 def test_the_castles_spiders_number_a_dozen_or_so_and_fear_fire():
@@ -351,6 +401,24 @@ def test_its_wounds_open_after_a_few_blows_and_only_flesh_bleeds():
     assert bursts[:3] == [0, 0, 0] and bursts[3] > 0
     bones = Enemy(EnemyTypes.get("bone_walker"), 0, 0)
     assert not any(bones.wound(amount) for _ in range(12))
+
+
+def test_the_needles_blows_make_a_foe_bleed():
+    from ashen_vault.game import Game
+
+    _fake, world, spider = lone("silk_spinner")
+    spider.hp = 1000
+    game = Game.__new__(Game)
+    game.world, game.player, game.messages = world, world.player, []
+    game.message, game.sfx = game.messages.append, lambda *_a, **_kw: None
+    hits = []
+    game.damage_enemy = lambda e, dmg, *_a, **kw: hits.append((dmg, kw))
+    needle = Items.get("lucianas_needle")
+    world.player.place(spider.x + 1.5, spider.z, math.pi, world.map)
+    for _ in range(4):
+        assert game._strike(needle, weapons.attack(needle, weapons.LIGHT)) == [spider]
+    assert game.messages == ["The Silk Spinner bleeds!"]
+    assert hits[-1][1] == {"stagger": False} and hits[-1][0] >= 5 and len(hits) == 5
 
 
 def test_a_wound_left_alone_closes():

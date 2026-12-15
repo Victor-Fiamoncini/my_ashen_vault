@@ -817,10 +817,11 @@ GATE_LOOSED = "The weight falls, and the portcullis grinds up."
 SACK_LOOSED = "The thread parts, and something soft drops and splits open."
 CANDLE_LIT = "The candle takes the flame."
 CANDLES_SNUFFED = "A cold draught. Every candle goes out."
-CANDLES_ALL_LIT = "Five candles burn. Behind the wall, a latch lets go."
+CANDLES_ALL_LIT = "The last candle burns. Behind the wall, a latch lets go."
 SACK_BROOD = 2  # Loom Brood in each sack a wrong strand drops
 KINDLING = ("brazier", "bonfire")  # the fires a flame can set alight (`unlit` ones stand cold)
 BOLT_LIGHTS = (*KINDLING, "silk_strand", "royal_portrait")  # what a flame bolt lights as it passes
+FIRE_STOPS = ("door", "house_door", "secret_wall")  # shut, they keep fire in as a wall does
 KINDLE_REACH = 1.2  # a flame bolt passing this close to a cold brazier sets it alight
 SLAG_GOUTS = 8  # tongues of molten flame Slag Burst throws out around you
 # The energy core (the mortar-light): while it burns it mends the golems it sustains; quenched, they
@@ -1068,6 +1069,13 @@ class World:
 
     def candle_lit(self, p):
         return self._lit_key(p.tx, p.tz) in self.flags
+
+    def _fire_can_reach(self, x, z, p):
+        """Whether fire loose at (x, z) has a way to `p`: no wall, shut door or standing false wall
+        between them."""
+        shut = {(q.tx, q.tz) for q in self.props if q.kind in FIRE_STOPS and q.open_t == 0}
+        shut -= {(p.tx, p.tz), (TileMap.tile_coord(x), TileMap.tile_coord(z))}
+        return collision.line_of_sight(self.map, x, z, p.x, p.z, blocked=lambda tx, tz: (tx, tz) in shut)
 
     def _touch_with_fire(self, p):
         """Fire has reached `p`: whatever in it can catch does. Returns whether anything did."""
@@ -3076,6 +3084,7 @@ class World:
             if pr_.effect == "flame":
                 for p in self.props:
                     near = p.kind in BOLT_LIGHTS and math.hypot(p.x - pr_.x, p.z - pr_.z) < KINDLE_REACH
+                    near = near and self._fire_can_reach(pr_.x, pr_.z, p)
                     if near and self._touch_with_fire(p) and p.kind in LOOM_PUZZLES:
                         pr_.life = 0  # spent on the silk or the wick: one bolt, one thing lit
                         break
@@ -3363,7 +3372,7 @@ class World:
         for p in self.props:
             dx, dz = p.x - player.x, p.z - player.z
             d = math.hypot(dx, dz) or 1e-6
-            if reaches(d, (dx * fx + dz * fz) / d):
+            if reaches(d, (dx * fx + dz * fz) / d) and self._fire_can_reach(player.x, player.z, p):
                 touched.append((d, p))
         # One burst lights one candle and parts one strand, the nearest, so no order is spoiled by a
         # flame that spread too wide; and thick silk says only once that it will not burn.
