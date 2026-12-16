@@ -267,7 +267,10 @@ class WorldView:
                 baker.group = (prop_bake.chunk_of(p.tx, p.tz), p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
                 baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
-                self._model_light(baker, p.x, p.y + 1.0, p.z)
+                if p.kind == "cliff_growth":  # on the cliff's face: lit as the open gorge before it is
+                    self._model_light(baker, p.x + math.cos(p.yaw), p.y + 3.0, p.z + math.sin(p.yaw))
+                else:
+                    self._model_light(baker, p.x, p.y + 1.0, p.z)
                 with rig.entity(p.x, p.y, p.z, p.yaw):
                     self._draw_prop(rig, p)
             self._bake_spans(rig, baker)
@@ -1171,6 +1174,7 @@ CRACK_TONES = {
     "moonstone": moon_models.MOON_CRACK,
     "black_brick": fortress_props.BRICK_CRACK,
     "cliff_rock": fortress_props.ROCK_CRACK,
+    "gorge": verdant_models.GORGE_CRACK,
 }
 
 
@@ -1592,6 +1596,9 @@ PROP_DRAWERS = {
     "fen_reeds": lambda view, rig, p, t: fen_models.fen_reeds(rig, p.tx * 7 + p.tz * 3),
     "ceiling_roots": lambda view, rig, p, t: verdant_models.ceiling_roots(
         rig, p.props["tuft"], view._ceil_h(p)
+    ),
+    "cliff_growth": lambda view, rig, p, t: verdant_models.cliff_growth(
+        rig, p.props["style"], float(p.props["height"]), int(p.props["seed"])
     ),
     "grass_tuft": lambda view, rig, p, t: verdant_models.grass_tuft(rig, p.tx * 7 + p.tz * 3),
     "sunken_hut": lambda view, rig, p, t: fen_models.sunken_hut(rig, p.tx * 7 + p.tz * 3),

@@ -50,6 +50,7 @@ from ashen_vault.world import (
     elements,
     gibbets,
     gorge,
+    gorge_dressing,
     hints,
     loot,
     ramparts,
@@ -552,6 +553,8 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 FAR_TREE = "far_tree"
 LANDMARKS = (*LANDMARKS, FAR_TREE)
 STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
+# What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"cliff_growth"})
 GREEN_TRAIL = ("milestone", "withered_bloom")
 BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
@@ -1218,6 +1221,7 @@ class World:
         self._dress_cracks()
         self._dress_ceilings()
         self._plant_far_forest()
+        self._dress_gorge()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -4152,6 +4156,28 @@ class World:
                         yaw=t.seed % 360 * math.pi / 180,
                     )
                 )
+
+    def _dress_gorge(self):
+        """Cracks, vines, ledges, moss and boulders along the gorge's cliffs (`world/gorge_dressing.py`)."""
+        for g in gorge_dressing.growths(self.map):
+            props = {"height": f"{g.height:g}", "seed": str(g.seed)}
+            if g.kind == "crack":
+                props.update(stone=gorge_dressing.CRACK_STONE, reach="1.8")
+            else:
+                props["style"] = g.kind
+            self.props.append(
+                Prop(
+                    kind="wall_crack" if g.kind == "crack" else "cliff_growth",
+                    x=g.x,
+                    z=g.z,
+                    y=g.y,
+                    tx=TileMap.tile_coord(g.x),
+                    tz=TileMap.tile_coord(g.z),
+                    props=props,
+                    key=None,
+                    yaw=g.yaw,
+                )
+            )
 
     def _dress_cracks(self):
         """Great cracks down the cavern's tall walls (`world/wall_cracks.py`), kept clear of doors,

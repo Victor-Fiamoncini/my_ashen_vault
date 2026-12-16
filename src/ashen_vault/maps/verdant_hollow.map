@@ -47,10 +47,10 @@ c = wall tex=daub_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
 | = wall tex=cast_stone top=1.4 cap=cast_stone thin=0.4
-= = wall tex=cliff_rock top=-10 cap=greenwater
-~ = floor tex=greenwater h=-10 side=cliff_rock chasm fall=river lining=cliff_rock
+= = wall tex=cliff_rock top=-10 cap=greenwater gleam=0.3,0.4,0.32
+~ = floor tex=greenwater h=-10 side=gorge_rock chasm fall=river lining=gorge_rock gleam=0.3,0.4,0.32
 ; = floor tex=cobble_moss h=-0.4 side=mud
-i = floor tex=grass h=-0.2 side=cliff_rock
+i = floor tex=grass h=-0.2 side=gorge_rock
 d = floor tex=grass h=0.4 side=bark dark=0.25
 f = floor tex=grass h=0.2 side=bark
 g = floor tex=grass h=0 side=bark
@@ -63,10 +63,10 @@ n = floor tex=dirt_path h=0.4 side=bark dark=0.2
 p = floor tex=grass h=0.8 side=bark dark=0.15
 q = floor tex=grass h=0.2 side=bark dark=0.15
 r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock dress=roots
-s = floor tex=cobble_moss h=-0.4 side=cliff_rock
+s = floor tex=cobble_moss h=-0.4 side=gorge_rock
 u = floor tex=dirt_path h=0.6 side=bark
 v = floor tex=grass h=0.6 side=bark dark=0.15
-w = floor tex=grass h=0.4 side=cliff_rock dark=0.25
+w = floor tex=grass h=0.4 side=gorge_rock dark=0.25
 x = floor tex=dirt_path h=0.4 side=bark
 y = floor tex=grass h=1.2 side=bark
 z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
@@ -79,7 +79,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 6 = floor tex=dirt_path h=0 side=bark
 7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 8 = floor tex=dirt_path h=1 side=bark
-9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=greenwater
+9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=greenwater gleam=0.3,0.4,0.32
 , = floor tex=cast_deck h=0.4 side=cast_stone
 . = floor tex=dirt_path h=0.8 side=bark
 - = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
@@ -87,7 +87,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 % = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 ^ = water tex=bog h=0.2 side=rough_stone
 & = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
-_ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
+_ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 : = floor tex=cast_deck h=0.2 side=cast_stone
 ! = floor tex=cast_deck h=0 side=cast_stone
 ? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall

@@ -278,6 +278,10 @@ def _cells_reached(light):
     return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
 
 
+GLEAM_TOP = 10.6  # metres over a river where the light it throws up its gorge (a `gleam`) is gone
+GLEAM_FADE = 5.0  # metres below that over which it fades
+
+
 class MeshBuilder:
     def __init__(self, map_, lights=()):
         self.map = map_
@@ -302,6 +306,9 @@ class MeshBuilder:
         # On a map whose gorge is open (`world/gorge.py`), its chasm runs on past the grid's edges.
         self.open_gorge = gorge.is_open(map_)
         self._open_rim = gorge.open_rim(map_)  # edge tiles the gorge and its banks run on past
+        self._gleams = any(
+            tile.gleam for _, _, tile in map_.each_tile()
+        )  # whether any river lights its gorge
         self._into = None  # the batch quads go into instead of their texture's, while it is set
         self._model_light = {}  # light for models, by spot on a MODEL_LIGHT_GRID
 
@@ -368,11 +375,31 @@ class MeshBuilder:
         """Light reaching a point, without shadows. Used for models too. A dark tile keeps only part
         of the ambient light; the point is nudged along its normal so a wall face takes the
         darkness of the tile it faces."""
-        keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
-        rgb = [c * keep for c in self.ambient]
+        gleam = self._gleam(x + nx * 0.05, y, z + nz * 0.05) if self._gleams else None
+        if gleam is not None:
+            rgb = [c + g for c, g in zip(self.ambient, gleam, strict=True)]
+        else:
+            keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
+            rgb = [c * keep for c in self.ambient]
         for l in self._light_cells.get(_cell(x, z), ()):
             _shine(l, rgb, x, y, z, nx, ny, nz)
         return rgb
+
+    def _gleam(self, x, y, z):
+        """The moonlight a river throws up its gorge (a tile's `gleam`) at a point over it: whole up the
+        cliffs, fading out over GLEAM_FADE below GLEAM_TOP. None anywhere else, under the river too, where
+        the Undertunnel runs. Past the grid's edges the gorge runs on as it left them, and so does its
+        light."""
+        tx = min(max(TileMap.tile_coord(x), 0), self.map.width - 1)
+        tile = self.map[tx, TileMap.tile_coord(z)]
+        if tile.gleam is None:
+            return None
+        # where the river is drawn over a culvert: over the wall's cap or the passage's roof
+        river = tile.top if tile.solid else tile.floor if tile.roof is None else tile.roof
+        if y < river - 0.01:
+            return None
+        k = min(max((GLEAM_TOP - (y - river)) / GLEAM_FADE, 0.0), 1.0)
+        return [c * k for c in tile.gleam]
 
     def _file_light(self, light):
         """Adds `light` to the lights and to every LIGHT_CELL square its radius could reach."""

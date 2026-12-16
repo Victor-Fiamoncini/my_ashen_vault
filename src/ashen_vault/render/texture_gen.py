@@ -51,6 +51,7 @@ def all_textures():
         "white_water": white_water(),
         "thorns": thorns(),
         "cliff_rock": cliff_rock(),
+        "gorge_rock": gorge_rock(),
         "ravine": ravine(),
         "log_wall": log_wall(),
         "daub_wall": daub_wall(),
@@ -816,6 +817,26 @@ def cliff_rock():
         if band > 0.7 and hash_(x, y, 223) > 0.55:
             return tint([66, 96, 46], 0.7 + n * 0.4)  # moss growing in it
         return tint([108, 100, 88], k)
+
+    return build(px)
+
+
+def gorge_rock():
+    """The Greenwater's gorge: pale rock the river has cut down through, in broad sloping beds split by
+    fine upright cracks, wet shining down it and moss along the beds."""
+
+    def px(x, y):
+        n = fbm(x, y, 2801)
+        bed = math.sin((y + noise(x, y, 16, 2802) * 11) * math.tau / 32)
+        split = abs(x + noise(x, y, 8, 2803) * 9 - 4 - (21 if y < 32 else 47))  # its crack jogs at each bed
+        if bed > 0.93:
+            return tint([46, 46, 38], 0.8 + n * 0.3)  # the gap under a bed
+        if split < 0.9 and noise(x, y, 16, 2804) > 0.3:
+            return tint([52, 50, 42], 0.8 + n * 0.3)
+        if bed > 0.72 and hash_(x, y, 2805) > 0.4:
+            return tint([92, 124, 62], 0.7 + n * 0.45)  # moss on its lip
+        c = tint([152, 148, 126], 0.62 + (n - 0.5) * 0.5 + bed * 0.1)
+        return tint(c, 0.78) if noise(x, 0, 8, 2806) > 0.68 else c  # wet
 
     return build(px)
 

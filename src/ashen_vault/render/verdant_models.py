@@ -239,7 +239,7 @@ def ceiling_roots(r, tuft, ceil_h):
 CAST = (236, 238, 222)  # tints the cast stone's textures
 CAST_DARK = (176, 182, 160)
 CAST_WET = (158, 172, 136)  # the piers below the river's high mark
-IVY = (170, 196, 140)  # tints `vine_wall`, the ivy hanging in sheets
+IVY = (214, 240, 176)  # tints `vine_wall`, the ivy hanging in sheets
 FERN = ((70, 108, 44), (88, 124, 52), (58, 92, 42))
 SPAN_DECK = 0.9  # metres of cast stone under the Old Span's paving, down to its arches' crowns
 SPAN_ARCH = 2.6  # metres from an arch's crown down to where it springs from its piers
@@ -366,7 +366,9 @@ def _span_pier(r, rng, z, depth):
             w = rng.uniform(0.16, 0.34)
             y = top - 0.25 - k * rng.uniform(0.25, 0.45)
             r.part("sphere", side * (half + 0.06), y, z + rng.uniform(-0.3, 0.3), w, 0.08, w, FUNGUS_CAP)
-        r.part("sphere", x, wet + 0.1, z, 1.1, 0.5, 0.9, MOSS, tex="leaf_litter")  # weed and silt at its foot
+        r.part(
+            "sphere", x, wet + 0.1, z, 1.1, 0.5, 0.9, (146, 208, 100), tex="leaf_litter"
+        )  # weed and silt at its foot
 
 
 def cast_span(r, span, seed):
@@ -466,10 +468,102 @@ def low_span(r, i, n, depth, seed):
             r.part(
                 "cube", 0.36, -tall * 0.4, 0.1, 0.02, tall * 0.4, 0.06, (40, 40, 34), rx=0.12
             )  # split down
-            r.part("sphere", 0, -tall + 0.1, 0, 1.5, 0.6, 1.9, MOSS, tex="leaf_litter")
+            r.part("sphere", 0, -tall + 0.1, 0, 1.5, 0.6, 1.9, (146, 208, 100), tex="leaf_litter")
     if i in (0, n - 1):  # the corbel it rests on in the bank
         r.part("cube", -h + 0.2 if i == 0 else h - 0.2, -SLAB - 0.3, 0, 0.5, 0.6, T - 0.3, CAST_DARK,
                tex="cast_stone")  # fmt: skip
+
+
+# --- the gorge's cliffs ------------------------------------------------------------------------------
+# What grows on them (`world/gorge_dressing.py`): local +X out of the rock, whose face is x = 0, the
+# origin at the river's level and `height` metres of cliff over it.
+
+GORGE_CRACK = ((14, 18, 12), (52, 56, 42), (60, 92, 44))  # a crack in the wet rock: core, lip, seep
+ROCK = (236, 236, 220)  # tints `gorge_rock` where it stands out of the cliff
+ROCK_WET = (176, 192, 164)
+STREAK = ((150, 216, 104), (122, 186, 92), (176, 226, 122))  # tint `leaf_litter`, dark itself
+GROWN = (146, 208, 100)  # moss over a ledge or a boulder, the same
+
+
+def _hanging_vines(r, rng, height):
+    """Ivy and bare roots let down over the brink, the longest halfway to the water."""
+    for _ in range(rng.randint(1, 2)):
+        _ivy(r, rng, 0.02, height + 0.05, rng.uniform(-0.6, 0.6), rng.uniform(0.16, 0.5) * height,
+             rng.uniform(0.6, 1.2))  # fmt: skip
+    for _ in range(rng.randint(2, 4)):  # roots, crooked, feeling their way down the rock
+        z = rng.uniform(-0.9, 0.9)
+        a = (0.06, height + 0.04, z)
+        drop = rng.uniform(0.12, 0.45) * height
+        for k in range(4):
+            z += rng.uniform(-0.25, 0.25)
+            b = (rng.uniform(0.04, 0.2), a[1] - drop / 4, z)
+            _bar(r, a, b, 0.1 - k * 0.02, rng.choice(ROOTS))
+            a = b
+
+
+def _rock_ledge(r, rng, height):
+    """A shelf of rock standing out of the cliff, earth caught on it, and what has seeded itself there."""
+    y = height * rng.uniform(0.28, 0.82)
+    for k in range(3):
+        wide, deep = rng.uniform(0.7, 1.1), rng.uniform(0.5, 0.95)
+        z = (k - 1) * 0.6
+        r.part("cube", deep / 2 - 0.1, y - 0.16 - k % 2 * 0.1, z, deep, 0.34, wide, ROCK, tex="gorge_rock",
+               ry=rng.uniform(-0.25, 0.25), rz=rng.uniform(-0.12, 0.12))  # fmt: skip
+        r.part("cube", deep / 4, y - 0.5, z, deep * 0.55, 0.5, wide * 0.7, _dim(ROCK, 0.75), tex="gorge_rock",
+               rz=0.3)  # fmt: skip
+    r.part("sphere", 0.28, y + 0.02, 0, 0.7, 0.14, 1.5, GROWN, tex="leaf_litter")
+    with r.at(0.3, y + 0.04, 0):
+        for _ in range(3):
+            _blades(
+                r, rng.uniform(-0.1, 0.2), rng.uniform(-0.7, 0.7), 6, rng.uniform(0.4, 0.8), rng.randrange(9)
+            )
+    _fern(r, 0.4, y + 0.05, rng.uniform(-0.5, 0.5), rng.uniform(0.6, 1.0), rng.randrange(9))
+    _ivy(r, rng, 0.5, y - 0.1, rng.uniform(-0.5, 0.5), rng.uniform(0.5, 1.6), 0.5)
+
+
+def _moss_streak(r, rng, height):
+    """Moss down the rock where the water seeps out of it: broad under the seep, trailing off below."""
+    y = height * rng.uniform(0.55, 0.98)
+    wide = rng.uniform(0.7, 1.3)
+    z = 0.0
+    for k in range(4):
+        tall = rng.uniform(0.9, 1.7)
+        r.part("cube", 0.02, y - tall / 2, z, 0.05 + 0.01 * (k % 2), tall, wide, STREAK[k % 3],
+               tex="leaf_litter")  # fmt: skip
+        for side in (-1, 1):  # ragged at its edges
+            h = tall * rng.uniform(0.3, 0.7)
+            r.part("cube", 0.015, y - rng.uniform(0.2, 0.7) * tall, z + side * wide * 0.55, 0.04, h, wide * 0.3,
+                   STREAK[(k + 1) % 3], tex="leaf_litter")  # fmt: skip
+        y -= tall * 0.92
+        z += rng.uniform(-0.15, 0.15)
+        wide *= rng.uniform(0.6, 0.85)
+        if y < 1.2:
+            break
+
+
+def _river_boulders(r, rng):
+    """Rocks fallen from the cliff, lying in the river at its foot, weed on their heads."""
+    for k in range(rng.randint(3, 5)):
+        s = rng.uniform(0.5, 1.5) * (1.0 if k else 1.25)
+        x, z = rng.uniform(0.2, 1.1), rng.uniform(-1.3, 1.3)
+        r.part("cube", x, s * 0.12, z, s, s * 0.75, s * 0.9, ROCK_WET, tex="gorge_rock",
+               rx=rng.uniform(-0.5, 0.5), ry=rng.uniform(0, 3), rz=rng.uniform(-0.5, 0.5))  # fmt: skip
+        if s > 0.9:
+            r.part("sphere", x, s * 0.5, z, s * 0.7, 0.16, s * 0.6, GROWN, tex="leaf_litter")
+
+
+def cliff_growth(r, style, height, seed):
+    """One growth on the gorge's cliffs: "vines" over the brink, a "ledge" with ferns on it, a streak of
+    "moss" or fallen "boulders" at the waterline."""
+    rng = random.Random(seed)
+    if style == "vines":
+        _hanging_vines(r, rng, height)
+    elif style == "ledge":
+        _rock_ledge(r, rng, height)
+    elif style == "moss":
+        _moss_streak(r, rng, height)
+    else:
+        _river_boulders(r, rng)
 
 
 # --- the earthen houses' furniture --------------------------------------------------------------------

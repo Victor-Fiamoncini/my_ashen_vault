@@ -61,6 +61,9 @@ class Tile:
     # Ground fog lying over this floor (`mist=<metres>` in the legend: how deep it lies; 0 for none).
     # Only drawn (`world/ground_fog.py`): it hides nothing and stops nothing.
     mist: float = 0.0
+    # The light a river at the bottom of its gorge throws up the cliffs over it (`gleam=r,g,b` in the
+    # legend): the moon off the water. It fades toward the brinks (`render/mesh_builder.py`).
+    gleam: tuple[float, float, float] | None = None
     # What the walls round this floor are faced with, seen from it (`lining=<tex>` in the legend: the
     # prison's ossuary, its skulls only inside), whatever the walls' own texture shows elsewhere.
     lining: str | None = None
