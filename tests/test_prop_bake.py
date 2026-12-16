@@ -184,6 +184,14 @@ class _BakingGpu:
     def unload_mesh(self, _mesh):
         pass
 
+    def recolor(self, mesh, batch, changed):
+        pass
+
+    def relight(self, mesh, changes):
+        for start, count, factors in changes:
+            for i in range(start * 3, (start + count) * 3):
+                mesh.light[i] *= factors[i % 3]
+
     def set_float(self, *_args):
         pass
 
@@ -224,22 +232,21 @@ def test_a_headless_world_without_primitives_bakes_nothing():
     assert World(FakeGame(), "harrowmere").view._baked == []
 
 
-def test_kindling_a_fire_bakes_the_props_round_it_again():
+def test_kindling_a_fire_relights_the_baked_props_as_a_full_bake_would_without_one():
+    """Baking them again took over a second, with the game stopped."""
     world, game = _baking_world("verdant_hollow")
-    cold = next(p for p in world.props if p.kind in world_mod.KINDLING and not world.is_lit(p))
-    near = [b for b in world.view._baked if math.hypot(*_offset(b[2], cold)) < 30]
-    before = {id(b[0]) for b in world.view._baked}
+    cold = [p for p in world.props if p.kind in world_mod.KINDLING and not world.is_lit(p)]
+    before = [list(mesh.light) for mesh, *_ in world.view._baked]
     uploads = game.gpu.uploads
-    assert world.kindle(cold)
-    assert near
-    assert game.gpu.uploads > uploads
-    assert {id(b[0]) for b in world.view._baked} != before
-    assert len({(b[1], b[2], b[3]) for b in world.view._baked}) == len(world.view._baked)  # none left twice
-
-
-def _offset(chunk, p):
-    cx, cz = prop_bake.chunk_centre(*chunk)
-    return cx - p.x, cz - p.z
+    for p in cold:
+        assert world.kindle(p)
+    assert game.gpu.uploads == uploads, "nothing is built again"
+    after = {e[1:4]: e[0].light for e in world.view._baked}
+    assert list(after.values()) != before
+    fresh, _game = _baking_world("verdant_hollow", game.flags)
+    assert after.keys() == {e[1:4] for e in fresh.view._baked}
+    for mesh, *key, _bounds in fresh.view._baked:
+        assert after[tuple(key)] == pytest.approx(mesh.light, abs=1e-6), key
 
 
 def test_a_spread_prop_lights_each_part_where_it_stands():

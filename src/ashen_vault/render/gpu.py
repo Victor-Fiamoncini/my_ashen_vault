@@ -10,6 +10,10 @@ from ashen_vault.render import shapes, texture_gen
 
 SHADER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaders")
 
+# A mesh's vertex buffers as `UpdateMeshBuffer` counts them.
+NORMAL_BUFFER = 2
+COLOR_BUFFER = 3
+
 
 class Gpu:
     def __init__(self):
@@ -106,6 +110,25 @@ class Gpu:
         mesh.colors = self._alloc("unsigned char *", bytes(rgba))
         rl.UploadMesh(mesh, False)
         return mesh
+
+    @staticmethod
+    def recolor(mesh, batch, changed):
+        """Uploads again the colours of a Batch's mesh, of which only the vertices `changed` are new."""
+        for i in changed:
+            for ch in range(3):
+                mesh.colors[i * 4 + ch] = int(batch.colors[i * 3 + ch] * 255)
+        rl.UpdateMeshBuffer(mesh[0], COLOR_BUFFER, mesh.colors, mesh.vertexCount * 4, 0)
+
+    @staticmethod
+    def relight(mesh, changes):
+        """Scales the light baked into a prop batch's mesh (in its normals) by `prop_bake.relight`'s changes."""
+        for start, count, factors in changes:
+            raw = ffi.buffer(mesh.normals + start * 3, count * 12)
+            light = array("f", raw[:])
+            for ch, k in enumerate(factors):
+                light[ch::3] = array("f", [c * k for c in light[ch::3]])
+            raw[:] = light.tobytes()
+        rl.UpdateMeshBuffer(mesh[0], NORMAL_BUFFER, mesh.normals, mesh.vertexCount * 12, 0)
 
     def unload_mesh(self, mesh):
         rl.UnloadMesh(mesh[0])

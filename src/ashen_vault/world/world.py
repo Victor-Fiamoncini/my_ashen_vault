@@ -1014,7 +1014,7 @@ class World:
             return False
         self.flags.add(self._lit_key(p.tx, p.tz))
         spec = next(e for e in self.map.entities if (e.tx, e.tz) == (p.tx, p.tz) and e.kind == p.kind)
-        self.view.add_light(p, spec)
+        self.view.add_light(spec)
         self.game.sfx("kindle", 0.8)
         if not self._feed_seal(p.props.get("seal")):
             self.game.message("The fire catches, and the dark draws back.")

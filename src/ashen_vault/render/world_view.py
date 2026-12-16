@@ -112,6 +112,7 @@ class WorldView:
         self._mist = []  # (mesh, layer) of each sheet of the ground fog (`world/ground_fog.py`)
         self._glitter = None  # (key, mesh) of the sun's path of glints on it
         self._baked = []  # (mesh, tex, chunk, landmark, (cx, cz, reach)) of the static props, `prop_bake`
+        self._spans = {}  # ((chunk, landmark), tex): that batch's `prop_bake.Span`s
         self._baking = False
         self.builder = None
 
@@ -180,32 +181,28 @@ class WorldView:
         self._unload_glitter()
         self._unload_baked()
 
-    def _unload_baked(self, chunks=None):
-        keep = []
+    def _unload_baked(self):
         for entry in self._baked:
-            if chunks is None or entry[2] in chunks:
-                self.gpu.unload_mesh(entry[0])
-            else:
-                keep.append(entry)
-        self._baked = keep
+            self.gpu.unload_mesh(entry[0])
+        self._baked = []
+        self._spans = {}
 
-    def bake_props(self, chunks=None):
-        """Bakes the static props (of `chunks`, or all) into lit world-space batches, one per chunk,
-        texture and draw range. Only a real GPU can: a headless one has no primitives to bake."""
+    def bake_props(self):
+        """Bakes the static props into lit world-space batches, one per chunk, texture and draw range.
+        Only a real GPU can: a headless one has no primitives to bake."""
         world = self.world
         tris = getattr(self.gpu, "primitive_tris", None)
         if tris is None:
             return
-        self._unload_baked(chunks)
+        self._unload_baked()
         baker = prop_bake.PropBaker(tris, self._bake_light)
         rig = Rig(baker)
         self._baking = True
         try:
             for p in world.props:
-                chunk = prop_bake.chunk_of(p.tx, p.tz)
-                if p.kind not in STATIC_PROPS or (chunks is not None and chunk not in chunks):
+                if p.kind not in STATIC_PROPS:
                     continue
-                baker.group = (chunk, p.kind in LANDMARKS)
+                baker.group = (prop_bake.chunk_of(p.tx, p.tz), p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
                 baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
                 self._model_light(baker, p.x, p.y + 1.0, p.z)
@@ -213,34 +210,27 @@ class WorldView:
                     self._draw_prop(rig, p)
         finally:
             self._baking = False
+        self._spans = baker.spans
         for ((chunk, landmark), tex), batch in baker.batches.items():
             bounds = prop_bake.batch_bounds(batch)
             self._baked.append((self.gpu.upload_batch(batch), tex, chunk, landmark, bounds))
 
-    def add_light(self, p, spec):
-        """Bakes the light of a fire just kindled (`spec`, the entity of prop `p`) into the map's mesh,
-        uploading again only the batches it reaches, and bakes the props round it again."""
+    def add_light(self, spec):
+        """Adds the light of a fire just kindled (the entity `spec`) to the map's mesh and the baked
+        props, changing only what it reaches: building either again would stop the game for seconds."""
         light = MeshBuilder.light_for(self.world.map, spec)
-        for tex in self.builder.add_light(light):
-            i = next(i for i, (_, t) in enumerate(self._meshes) if t == tex)
-            self.gpu.unload_mesh(self._meshes[i][0])
-            self._meshes[i] = (self.gpu.upload_batch(self.builder.batches[tex]), tex)
-        self._rebake_near(p.x, p.z, MeshBuilder.light_for(self.world.map, spec).radius)
+        changed = self.builder.add_light(light)
+        for mesh, tex in self._meshes:
+            if tex in changed:
+                self.gpu.recolor(mesh, self.builder.batches[tex], changed[tex])
+        for mesh, tex, chunk, landmark, _bounds in self._baked:
+            changes = prop_bake.relight(self._spans[(chunk, landmark), tex], self._bake_light, light)
+            if changes:
+                self.gpu.relight(mesh, changes)
 
     def _bake_light(self, x, y, z):
         """The light a part of a big baked prop takes at its own centre, as `_model_light` gives it."""
         return [min(c, 1.6) for c in self.builder.model_light_at(x, y, z)]
-
-    def _rebake_near(self, x, z, radius):
-        """Bakes again the static props a new light can reach: the chunks within its radius."""
-        world = self.world
-        chunks = {
-            prop_bake.chunk_of(p.tx, p.tz)
-            for p in world.props
-            if p.kind in STATIC_PROPS and math.hypot(p.x - x, p.z - z) < radius + prop_bake.CHUNK_REACH
-        }
-        if chunks:
-            self.bake_props(chunks)
 
     def _unload_glitter(self):
         if self._glitter is not None:
@@ -611,6 +601,8 @@ class WorldView:
         if tint and not flash:
             pulse = 0.6 + 0.4 * math.sin(world._time * 6)
             light = [c * (1 - 0.5 * pulse) + t * pulse for c, t in zip(light, tint, strict=True)]
+        if self._baking:
+            gpu.at = (x, y, z)
         gpu.model_light(light)
 
     def _ceil_h(self, p):

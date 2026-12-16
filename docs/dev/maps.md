@@ -447,7 +447,7 @@ How `.map` files work and what can stand on a tile.
   Light comes from `mesh_builder.LIGHT_KINDS` (torches, braziers, fungus, bonfires, the glowing
   toadstools, and every shrine, `save_statue`: a stone post with a flame burning in an iron dish). A `brazier unlit` or `bonfire unlit` stays cold until Pyre or a Flame Bolt kindles it
   (`World.kindle`); it then burns for good under a `lit:<map>:<tx>,<tz>` flag, and its light is added
-  to the baked mesh in place (`MeshBuilder.add_light`).
+  to the baked mesh and the baked props in place (`WorldView.add_light`), so the game never stops to bake them again.
   Every house's `door_arch` (all but a `rose` one, or one marked `open`) hangs a `house_door`
   (`world.hinged`): shut whenever the map loads, never saved; interact swings it open or shut (`World.swing_door`,
   which won't shut it on anyone in the doorway), and shut it fills its tile.
