@@ -10,6 +10,11 @@ from ashen_vault.render import (
     forge_models,
     fortress_props,
     herran_models,
+    loom_chambers,
+    loom_dressing,
+    loom_models,
+    loom_quarters,
+    loom_workrooms,
     models,
     moon_models,
     prison_models,
@@ -23,6 +28,7 @@ from ashen_vault.render.mesh_builder import Batch, MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
 from ashen_vault.world import (
+    castle_puzzles,
     doors,
     fences,
     great_gate,
@@ -107,6 +113,7 @@ class WorldView:
         self._mist = []  # (mesh, layer) of each sheet of the ground fog (`world/ground_fog.py`)
         self._glitter = None  # (key, mesh) of the sun's path of glints on it
         self._baked = []  # (mesh, tex, chunk, landmark, (cx, cz, reach)) of the static props, `prop_bake`
+        self._spans = {}  # ((chunk, landmark), tex): that batch's `prop_bake.Span`s
         self._baking = False
         self.builder = None
 
@@ -175,67 +182,56 @@ class WorldView:
         self._unload_glitter()
         self._unload_baked()
 
-    def _unload_baked(self, chunks=None):
-        keep = []
+    def _unload_baked(self):
         for entry in self._baked:
-            if chunks is None or entry[2] in chunks:
-                self.gpu.unload_mesh(entry[0])
-            else:
-                keep.append(entry)
-        self._baked = keep
+            self.gpu.unload_mesh(entry[0])
+        self._baked = []
+        self._spans = {}
 
-    def bake_props(self, chunks=None):
-        """Bakes the static props (of `chunks`, or all) into lit world-space batches, one per chunk,
-        texture and draw range. Only a real GPU can: a headless one has no primitives to bake."""
+    def bake_props(self):
+        """Bakes the static props into lit world-space batches, one per chunk, texture and draw range.
+        Only a real GPU can: a headless one has no primitives to bake."""
         world = self.world
         tris = getattr(self.gpu, "primitive_tris", None)
         if tris is None:
             return
-        self._unload_baked(chunks)
+        self._unload_baked()
         baker = prop_bake.PropBaker(tris, self._bake_light)
         rig = Rig(baker)
         self._baking = True
         try:
             for p in world.props:
-                chunk = prop_bake.chunk_of(p.tx, p.tz)
-                if p.kind not in STATIC_PROPS or (chunks is not None and chunk not in chunks):
+                if p.kind not in STATIC_PROPS:
                     continue
-                baker.group = (chunk, p.kind in LANDMARKS)
+                baker.group = (prop_bake.chunk_of(p.tx, p.tz), p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
-                baker.spread = p.kind in LANDMARKS or p.props.get("model") == "colossal"
+                baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
                 self._model_light(baker, p.x, p.y + 1.0, p.z)
                 with rig.entity(p.x, p.y, p.z, p.yaw):
                     self._draw_prop(rig, p)
         finally:
             self._baking = False
+        self._spans = baker.spans
         for ((chunk, landmark), tex), batch in baker.batches.items():
             bounds = prop_bake.batch_bounds(batch)
             self._baked.append((self.gpu.upload_batch(batch), tex, chunk, landmark, bounds))
 
-    def add_light(self, p, spec):
-        """Bakes the light of a fire just kindled (`spec`, the entity of prop `p`) into the map's mesh,
-        uploading again only the batches it reaches, and bakes the props round it again."""
+    def add_light(self, spec):
+        """Adds the light of a fire just kindled (the entity `spec`) to the map's mesh and the baked
+        props, changing only what it reaches: building either again would stop the game for seconds."""
         light = MeshBuilder.light_for(self.world.map, spec)
-        for tex in self.builder.add_light(light):
-            i = next(i for i, (_, t) in enumerate(self._meshes) if t == tex)
-            self.gpu.unload_mesh(self._meshes[i][0])
-            self._meshes[i] = (self.gpu.upload_batch(self.builder.batches[tex]), tex)
-        self._rebake_near(p.x, p.z, MeshBuilder.light_for(self.world.map, spec).radius)
+        changed = self.builder.add_light(light)
+        for mesh, tex in self._meshes:
+            if tex in changed:
+                self.gpu.recolor(mesh, self.builder.batches[tex], changed[tex])
+        for mesh, tex, chunk, landmark, _bounds in self._baked:
+            changes = prop_bake.relight(self._spans[(chunk, landmark), tex], self._bake_light, light)
+            if changes:
+                self.gpu.relight(mesh, changes)
 
     def _bake_light(self, x, y, z):
         """The light a part of a big baked prop takes at its own centre, as `_model_light` gives it."""
         return [min(c, 1.6) for c in self.builder.model_light_at(x, y, z)]
-
-    def _rebake_near(self, x, z, radius):
-        """Bakes again the static props a new light can reach: the chunks within its radius."""
-        world = self.world
-        chunks = {
-            prop_bake.chunk_of(p.tx, p.tz)
-            for p in world.props
-            if p.kind in STATIC_PROPS and math.hypot(p.x - x, p.z - z) < radius + prop_bake.CHUNK_REACH
-        }
-        if chunks:
-            self.bake_props(chunks)
 
     def _unload_glitter(self):
         if self._glitter is not None:
@@ -366,6 +362,8 @@ class WorldView:
                             fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
                         elif pl.model == "log":
                             models.fallen_log(rig, tile[0] * 7 + tile[1] * 3)
+                        elif pl.model == "lane":
+                            loom_dressing.lane_bridge(rig)
                         else:
                             models.bridge(rig, pl.lowered)
                 else:
@@ -606,6 +604,8 @@ class WorldView:
         if tint and not flash:
             pulse = 0.6 + 0.4 * math.sin(world._time * 6)
             light = [c * (1 - 0.5 * pulse) + t * pulse for c, t in zip(light, tint, strict=True)]
+        if self._baking:
+            gpu.at = (x, y, z)
         gpu.model_light(light)
 
     def _ceil_h(self, p):
@@ -920,8 +920,25 @@ def _draw_door(view, rig, p, t):
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
         swing = door_swing(p) if doors.swings_away(p.props) else 1
+        portals = ()
+        if style == "loom":  # carved stone and gilt, lit as the room you see it from, not its dark doorway
+            portals = _portal_sides(world, p)
+            _infill_light(view, rig, p, 4.0)
+        walled = walled or style in ("cell", "loom")
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    swing=swing, wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
+                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
+
+
+def _portal_sides(world, p):
+    """The sides (+1, -1 along its slab's local X) of a door of Luciana's Castle with the room for its
+    carved portal: open floor before it and before the wall either side, and the height for its gable."""
+    sides = []
+    for side in (1, -1):
+        dx, dz = (side, 0) if p.axis == "x" else (0, -side)  # as DOOR_BARS
+        front = [world.map[p.tx + dx + i * dz, p.tz + dz + i * dx] for i in (-1, 0, 1)]
+        if all(t.walkable and (t.ceil is None or t.ceil - p.y >= loom_dressing.PORTAL_HIGH) for t in front):
+            sides.append(side)
+    return tuple(sides)
 
 
 def _lying(p):
@@ -1364,7 +1381,7 @@ PROP_DRAWERS = {
             p.props.get("state"),
         )
     ),
-    "cobweb": lambda view, rig, p, t: models.cobweb(rig, p.tx * 7 + p.tz),
+    "cobweb": lambda view, rig, p, t: _draw_cobweb(view, rig, p),
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),
     "roots": lambda view, rig, p, t: models.roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
@@ -1637,3 +1654,145 @@ PROP_DRAWERS.update(
     }
 )
 CRACK_TONES["castle_stone"] = castle_props.CASTLE_CRACK
+
+
+# Luciana's Castle's (`render/loom_models.py`, `loom_dressing.py`, `loom_chambers.py` and `loom_workrooms.py`,
+# `world.LOOM_DRESSING` and `world.LOOM_PUZZLES`).
+def _draw_cobweb(view, rig, p):
+    """A cobweb up the wall behind it; `model=loom` is the castle's, filling the corner if a second wall
+    meets that one beside it."""
+    if p.props.get("model") != "loom":
+        models.cobweb(rig, p.tx * 7 + p.tz)
+        return
+    dx, dz = -round(math.sin(p.yaw)), round(math.cos(p.yaw))  # along the wall, its local +Z
+    corner = next((s for s in (1, -1) if view.world.map[p.tx + s * dx, p.tz + s * dz].solid), 0)
+    loom_dressing.loom_web(rig, _castle_seed(p), view._ceil_h(p), corner, p.props.get("style"))
+
+
+def _draw_great_painting(view, rig, p, t):  # its foot `rise=` metres up its wall
+    with rig.at(0, _castle_rise(p, "0"), 0):
+        loom_dressing.great_painting(rig, _castle_seed(p), p.props.get("style", "queen"))
+
+
+def _banquet_place(world, p):
+    """(i, n): which tile of its table `p` is, along the row of `banquet_table`s it stands in, west to
+    east, and how many the row has."""
+    row = {q.tx for q in world.props if q.kind == p.kind and q.tz == p.tz}
+    first, last = p.tx, p.tx
+    while first - 1 in row:
+        first -= 1
+    while last + 1 in row:
+        last += 1
+    return p.tx - first, last - first + 1
+
+
+def _draw_silk_strand(view, rig, p, t):
+    """The strand runs to the very load it holds up (`castle_puzzles.load`), so what you trace with your
+    eyes is what will fall."""
+    held = castle_puzzles.load(view.world.props, p)
+    dx, dz = held.x - p.x, held.z - p.z
+    c, s = math.cos(p.yaw), math.sin(p.yaw)
+    to = (dx * c + dz * s, dz * c - dx * s)  # into the prop's own frame, which faces `yaw`
+    # each crosses at a height of its own, so no two run together under the rafters
+    loom_models.silk_strand(rig, to, p.open_t, t, loom_models.THREAD_HIGH - _castle_seed(p) % 4 * 0.3)
+
+
+PROP_DRAWERS.update(
+    {
+        "loom_tower": lambda view, rig, p, t: loom_models.loom_tower(
+            rig,
+            _castle_seed(p),
+            float(p.props.get("height", "22")),
+            float(p.props.get("width", "4.4")),
+            p.props.get("style", "round"),
+        ),
+        "great_painting": _draw_great_painting,
+        "gallery_painting": lambda view, rig, p, t: loom_dressing.gallery_painting(
+            rig, _castle_seed(p), p.props.get("style", "span")
+        ),
+        "little_portraits": lambda view, rig, p, t: loom_chambers.little_portraits(
+            rig, _castle_seed(p), p.props.get("style", "family")
+        ),
+        "noble_bed": lambda view, rig, p, t: loom_chambers.noble_bed(rig, _castle_seed(p)),
+        "bed_bench": lambda view, rig, p, t: loom_chambers.bed_bench(rig, _castle_seed(p)),
+        "royal_carpet": lambda view, rig, p, t: loom_chambers.royal_carpet(rig, _castle_seed(p)),
+        "dressing_table": lambda view, rig, p, t: loom_chambers.dressing_table(rig, _castle_seed(p)),
+        "noble_wardrobe": lambda view, rig, p, t: loom_chambers.noble_wardrobe(rig, _castle_seed(p)),
+        "moss_shelf": lambda view, rig, p, t: loom_workrooms.moss_shelf(rig, _castle_seed(p)),
+        "specimen_tube": lambda view, rig, p, t: loom_workrooms.specimen_tube(
+            rig, _castle_seed(p), p.props.get("style", "curled"), view._ceil_h(p)
+        ),
+        "pinned_spider": lambda view, rig, p, t: loom_workrooms.pinned_spider(rig, _castle_seed(p)),
+        "gown_stand": lambda view, rig, p, t: loom_workrooms.gown_stand(rig, _castle_seed(p)),
+        "dress_form": lambda view, rig, p, t: loom_workrooms.dress_form(
+            rig, _castle_seed(p), p.props.get("style", "court")
+        ),
+        "spinning_wheel": lambda view, rig, p, t: loom_workrooms.spinning_wheel(rig, _castle_seed(p)),
+        "cutting_table": lambda view, rig, p, t: loom_workrooms.cutting_table(rig, _castle_seed(p)),
+        "cloth_shelves": lambda view, rig, p, t: loom_workrooms.cloth_shelves(rig, _castle_seed(p)),
+        "lyra_shrine": lambda view, rig, p, t: loom_workrooms.lyra_shrine(rig, _castle_seed(p)),
+        "curtain_bay": lambda view, rig, p, t: loom_dressing.curtain_bay(
+            rig, _castle_seed(p), p.props["kind"], float(p.props["height"])
+        ),
+        "banquet_table": lambda view, rig, p, t: loom_dressing.banquet_table(
+            rig, *_banquet_place(view.world, p)
+        ),
+        "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
+        "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
+        "web_span": lambda view, rig, p, t: loom_models.web_span(
+            rig, _castle_seed(p), float(p.props.get("span", "12"))
+        ),
+        "silk_guest": lambda view, rig, p, t: loom_models.silk_guest(
+            rig, _castle_seed(p), "crowned" in p.props
+        ),
+        "silk_watchman": lambda view, rig, p, t: loom_models.silk_watchman(
+            rig, _castle_seed(p), "seated" in p.props
+        ),
+        "great_loom": lambda view, rig, p, t: loom_workrooms.great_loom(rig, _castle_seed(p)),
+        "silk_strand": _draw_silk_strand,
+        "counterweight": lambda view, rig, p, t: loom_models.counterweight(rig, p.open_t, t),
+        "brood_sack": lambda view, rig, p, t: loom_models.brood_sack(rig, p.open_t, t, _castle_seed(p)),
+        "royal_portrait": lambda view, rig, p, t: loom_dressing.royal_portrait(
+            rig, int(p.props["reign"]), view.world.candle_lit(p), t
+        ),
+    }
+)
+
+
+def _draw_painting_flames(view, rig, p, t):
+    with rig.at(0, _castle_rise(p, "0"), 0):
+        loom_dressing.painting_flames(rig, t)
+
+
+LIVE_PARTS["great_painting"] = _draw_painting_flames
+LIVE_PARTS["lyra_shrine"] = lambda view, rig, p, t: loom_workrooms.shrine_flames(rig, t)
+LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
+    rig, *_banquet_place(view.world, p), t
+)
+
+
+# Its servants' wing (`render/loom_quarters.py`, `world.QUARTERS_FLOOR` and `world.QUARTERS_WALL`) and the
+# furniture of the Hollow's earthen houses (`render/verdant_models.py`).
+PROP_DRAWERS.update(
+    {
+        "loom_table": lambda view, rig, p, t: loom_quarters.loom_table(
+            rig, _castle_seed(p), p.props.get("style")
+        ),
+        "loom_chair": lambda view, rig, p, t: loom_quarters.loom_chair(
+            rig, _castle_seed(p), "fallen" in p.props
+        ),
+        "servant_bed": lambda view, rig, p, t: loom_quarters.servant_bed(rig, _castle_seed(p)),
+        "servant_drawers": lambda view, rig, p, t: loom_quarters.servant_drawers(rig, _castle_seed(p)),
+        "servant_trunk": lambda view, rig, p, t: loom_quarters.servant_trunk(rig, _castle_seed(p)),
+        "wash_stand": lambda view, rig, p, t: loom_quarters.wash_stand(rig, _castle_seed(p)),
+        "peg_rail": lambda view, rig, p, t: loom_quarters.peg_rail(rig, _castle_seed(p)),
+        "bell_board": lambda view, rig, p, t: loom_quarters.bell_board(rig, _castle_seed(p)),
+        "hollow_table": lambda view, rig, p, t: verdant_models.hollow_table(rig, _castle_seed(p)),
+        "hollow_chair": lambda view, rig, p, t: verdant_models.hollow_chair(rig, _castle_seed(p)),
+        "hollow_shelf": lambda view, rig, p, t: verdant_models.hollow_shelf(rig, _castle_seed(p)),
+    }
+)
+LIVE_PARTS["loom_table"] = lambda view, rig, p, t: loom_quarters.loom_table_flame(
+    rig, _castle_seed(p), t, p.props.get("style")
+)
+LIVE_PARTS["hollow_table"] = lambda view, rig, p, t: verdant_models.hollow_table_flame(rig, t + p.tx)

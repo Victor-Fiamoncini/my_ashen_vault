@@ -175,7 +175,10 @@ def test_verdant_hollow_has_its_gorge():
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
     kinds = {(p.kind, p.model) for p in terrain.Terrain(m).platforms}
-    assert kinds == {("bridge", "old"), ("bridge", "log"), ("lift", "")}
+    # (and the lane's bridge in the castle, over the servants' passage: dry ground, not the river)
+    assert kinds == {("bridge", "old"), ("bridge", "log"), ("lift", ""), ("bridge", "lane")}
+    lane = [p for p in terrain.Terrain(m).platforms if p.model == "lane"]
+    assert lane and not any(m.tile_at(p.x, p.z).chasm for p in lane)
     assert not [p for p in terrain.Terrain(m).platforms if p.locked]
     river = [t for _, _, t in m.each_tile() if t.fall == "river"]
     assert river and all(t.chasm and t.floor_tex == "rapids" for t in river)

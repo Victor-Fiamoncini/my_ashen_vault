@@ -119,6 +119,18 @@ _Avoid_: west cave, mini cave
 The small dripstone cave off the Great Field's east trail, where the Great Iron Hammer lies.
 _Avoid_: east cave, mini cave
 
+**Green Patrol**:
+The patrol of Harrowmere's town watch that Captain Garrick sent up the Green Trail when it first appeared, who never came back; their remains lie through the castle on the far bank. Not the Lost Watch, the squad lost in the Abandoned Prison.
+_Avoid_: Lost Watch (for them), dead guards, guard corpses
+
+**Luciana's Castle**:
+The small castle on the Greenwater's far bank where Queen Luciana withdrew and Herran worked on her, long swallowed by the wood; the Briar Key opens its gatehouse, and Luciana waits in its backyard.
+_Avoid_: the castle (that is Herran's), spider castle, Loomhold
+
+**Luciana, the Loom Mother**:
+The queen who ruled Harrowmere before the Enthroned, Herran's first patient, whom he gave eight limbs; now the great spider that keeps the Verdant Sigil. Whether she and the Enthroned were kin is never said.
+_Avoid_: the spider, the spider boss, the old queen
+
 **Undertunnel**:
-The dry culvert under the Greenwater's gorge from the Great Field to the Loom's door, a lift down to it at each end, barred by a gate that opens only from the far bank.
+The dry culvert under the Greenwater's gorge from the Great Field to the forecourt of Luciana's Castle, a lift down to it at each end, barred by a gate that opens only from the far bank.
 _Avoid_: tunnel, shortcut cave

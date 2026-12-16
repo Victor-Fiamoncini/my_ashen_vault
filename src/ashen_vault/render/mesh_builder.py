@@ -73,6 +73,11 @@ LIGHT_KINDS = (
     "ground_torch",
     "burning_tree",
     "grave_lantern",
+    "great_painting",
+    "moss_shelf",
+    "specimen_tube",
+    "lyra_shrine",
+    "hollow_table",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -88,6 +93,9 @@ LIGHT_Y = {
     "moon_lamp": "2.95",
     "candelabra": "2.0",
     "vat": "1.2",
+    "specimen_tube": "1.5",
+    "lyra_shrine": "1.9",
+    "hollow_table": "1.3",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -108,6 +116,8 @@ LIGHT_Y_WALL = {
     "rose_window": "0",
     "moon_window": "2.2",
     "moon_great_window": "5.0",
+    "great_painting": "1.4",
+    "moss_shelf": "1.2",
 }
 LIGHT_COLOR = {
     "grave_lantern": "1.0,0.64,0.34",  # a candle behind no glass, warmer than a lamp's horn panes
@@ -137,6 +147,10 @@ LIGHT_COLOR = {
     "moon_window": "0.58,0.68,0.98",
     "moon_great_window": "0.66,0.66,1.0",  # moon-glass, a little violet from its stained panes
     "candelabra": "1.3,0.8,0.45",  # candlelight, warm and small in the castle's cold halls
+    "great_painting": "1.05,0.7,0.42",  # the candles either side of it
+    "moss_shelf": "0.28,0.62,0.95",
+    "specimen_tube": "0.46,0.48,0.24",  # the stale yellow-green of the fluid in it
+    "lyra_shrine": "1.0,0.82,0.62",  # candles on pale stone
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -166,6 +180,11 @@ LIGHT_RADIUS = {
     "moon_crystal": "6",
     "moon_window": "8",
     "moon_great_window": "11",
+    "great_painting": "8",
+    "moss_shelf": "5",
+    "specimen_tube": "4.5",
+    "lyra_shrine": "6",
+    "hollow_table": "5",
     "candelabra": "7",
     "vat": "4",
 }
@@ -174,6 +193,8 @@ WALL_LIGHTS = (
     *("torch", "shelf_fungus", "hearth", "window", "barred_window", "great_window", "rose_window"),
     "moon_window",
     "moon_great_window",
+    "great_painting",
+    "moss_shelf",
 )
 QUENCHABLE = (
     "energy_core",
@@ -250,6 +271,13 @@ def _cell(x, z):
     return math.floor(x / LIGHT_CELL), math.floor(z / LIGHT_CELL)
 
 
+def _cells_reached(light):
+    """Every LIGHT_CELL square the radius of `light` could reach."""
+    i0, j0 = _cell(light.x - light.radius, light.z - light.radius)
+    i1, j1 = _cell(light.x + light.radius, light.z + light.radius)
+    return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
+
+
 class MeshBuilder:
     def __init__(self, map_, lights=()):
         self.map = map_
@@ -259,6 +287,9 @@ class MeshBuilder:
             self._file_light(light)
         self.ambient = map_.meta.get("ambient", [0.2, 0.2, 0.2])
         self.batches = defaultdict(Batch)
+        # The quads with a corner in each LIGHT_CELL square, as (texture, first vertex): where a light
+        # added later looks for what it reaches.
+        self._quad_cells = defaultdict(list)
         self.roofs = map_.meta.get("roofs") == "true"
         # `[meta] walled_lintels = true`: openings cut through a wall are walled over to its top
         # (`world/lintels.py`), never left a slot of open dark over their lintels.
@@ -346,13 +377,8 @@ class MeshBuilder:
     def _file_light(self, light):
         """Adds `light` to the lights and to every LIGHT_CELL square its radius could reach."""
         self.lights.append(light)
-        (i0, j0), (i1, j1) = (
-            _cell(light.x - light.radius, light.z - light.radius),
-            _cell(light.x + light.radius, light.z + light.radius),
-        )
-        for i in range(i0, i1 + 1):
-            for j in range(j0, j1 + 1):
-                self._light_cells[i, j].append(light)
+        for cell in _cells_reached(light):
+            self._light_cells[cell].append(light)
 
     def model_light_at(self, x, y, z):
         """Light falling on a model at (x, y, z), looked up on a coarse grid and remembered: models
@@ -367,23 +393,22 @@ class MeshBuilder:
 
     def add_light(self, light):
         """Adds a light after the build (a brazier kindled) by brightening only the vertices it
-        reaches. Returns the textures whose batches changed and need uploading again."""
+        reaches. Returns those vertices, by the texture of their batch: what needs uploading again."""
         self._file_light(light)
         self._model_light.clear()
-        changed = set()
+        changed = defaultdict(list)
         r2 = light.radius * light.radius
-        for tex, batch in self.batches.items():
-            verts, colors, lit = batch.verts, batch.colors, batch.lit
-            touched = False
-            for i, (k, nx, ny, nz, raw) in enumerate(lit):
+        for tex, first in {quad for cell in _cells_reached(light) for quad in self._quad_cells.get(cell, ())}:
+            batch = self.batches[tex]
+            verts, colors = batch.verts, batch.colors
+            for i in range(first, first + 6):
                 x, y, z = verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]
                 if (light.x - x) ** 2 + (light.y - y) ** 2 + (light.z - z) ** 2 >= r2:
                     continue
+                k, nx, ny, nz, raw = batch.lit[i]
                 _shine(light, raw, x, y, z, nx, ny, nz)
                 colors[i * 3 : i * 3 + 3] = [min(max(ch * k, 0.0), 1.0) for ch in raw]
-                touched = True
-            if touched:
-                changed.add(tex)
+                changed[tex].append(i)
         return changed
 
     def build(self):
@@ -738,6 +763,9 @@ class MeshBuilder:
             pts = pts[::-1]
             uvs = uvs[::-1]
         batch = self._into if self._into is not None else self.batches[tex]
+        if self._into is None:
+            for cell in {_cell(p[0], p[2]) for p in pts}:
+                self._quad_cells[cell].append((tex, batch.vertex_count))
         colors = []
         lit = []
         for p in pts:

@@ -44,12 +44,19 @@ def _hollow():
     return MapLoader.load_file(map_path("verdant_hollow"))
 
 
+RIVER_Z = 41  # everything north of the Greenwater is the far bank and Luciana's Castle
+
+
 def spot(kind, dx=0, dz=0, **props):
-    """The tile `dx` east and `dz` south of the first `kind` on the Hollow's map (Mossmouth's cold
+    """The tile `dx` east and `dz` south of the first `kind` south of the river (Mossmouth's cold
     brazier, its web): tests stand there and place foes there, so they never hang on where the map
     puts it. Every tile from beside it to there, along x and then along z, must be open floor."""
     m = _hollow()
-    s = next(s for s in m.entities if s.kind == kind and all(s.props.get(k) == v for k, v in props.items()))
+    s = next(
+        s
+        for s in m.entities
+        if s.kind == kind and s.tz > RIVER_Z and all(s.props.get(k) == v for k, v in props.items())
+    )
     x, z = s.tx, s.tz
     for _ in range(abs(dx)):
         x += 1 if dx > 0 else -1
@@ -62,7 +69,9 @@ def spot(kind, dx=0, dz=0, **props):
 
 def prop(world, kind, **props):
     return next(
-        p for p in world.props if p.kind == kind and all(p.props.get(k) == v for k, v in props.items())
+        p
+        for p in world.props
+        if p.kind == kind and p.tz > RIVER_Z and all(p.props.get(k) == v for k, v in props.items())
     )
 
 

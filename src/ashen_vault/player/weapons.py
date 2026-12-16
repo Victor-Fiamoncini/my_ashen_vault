@@ -125,9 +125,15 @@ MOVESETS = {
 _REVERSE_CUT = _heavy(
     "Reverse cut", "slash_left", 0.39, damage=1.6, reach=1.1, cone=CLEAVE_CONE, targets=CLEAVE
 )
+_NEEDLE_LUNGE = _heavy("Needle lunge", "thrust", 0.36, damage=1.7, reach=1.3, cone=0.8, lunge=1.0)
 HEAVY_OVERRIDES = {
+    "lucianas_needle": _NEEDLE_LUNGE,
     "moonless_tachi": _REVERSE_CUT,
     "nodachi": _REVERSE_CUT,
+}
+# And Luciana's Needle has no edge to cut with: its light is a thrust too, one foe at a time.
+LIGHT_OVERRIDES = {
+    "lucianas_needle": _light("Thrust", "stab", reach=1.1, cone=0.75, stamina=0.07),
 }
 
 CATEGORY_NAMES = {
@@ -182,11 +188,12 @@ WEIGHT_NAMES = {LIGHTWEIGHT: "Light", MEDIUM: "Medium", HEAVYWEIGHT: "Heavy", GR
 
 
 def moveset(item):
-    """`item`'s attacks by kind: its category's moveset, with its own heavy if it has one
-    (`HEAVY_OVERRIDES`)."""
+    """`item`'s attacks by kind: its category's moveset, with its own light or heavy if it has one
+    (`LIGHT_OVERRIDES`, `HEAVY_OVERRIDES`)."""
     moves = MOVESETS[item.category or "sword"]
-    heavy = HEAVY_OVERRIDES.get(item.id)
-    return {**moves, HEAVY: heavy} if heavy else moves
+    own = {LIGHT: LIGHT_OVERRIDES.get(item.id), HEAVY: HEAVY_OVERRIDES.get(item.id)}
+    own = {kind: a for kind, a in own.items() if a}
+    return {**moves, **own} if own else moves
 
 
 def weight(item):

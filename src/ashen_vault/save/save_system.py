@@ -13,13 +13,14 @@ from ashen_vault.save.slots import SLOTS, SlotSummary, slot_path
 from ashen_vault.world import edition
 from ashen_vault.world.map_loader import MapLoader
 
-VERSION = 8
+VERSION = 9
 # Maps whose id changed: older saves name them by the old id, in the map, the remnant and the flags.
 RENAMED_MAPS = {"sunken_keep": "abandoned_prison"}
 # Maps whose grid grew on its north or west side, by (tiles across, tiles down), and the save version
 # the growth came in: an older save's spot, remnant and tile flags there are moved to match. Vesperholm
-# gained the crag behind its cathedral, and Lyra's Chapel on it, twenty rows to the north.
-SHIFTED_MAPS = {"vesperholm": (0, 20, 3)}
+# gained the crag behind its cathedral, and Lyra's Chapel on it, twenty rows to the north; the Verdant
+# Hollow gained Luciana's Castle on its far bank, thirty rows to the north.
+SHIFTED_MAPS = {"vesperholm": (0, 20, 3), "verdant_hollow": (0, 30, 9)}
 TILE = 2.0  # metres a tile (`TileMap.TILE`)
 # Maps torn down and built anew (or gone into another), by the map an older save made there wakes on
 # instead, and the save version the rebuild came in: the spot and the remnant go to that map's `start`,
@@ -62,9 +63,10 @@ def _shifted_flag(flag, version):
 
 
 def _shift_spot(spot, map_name, version):
-    """Moves a saved `{x, z}` (the player, a remnant) with its map's grid, if it has grown since."""
+    """Moves a saved `{x, z}` (the player, a remnant) with its map's grid, if it has grown since. One on a
+    map rebuilt since too already lies at the new map's start."""
     dx, dz, since = SHIFTED_MAPS.get(map_name, (0, 0, 0))
-    if spot is not None and version < since:
+    if spot is not None and version < since and not _rebuilt(map_name, version):
         spot["x"] = spot["x"] + dx * TILE
         spot["z"] = spot["z"] + dz * TILE
 

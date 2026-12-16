@@ -23,6 +23,9 @@ class _Gpu:
     def unload_mesh(self, _mesh):
         pass
 
+    def recolor(self, _mesh, _batch, _changed):
+        pass
+
 
 class FakeGame:
     def __init__(self, flags=()):

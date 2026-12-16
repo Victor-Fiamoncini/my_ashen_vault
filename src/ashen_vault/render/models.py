@@ -13,6 +13,8 @@ from ashen_vault.render import (
     fen_models,
     forge_models,
     herran_models,
+    loom_dressing,
+    loom_models,
     moon_models,
     prison_models,
     sewer_models,
@@ -104,6 +106,8 @@ def enemy(r, e):
         "stump_mimic": stump_mimic,
         "loom_mother": loom_mother,
         "loom_brood": loom_brood,
+        "rafter_spider": loom_models.rafter_spider,
+        "silk_spinner": loom_models.silk_spinner,
         "gaoler": gaoler,
         "butcher": butcher,
         "bone_crawler": bone_crawler,
@@ -1357,7 +1361,13 @@ def stump_mimic(r, e, t):
 
 
 def loom_mother(r, e, t):
-    """Giant spider: eight jointed legs in a skittering gait, a swollen patterned abdomen, glowing eyes."""
+    """Luciana: the spider below (`_giant_spider`), the queen above (`loom_models.luciana`)."""
+    _giant_spider(r, e, t, queen=True)
+
+
+def _giant_spider(r, e, t, queen=False):
+    """Giant spider: eight jointed legs in a skittering gait, a swollen patterned abdomen, glowing eyes;
+    the `queen`'s carries her egg sac, and her own trunk over its head."""
     hurt = e.flashing
     body = hit_tint((150, 130, 150)) if hurt else SPIDER
     band = (196, 150, 90)
@@ -1385,7 +1395,9 @@ def loom_mother(r, e, t):
     with r.at(0, lift, 0, s=1.15, ry=spin), r.at(-1.0, 0, 0, rz=rear), r.at(1.0, 0, 0):
         bob = math.sin(gait * 2) * 0.04 * amp
         with r.at(0, bob, 0):
-            _spider_body(r, e, t, body, fang)
+            _spider_body(r, e, t, body, fang, queen)
+            if queen:
+                loom_models.luciana(r, e, t, rear, curl)
         for side in (1, -1):
             for i in range(4):
                 phase = gait + i * math.pi / 2 + (math.pi / 2 if side < 0 else 0)
@@ -1393,9 +1405,9 @@ def loom_mother(r, e, t):
 
 
 def loom_brood(r, e, t):
-    """A hatchling of the Loom Mother: the same spider, small and quick."""
+    """A hatchling of Luciana's: the same spider, small and quick."""
     with r.at(0, 0, 0, s=0.3):
-        loom_mother(r, e, t)
+        _giant_spider(r, e, t)
 
 
 def web_shot(r, t):
@@ -1406,7 +1418,7 @@ def web_shot(r, t):
         r.part("cube", -0.3, math.sin(a) * 0.15, math.cos(a) * 0.15, 0.7, 0.03, 0.03, (220, 220, 210))
 
 
-def _spider_body(r, e, t, body, fang):
+def _spider_body(r, e, t, body, fang, queen=False):
     breathe = 1 + math.sin(t * 1.6) * 0.03
     # Abdomen with a pale skull-like crest, banded sides and spinnerets.
     pale = (214, 200, 160)
@@ -1424,7 +1436,7 @@ def _spider_body(r, e, t, body, fang):
         for side in (1, -1):
             r.part("sphere", -0.1, 0.05, side * 0.88, 1.4, 0.6, 0.26, (150, 60, 50))
         r.part("cone", -1.18, -0.05, 0, 0.22, 0.36, 0.22, body, rz=math.pi / 2)
-    if e.type.id == "loom_mother":  # an egg sac slung under her abdomen, its brood stirring in it
+    if queen:  # an egg sac slung under her abdomen, its brood stirring in it
         with r.at(-1.45, 0.9, 0, rz=math.sin(t * 1.3) * 0.05):
             r.part("sphere", 0, 0, 0, 0.78, 0.5, 0.7, (226, 222, 204))
             for k in range(4):
@@ -2297,6 +2309,8 @@ CHEST_ROPE = (150, 128, 88)
 CHEST_BRASS = (178, 150, 82)
 ANATOMIST_OAK = (120, 92, 96)  # tint over the planks of Herran's chests: oak stained near black-wine
 ANATOMIST_BRASS = (134, 108, 62)  # their fittings, tarnished
+QUEEN_WALNUT = (150, 100, 78)  # tint over the planks of Luciana's own chests
+SILKBOUND_WOOD = (214, 204, 184)  # and of the castle's others, gone grey under the silk
 # A chest's look, chosen by its entity's `model=`: (tint over its planks, texture).
 CHEST_SHELLS = {
     "wood": (WHITE, "wood_plank"),
@@ -2305,6 +2319,8 @@ CHEST_SHELLS = {
     "banded": (BANDED_WOOD, "wood_plank"),
     "coffer": (COFFER_WOOD, "wood_plank"),
     "anatomist": (ANATOMIST_OAK, "wood_plank"),
+    "queen": (QUEEN_WALNUT, "door_wood"),
+    "silkbound": (SILKBOUND_WOOD, "wood_plank"),
 }
 
 
@@ -2318,7 +2334,8 @@ def chest(r, is_open, style="wood"):
     with a ring pull; "coffer" a small brass-cornered strongbox on feet with a domed lid; "iron" the
     Cinderhold's: riveted black bands, corner brackets, iron feet, a rounded lid and a heavy hasp with
     an ember-lit keyhole; "anatomist" Herran's (`_chest_anatomist`), a pitched reliquary lid over a
-    panel of wine leather bearing his open hand. Shut, its body is one block; open, it is hollow (`_chest_body`), and the
+    panel of wine leather bearing his open hand; "queen" Luciana's own (`_chest_queen`), lacquer and gilt
+    as her doors are; "silkbound" the rest of her castle's (`_chest_silkbound`), spun shut. Shut, its body is one block; open, it is hollow (`_chest_body`), and the
     battens under its lid show."""
     shell, tex = CHEST_SHELLS.get(style, CHEST_SHELLS["wood"])
     if style in _CHEST_STYLES:
@@ -2506,11 +2523,82 @@ def _chest_anatomist(r, is_open, shell, tex):
             _lid_inside(r, 0.31, 0.62, 0.94, shell, tex, strap=ANATOMIST_BRASS)
 
 
+def _chest_queen(r, is_open, shell, tex):
+    """Luciana's own, made to go with her doors: walnut on gilt ball feet, panels of wine-red lacquer in
+    gilt mouldings with a carved rose on each, a barrel lid ribbed in gilt with her crown standing on it,
+    and, for a clasp, a gilt spider whose body hides the keyhole, lit green while it is shut."""
+    gilt, worn, lacquer = loom_dressing.DOOR_GILT, loom_dressing.DOOR_GILT_WORN, loom_dressing.LACQUER
+    for x, z in ((0.25, 0.4), (0.25, -0.4), (-0.25, 0.4), (-0.25, -0.4)):
+        r.part("sphere", x, 0.05, z, 0.12, 0.1, 0.12, worn)  # feet
+        r.part("cyl", x * 1.16, 0.32, z * 1.12, 0.07, 0.42, 0.07, worn)  # a turned post at each corner
+    _chest_body(r, 0.62, 0.44, 0.94, 0.1, shell, tex, is_open)
+    _belt(r, 0, 0.13, 0, 0.66, 0.06, 0.98, worn, is_open)
+    _belt(r, 0, 0.51, 0, 0.66, 0.05, 0.98, gilt, is_open)
+    for s in (-1, 1):  # the front's two panels
+        z = s * 0.235
+        r.part("cube", 0.312, 0.32, z, 0.02, 0.28, 0.34, gilt)
+        r.part("cube", 0.318, 0.32, z, 0.02, 0.23, 0.29, lacquer)
+        r.part("cyl", 0.33, 0.32, z, 0.17, 0.02, 0.17, gilt, rz=math.pi / 2)  # the rose
+        r.part("cyl", 0.335, 0.32, z, 0.11, 0.02, 0.11, lacquer, rz=math.pi / 2)
+        r.part("cyl", 0.34, 0.32, z, 0.05, 0.02, 0.05, gilt, rz=math.pi / 2)
+        r.part("cube", 0, 0.32, s * 0.472, 0.42, 0.26, 0.02, gilt)  # and one on either end
+        r.part("cube", 0, 0.32, s * 0.478, 0.36, 0.2, 0.02, lacquer)
+    with r.at(-0.31, 0.54, 0, rz=1.9 if is_open else 0):
+        r.part("cube", 0.31, 0.03, 0, 0.64, 0.06, 0.96, shell, tex=tex)  # the lid's frame
+        r.part("cyl", 0.31, 0.06, 0, 0.58, 0.92, 0.34, lacquer, rx=math.pi / 2)  # its barrel
+        for z in (-0.45, -0.17, 0.17, 0.45):
+            r.part("cyl", 0.31, 0.06, z, 0.62, 0.05, 0.38, gilt if abs(z) > 0.3 else worn, rx=math.pi / 2)
+        with r.at(0.31, 0.22, 0, ry=0):
+            loom_dressing._crown(r, 0, 0.07, 0.24)
+        for k in range(8):  # the spider clasped over the lock
+            s = 1 if k % 2 else -1
+            rise = (k // 2 - 1.5) * 0.05
+            _bar(r, (0.65, -0.04, 0), (0.655, -0.04 + rise * 1.4, s * (0.14 - abs(rise) * 0.3)), 0.016, gilt)
+        r.part("sphere", 0.65, -0.07, 0, 0.06, 0.13, 0.1, gilt)
+        r.part("sphere", 0.65, 0.02, 0, 0.05, 0.06, 0.06, worn)
+        if is_open:
+            _lid_inside(r, 0.31, 0.62, 0.94, shell, tex, strap=worn)
+    if not is_open:
+        r.part("cube", 0.372, 0.47, 0, 0.012, 0.045, 0.02, loom_models.PANE, glow=True)  # the keyhole
+
+
+def _chest_silkbound(r, is_open, shell, tex):
+    """One of the household's that the spiders have had: grey planks bound round and over in ropes of
+    silk, wads of it at the corners, a sheet spun down the front and something small wrapped on the lid.
+    Open, the binding hangs torn from the lid's edge."""
+    silk, dark, old = loom_models.SILK, loom_models.SILK_DARK, loom_models.SILK_OLD
+    _chest_body(r, 0.6, 0.48, 0.9, 0.0, shell, tex, is_open)
+    for y in (0.1, 0.4):
+        _belt(r, 0, y, 0, 0.63, 0.04, 0.93, loom_models.IRON, is_open)
+    for z, wide in ((-0.31, 0.09), (-0.05, 0.05), (0.24, 0.13)):  # the ropes of silk
+        _belt(r, 0, 0.24, z, 0.65, 0.49, wide, silk if wide > 0.06 else dark, is_open, t=0.025)
+    for k, (x, z) in enumerate(((0.3, 0.44), (0.3, -0.44), (-0.28, 0.45), (-0.28, -0.45))):
+        r.part("sphere", x, 0.07, z, 0.22, 0.2 + k % 2 * 0.08, 0.2, old if k % 2 else silk)
+    for s in (-1, 1):  # and threads holding it down to the floor
+        _bar(r, (0.3, 0.4, s * 0.4), (0.52, 0.01, s * 0.62), 0.014, silk)
+    loom_models.web_card(r, 0.335, 0.25, -0.08, 0.46, 0.6, tex="web_orb")
+    with r.at(-0.3, 0.48, 0, rz=1.9 if is_open else 0):
+        r.part("cube", 0.3, 0.07, 0, 0.6, 0.14, 0.9, shell, tex=tex)
+        for z, wide in ((-0.31, 0.09), (-0.05, 0.05), (0.24, 0.13)):
+            r.part("cube", 0.3, 0.07, z, 0.63, 0.165, wide, silk if wide > 0.06 else dark)
+        r.part("sphere", 0.34, 0.17, 0.02, 0.2, 0.15, 0.3, silk, ry=0.4)  # a small thing, wrapped
+        r.part("cube", 0.34, 0.17, 0.02, 0.205, 0.155, 0.03, dark, ry=0.4)
+        _bar(r, (0.04, 0.15, -0.4), (0.58, 0.15, 0.4), 0.02, dark)
+        if is_open:
+            _lid_inside(r, 0.3, 0.6, 0.9, shell, tex)
+            loom_models.web_card(r, 0.62, -0.1, 0.1, 0.3, 0.6, tex="web_rag")
+    if not is_open:
+        r.part("cube", 0.32, 0.4, 0.02, 0.05, 0.12, 0.12, loom_models.IRON)  # the hasp, spun over
+        r.part("sphere", 0.34, 0.4, 0.02, 0.07, 0.1, 0.17, silk)
+
+
 _CHEST_STYLES = {
     "worn": _chest_worn,
     "banded": _chest_banded,
     "coffer": _chest_coffer,
     "anatomist": _chest_anatomist,
+    "queen": _chest_queen,
+    "silkbound": _chest_silkbound,
 }
 
 
@@ -2520,7 +2608,7 @@ DOOR_FRAME_LIGHT = (88, 80, 80)
 
 def door(
     r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
-    wall_tex=None,
+    wall_tex=None, portals=(),
 ):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
@@ -2531,6 +2619,8 @@ def door(
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
     "withy" is the Verdant Hollow's gate of woven saplings (`verdant_models.withy_gate`), swinging on its
     rope loops away from its bar (`bar` as a grille's), the passage's `wall_tex` round it;
+    "loom" is Luciana's Castle's, two tall leaves parting toward `swing` (`loom_dressing.loom_door`), with
+    a carved portal on the sides in `portals`;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
     `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
@@ -2551,6 +2641,9 @@ def door(
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
+            return
+        if style == "loom":
+            loom_dressing.loom_door(r, open_t, frame, swing, bar, wall_tex or "loom_stone", portals)
             return
         if style == "cell":
             cell_door(r, open_t, frame, wall_tex or "stone_brick", swing)
@@ -2765,7 +2858,7 @@ BOSS_DOORS = {
     "butcher_dead": DoorStyle(
         (104, 70, 48), "wood_plank", (66, 58, 54), (96, 88, 82), "rough_stone", "ember"
     ),
-    # The Loom Mother: gnarled root-wood bound in silk, a cocoon over it, lit by pale green glow.
+    # Luciana's: gnarled root-wood bound in silk, a cocoon over it, lit by pale green glow.
     "spider_dead": DoorStyle((88, 74, 56), "bark", (60, 66, 56), (92, 100, 86), "rough_stone", "silk"),
     # The twin gargoyles: black riveted iron in a cracked, ember-veined arch, a stone beast on each jamb.
     "gargoyles_dead": DoorStyle(
@@ -4583,7 +4676,7 @@ def chains(r, t, ceil_h):
 
 
 def cocoon(r, seed, broken=False, t=1.0):
-    """A silk-wrapped bundle, the Loom Mother's larder, lashed to the floor with strands.
+    """A silk-wrapped bundle, Luciana's larder, lashed to the floor with strands.
     Cut open, it is a torn husk with something's leftovers inside; `t` (0 the cut, 1 settled) flings
     the shreds out to it."""
     silk = (222, 218, 204)

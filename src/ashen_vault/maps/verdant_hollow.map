@@ -9,7 +9,7 @@ model_range = 70
 sky = jungle
 atlas = verdant_hollow
 torch = 8 0.7 0.78 0.55
-start = 34 55 180
+start = 34 85 180
 default = #
 open_gorge = true
 edge_top = 6
@@ -24,16 +24,25 @@ edge_tex = vine_wall
 // only crossing, on its stone arches, and the old track north-east to the Undertunnel, a culvert under
 // the gorge, a lift down to it at each end. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
-// the Briar Key in its cellar, and the bank path east to the Loom's door. The Undertunnel's gate beside
-// that door opens only from the bank path: the way back to the Loom Mother. The culvert's roof is drawn
-// as the river over it (`roofs`, `roof_tex=rapids`).
+// the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle, where the
+// Undertunnel's gate opens only from the bank. The culvert's roof is drawn as the river over it (`roofs`,
+// `roof_tex=rapids`).
+//
+// The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
+// joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
+// the cold hearth in each of chapel, sewing hall and cellar and the silk burns off the grand stair. Up it lie
+// the Royal Gallery, its portraits in the Line of Monarchs (candles in their order open the treasury),
+// and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
+// unbolts the queen's door. Beside that, the postern, barred from inside, opens on the lane back down to the
+// forecourt. Under that lane a passage runs from the sewing hall's west end to the servants' wing: their hall,
+// the dormitory and the housekeeper's room. Past her door Luciana waits in her walled backyard under the sky.
 
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
 a = wall tex=cliff_rock top=9 cap=cliff_rock
 b = wall tex=bark top=8 cap=canopy
 t = wall tex=bark top=16 cap=canopy
-c = wall tex=log_wall top=7.3 cap=roof
+c = wall tex=daub_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
 | = wall tex=rough_stone top=1.4 cap=rough_stone thin=0.4
@@ -63,7 +72,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 0 = floor tex=grass h=1 side=bark
 1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
 2 = floor tex=dirt_path h=1.2 side=bark
-3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
@@ -72,7 +81,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=rapids
 , = floor tex=rough_stone h=0.4 side=rough_stone
 . = floor tex=dirt_path h=0.8 side=bark
-- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
 % = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 ^ = water tex=bog h=0.2 side=rough_stone
@@ -80,33 +89,103 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 _ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
 : = floor tex=rough_stone h=0.2 side=rough_stone
 ! = floor tex=rough_stone h=0 side=rough_stone
-? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
-< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
+< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 > = floor tex=dirt_path h=0.6 side=bark dark=0.15
 ( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
 ) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock dress=roots
 + = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
 @ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
-{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
-} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
 ο = floor tex=grass h=0.6 side=bark dark=0.35
 ς = floor tex=grass h=0.2 side=bark dark=0.5
+// Luciana's Castle: its walls (the last the lower one round the forecourt), then each room's floor.
+а = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+и = wall tex=loom_stone top=11 cap=loom_stone dress=crenels,curtain
+й = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+Ḇ = wall tex=loom_stone top=7 cap=loom_stone dress=crenels,curtain
+к = floor tex=cobble_moss h=0.4 ceil=4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+л = floor tex=flagstone h=0.4 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+м = floor tex=loom_stone h=1 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+н = floor tex=loom_stone h=1.6 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+о = floor tex=loom_stone h=2.2 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+п = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+р = floor tex=flagstone h=0.4 ceil=5.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+с = floor tex=wood_plank h=0.4 ceil=5 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+т = floor tex=cobble_moss h=0.4 ceil=5 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+у = floor tex=loom_stone h=-0.2 ceil=4.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ф = floor tex=loom_stone h=-0.8 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+х = floor tex=loom_stone h=-1.4 ceil=2.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ц = floor tex=loom_stone h=-2 ceil=2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ч = floor tex=flagstone h=-2 ceil=2.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ш = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+щ = floor tex=wood_plank h=2.8 ceil=6.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+Ḕ = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+ъ = floor tex=flagstone h=2.8 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ы = floor tex=flagstone h=2.8 ceil=9.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
+ь = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=11
+э = floor tex=grass h=2.8 side=loom_stone dark=0.1
+ю = floor tex=cobble_moss h=2.8 side=loom_stone dark=0.1
+я = floor tex=dirt_path h=2.2 side=loom_stone dark=0.2
+ѓ = floor tex=dirt_path h=1.6 side=loom_stone dark=0.2
+є = floor tex=dirt_path h=1 side=loom_stone dark=0.2
+і = floor tex=dirt_path h=2.8 side=loom_stone dark=0.2
+Ḁ = floor tex=cobble_moss h=0.4 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+ḁ = floor tex=flagstone h=2.8 ceil=8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
+// Its servants' wing, under limewash: the passage below the postern's lane (its mouths, and the stretch the
+// lane's bridge roofs over), the corridor, the dormitory's boards and the servants' hall.
+Ֆ = floor tex=flagstone h=-0.2 ceil=2.2 side=loom_stone ceil_tex=loom_stone roof_tex=loom_stone dark=0.4 roof=9 lining=limewash
+Դ = floor tex=flagstone h=-0.2 side=loom_stone dark=0.5
+Ա = floor tex=flagstone h=-0.2 ceil=3 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Բ = floor tex=wood_plank h=-0.2 ceil=3.2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Գ = floor tex=flagstone h=-0.2 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9 lining=limewash
 
 [grid]
-##############################################bbbbbbbbbbbbbbbbbb
-#ddddddddddρAdBCρDDDDDρDDDddDdDρDDdDDdρddEdρDDbkkFkτkFkkkFτkkkkb
-#ccccccccccdddddddDdddddDDdDDddDdDdDDDDDdddDDdbkkktGkkkkkkGtkkkb
-#cH111111IcdddddddddddddddddddDdddDdJdDdddDdDdbkkkkkkkkkkkkkGkFb
-#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnLkkkkkMkkkkkkkkkτb
-#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodbkkkkkkkkkkkkkkkkb
-#c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμodbkkkkkkkkkkkkkGkkb
-#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oDbkkktGkkkkkkGtkkkb
-#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oDbkkkkkkkkkkkkkkkFb
-#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oDbτFkkkkτkFkkkkτkkb
+################################################################
+##########################Айййййййййййййййййй###################
+###########################йŪŰэŬэŬээŲŬэŲŬэŰŪй###################
+###########################йээээээююэээээээŲй###################
+###########################йŪэŦэээююэээээŨэŪй###################
+###########################йээээээююээŤэээээй###################
+###########################йŪэээээюŢэээээээŪй###################
+###########################йээююююююююююююэŲй###################
+###########################йээŮююююююююююŮээй###########ааааааа#
+###########################йŪэээээююэээээээŪй###########аḎĻḊĻḎа#
+###########################йŲэээээююээээээээй###########аḔḔḌḔḔа#
+###########################йŪэээээююэээээээŪй##аааааа###аḏḔḐḔḑа#
+###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##ВаḒḔḔḔḓа#
+###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа###аĻḔḔḔĻа#
+###########################йииииииŠииииииииииааааĤаааааааааĹщĹа#
+############################ииииииьиииаİшĚшшĜшшĞшшшшĠшĨḝĨшаḕщĿа#
+############################ииииииьиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
+##########################Г#иŞŐыŘыыыŖŚьшĨḖĪшшḗĦшĪĨİшшшĪшḙİаĽщĿа#
+############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
+############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
+############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
+################ааааааааааааииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
+################аՁՂՁՂՁԵаԺаՃՁаіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
+################аԷԲՓՋԲԲԲԱԲԲԷаіііаẇЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
+################аՄԽՄՅՄԻаԱаԻՆаіііаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+################ааааааааԱааааіііаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
+################аՎԳՊՊՏՈаԱԱՀԱՖդդդՖсẅẅẆҮẊẋҢссллḃлллллḋлЭаẍччччаха#
+################аԳԳՌՑԳՇаԶааааяяяаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
+################аԳՍՐՐԳԳԱԱааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччцца#
+###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
+################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
+#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdНḆ##
+#ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
+#cHե1էը11IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
+#cզ11111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
+#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
+#cթ-O?<111cnnddddddDddddDDddddDdDDdddDddddoμod#ḇ##############ḇ#
+#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oD##################
+#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oD##################
+#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oD##################
 Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
@@ -129,8 +208,8 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 #eeeeeeeeqвεfвÊff555ÉÉввfffввввввввввÊввввf5вввfÉÉÉfвκqÇÇÇÇÇÇÇÇ#
 #eeeeeeeeÇвffÊÊÊвв555fвfвεввfввËвÌfввввfÍв5вffвÉÉÈÉÉffqÇqqÇÇÇÇÇ#
 #eeÎ33eeeqfввввfвÍв555ввввввfËfÏвËffÊвввв5вfεffвÉÉÉвfвqÇÇÇÇÇÇÇÇ#
-#e3Ð3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
-#e33e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
+#eիÐ3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
+#eժ3e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
 #e333Ð3eeexxxxxггhгггζxxxгггÕhÓÓÓгÕгггxгhгζггhhÖггггггÔ4ÔÔÔÔÔÔÔ#
 #eØ33ÙÚee4гxxxxxxгÖгггhxxxhгггhÓгггhгxггггhггhÖÖггhhггπeeeeeeee#
 #e3Ñξ3eee4гггζxxxxÖггггhxxгhггÕгÕггhxhhhhгhгhÖгÖÖÖhζггÔeeeeeeee#
@@ -167,14 +246,14 @@ A = crate on=d
 B = barrel on=d
 C = chest item=red_tonic count=2 model=worn on=d
 D = tree on=d
-E = chest item=red_tonic count=3 gold=90 model=worn on=d
-F = cocoon on=k
-G = cobweb on=k
-H = table on=1
+H = hollow_table yaw=0 on=1
+ե = hollow_chair yaw=180 on=1
+զ = hollow_chair yaw=-90 on=1
+է = hollow_shelf on=1
+ը = candles on=1
+թ = hollow_shelf on=-
 I = barrel on=1
 J = bark_husk on=d
-L = door key=briar_key boss=spider_dead on=n
-M = loom_mother yaw=180 on=k
 N = door from=n model=withy on=&
 O = barrel on=-
 P = cobweb on=-
@@ -206,6 +285,8 @@ Z = bridge deck=-0.3 model=log on=~
 Í = bark_husk on=f
 Î = cobweb on=3
 Ï = hint text="Words worn into the standing stones:|Fire answers the green." on=f
+ժ = hollow_table yaw=0 on=3
+ի = hollow_chair yaw=90 on=3
 Ð = roots on=3
 Ñ = mire_slime on=3
 Ò = bones on=3
@@ -265,7 +346,6 @@ Z = bridge deck=-0.3 model=log on=~
 π = shelf_fungus on=4
 ρ = shelf_fungus on=d
 σ = shelf_fungus on=j
-τ = shelf_fungus on=k
 υ = shelf_fungus on=p
 φ = shelf_fungus on=q
 χ = shelf_fungus on=r
@@ -294,3 +374,201 @@ Z = bridge deck=-0.3 model=log on=~
 е = grass_tuft on=j
 ж = grass_tuft on=0
 з = grass_tuft on=y
+// Luciana's Castle, across the river: its towers, seen from the shrine's knoll.
+А = loom_tower height=19 width=4.4 on=#
+Б = loom_tower height=27 width=5 style=keep on=#
+В = loom_tower height=21 width=4.4 on=#
+Г = loom_tower height=23 width=4.4 on=#
+Д = loom_tower height=18 width=3.6 on=#
+// and the lower ones at the corners of its outer walls.
+ḇ = loom_tower height=12.5 width=3.4 on=#
+// The forecourt: a dead garden, and the first of the Green Patrol.
+Е = rose_bed on=d
+Ж = tree kind=dead on=d
+З = broken_statue yaw=90 on=d
+И = withered_bloom on=d
+Й = dry_fountain on=d
+К = silk_spinner on=d
+Л = bones on=d
+М = watchman_remains title="Green Patrol" read="One of the Green Patrol, in the colours of the watch.|The spear is snapped. Whatever came, came from above." on=n
+Н = chest item=red_tonic count=2 model=silkbound on=d
+О = cobweb model=loom on=d
+ḅ = torch on=d
+// The gatehouse: the Briar Key's door, the first web, and what burns it.
+П = door key=briar_key model=loom on=Ḁ
+Р = secret_wall model=web top=3.6 on=к
+С = silk_watchman title="A note, in silk" read="A watchman of the Green Patrol, wrapped to the chin. A note is pinned to the tabard.|'Blades stick in it. It drinks the oil off them. But Corporal Wick dropped the lamp, and the silk went up like straw.|'Silk burns. Tell the others. Burn it all.'" on=Ḁ
+Т = candles on=Ḁ
+У = cobweb model=loom on=Ḁ
+// The Great Hall: one long table laid for a feast, its guests in silk.
+Ф = banquet_table on=л
+Ḉ = light y=1.7 radius=6 color=1.1,0.72,0.42 on=л
+Х = silk_guest yaw=90 on=л
+Ц = silk_guest yaw=-90 on=л
+Ч = silk_guest yaw=0 crowned on=л
+Ш = silk_watchman yaw=-90 seated title="Green Patrol" read="A third watchman, sat at the table like the rest, a plate set before the silk.|The wine in the cup is fresh." on=л
+Щ = candelabra on=л
+Ъ = rafter_spider on=л
+Ы = silk_spinner on=л
+Ь = cocoon on=л
+Э = cobweb model=loom on=л
+Ю = hint text="Silk, thick as a castle wall, seals the grand stair.|Three threads run off it into the dark, each to a cold hearth." on=л
+Я = secret_wall model=web seal=grand_stair top=6 on=п
+Ђ = light y=2.6 radius=7 color=0.5,0.62,0.45 on=о
+// Its great pictures: the queen over the table, a king and her marshal at the ends, her castle and her
+// roses either side of the way in.
+Ḃ = great_painting style=queen rise=1.5 on=л
+ḃ = great_painting style=castle rise=1.5 on=л
+ḋ = great_painting style=roses rise=1.5 on=л
+Ḅ = great_painting style=king rise=1.5 on=л
+ḍ = great_painting style=marshal rise=1.5 on=л
+// The chapel, in the west wing.
+Ѓ = brazier unlit seal=grand_stair on=р
+Є = pew yaw=180 on=р
+Ѕ = candles on=р
+І = candelabra on=р
+Ї = rafter_spider on=р
+Ј = chest item=bitter_root count=2 model=queen on=р
+Љ = cobweb model=loom on=р
+// At its far end, over the hearth, the little altar Herran brought her.
+ẇ = lyra_shrine yaw=0 title="A little altar" read="Lyra the Embracer, no bigger than a child. The stone is cleaner than the chapel round it.|She has six arms. Someone has bound on two more, in silk." on=р
+// The queen's sewing hall: her own gown on its stand in the middle, the loom, wheel, cloth and cutting table
+// along its walls, and the gowns she was making for her guests.
+Њ = brazier unlit seal=grand_stair on=с
+Ẅ = gown_stand yaw=0 title="The gown" read="A gown on its stand, half sewn. The skirt is wine linen. From the waist up it is spider silk.|It has eight sleeves." on=с
+Ẇ = great_loom yaw=90 on=с
+ẅ = cloth_shelves yaw=90 on=с
+Ẉ = spinning_wheel yaw=-90 on=с
+ẉ = cutting_table yaw=-90 on=с
+Ẋ = dress_form style=court on=с
+ẋ = dress_form yaw=90 style=pattern on=с
+Ў = silk_spinner on=с
+Џ = rafter_spider on=с
+Ґ = drawers on=с
+Ғ = cocoon on=с
+Ң = candelabra on=с
+Қ = candles on=с
+Ү = cobweb model=loom on=с
+ա = loom_chair yaw=0 on=с
+// Off the hall's west end, the servants' wing, as they left it the day she sent the court home: a passage
+// under the postern's lane, which crosses it on a bridge, to the servants' hall, the dormitory and the
+// housekeeper's room.
+դ = bridge deck=2.8 model=lane on=Դ
+Ժ = cobweb model=loom on=Ա
+Զ = peg_rail on=Ա
+Հ = candles on=Ա
+Ձ = servant_bed yaw=90 on=Բ
+Մ = servant_bed yaw=-90 on=Բ
+Ղ = servant_drawers yaw=90 on=Բ
+Խ = servant_drawers yaw=-90 on=Բ
+Ճ = servant_drawers yaw=90 title="The housekeeper's book" read="The last page, in a small square hand.|'All sent home at noon with a month's pay. She would not say why. She kept her hands in her sleeves.|'I left my keys on the hook. I have set the table for her, in case she comes down.'" on=Բ
+Յ = servant_trunk yaw=-90 on=Բ
+Ե = peg_rail on=Բ
+Է = cobweb model=loom on=Բ
+Ջ = rafter_spider on=Բ
+Ի = candles on=Բ
+Ն = chest item=red_tonic gold=70 model=silkbound on=Բ
+Վ = cupboard yaw=90 on=Գ
+Պ = loom_chair yaw=90 on=Գ
+Տ = bell_board title="The bells" read="Seven bells on springs, a room painted under each.|Six are furred with dust. The one marked 'Bedchamber' has been polished by the pull of a thread." on=Գ
+Ո = cobweb model=loom on=Գ
+Ռ = loom_table yaw=90 style=laid on=Գ
+Ց = loom_table yaw=90 style=candle on=Գ
+Ւ = candelabra on=Գ
+Ս = loom_chair yaw=90 fallen on=Գ
+Ր = loom_chair yaw=-90 on=Գ
+Շ = candles on=Գ
+Չ = wash_stand yaw=0 on=Գ
+Փ = light y=2.4 radius=7 color=0.72,0.5,0.34 on=Բ
+Ք = peg_rail on=Գ
+Օ = barrel on=Գ
+// The kitchen, in the east wing, and the steps down from it.
+Ұ = hearth on=т
+Һ = loom_table yaw=90 on=т
+Ә = shelf on=т
+Ө = candelabra on=т
+Ѣ = cupboard on=т
+Ѳ = barrel on=т
+Ѵ = crate on=т
+Ā = chest item=red_tonic count=2 gold=60 model=silkbound on=т
+Ă = rafter_spider on=т
+Ą = cocoon on=т
+Ć = cobweb model=loom on=т
+// The cellar, where Herran worked on her: his laboratory, and the wing west of it where he kept what did not
+// live, in tubes down one side with the last of them at the end.
+Ĉ = brazier unlit seal=grand_stair on=ч
+Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
+Č = specimen_jars on=ч
+// Herran's Blue Moss never runs out, so nobody without the magic for a spell of fire is stuck here.
+ḛ = moss_shelf item=blue_moss on=ч
+Ď = surgical_trolley on=ч
+Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
+Ẍ = specimen_tube on=ч
+Ẏ = specimen_tube yaw=90 style=splayed on=ч
+ẑ = specimen_tube yaw=-90 style=splayed on=ч
+ẓ = specimen_tube yaw=-90 style=broken color=0.12,0.13,0.07 on=ч
+ẏ = specimen_tube yaw=0 style=bride title="A brass plate" read="A plate on the foot of the tube, in a neat hand.|'No. 8. She lived four days, and asked for thread.' - H." on=ч
+ẍ = pinned_spider yaw=0 on=ч
+Ē = silk_spinner on=ч
+Ĕ = chest item=menders_kit model=silkbound on=ч
+Ė = cobweb model=loom on=ч
+Ę = candles on=ч
+// The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
+Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="Luciana, after the Founder died.|She ruled in black for thirty years and never once sat on his throne.|A candle stands under the frame, unlit for years." on=ш
+Ĝ = royal_portrait yaw=90 line=monarchs reign=2 title="The Founder's House" read="The Founder, Luciana beside him, and their two sons.|A candle stands under the frame, unlit for years." on=ш
+Ğ = royal_portrait yaw=90 line=monarchs reign=4 title="Queen Luciana" read="The paint has been scratched from her face. Eight thin strokes, over and over.|A candle stands under the frame, unlit for years." on=ш
+Ġ = royal_portrait yaw=90 line=monarchs reign=1 title="The Founder" read="He laid the first stone of Harrowmere.|A candle stands under the frame, unlit for years." on=ш
+Ĥ = secret_wall tex=loom_stone line=monarchs on=ъ
+Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every frame. It wants them lit in the order they were painted, or they all go out.|'The Founder, then his house, then the widow. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
+Ĩ = candles on=ш
+Ī = candelabra on=ш
+Ĭ = rafter_spider on=ш
+Į = silk_spinner on=ш
+İ = cobweb model=loom on=ш
+// The gallery's other pictures: Harrowmere's sun at the end of the monarchs' wall, the rest across from them.
+ḝ = gallery_painting yaw=90 style=sun title="The Sun of Harrowmere" read="The sun going down into the sea behind the old watchtower, as it does on the realm's crest.|It is the one frame in the gallery that has been kept dusted." on=ш
+Ḗ = gallery_painting style=span on=ш
+ḗ = gallery_painting style=stag on=ш
+ḙ = gallery_painting style=vanitas on=ш
+// The queen's bedchamber: an antechamber off the gallery, and the great bed at the far end beyond it.
+Ḋ = noble_bed yaw=90 on=Ḕ
+Ḍ = bed_bench yaw=90 on=Ḕ
+Ḏ = cobweb model=loom on=Ḕ
+ḏ = little_portraits style=family on=Ḕ
+Ḑ = royal_carpet yaw=90 on=Ḕ
+ḑ = little_portraits style=keepsakes on=Ḕ
+Ḓ = dressing_table yaw=0 on=Ḕ
+ḓ = noble_wardrobe yaw=180 on=Ḕ
+ḕ = little_portraits style=kin on=щ
+Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
+Ĺ = candles on=щ
+Ļ = candelabra on=Ḕ
+Ľ = chest item=red_tonic count=2 gold=120 model=queen on=щ
+Ŀ = cobweb model=loom on=щ
+// The hidden treasury.
+Ł = chest item=lucianas_needle model=queen on=ъ
+Ń = chest item=bitter_root count=2 gold=260 model=queen on=ъ
+Ņ = candles on=ъ
+// The thread room: the weight that bolts the queen's door hangs by one strand, and the brood by the rest.
+Ŋ = counterweight lever=loom_threads on=ы
+Ō = brood_sack on=ы
+Ŏ = silk_strand to=33,18 on=ы
+Ő = silk_strand to=37,20 on=ы
+Œ = silk_strand to=36,18 on=ы
+Ŕ = silk_strand to=30,18 on=ы
+Ŗ = candles on=ы
+Ř = candelabra on=ы
+Ś = hint text="Four threads, pulled tight, run up into the rafters.|One of them holds the great door's bolt. Follow it with your eyes." on=ы
+Ŝ = door from=n model=loom on=ḁ
+Ş = cobweb model=loom on=ы
+// The backyard: the queen's garden, and the queen.
+Š = door boss=spider_dead lever=loom_threads on=ь
+Ţ = loom_mother yaw=90 on=ю
+Ť = dry_fountain on=э
+Ŧ = mourning_statue yaw=0 on=э
+Ũ = mourning_statue yaw=180 on=э
+Ū = rose_bed on=э
+Ŭ = rose_bed yaw=90 on=э
+Ů = web_span yaw=0 span=15 on=ю
+Ű = cocoon on=э
+Ų = cobweb model=loom on=э

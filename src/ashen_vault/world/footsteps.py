@@ -19,6 +19,7 @@ _BY_TEX = {
         "cavern_rock",
         "crystal_rock",
         "castle_stone",
+        "loom_stone",
         "castle_slate",
         "castle_flags",
         "mountain_rock",

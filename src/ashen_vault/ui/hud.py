@@ -820,6 +820,20 @@ def _icon_katana(cx, cy, t, a, ready):
     )
 
 
+def _icon_lucianas_needle(cx, cy, t, a, ready):
+    """One long thin line of silver, a gilt ring at its guard, a thread of silk round the grip; a bead of
+    red runs down it."""
+    tip, root = (7, -6), (-3, 3)
+    _poly(cx, cy, [root, tip], 1, color(222, 224, 220, a))
+    _poly(cx, cy, [(-6, 6), root], 2, color(112, 80, 98, a))
+    pr.draw_circle(rround(cx + root[0]), rround(cy + root[1]), 1.5, color(176, 150, 84, a))
+    _dot(cx, cy, -5, 5, color(222, 218, 204, a))
+    k = (t * 0.5) % 1.0
+    _dot(cx, cy, rround(7 - 8 * k), rround(-6 + 8 * k), color(190, 30, 40, rround(a * (1 - k))))
+    if ready:
+        _glint(cx, cy, [root, tip], t, a)
+
+
 def _icon_moonless_tachi(cx, cy, t, a, ready):
     """Dark-lacquered, a pale temper line; a slow sheen comes and goes as it drinks the light."""
     pts = [(-3, 3), (1, -2), (7, -6)]
@@ -1098,6 +1112,7 @@ WEAPON_ICONS = {
     "zweihander": _icon_zweihander,
     "vesper_moonbrand": _icon_vesper_moonbrand,
     "katana": _icon_katana,
+    "lucianas_needle": _icon_lucianas_needle,
     "moonless_tachi": _icon_moonless_tachi,
     "nodachi": _icon_nodachi,
     "leather_whip": _icon_leather_whip,
