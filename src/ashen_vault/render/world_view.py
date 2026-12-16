@@ -29,8 +29,10 @@ from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
 from ashen_vault.world import (
     castle_puzzles,
+    currents,
     doors,
     fences,
+    gorge,
     great_gate,
     ground_fog,
     sea,
@@ -78,6 +80,8 @@ MIST_NEAR = 4.0  # metres from the eye within which the ground fog parts round y
 MIST_RGB = (168, 170, 178)  # the ground fog's own pale ash-grey
 MIST_TINT = tuple(c / 255 * prop_bake.BAKE_SCALE for c in MIST_RGB)  # as a baked prop's colour is halved
 MIST_GAIN = 1.1  # mist catches the light: a sheet is lit this much over the light baked where it lies
+FOAM_TINT = (prop_bake.BAKE_SCALE,) * 3  # a river's foam, in its textures' own colours
+FOAM_FLOOR = 0.16  # what light it keeps in the dark, so the river is seen to run at the bottom of its gorge
 MIST_FLOOR = 0.06  # and keeps this much of its own pallor in the dark
 
 BEHIND_MARGIN = 3.0  # metres behind the eye a prop may reach and still poke into view (a wide model)
@@ -112,6 +116,10 @@ class WorldView:
         self._meshes = []
         self._sea = None  # the open sea's mesh (`world/sea.py`), drawn with its own thin fog
         self._mist = []  # (mesh, layer) of each sheet of the ground fog (`world/ground_fog.py`)
+        self._flows = currents.flows(
+            world.map
+        )  # the floor textures that run, and how fast (`world/currents.py`)
+        self._foam = []  # (mesh, sheet) of the foam over a gorge's river
         self._glitter = None  # (key, mesh) of the sun's path of glints on it
         self._baked = []  # (mesh, tex, chunk, landmark, (cx, cz, reach)) of the static props, `prop_bake`
         self._spans = {}  # ((chunk, landmark), tex): that batch's `prop_bake.Span`s
@@ -130,6 +138,55 @@ class WorldView:
         self._mist = [
             (self.gpu.upload_batch(b), k) for k, b in enumerate(self.mist_batches()) if b.vertex_count
         ]
+
+        self._foam = [
+            (self.gpu.upload_batch(b), k) for k, b in enumerate(self.foam_batches()) if b.vertex_count
+        ]
+
+    def foam_batches(self):
+        """One batch per sheet of foam (`currents.SHEETS`) over the gorge's river: streaks down all of it
+        and some way past the grid's edges, white water where it breaks."""
+        map_ = self.world.map
+        out = [Batch(light=[]) for _ in currents.SHEETS]
+        if not currents.river_flow(map_):
+            return out
+        size = TileMap.TILE
+        white = currents.white_tiles(map_)
+        for (tx, tz), y in currents.river_tiles(map_).items():
+            box = (tx * size, tz * size, (tx + 1) * size, (tz + 1) * size)
+            self._foam_quad(out[0], *box, y + currents.FOAM_Y)
+            if (tx, tz) in white:
+                self._foam_quad(out[1], *box, y + currents.FOAM_Y * 1.6)
+        for reach in gorge.reaches(map_):
+            for x0, z0, x1, z1 in gorge.river_cells(reach):
+                if min(abs(x0 - reach.edge), abs(x1 - reach.edge)) < currents.FAR_FOAM:
+                    self._foam_quad(out[0], x0, z0, x1, z1, reach.floor + currents.FOAM_Y)
+        return out
+
+    def _foam_quad(self, batch, x0, z0, x1, z1, y):
+        pts = [(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)]
+        for n in (0, 1, 2, 0, 2, 3):
+            px, py, pz = pts[n]
+            batch.verts.extend(pts[n])
+            batch.uvs.extend((px / currents.FOAM_SPAN, pz / currents.FOAM_SPAN))
+            batch.colors.extend(FOAM_TINT)
+            batch.light.extend(c + FOAM_FLOOR for c in self.builder.model_light_at(px, py, pz))
+
+    def _draw_land(self, gpu):
+        """The map's mesh, the water in it sliding the way it runs, and the foam over a gorge's river."""
+        t = self.world._time
+        for mesh, tex in self._meshes:
+            flow = self._flows.get(tex)
+            if flow:
+                gpu.set_vec2("uvShift", currents.water_shift(flow, t))
+            gpu.draw_world_batch(mesh, tex)
+            if flow:
+                gpu.set_vec2("uvShift", (0.0, 0.0))
+        for mesh, k in self._foam:
+            gpu.set_vec2("uvShift", currents.foam_shift(k, currents.river_flow(self.world.map), t))
+            gpu.draw_baked_batch(mesh, currents.SHEETS[k][0])
+        if self._foam:
+            gpu.set_vec2("uvShift", (0.0, 0.0))
 
     def mist_batches(self):
         """One batch per sheet of the map's ground fog (`world/ground_fog.py`): 1 m squares (so the
@@ -177,6 +234,9 @@ class WorldView:
         for mesh, _ in self._mist:
             self.gpu.unload_mesh(mesh)
         self._mist = []
+        for mesh, _ in self._foam:
+            self.gpu.unload_mesh(mesh)
+        self._foam = []
         if self._sea is not None:
             self.gpu.unload_mesh(self._sea)
             self._sea = None
@@ -309,8 +369,7 @@ class WorldView:
     def draw(self, rig, gpu, fog_range=(8.0, 40.0), dark=0.0, veil=False):
         world = self.world
         player = world.player
-        for mesh, tex in self._meshes:
-            gpu.draw_world_batch(mesh, tex)
+        self._draw_land(gpu)
         self._draw_sea(gpu, fog_range, dark, veil)
         gpu.set_float("isModel", 1.0)
         sight = world.meta.get("fog_range", [0, 40])[1] + 2

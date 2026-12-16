@@ -181,7 +181,7 @@ def test_verdant_hollow_has_its_gorge():
     assert lane and not any(m.tile_at(p.x, p.z).chasm for p in lane)
     assert not [p for p in terrain.Terrain(m).platforms if p.locked]
     river = [t for _, _, t in m.each_tile() if t.fall == "river"]
-    assert river and all(t.chasm and t.floor_tex == "rapids" for t in river)
+    assert river and all(t.chasm and t.floor_tex == "greenwater" for t in river)
     assert not any(t.drown or t.flow for _, _, t in m.each_tile())
 
 

@@ -46,6 +46,9 @@ def all_textures():
         "mud": mud(),
         "bog": bog(),
         "rapids": rapids(),
+        "greenwater": greenwater(),
+        "river_foam": river_foam(),
+        "white_water": white_water(),
         "thorns": thorns(),
         "cliff_rock": cliff_rock(),
         "ravine": ravine(),
@@ -738,6 +741,49 @@ def rapids():
         if streak > 0.72:
             return tint([190, 214, 206], 0.8 + n * 0.3)
         return tint([46, 86, 92], 0.8 + n * 0.35 + math.sin(y * 0.5 + x * 0.1) * 0.08)
+
+    return build(px)
+
+
+def greenwater():
+    """The Greenwater at the bottom of its gorge, running toward +x: deep green, drawn out in long dark
+    strands by its current, a thread of pale water here and there between them."""
+
+    def px(x, y):
+        bend = noise(x, y, 16, 2701) * 7
+        strand = noise(x, rround(y * 2 + bend) % SIZE, 8, 2702)
+        n = fbm(x, y, 2703)
+        c = tint([44, 90, 86], 0.78 + strand * 0.55 + (n - 0.5) * 0.3)
+        if strand > 0.8 and noise(x, y, 16, 2704) > 0.45:
+            return tint([104, 142, 128], 0.75 + n * 0.3)
+        return c
+
+    return build(px)
+
+
+def river_foam():
+    """Streaks of foam drawn out along a fast river (+x), see-through between them."""
+
+    def px(x, y):
+        row = y // 2
+        streak = noise((x + int(hash_(0, row, 2711) * SIZE)) % SIZE, row * 8 % SIZE, 16, 2712 + row)
+        if streak > 0.83 and noise(x, y, 16, 2713) > 0.36:
+            return (*tint([184, 208, 192], 0.72 + fbm(x, y, 2714) * 0.4), 255)
+        return 0, 0, 0, 0
+
+    return build(px)
+
+
+def white_water():
+    """Broken water round a pier and down its wake: torn scraps of foam, see-through between them."""
+
+    def px(x, y):
+        torn = (
+            noise(x, y, 8, 2721) * 0.45 + noise(x, (y * 2) % SIZE, 8, 2722) * 0.4 + hash_(x, y, 2723) * 0.15
+        )
+        if torn > 0.61:
+            return (*tint([206, 222, 208], 0.74 + fbm(x, y, 2724) * 0.4), 255)
+        return 0, 0, 0, 0
 
     return build(px)
 

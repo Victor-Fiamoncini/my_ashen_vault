@@ -43,7 +43,7 @@ _BY_TEX = {
         "dirt_hill",
     ),
     "mud": ("mud", "bog", "sludge", "fen_mud"),
-    "water": ("water", "rapids", "sallow_mire"),
+    "water": ("water", "rapids", "greenwater", "sallow_mire"),
     "metal": ("iron_plate", "iron_grate"),
     "gravel": ("slag", "ravine"),
     "glass": ("moon_glass",),

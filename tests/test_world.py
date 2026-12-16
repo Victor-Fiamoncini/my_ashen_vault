@@ -1037,7 +1037,7 @@ def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
     assert abs(gate.tx - door.tx) + abs(gate.tz - door.tz) <= 12
     assert gate.props["from"] == "n" and gate.tz < min(z for _, z in at["river"])
     # The culvert runs under the river: its roof is drawn as the water over it, never above it.
-    under = [(tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.roof_tex == "rapids"]
+    under = [(tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.roof_tex == "greenwater"]
     assert len(under) >= 10
     water_h = {m[t].floor for t in at["river"]}
     assert len(water_h) == 1
