@@ -11,7 +11,7 @@ from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.ai.spawns import spawn_enemies
 from ashen_vault.player import weapons
 from ashen_vault.player.items import Items
-from ashen_vault.render import bounds, loom_dressing, loom_models, models, texture_gen
+from ashen_vault.render import bounds, loom_chambers, loom_dressing, loom_models, models, texture_gen
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.world import castle_puzzles, ramparts
@@ -524,13 +524,155 @@ def test_only_the_candles_by_a_great_picture_move():
     assert flames(0.0) != flames(0.4) and all(glow for *_, glow in flames(0.0))
 
 
-@pytest.mark.parametrize("design", list(texture_gen.PAINTINGS))
-def test_a_great_picture_covers_its_canvas_in_sober_colours(design):
-    canvas = [texture_gen.loom_painting(design, *at) for at in texture_gen.PAINTING_TILES]
+@pytest.mark.parametrize("design", list(texture_gen.CANVASES))
+def test_a_picture_covers_its_canvas_in_sober_colours(design):
+    canvas = [texture_gen.loom_painting(design, *at) for at in texture_gen.CANVASES[design].tiles]
     texels = [tuple(tex[i : i + 4]) for tex in canvas for i in range(0, len(tex), 4)]
     assert all(a == 255 for *_, a in texels)
     assert len(set(texels)) > 400, "a picture, not a plain ground"
     assert sum(max(c[:3]) - min(c[:3]) for c in texels) / len(texels) < 80
+
+
+def test_every_picture_in_the_castle_is_a_painted_canvas():
+    """The monarchs, the gallery's pictures and the little portraits are oils as the hall's are."""
+    _game, world = castle()
+    shown = set()
+    for kind in ("royal_portrait", "gallery_painting", "little_portraits"):
+        for p in props(world, kind):
+            gpu, seen = _Parts(), set()
+            gpu.draw_part = lambda *_a, tex="white", glow=False, seen=seen: seen.add(tex)
+            rig = Rig(gpu)
+            with rig.entity(p.x, p.y, p.z, p.yaw):
+                world.view._draw_prop(rig, p)
+            pictures = {t.removeprefix("loom_painting_")[:-3] for t in seen if t.startswith("loom_painting_")}
+            assert pictures, kind
+            shown |= pictures
+    assert shown == {*texture_gen.MONARCHS, *texture_gen.GALLERY, *texture_gen.LITTLE}
+
+
+def test_the_gallerys_pictures_hang_whole_on_solid_wall_clear_of_each_other():
+    _game, world = castle()
+    m = world.map
+    hung = [*props(world, "royal_portrait"), *props(world, "gallery_painting")]
+    assert len(props(world, "gallery_painting")) == 3
+    for p in hung:
+        dz = -round(math.sin(p.yaw))
+        tile = m[p.tx, p.tz]
+        lo, hi = bounds.measure(
+            (lambda r, p=p: loom_dressing.gallery_painting(r, 2, p.props["style"]))
+            if p.kind == "gallery_painting"
+            else (lambda r, p=p: loom_dressing.royal_portrait(r, int(p.props["reign"]), True, 0.0))
+        )
+        assert hi[1] < tile.ceil - tile.floor and lo[0] > -1.1 and hi[0] < -0.5
+        half = max(-lo[2], hi[2])
+        for i in (-1, 0, 1) if half > 1 else (0,):
+            assert m[p.tx + i, p.tz + dz].solid, (p.kind, p.tx + i)
+        assert not [q for q in hung if q is not p and q.tz == p.tz and abs(q.tx - p.tx) * 2 < 2 * half]
+
+
+# --- the bedchamber and the laboratory's moss
+
+CHAMBER = {(tx, tz) for tx in range(57, 62) for tz in range(9, 14)}
+
+
+def test_the_queens_bedchamber_is_a_great_room_with_its_bed_at_the_far_end():
+    _game, world = castle()
+    m = world.map
+    assert all(m[at].walkable for at in CHAMBER)
+    rim = {(tx, tz) for tx in range(56, 63) for tz in range(8, 15)} - CHAMBER
+    assert {at for at in rim if m[at].walkable} == {(59, 14), (60, 14), (61, 14)}, "one way in"
+    (bed,), (bench,), (carpet,) = (props(world, k) for k in ("noble_bed", "bed_bench", "royal_carpet"))
+    assert (bed.tx, bed.tz) == (59, 9) and math.sin(bed.yaw) == pytest.approx(1)
+    assert (bench.tx, bench.tz) == (59, 10)
+    assert world.blocked_tile(59, 9) and world.blocked_tile(59, 10)
+    assert not world.blocked_tile(carpet.tx, carpet.tz), "you walk on it"
+    assert len(props(world, "little_portraits")) == 3
+    assert not [p for p in props(world, "bed") if p.tz < 31]
+
+
+def test_you_can_walk_round_the_bedchamber_to_both_sides_of_the_bed():
+    _game, world = castle()
+    seen, todo = set(), [(60, 15)]
+    while todo:
+        at = todo.pop()
+        if at in seen or not world.map[at].walkable or world.blocked_tile(*at):
+            continue
+        seen.add(at)
+        todo += [(at[0] + dx, at[1] + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    assert {(58, 10), (60, 10), (57, 9), (61, 9)} <= seen
+
+
+def test_the_bedchambers_furniture_keeps_to_its_place():
+    tile = {
+        "dressing_table": loom_chambers.dressing_table,
+        "noble_wardrobe": loom_chambers.noble_wardrobe,
+        "little_portraits": loom_chambers.little_portraits,
+        "moss_shelf": loom_chambers.moss_shelf,
+        "bed_bench": loom_chambers.bed_bench,
+    }
+    for kind, model in tile.items():
+        for seed in range(4):
+            lo, hi = bounds.measure(lambda r, s=seed, m=model: m(r, s))
+            assert lo[0] > -1.06 and hi[0] < 1.0 and max(-lo[2], hi[2]) < 1.1 and lo[1] > -0.02, kind
+    lo, hi = bounds.measure(lambda r: loom_chambers.noble_bed(r, 0))
+    assert lo[0] > -1.06 and max(-lo[2], hi[2]) < 1.1
+    bench_lo, _ = bounds.measure(lambda r: loom_chambers.bed_bench(r, 0))
+    assert hi[0] < 2 + bench_lo[0], "the bench stands clear of the bed's foot"
+    lo, hi = bounds.measure(lambda r: loom_chambers.royal_carpet(r, 0))
+    assert hi[1] < 0.09 and hi[0] < 3.0 and hi[2] < 3.0
+
+
+def moss_shelf(world):
+    return props(world, "moss_shelf")[0]
+
+
+def test_the_laboratorys_shelf_gives_one_blue_moss_whenever_you_have_none():
+    _game, world = castle()
+    shelf, pack = moss_shelf(world), world.player.inventory
+    stand_by(world, shelf)
+    assert world.focus() is shelf
+    for _ in range(5):  # it never runs out
+        assert world.pick_shelf(shelf) == "blue_moss" and pack.count("blue_moss") == 1
+        assert world.pick_shelf(shelf) is None and pack.count("blue_moss") == 1
+        pack.remove("blue_moss")
+    pack.add("blue_moss", 3)
+    assert world.pick_shelf(shelf) is None and pack.count("blue_moss") == 3
+
+
+def test_taking_the_moss_says_so_and_leaves_no_mark_on_the_save():
+    from ashen_vault.game import Game
+
+    fake, world = castle()
+    game = Game.__new__(Game)
+    game.world, game.player, game.messages, game.flags = world, world.player, [], fake.flags
+    game.message, game.sfx = game.messages.append, lambda *_a, **_kw: None
+    before = set(fake.flags)
+    stand_by(world, moss_shelf(world))
+    game._interact()
+    game._interact()
+    assert "Obtained {Blue Moss}" in game.messages[0] and "still carry {Blue Moss}" in game.messages[1]
+    assert fake.flags == before and world.player.inventory.count("blue_moss") == 1
+
+
+def test_one_moss_pays_for_a_spell_of_fire_and_the_shelf_needs_none_to_reach():
+    """From inside the first web you can walk to the shelf with no fire at all: past it, no puzzle of the
+    castle can leave you stuck for want of magic."""
+    from ashen_vault.player.spells import Spells
+
+    _game, world = castle()
+    assert Items.get("blue_moss").mana >= max(Spells.get(s).cost for s in ("flame", "pyre"))
+    shelf = moss_shelf(world)
+    seen, todo = set(), [(48, 25)]
+    while todo:
+        at = todo.pop()
+        if at in seen or not world.map[at].walkable or world.blocked_tile(*at):
+            continue
+        seen.add(at)
+        todo += [(at[0] + dx, at[1] + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    assert (shelf.tx, shelf.tz) in seen
+    hearth = next(p for p in hearths(world) if math.dist((p.tx, p.tz), (shelf.tx, shelf.tz)) < 3)
+    assert hearth, "one of the Three Hearths stands beside it"
+    assert any((li.x // 2, li.z // 2) == (shelf.tx, shelf.tz) for li in MeshBuilder.lights_for(world.map))
 
 
 def test_the_hung_watchman_is_a_body_in_a_web_within_his_tile():

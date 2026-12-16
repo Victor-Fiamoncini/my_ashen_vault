@@ -1,4 +1,4 @@
-"""The fabric of Luciana's Castle: the great pictures of its hall, its doors, the webs up its walls, its
+"""The fabric of Luciana's Castle: the pictures of its hall and gallery, its doors, the webs up its walls, its
 curtain walls and the long table of its feast.
 (Its foes, furniture, puzzles and gardens are in `loom_models`.)
 
@@ -23,9 +23,10 @@ from ashen_vault.render.loom_models import (
 )
 from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame
 from ashen_vault.render.texture_gen import (
+    CANVASES,
+    MONARCHS,
     PAINTING_HALF,
     PAINTING_HIGH,
-    PAINTING_TILES,
 )
 
 DRESSED = (214, 214, 196)  # a tint over loom_stone for what was carved: paler, cleaner than the walls
@@ -41,6 +42,43 @@ SCONCE = PAINTING_HALF + FRAME + 0.24  # how far out from its middle a candle st
 SCONCE_HIGH = 0.7
 
 
+def canvas(r, x, design, wide, high):
+    """The picture `design` (`texture_gen.CANVASES`) in the plane `x`, its middle at the origin's height."""
+    cols, rows = CANVASES[design].cols, CANVASES[design].rows
+    for col, row in CANVASES[design].tiles:
+        r.part("cube", x, ((row + 0.5) / rows - 0.5) * high, (0.5 - (col + 0.5) / cols) * wide, 0.04, high / rows,
+               wide / cols, WHITE, tex=f"loom_painting_{design}_{col}{row}")  # fmt: skip
+
+
+def _frame(r, x, wide, high, k=1.0, lean=False):
+    """A deep carved frame round a canvas `wide` by `high`, `k` times a great picture's, in four steps from
+    the wall in: walnut, a gilt roll, a dark hollow, a gilt fillet; leaves clasp its corners. `lean` does
+    without the roll and the fillet's shadow, for what is drawn every frame."""
+    steps = ((0.21, 0.04, 0.12, 0.1, FRAME_WOOD), (0.13, 0.09, 0.14, 0.1, FRAME_GILT_WORN),
+             (0.06, 0.06, 0.1, 0.08, FRAME_WOOD), (0.01, 0.05, 0.08, 0.04, FRAME_GILT_WORN))  # fmt: skip
+    if lean:
+        steps = ((0.17, 0.05, 0.12, 0.16, FRAME_GILT_WORN), (0.05, 0.04, 0.1, 0.1, FRAME_WOOD))
+    for grow, out, deep, broad, rgb in steps:
+        z, y, broad = wide / 2 + grow * k, high / 2 + grow * k, broad * k
+        for s in (-1, 1):
+            r.part("cube", x + out, 0, s * z, deep, 2 * y + broad, broad, rgb)
+            r.part("cube", x + out, s * y, 0, deep, broad, 2 * z + broad, rgb)
+    for sy in (-1, 1):
+        for sz in (-1, 1):
+            at = (sy * (high / 2 + 0.12 * k), sz * (wide / 2 + 0.12 * k))
+            r.part("cube", x + 0.12, *at, 0.14 * k, 0.3 * k, 0.3 * k, FRAME_GILT_WORN, rx=math.pi / 4)
+            r.part("sphere", x + 0.12 + 0.08 * k, *at, 0.08, 0.16 * k, 0.16 * k, FRAME_GILT)
+
+
+def _flaked(r, x, half, high, seed, n, k=1.0):
+    """Where the gilt has flaked off a frame's roll, down to the wood."""
+    for i in range(n):
+        s, along = (-1, 1)[i % 2], ((seed * 7 + i * 5) % 11 / 10 - 0.5) * (high - 0.6 * k)
+        r.part(
+            "cube", x + 0.162, along, s * (half + 0.13 * k), 0.004, 0.1 + i % 3 * 0.07, 0.07 * k, FRAME_WOOD
+        )
+
+
 def great_painting(r, seed, style="queen"):
     """One of the great pictures of Luciana's hall (`texture_gen.PAINTINGS`), as tall as a doorway, its
     foot at the origin's height on the wall behind (-X): old oils in a deep carved frame whose gilt has
@@ -49,27 +87,12 @@ def great_painting(r, seed, style="queen"):
     x = -0.95
     high, half = PAINTING_HIGH, PAINTING_HALF
     with r.at(0, high / 2, 0, rx=(seed % 5 - 2) * 0.012):
-        for col, row in PAINTING_TILES:
-            r.part("cube", x + 0.03, (row - 0.5) * high / 2, (0.5 - col) * half, 0.04, high / 2, half, WHITE,
-                   tex=f"loom_painting_{style}_{col}{row}")  # fmt: skip
-        # the frame in four steps, from the wall in: walnut, a gilt roll, a dark hollow, a gilt fillet
-        for grow, out, deep, wide, rgb in ((0.21, 0.04, 0.12, 0.1, FRAME_WOOD), (0.13, 0.09, 0.14, 0.1, FRAME_GILT_WORN),
-                                           (0.06, 0.06, 0.1, 0.08, FRAME_WOOD),
-                                           (0.01, 0.05, 0.08, 0.04, FRAME_GILT_WORN)):  # fmt: skip
-            z, y = half + grow, high / 2 + grow
-            for s in (-1, 1):
-                r.part("cube", x + out, 0, s * z, deep, 2 * y + wide, wide, rgb)
-                r.part("cube", x + out, s * y, 0, deep, wide, 2 * z + wide, rgb)
-        for sy in (-1, 1):  # carved leaves clasping its corners and the middle of each side
-            for sz in (-1, 1):
-                at = (sy * (high / 2 + 0.12), sz * (half + 0.12))
-                r.part("cube", x + 0.12, *at, 0.14, 0.3, 0.3, FRAME_GILT_WORN, rx=math.pi / 4)
-                r.part("sphere", x + 0.2, *at, 0.08, 0.16, 0.16, FRAME_GILT)
+        canvas(r, x + 0.03, style, 2 * half, high)
+        _frame(r, x, 2 * half, high)
+        for sy in (-1, 1):  # carved leaves clasping the middle of each side
             r.part("cube", x + 0.13, sy * (high / 2 + 0.12), 0, 0.12, 0.2, 0.56, FRAME_GILT_WORN)
             r.part("cube", x + 0.12, 0, sy * (half + 0.12), 0.12, 0.5, 0.18, FRAME_GILT_WORN)
-        for k in range(6):  # where the gilt has flaked off the roll
-            s, along = (-1, 1)[k % 2], ((seed * 7 + k * 5) % 11 / 10 - 0.5) * (high - 0.6)
-            r.part("cube", x + 0.162, along, s * (half + 0.13), 0.004, 0.1 + k % 3 * 0.07, 0.07, FRAME_WOOD)
+        _flaked(r, x, half, high, seed, 6)
         _crown(r, x + 0.16, high / 2 + 0.34, 0.62, FRAME_GILT)
         side = 1 if seed % 2 else -1
         web_card(r, x + 0.2, -high / 2 + 0.42, side * (half - 0.36), 1.0, 1.0, tex="web_corner",
@@ -88,6 +111,64 @@ def painting_flames(r, t):
     """The candles burning either side of a great picture, drawn live over it."""
     for s in (-1, 1):
         _flame(r, -0.71, SCONCE_HIGH + 0.23, s * SCONCE, 0.1, t + s)
+
+
+GALLERY_WIDE = 2.4  # a gallery picture's canvas
+GALLERY_HIGH = 1.5
+GALLERY_FOOT = 1.45  # how far up the wall its foot hangs
+
+
+def gallery_painting(r, seed, style="span"):
+    """One of the Royal Gallery's other pictures (`texture_gen.GALLERY`), broader than it is high, on the
+    wall behind (-X): old oils in a worn gilt frame, hung on two cords from a rail and none too straight."""
+    x, half, high = -0.95, GALLERY_WIDE / 2, GALLERY_HIGH
+    with r.at(0, GALLERY_FOOT + high / 2, 0, rx=(seed % 5 - 2) * 0.012):
+        canvas(r, x + 0.03, style, GALLERY_WIDE, high)
+        _frame(r, x, GALLERY_WIDE, high, 0.7)
+        r.part("cube", x + 0.13, -high / 2 - 0.09, 0, 0.1, 0.12, 0.5, FRAME_GILT)  # a plate, its words gone
+        _flaked(r, x, half, high, seed, 4, 0.7)
+        for s in (-1, 1):
+            _bar(r, (x + 0.02, high / 2 + 0.1, s * 0.8), (x + 0.02, high / 2 + 0.62, s * 0.5), 0.02, OAK)
+        side = 1 if seed % 2 else -1
+        web_card(r, x + 0.18, high / 2 - 0.16, side * (half - 0.3), 0.7, 0.8, tex="web_rag", rgb=SILK_OLD)
+    r.part("cube", x, GALLERY_FOOT + high + 0.64, 0, 0.06, 0.05, 1.4, FRAME_WOOD)
+
+
+MONARCH_WIDE = 1.66
+MONARCH_HIGH = 2.36
+MONARCH_FOOT = 1.5
+
+
+def royal_portrait(r, reign, lit, t):
+    """One of the Line of Monarchs (`texture_gen.MONARCHS`, in order of `reign`): a king or queen to the
+    waist in old oils, with what they are remembered by, the last one's face scratched out; a gilt frame
+    under a crown, and below it a candle on an iron bracket, alight once you have lit it."""
+    x, half, high = -0.95, MONARCH_WIDE / 2, MONARCH_HIGH
+    with r.at(0, MONARCH_FOOT + high / 2, 0):
+        canvas(r, x + 0.03, tuple(MONARCHS)[reign - 1], MONARCH_WIDE, high)
+        _frame(r, x, MONARCH_WIDE, high, 0.75, lean=True)
+        _crown(r, x + 0.14, high / 2 + 0.24, 0.46, FRAME_GILT)
+        if lit:  # its lower edge, and the gilt either side, catching the flame
+            r.part("cube", x + 0.12, -high / 2 - 0.01, 0, 0.03, 0.03, 2 * half, (224, 164, 88), glow=True)
+            for s in (-1, 1):
+                r.part(
+                    "cube",
+                    x + 0.12,
+                    -high / 4,
+                    s * (half + 0.01),
+                    0.03,
+                    high / 2,
+                    0.02,
+                    (150, 106, 58),
+                    glow=True,
+                )
+    r.part("cube", x + 0.11, 0.92, 0, 0.26, 0.05, 0.07, IRON)  # the bracket
+    r.part("cyl", x + 0.24, 0.96, 0, 0.18, 0.04, 0.18, IRON)
+    r.part("cyl", x + 0.24, 1.07, 0, 0.08, 0.2, 0.08, TALLOW)
+    if lit:
+        _flame(r, x + 0.24, 1.2, 0, 0.18, t)
+    else:
+        r.part("cube", x + 0.24, 1.19, 0, 0.012, 0.05, 0.012, (30, 26, 24))
 
 
 # --- the doors ----------------------------------------------------------------------------------------

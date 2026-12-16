@@ -557,11 +557,13 @@ BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
 FACING_PROPS = (*FACING_PROPS, "milestone")
 STATIC_PROPS = STATIC_PROPS | frozenset(GREEN_TRAIL)
-# Luciana's Castle (`render/loom_models.py`, `loom_dressing.py`), in this one block: its towers, pictures, furniture and its guests
-# in silk, the dead garden, and the pieces of its puzzles (`castle_puzzles`), which are drawn live.
+# Luciana's Castle (`render/loom_models.py`, `loom_dressing.py`, `loom_chambers.py`), in this one block:
+# its towers, pictures, furniture and its guests in silk, the dead garden, the laboratory's shelf of moss,
+# and the pieces of its puzzles (`castle_puzzles`), which are drawn live.
 LOOM_DRESSING = (
     *("loom_tower", "rose_bed", "dry_fountain", "web_span", "silk_guest", "silk_watchman", "great_loom"),
-    *("great_painting", "banquet_table", "curtain_bay"),
+    *("great_painting", "banquet_table", "curtain_bay", "gallery_painting", "little_portraits"),
+    *("noble_bed", "bed_bench", "royal_carpet", "dressing_table", "noble_wardrobe", "moss_shelf"),
 )
 LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
 BLOCKING_PROPS = (
@@ -572,14 +574,17 @@ BLOCKING_PROPS = (
     "great_loom",
     "counterweight",
     "banquet_table",
+    *("noble_bed", "bed_bench", "dressing_table", "noble_wardrobe"),
 )
 PROP_TOP = {
     **PROP_TOP,
     **{"dry_fountain": 1.0, "silk_guest": 1.4, "silk_watchman": 1.4, "great_loom": 2.2, "counterweight": 0.7},
-    "banquet_table": 0.95,
+    **{"banquet_table": 0.95, "bed_bench": 0.65},
 }
-WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "great_painting")
-FACING_PROPS = (*FACING_PROPS, "silk_guest", "silk_watchman", "great_loom")
+WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "great_painting", "gallery_painting")
+WALL_PROPS = (*WALL_PROPS, "little_portraits", "moss_shelf")
+FACING_PROPS = (*FACING_PROPS, "silk_guest", "silk_watchman", "great_loom", "noble_bed", "bed_bench")
+FACING_PROPS = (*FACING_PROPS, "dressing_table", "noble_wardrobe")
 LANDMARKS = (*LANDMARKS, "loom_tower", "curtain_bay")
 STATIC_PROPS = STATIC_PROPS | frozenset(LOOM_DRESSING)
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
@@ -3514,6 +3519,7 @@ class World:
             "iron_maiden",
             "frog_idol",
             "silent_bell",
+            "moss_shelf",
         ):
             return True
         if p.kind == "door" and p.props.get("boss"):
@@ -3756,6 +3762,16 @@ class World:
 
     def enter_maiden(self, p):
         p.open_t = 0.01
+
+    def pick_shelf(self, p):
+        """Takes one of what a `moss_shelf` grows (`item=`), as often as you have none left: it never runs
+        out, so nobody with a spell of fire is ever stuck for the magic to cast it. Returns the item's id,
+        or None while you still carry one."""
+        item = p.props.get("item", "blue_moss")
+        if self.player.inventory.has(item):
+            return None
+        self.player.inventory.add(item)
+        return item
 
     def pat_frog(self, p):
         """The stone frog croaks. The first pat ever, it coughs up a few coins (once per save).

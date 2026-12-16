@@ -74,6 +74,7 @@ LIGHT_KINDS = (
     "burning_tree",
     "grave_lantern",
     "great_painting",
+    "moss_shelf",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -110,6 +111,7 @@ LIGHT_Y_WALL = {
     "moon_window": "2.2",
     "moon_great_window": "5.0",
     "great_painting": "1.4",
+    "moss_shelf": "1.2",
 }
 LIGHT_COLOR = {
     "grave_lantern": "1.0,0.64,0.34",  # a candle behind no glass, warmer than a lamp's horn panes
@@ -140,6 +142,7 @@ LIGHT_COLOR = {
     "moon_great_window": "0.66,0.66,1.0",  # moon-glass, a little violet from its stained panes
     "candelabra": "1.3,0.8,0.45",  # candlelight, warm and small in the castle's cold halls
     "great_painting": "1.05,0.7,0.42",  # the candles either side of it
+    "moss_shelf": "0.28,0.62,0.95",
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -170,6 +173,7 @@ LIGHT_RADIUS = {
     "moon_window": "8",
     "moon_great_window": "11",
     "great_painting": "8",
+    "moss_shelf": "5",
     "candelabra": "7",
     "vat": "4",
 }
@@ -179,6 +183,7 @@ WALL_LIGHTS = (
     "moon_window",
     "moon_great_window",
     "great_painting",
+    "moss_shelf",
 )
 QUENCHABLE = (
     "energy_core",

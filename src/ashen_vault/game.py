@@ -1159,6 +1159,7 @@ class Game:
             "pickup": "[E] Take",
             "iron_maiden": "[E] Step inside",
             "frog_idol": "[E] Pat the stone frog",
+            "moss_shelf": f"[E] Take {Items.get(p.props.get('item', 'blue_moss')).name}",
             "silent_bell": (
                 "[E] Ring the Silent Bell"
                 if dialogue_data.BELL_UNSEALED in self.flags
@@ -1220,6 +1221,8 @@ class Game:
             self._enter_maiden(prop)
         elif k == "frog_idol":
             self._pat_frog(prop)
+        elif k == "moss_shelf":
+            self._pick_shelf(prop)
         elif k == "silent_bell":
             # TODO(story): the secret beneath the Silent Bell. Once unsealed, ringing it ends the game for
             # now; the descent below the plaza will take the ending's place.
@@ -1309,6 +1312,16 @@ class Game:
             else:
                 self.message("The shrine restores you. Your journey is recorded.")
                 self.message("Somewhere below, the fallen stir again.")
+
+    def _pick_shelf(self, prop):
+        """The laboratory's shelf of Blue Moss: one at a time, and only once you carry none."""
+        taken = self.world.pick_shelf(prop)
+        name = Items.get(prop.props.get("item", "blue_moss")).name
+        if taken is None:
+            self.message(f"You still carry {{{name}}}. Come back when it is gone.")
+            return
+        self.sfx("pickup")
+        self.message(f"Obtained {{{name}}}. The moss creeps back over the gap.")
 
     def _pat_frog(self, prop):
         """A small joke by the river: the frog croaks, and the very first time it pays you for the pat."""

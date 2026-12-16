@@ -10,6 +10,7 @@ from ashen_vault.render import (
     forge_models,
     fortress_props,
     herran_models,
+    loom_chambers,
     loom_dressing,
     loom_models,
     models,
@@ -205,7 +206,7 @@ class WorldView:
                     continue
                 baker.group = (chunk, p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
-                baker.spread = p.kind in LANDMARKS or p.props.get("model") == "colossal"
+                baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
                 self._model_light(baker, p.x, p.y + 1.0, p.z)
                 with rig.entity(p.x, p.y, p.z, p.yaw):
                     self._draw_prop(rig, p)
@@ -1659,8 +1660,8 @@ PROP_DRAWERS.update(
 CRACK_TONES["castle_stone"] = castle_props.CASTLE_CRACK
 
 
-# Luciana's Castle's (`render/loom_models.py` and `render/loom_dressing.py`, `world.LOOM_DRESSING` and
-# `world.LOOM_PUZZLES`).
+# Luciana's Castle's (`render/loom_models.py`, `loom_dressing.py` and `loom_chambers.py`,
+# `world.LOOM_DRESSING` and `world.LOOM_PUZZLES`).
 def _draw_cobweb(view, rig, p):
     """A cobweb up the wall behind it; `model=loom` is the castle's, filling the corner if a second wall
     meets that one beside it."""
@@ -1710,6 +1711,18 @@ PROP_DRAWERS.update(
             p.props.get("style", "round"),
         ),
         "great_painting": _draw_great_painting,
+        "gallery_painting": lambda view, rig, p, t: loom_dressing.gallery_painting(
+            rig, _castle_seed(p), p.props.get("style", "span")
+        ),
+        "little_portraits": lambda view, rig, p, t: loom_chambers.little_portraits(
+            rig, _castle_seed(p), p.props.get("style", "family")
+        ),
+        "noble_bed": lambda view, rig, p, t: loom_chambers.noble_bed(rig, _castle_seed(p)),
+        "bed_bench": lambda view, rig, p, t: loom_chambers.bed_bench(rig, _castle_seed(p)),
+        "royal_carpet": lambda view, rig, p, t: loom_chambers.royal_carpet(rig, _castle_seed(p)),
+        "dressing_table": lambda view, rig, p, t: loom_chambers.dressing_table(rig, _castle_seed(p)),
+        "noble_wardrobe": lambda view, rig, p, t: loom_chambers.noble_wardrobe(rig, _castle_seed(p)),
+        "moss_shelf": lambda view, rig, p, t: loom_chambers.moss_shelf(rig, _castle_seed(p)),
         "curtain_bay": lambda view, rig, p, t: loom_dressing.curtain_bay(
             rig, _castle_seed(p), p.props["kind"], float(p.props["height"])
         ),
@@ -1731,7 +1744,7 @@ PROP_DRAWERS.update(
         "silk_strand": _draw_silk_strand,
         "counterweight": lambda view, rig, p, t: loom_models.counterweight(rig, p.open_t, t),
         "brood_sack": lambda view, rig, p, t: loom_models.brood_sack(rig, p.open_t, t, _castle_seed(p)),
-        "royal_portrait": lambda view, rig, p, t: loom_models.royal_portrait(
+        "royal_portrait": lambda view, rig, p, t: loom_dressing.royal_portrait(
             rig, int(p.props["reign"]), view.world.candle_lit(p), t
         ),
     }

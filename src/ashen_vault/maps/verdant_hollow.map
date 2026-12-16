@@ -32,7 +32,7 @@ edge_tex = vine_wall
 // joins the west wing (chapel, loom room) to the east (kitchen, the steps down to Herran's cellar): light
 // the cold hearth in each of chapel, loom room and cellar and the silk burns off the grand stair. Up it lie
 // the Royal Gallery, its portraits in the Line of Monarchs (candles in order of reign open the treasury),
-// and the queen's bedchamber; west of it the thread room, whose right thread drops the counterweight that
+// and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
 // raises the portcullis. Beside that, the postern, barred from inside, opens on the lane back down to the
 // forecourt. Past the portcullis Luciana waits in her walled backyard under the sky.
 
@@ -124,6 +124,7 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ч = floor tex=flagstone h=-2 ceil=1.2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
 ш = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
 щ = floor tex=wood_plank h=2.8 ceil=6.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+Ḕ = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
 ъ = floor tex=flagstone h=2.8 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
 ы = floor tex=flagstone h=2.8 ceil=9.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
 ь = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=11
@@ -147,16 +148,16 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ###########################йээээээююээŤэээээй###################
 ###########################йŪэээээюŢэээээээŪй###################
 ###########################йээююююююююююююэŲй###################
-###########################йээŮююююююююююŮээй###################
-###########################йŪэээээююэээээээŪй###################
-###########################йŲэээээююээээээээй###################
-###########################йŪэээээююэээээээŪй##аааааа###########
-###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##В########
-###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа#####ааааа#
-###########################йииииииŠииииииииииааааĤаааааааааĹĴĻа#
-############################ииииииьиииаİшĚшшĜшшĞшшшшĠшшĢшшащщĿа#
+###########################йээŮююююююююююŮээй###########ааааааа#
+###########################йŪэээээююэээээээŪй###########аḎĻḊĻḎа#
+###########################йŲэээээююээээээээй###########аḔḔḌḔḔа#
+###########################йŪэээээююэээээээŪй##аааааа###аḏḔḐḔḑа#
+###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##ВаḒḔḔḔḓа#
+###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа###аĻḔḔḔĻа#
+###########################йииииииŠииииииииииааааĤаааааааааĹщĹа#
+############################ииииииьиииаİшĚшшĜшшĞшшшшĠшшĢшшаḕщĿа#
 ############################ииииииŇиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
-##########################Г#иŞŐыŘыыыŖŚьшĨшİĪшшĦшшĨİшшшшİĪİаĽщĿа#
+##########################Г#иŞŐыŘыыыŖŚьшĨḖĪшшḗĦшĪĨİшшшĪшḙİаĽщĿа#
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
 ############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
 ############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
@@ -165,7 +166,7 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ############################аяяяарЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
 ############################ађђђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
 ############################аѓѓѓаааааааааааЭллллЪллллḍааааааафа#
-############################аєєєаҐсссҮҢсҮссллḃлллллḋлЭаĖĘČчĖаха#
+############################аєєєаҐсссҮҢсҮссллḃлллллḋлЭаĖĘḛчĖаха#
 ############################аѕѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
 ############################аnnnасЊсссссссаааааСḀУаааааČччĊчцца#
 ######################ḇ#####аnnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааḇ#
@@ -443,6 +444,8 @@ Z = bridge deck=-0.3 model=log on=~
 Ĉ = brazier unlit seal=grand_stair on=ч
 Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
 Č = specimen_jars on=ч
+// Herran's Blue Moss never runs out, so nobody without the magic for a spell of fire is stuck here.
+ḛ = moss_shelf item=blue_moss on=ч
 Ď = surgical_trolley on=ч
 Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
 Ē = silk_spinner on=ч
@@ -462,11 +465,23 @@ Z = bridge deck=-0.3 model=log on=~
 Ĭ = rafter_spider on=ш
 Į = silk_spinner on=ш
 İ = cobweb model=loom on=ш
-// The queen's bedchamber.
-Ĵ = bed yaw=0 on=щ
+// The gallery's other pictures, on the wall across from the monarchs.
+Ḗ = gallery_painting style=span on=ш
+ḗ = gallery_painting style=stag on=ш
+ḙ = gallery_painting style=vanitas on=ш
+// The queen's bedchamber: an antechamber off the gallery, and the great bed at the far end beyond it.
+Ḋ = noble_bed yaw=90 on=Ḕ
+Ḍ = bed_bench yaw=90 on=Ḕ
+Ḏ = cobweb model=loom on=Ḕ
+ḏ = little_portraits style=family on=Ḕ
+Ḑ = royal_carpet yaw=90 on=Ḕ
+ḑ = little_portraits style=keepsakes on=Ḕ
+Ḓ = dressing_table yaw=0 on=Ḕ
+ḓ = noble_wardrobe yaw=180 on=Ḕ
+ḕ = little_portraits style=keepsakes on=щ
 Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
 Ĺ = candles on=щ
-Ļ = candelabra on=щ
+Ļ = candelabra on=Ḕ
 Ľ = chest item=red_tonic count=2 gold=120 model=queen on=щ
 Ŀ = cobweb model=loom on=щ
 // The hidden treasury.

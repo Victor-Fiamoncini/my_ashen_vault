@@ -508,61 +508,6 @@ def brood_sack(r, open_t, t, seed):
                    (96, 80, 70))  # fmt: skip
 
 
-def royal_portrait(r, reign, lit, t):
-    """One of the Line of Monarchs: a tall gilt frame on the wall behind, its sitter told by what is
-    painted with them (a cornerstone, an arched bridge, a mourning veil, a bell; the last scratched out),
-    and under it a candle on an iron bracket, alight once you have lit it."""
-    x = -0.96
-    for dy in (-1, 1):
-        r.part("cube", x + 0.02, 2.35 + dy * 0.92, 0, 0.1, 0.12, 1.5, GILT_OLD)
-    for dz in (-1, 1):
-        r.part("cube", x + 0.02, 2.35, dz * 0.69, 0.1, 1.9, 0.12, GILT_OLD)
-        for dy in (-1, 1):
-            r.part("cube", x + 0.04, 2.35 + dy * 0.92, dz * 0.69, 0.12, 0.2, 0.2, _dim(GILT_OLD, 1.25))
-    ground = ((92, 87, 70), (76, 88, 86), (86, 77, 84), (99, 84, 64), (84, 91, 70))[reign - 1]
-    r.part("cube", x, 2.35, 0, 0.04, 1.78, 1.3, ground)
-    coat = ((142, 126, 99), (88, 106, 124), (36, 33, 38), (148, 104, 66), (132, 86, 96))[reign - 1]
-    f = x + 0.03
-    r.part("cube", f, 1.85, 0, 0.02, 0.76, 0.74, coat)  # the shoulders
-    r.part("cube", f, 2.2, 0, 0.02, 0.16, 0.5, coat)
-    r.part("cube", f + 0.005, 2.52, 0, 0.02, 0.4, 0.28, (162, 140, 114))  # the face
-    r.part("cube", f + 0.008, 2.76, 0, 0.02, 0.1, 0.32, GILT_OLD)  # the crown
-    for k in range(3):
-        r.part("cube", f + 0.008, 2.84, (k - 1) * 0.12, 0.02, 0.08, 0.05, GILT_OLD)
-    if reign != 5:
-        for z in (-0.06, 0.06):
-            r.part("cube", f + 0.018, 2.56, z, 0.01, 0.03, 0.05, (36, 28, 26))
-    g = f + 0.02
-    if reign == 1:  # the cornerstone, and a grey beard
-        r.part("cube", g, 2.32, 0, 0.015, 0.26, 0.24, (150, 146, 138))
-        r.part("cube", g, 1.72, 0.1, 0.02, 0.3, 0.44, (138, 134, 122))
-    elif reign == 2:  # the bridge, arch on arch behind the king
-        r.part("cube", g, 1.82, 0, 0.015, 0.07, 1.16, (146, 138, 116))
-        for z in (-0.42, 0.0, 0.42):
-            r.part("cube", g, 1.66, z, 0.015, 0.28, 0.08, (146, 138, 116))
-        r.part("cube", f, 1.55, 0, 0.018, 0.12, 1.2, (58, 72, 66))
-    elif reign == 3:  # the veil
-        r.part("cube", g + 0.004, 2.48, 0, 0.01, 0.5, 0.4, (34, 32, 40))
-        r.part("cube", g + 0.008, 2.56, 0, 0.01, 0.03, 0.16, (150, 140, 136))
-    elif reign == 4:  # the bell
-        r.part("frustum", g, 1.82, 0, 0.03, 0.36, 0.36, (136, 112, 68))
-        r.part("cube", g, 2.02, 0, 0.02, 0.08, 0.1, (136, 112, 68))
-        r.part("cube", g, 1.62, 0, 0.02, 0.06, 0.08, (90, 70, 40))
-    else:  # the last of them, scratched through: eight strokes
-        for k in range(8):
-            r.part("cube", g + 0.004, 2.5 + (k % 3 - 1) * 0.04, (k - 3.5) * 0.045, 0.008, 0.46, 0.014,
-                   (206, 200, 178), rx=0.35 - k * 0.04)  # fmt: skip
-        r.part("cube", g + 0.002, 2.4, 0, 0.004, 0.3, 0.3, (110, 96, 80))
-    r.part("cube", x + 0.12, 1.02, 0, 0.26, 0.05, 0.07, IRON)  # the bracket
-    r.part("cyl", x + 0.24, 1.06, 0, 0.18, 0.04, 0.18, IRON)
-    r.part("cyl", x + 0.24, 1.17, 0, 0.08, 0.2, 0.08, TALLOW)
-    if lit:
-        _flame(r, x + 0.24, 1.28, 0, 0.22, t)
-        r.part("cube", g + 0.02, 1.42, 0, 0.01, 0.04, 0.9, (255, 196, 110), glow=True)  # gilt catching it
-    else:
-        r.part("cube", x + 0.24, 1.29, 0, 0.012, 0.05, 0.012, (30, 26, 24))
-
-
 # --- furniture and garden -----------------------------------------------------------------------------
 
 
