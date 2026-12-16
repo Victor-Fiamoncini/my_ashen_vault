@@ -1677,6 +1677,18 @@ def _draw_loom_window(view, rig, p, t):  # its sill `rise=` metres up its wall
         loom_dressing.loom_window(rig, _castle_seed(p), p.props.get("style", "queen"))
 
 
+def _banquet_place(world, p):
+    """(i, n): which tile of its table `p` is, along the row of `banquet_table`s it stands in, west to
+    east, and how many the row has."""
+    row = {q.tx for q in world.props if q.kind == p.kind and q.tz == p.tz}
+    first, last = p.tx, p.tx
+    while first - 1 in row:
+        first -= 1
+    while last + 1 in row:
+        last += 1
+    return p.tx - first, last - first + 1
+
+
 def _draw_silk_strand(view, rig, p, t):
     """The strand runs to the very load it holds up (`castle_puzzles.load`), so what you trace with your
     eyes is what will fall."""
@@ -1698,6 +1710,12 @@ PROP_DRAWERS.update(
             p.props.get("style", "round"),
         ),
         "loom_window": _draw_loom_window,
+        "curtain_bay": lambda view, rig, p, t: loom_dressing.curtain_bay(
+            rig, _castle_seed(p), p.props["kind"], float(p.props["height"])
+        ),
+        "banquet_table": lambda view, rig, p, t: loom_dressing.banquet_table(
+            rig, *_banquet_place(view.world, p)
+        ),
         "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
         "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
         "web_span": lambda view, rig, p, t: loom_models.web_span(
@@ -1717,4 +1735,7 @@ PROP_DRAWERS.update(
             rig, int(p.props["reign"]), view.world.candle_lit(p), t
         ),
     }
+)
+LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
+    rig, *_banquet_place(view.world, p), t
 )

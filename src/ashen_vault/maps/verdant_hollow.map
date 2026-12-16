@@ -103,10 +103,11 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
 ο = floor tex=grass h=0.6 side=bark dark=0.35
 ς = floor tex=grass h=0.2 side=bark dark=0.5
-// Luciana's Castle: its walls, then each room's floor.
-а = wall tex=loom_stone top=9 cap=loom_stone
-и = wall tex=loom_stone top=11 cap=loom_stone
-й = wall tex=loom_stone top=7 cap=loom_stone
+// Luciana's Castle: its walls (the last the lower one round the forecourt), then each room's floor.
+а = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+и = wall tex=loom_stone top=11 cap=loom_stone dress=crenels,curtain
+й = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+Ḇ = wall tex=loom_stone top=7 cap=loom_stone dress=crenels,curtain
 к = floor tex=cobble_moss h=0.4 ceil=4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
 л = floor tex=flagstone h=0.4 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
 м = floor tex=loom_stone h=1 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
@@ -159,22 +160,22 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
 ############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
 ############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
-############################иииŜиииииииааааЬлХлХХллмммаѴтҺҺтĄĆа#
-#############################аііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
-#############################аяяарЃрррЇррррлллЦШлЦлллЮттĄтĆӨтĆа#
-#############################ађђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
-#############################аѓѓаааааааааааЭллллЪллллḄааааааафа#
-#############################аєєаҐсссҮҢсҮссллḃлллллḃлЭаĖĘČчĖаха#
-#############################аѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
-#############################аnnасЊсссссссаааааСḀУаааааČччĊчцца#
-#############################аnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааа#
-#############################аnnааааааааааааааааПаааааааааааааа#
-#ddddddddddρAdBCρDDDDDρDDDddОdnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdН###
-#ccccccccccdddddddDdddddDDdDddnnddЖddИdddddЛddddndddddddКdddd###
-#cH111111IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddО###
-#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖd###
-#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNod##################
-#c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμod##################
+############################ииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
+############################аіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
+############################аяяяарЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
+############################ађђђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+############################аѓѓѓаааааааааааЭллллЪллллḄааааааафа#
+############################аєєєаҐсссҮҢсҮссллḃлллллḃлЭаĖĘČчĖаха#
+############################аѕѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
+############################аnnnасЊсссссссаааааСḀУаааааČччĊчцца#
+######################ḇ#####аnnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааḇ#
+######################аааааааnnnааааааааааааааааПаааааааааааааа#
+#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdНḆ##
+#ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
+#cH111111IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
+#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
+#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
+#c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμod#ḇ##############ḇ#
 #cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oD##################
 #c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oD##################
 #ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oD##################
@@ -365,6 +366,8 @@ Z = bridge deck=-0.3 model=log on=~
 В = loom_tower height=21 width=4.4 on=#
 Г = loom_tower height=23 width=4.4 on=#
 Д = loom_tower height=18 width=3.6 on=#
+// and the lower ones at the corners of its outer walls.
+ḇ = loom_tower height=12.5 width=3.4 on=#
 // The forecourt: a dead garden, and the first of the Green Patrol.
 Е = rose_bed on=d
 Ж = tree kind=dead on=d
@@ -374,7 +377,7 @@ Z = bridge deck=-0.3 model=log on=~
 К = silk_spinner on=d
 Л = bones on=d
 М = watchman_remains title="Green Patrol" read="One of the Green Patrol, in the colours of the watch.|The spear is snapped. Whatever came, came from above." on=n
-Н = chest item=red_tonic count=2 model=worn on=d
+Н = chest item=red_tonic count=2 model=silkbound on=d
 О = cobweb model=loom on=d
 ḅ = torch on=d
 // The gatehouse: the Briar Key's door, the first web, and what burns it.
@@ -383,8 +386,9 @@ Z = bridge deck=-0.3 model=log on=~
 С = silk_watchman title="A note, in silk" read="A watchman of the Green Patrol, wrapped to the chin. A note is pinned to the tabard.|'Blades stick in it. It drinks the oil off them. But Corporal Wick dropped the lamp, and the silk went up like straw.|'Silk burns. Tell the others. Burn it all.'" on=Ḁ
 Т = candles on=Ḁ
 У = cobweb model=loom on=Ḁ
-// The Great Hall: a table laid for a feast, its guests in silk.
-Ф = table on=л
+// The Great Hall: one long table laid for a feast, its guests in silk.
+Ф = banquet_table on=л
+Ḉ = light y=1.7 radius=6 color=1.1,0.72,0.42 on=л
 Х = silk_guest yaw=90 on=л
 Ц = silk_guest yaw=-90 on=л
 Ч = silk_guest yaw=0 crowned on=л
@@ -407,7 +411,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ѕ = candles on=р
 І = candelabra on=р
 Ї = rafter_spider on=р
-Ј = chest item=bitter_root count=2 model=worn on=р
+Ј = chest item=bitter_root count=2 model=queen on=р
 Љ = cobweb model=loom on=р
 // The loom room.
 Њ = brazier unlit seal=grand_stair on=с
@@ -428,7 +432,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ѣ = cupboard on=т
 Ѳ = barrel on=т
 Ѵ = crate on=т
-Ā = chest item=red_tonic count=2 gold=60 model=worn on=т
+Ā = chest item=red_tonic count=2 gold=60 model=silkbound on=т
 Ă = rafter_spider on=т
 Ą = cocoon on=т
 Ć = cobweb model=loom on=т
@@ -439,7 +443,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ď = surgical_trolley on=ч
 Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
 Ē = silk_spinner on=ч
-Ĕ = chest item=menders_kit model=worn on=ч
+Ĕ = chest item=menders_kit model=silkbound on=ч
 Ė = cobweb model=loom on=ч
 Ę = candles on=ч
 // The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
@@ -460,11 +464,11 @@ Z = bridge deck=-0.3 model=log on=~
 Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
 Ĺ = candles on=щ
 Ļ = candelabra on=щ
-Ľ = chest item=red_tonic count=2 gold=120 on=щ
+Ľ = chest item=red_tonic count=2 gold=120 model=queen on=щ
 Ŀ = cobweb model=loom on=щ
 // The hidden treasury.
-Ł = chest item=lucianas_needle on=ъ
-Ń = chest item=bitter_root count=2 gold=260 on=ъ
+Ł = chest item=lucianas_needle model=queen on=ъ
+Ń = chest item=bitter_root count=2 gold=260 model=queen on=ъ
 Ņ = candles on=ъ
 // The thread room: the portcullis hangs by one strand, and the brood by the rest.
 Ň = gate lever=loom_threads on=ь

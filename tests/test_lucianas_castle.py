@@ -14,9 +14,9 @@ from ashen_vault.player.items import Items
 from ashen_vault.render import bounds, loom_dressing, loom_models, models, texture_gen
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
-from ashen_vault.world import castle_puzzles
+from ashen_vault.world import castle_puzzles, ramparts
 from ashen_vault.world.tile_map import TileMap
-from ashen_vault.world.world import World
+from ashen_vault.world.world import LANDMARKS, STATIC_PROPS, World
 from test_prison_world import FakeGame
 
 HOLLOW = "verdant_hollow"
@@ -547,7 +547,10 @@ def test_a_portal_frames_a_castle_door_only_where_its_wall_has_the_room():
     (front,) = props(world, "door", key="briar_key")
     (postern,) = [p for p in props(world, "door", model="loom") if "from" in p.props]
     assert set(_portal_sides(world, front)) == {1, -1}
-    assert _portal_sides(world, postern) == (1,)  # into the thread room; the lane outside is too narrow
+    assert set(_portal_sides(world, postern)) == {1, -1}
+    m = world.map
+    m.set_override((postern.tx - 1, postern.tz + 1), m[postern.tx - 2, postern.tz + 1])
+    assert _portal_sides(world, postern) == (1,)  # only into the thread room, were the lane any narrower
     gpu = _Parts()
     models.door(Rig(gpu), 0.0, "z", style="loom", frame=5.2, bar=1, portals=(1, -1))
     assert len(gpu.drawn) <= 160  # drawn every frame
@@ -581,3 +584,110 @@ def test_the_dead_rose_beds_come_in_four_looks_and_keep_to_their_tile():
         looks.add((seed * 2654435761 >> 7) % 4)
         assert hi[1] < 1.9 and max(-lo[0], hi[0], -lo[2], hi[2]) < 1.3, seed
     assert looks == {0, 1, 2, 3}
+
+
+# --- its outer walls, its feast and its chests
+
+
+def test_the_postern_stands_in_the_middle_of_its_lane():
+    _game, world = castle()
+    (postern,) = [p for p in props(world, "door", model="loom") if "from" in p.props]
+    m, z = world.map, postern.tz + 1
+    west = next(i for i in range(1, 9) if m[postern.tx - i, z].solid)
+    east = next(i for i in range(1, 9) if m[postern.tx + i, z].solid)
+    assert west == east == 2
+    for row in range(z, z + 9):  # and the lane keeps its width down to the bank
+        assert [m[postern.tx + i, row].solid for i in (-2, -1, 0, 1, 2)] == [True, False, False, False, True]
+
+
+def faces(world, kind):
+    """{(tx, tz, dx, dz)} of the wall faces that `kind` dresses."""
+    return {(p.tx, p.tz, round(math.cos(p.yaw)), round(math.sin(p.yaw))) for p in props(world, kind)}
+
+
+def test_battlements_crown_the_castles_walls_unbroken_over_its_doors():
+    _game, world = castle()
+    runs = faces(world, "crenels")
+    assert {(x, 30, 0, 1) for x in range(22, 63) if not 29 <= x <= 31} <= runs  # the front, but for the lane
+    assert {(x, 21, 0, 1) for x in (29, 30, 31)} <= runs  # over the postern
+    assert {(x, 14, 0, -1) for x in range(28, 46)} <= runs  # over the queen's own door
+    assert {(x, 1, 0, 1) for x in range(28, 44)} <= runs  # and all along her backyard's far wall
+
+
+def test_you_are_walled_in_by_the_castle_and_not_the_forest():
+    """The front, the forecourt and the backyard: wherever the castle's grounds meet a wall, it is hers."""
+    _game, world = castle()
+    m = world.map
+    grounds = [(x, z) for x in range(46, 61) for z in range(31, 35)]
+    grounds += [(x, z) for x in range(28, 44) for z in range(2, 14)]
+    for x, z in grounds:
+        assert not m[x, z].solid
+        for dx, dz in ramparts.FACES:
+            wall = m[x + dx, z + dz]
+            assert not wall.solid or {"crenels", "curtain"} <= set(wall.dress.split(",")), (x + dx, z + dz)
+
+
+def test_the_curtain_walls_bays_keep_clear_of_doors_and_of_what_hangs_on_them():
+    _game, world = castle()
+    bays = props(world, "curtain_bay")
+    assert len(bays) > 80 and {p.props["kind"] for p in bays} == {"pier", "arch"}
+    assert "curtain_bay" in LANDMARKS and "curtain_bay" in STATIC_PROPS
+    before = {(p.tx + round(math.cos(p.yaw)), p.tz + round(math.sin(p.yaw))) for p in bays}
+    assert not before & {(p.tx, p.tz) for p in world.props if p.wall}
+    for door in props(world, "door"):
+        assert not before & {(door.tx + i, door.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}
+
+
+@pytest.mark.parametrize("kind", ["pier", "arch"])
+@pytest.mark.parametrize("height", [6.2, 6.6, 8.6])
+def test_a_curtain_bay_keeps_close_to_its_wall_and_under_the_battlements(kind, height):
+    for seed in range(3):
+        lo, hi = bounds.measure(lambda r, s=seed: loom_dressing.curtain_bay(r, s, kind, height))
+        assert hi[0] <= 0.45 and hi[1] <= height - 0.4 and max(-lo[2], hi[2]) <= 1.01
+
+
+def test_one_long_table_fills_the_great_hall_with_a_guest_at_every_side():
+    _game, world = castle()
+    table = props(world, "banquet_table")
+    assert sorted(p.tx for p in table) == list(range(45, 50)) and len({p.tz for p in table}) == 1
+    assert all(world.blocked_tile(p.tx, p.tz) and (p.tx, p.tz) in HALL for p in table)
+    (head,) = [p for p in props(world, "silk_guest") if "crowned" in p.props]
+    assert (head.tx, head.tz) == (44, table[0].tz)
+    seated = [p for p in world.props if p.kind in ("silk_guest", "silk_watchman") and (p.tx, p.tz) in HALL]
+    assert len(seated) >= 7
+    lit = [p for p in table if loom_dressing._DISHES[p.tx - 45] is loom_dressing._candelabrum]
+    assert len(lit) == 2
+
+
+def test_the_tables_tiles_meet_as_one_board_and_only_its_candles_move():
+    n = 5
+    for i in range(n):
+        lo, hi = bounds.measure(lambda r, i=i: loom_dressing.banquet_table(r, i, n))
+        assert lo[0] <= -1.0 + 1e-6 and hi[0] >= 1.0 - 1e-6
+        assert max(-lo[0], hi[0]) < 1.3 and max(-lo[2], hi[2]) < 1.35 and lo[1] >= 0
+
+        def flames(t, i=i):
+            gpu = _Parts()
+            loom_dressing.banquet_flames(Rig(gpu), i, n, t)
+            return gpu.drawn
+
+        if loom_dressing._DISHES[i] is loom_dressing._candelabrum:
+            assert flames(0.0) != flames(0.4)
+        else:
+            assert flames(0.0) == []
+
+
+def test_the_castles_chests_are_its_own_and_stand_nowhere_else():
+    _game, world = castle()
+    chests = props(world, "chest")
+    own = [p for p in chests if p.props.get("model") in ("queen", "silkbound")]
+    assert len(own) == 7 and {p.props["model"] for p in own} == {"queen", "silkbound"}
+    assert all(p.tz < 35 for p in own)
+    (needle,) = [p for p in chests if p.props["item"] == "lucianas_needle"]
+    assert needle.props["model"] == "queen"
+    inside = [p for p in chests if p.tz < 31]
+    assert all(p in own for p in inside)
+    for name in MAPS:
+        if name != HOLLOW:
+            styles = {p.props.get("model") for p in World(FakeGame(), name).props if p.kind == "chest"}
+            assert not styles & {"queen", "silkbound"}, name

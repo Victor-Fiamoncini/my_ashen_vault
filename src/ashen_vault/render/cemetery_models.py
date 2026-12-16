@@ -1110,6 +1110,7 @@ CRENEL_STAIN = (92, 88, 86)  # rain-streaks run down from the corbels, a shade u
 CRENEL_TOP = 0.5  # the parapet's top, where its coping lies
 MERLON_HIGH = 0.56
 MERLON_WIDE = 0.56
+MERLON_TEX = {"loom_stone": "loom_stone"}  # a wall's texture -> its merlons', if not the ash brick
 
 
 def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick", caps=(False, False)):
@@ -1119,6 +1120,7 @@ def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick", caps=(False, False)):
     by an arrow slit and a few broken down by the years. An end past the tile's edge carries a square
     corner merlon instead of its own; an end stopped short leaves its merlon to the crossing run. A
     capped end (`caps`: lo, hi) stops free, closed by a whole square merlon flush with it."""
+    merlon_tex = MERLON_TEX.get(wall_tex, "ash_brick")
     back, out = -CRENEL_DEPTH, CRENEL_OVERHANG
     mid_x, deep = (back + out) / 2, out - back
     mid_z, length = (hi - lo) / 2, lo + hi
@@ -1137,11 +1139,11 @@ def crenels(r, seed, lo=1.0, hi=1.0, wall_tex="ash_brick", caps=(False, False)):
     for i, s in enumerate((-1, 1)):
         reach = lo if s < 0 else hi
         if caps[i]:  # a free end: a whole square merlon closes it, never crumbled
-            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, 0, slit=False)
+            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, 0, slit=False, tex=merlon_tex)
         elif reach > 1.0:  # out over an outer corner: a square merlon caps it
-            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, seed + i, slit=False)
+            _merlon(r, mid_x, s * (reach - deep / 2), deep, deep, seed + i, slit=False, tex=merlon_tex)
         elif reach >= 1.0:
-            _merlon(r, mid_x, s * 0.5, deep - 0.04, MERLON_WIDE, seed + i, slit=(seed + i) % 3 == 0)
+            _merlon(r, mid_x, s * 0.5, deep - 0.04, MERLON_WIDE, seed + i, (seed + i) % 3 == 0, merlon_tex)
 
 
 def crenel_corner(r, seed, wall_tex="ash_brick"):
@@ -1150,17 +1152,17 @@ def crenel_corner(r, seed, wall_tex="ash_brick"):
     d = CRENEL_DEPTH
     r.part("cube", 0, 0.1, 0, d, 0.8, d, CRENEL_BRICK, tex=wall_tex)
     r.part("cube", 0, CRENEL_TOP + 0.04, 0, d + 0.04, 0.08, d + 0.04, CRENEL_STONE, tex="ash_stone")
-    _merlon(r, 0, 0, d - 0.02, d - 0.02, seed * 2, slit=False)
+    _merlon(r, 0, 0, d - 0.02, d - 0.02, seed * 2, slit=False, tex=MERLON_TEX.get(wall_tex, "ash_brick"))
 
 
-def _merlon(r, x, z, deep, wide, seed, slit):
+def _merlon(r, x, z, deep, wide, seed, slit, tex="ash_brick"):
     """A merlon on the coping: brick under a thin stone cap, or one in seven broken to a stump."""
     base = CRENEL_TOP + 0.08
     if seed % 7 == 3:  # crumbled: a low stump, its rubble lying on the coping
-        r.part("cube", x, base + 0.13, z, deep, 0.26, wide, CRENEL_BRICK, tex="ash_brick", rx=0.06)
+        r.part("cube", x, base + 0.13, z, deep, 0.26, wide, CRENEL_BRICK, tex=tex, rx=0.06)
         r.part("cube", x - 0.06, base + 0.05, z + wide * 0.35, 0.16, 0.1, 0.14, CRENEL_STONE, ry=0.5)
         return
-    r.part("cube", x, base + MERLON_HIGH / 2, z, deep, MERLON_HIGH, wide, CRENEL_BRICK, tex="ash_brick")
+    r.part("cube", x, base + MERLON_HIGH / 2, z, deep, MERLON_HIGH, wide, CRENEL_BRICK, tex=tex)
     r.part(
         "cube", x, base + MERLON_HIGH + 0.03, z, deep + 0.04, 0.06, wide + 0.04, CRENEL_STONE, tex="ash_stone"
     )  # its cap

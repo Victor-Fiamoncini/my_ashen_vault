@@ -561,7 +561,7 @@ STATIC_PROPS = STATIC_PROPS | frozenset(GREEN_TRAIL)
 # in silk, the dead garden, and the pieces of its puzzles (`castle_puzzles`), which are drawn live.
 LOOM_DRESSING = (
     *("loom_tower", "rose_bed", "dry_fountain", "web_span", "silk_guest", "silk_watchman", "great_loom"),
-    "loom_window",
+    *("loom_window", "banquet_table", "curtain_bay"),
 )
 LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
 BLOCKING_PROPS = (
@@ -571,14 +571,16 @@ BLOCKING_PROPS = (
     "silk_watchman",
     "great_loom",
     "counterweight",
+    "banquet_table",
 )
 PROP_TOP = {
     **PROP_TOP,
     **{"dry_fountain": 1.0, "silk_guest": 1.4, "silk_watchman": 1.4, "great_loom": 2.2, "counterweight": 0.7},
+    "banquet_table": 0.95,
 }
 WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "loom_window")
 FACING_PROPS = (*FACING_PROPS, "silk_guest", "silk_watchman", "great_loom")
-LANDMARKS = (*LANDMARKS, "loom_tower")
+LANDMARKS = (*LANDMARKS, "loom_tower", "curtain_bay")
 STATIC_PROPS = STATIC_PROPS | frozenset(LOOM_DRESSING)
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
@@ -3978,24 +3980,25 @@ class World:
                 clear.add((e.tx, e.tz))
             elif e.kind in RAMPART_GATES or e.kind in WALL_FACE_PROPS:
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
-        for bay in ramparts.bays(self.map, frozenset(clear)):
-            self.props.append(
-                Prop(
-                    kind="rampart_bay",
-                    x=bay.x,
-                    z=bay.z,
-                    y=bay.y,
-                    tx=bay.tx,
-                    tz=bay.tz,
-                    props={
-                        "kind": bay.kind,
-                        "height": f"{bay.height:g}",
-                        "wall": self.map[bay.tx, bay.tz].wall_tex,
-                    },
-                    key=None,
-                    yaw=bay.yaw,
+        for dress, kind in ramparts.BAYS.items():
+            for bay in ramparts.bays(self.map, frozenset(clear), dress):
+                self.props.append(
+                    Prop(
+                        kind=kind,
+                        x=bay.x,
+                        z=bay.z,
+                        y=bay.y,
+                        tx=bay.tx,
+                        tz=bay.tz,
+                        props={
+                            "kind": bay.kind,
+                            "height": f"{bay.height:g}",
+                            "wall": self.map[bay.tx, bay.tz].wall_tex,
+                        },
+                        key=None,
+                        yaw=bay.yaw,
+                    )
                 )
-            )
 
     def _door_walled_to_flanks(self, e):
         """Whether door `e` stands under the sky between two walls with its masonry rising to their top
@@ -4019,6 +4022,8 @@ class World:
         for e in self.map.entities:
             if e.kind not in RAMPART_GATES:
                 continue
+            if self.map[e.tx, e.tz].roof is not None:
+                continue  # it hangs inside a building, whose battlements run on high over it
             if self._door_walled_to_flanks(e):
                 clear.add((e.tx, e.tz))  # its masonry fills the gap up to the walls: they stop either side
             elif e.props.get("model") != "cemetery_gate":  # that gate stands low before its wall

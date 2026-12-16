@@ -330,10 +330,12 @@ How `.map` files work and what can stand on a tile.
   sheet runs along local X: `yaw=90` turns it to run along z.
   A wall tile may set `dress=rampart` (Harrowmere's great walls): carved bays along its open faces
   (`world/ramparts.py`), in the wall's own stone on a `soot_ashlar` wall and in rough stone on any other.
+  `dress=curtain` is Luciana's Castle's, laid out the same way (`ramparts.BAYS`): a battered plinth, stepped
+  buttresses and cross-shaped arrow slits (`loom_dressing.curtain_bay`); its walls pair it with `crenels`.
   A wall tile may set `dress=cracks` (Old Harrowmere's cavern walls and the old city's tall brick,
   Vesperholm's walls of Lyra's Chapel and the choir's back wall): great
   branching cracks down its tall open faces (`world/wall_cracks.py`). A wall tile may set
-  `dress=crenels` (the Cemetery of Ashes' walls): a crenellated parapet on corbels along the top of each
+  `dress=crenels` (the Cemetery of Ashes' walls and Luciana's Castle's): a crenellated parapet on corbels along the top of each
   face it turns to open, sky-lit ground or to a lower wall (`world/crenels.py`), and on over a doorway
   through it that `walled_lintels` walls up to its top (`crenels.bridges`). Join dressings with commas
   (`dress=rampart,cracks`) to give a wall both.
@@ -453,7 +455,9 @@ How `.map` files work and what can stand on a tile.
   one (`Enemy.look`); the wooden chests also come `model=worn` (weathered, roped shut), `banded` (dark wood
   strapped in iron), `coffer` (a small brass-cornered strongbox) and `anatomist` (Herran's Castle's:
   near-black oak on brass claws, a pitched reliquary lid, his open hand on a wine-leather panel and a
-  keyhole lit gold while it is shut), every style a key of `models.CHEST_SHELLS`. Opened, every chest is hollow (`models._chest_body`): a bottom and plank walls lined in darker wood, a batten round the inside of its rim and a crumpled cloth on its floor, its bands and ropes running only round the outside (`models._belt`), and battens or straps under its lid (`models._lid_inside`); shut, its body stays one block (`test_an_open_chest_is_hollow_with_a_bottom`). An exit's `shift=dx,dz` moves it off its tile's middle, both its model and where you take it from (the grate behind the founder's chapel, set between the two rows of its lane). An exit's `model=` draws its way through (`road_gate` for both ends of the north road (each stands out in the open before its wall, never sunk between rock: a pointed arch of soot-black stone, as tall as the Vesper Gate, wrought in iron and fire for the Cinderhold, its joints glowing, an anvil-and-flame crest over the keystone, fire baskets on its piers and cornice, iron leaves swung back and a red haze down the road beyond), `well`, `gaol_grate` (Harrowmere's barred pit, flush with its plaza; like the `well` it fills its tile, so you take it with interact, and it casts no light, so a `light` stands beside it), `cave_mouth`, `keep_door`, `cemetery_gate`, `sewer_grate`, `sewer_ladder`, `vesper_gate` (Vesperholm's, both ends: shut, its
+  keyhole lit gold while it is shut), and Luciana's Castle has two of its own: `queen` (wine-red lacquer and
+  gilt to match her doors, her crown on its barrel lid and a gilt spider over the lock) in her rooms and
+  treasury, `silkbound` (grey planks spun over with silk) elsewhere; every style a key of `models.CHEST_SHELLS`. Opened, every chest is hollow (`models._chest_body`): a bottom and plank walls lined in darker wood, a batten round the inside of its rim and a crumpled cloth on its floor, its bands and ropes running only round the outside (`models._belt`), and battens or straps under its lid (`models._lid_inside`); shut, its body stays one block (`test_an_open_chest_is_hollow_with_a_bottom`). An exit's `shift=dx,dz` moves it off its tile's middle, both its model and where you take it from (the grate behind the founder's chapel, set between the two rows of its lane). An exit's `model=` draws its way through (`road_gate` for both ends of the north road (each stands out in the open before its wall, never sunk between rock: a pointed arch of soot-black stone, as tall as the Vesper Gate, wrought in iron and fire for the Cinderhold, its joints glowing, an anvil-and-flame crest over the keystone, fire baskets on its piers and cornice, iron leaves swung back and a red haze down the road beyond), `well`, `gaol_grate` (Harrowmere's barred pit, flush with its plaza; like the `well` it fills its tile, so you take it with interact, and it casts no light, so a `light` stands beside it), `cave_mouth`, `keep_door`, `cemetery_gate`, `sewer_grate`, `sewer_ladder`, `vesper_gate` (Vesperholm's, both ends: shut, its
   three sockets dark; open, they shine and moonlight pours through), `chapel_door` (the Vigil Chapel's, both ends: oak leaves strapped in silver under a moonstone arch, a moon rosette over it), else a `rope`, hung from a beam just under its tile's ceiling, so it climbs a tall shaft, with the daylit mouth of the well above it there); each is a landmark of some detail (`test_every_way_between_maps_is_built_in_detail`), and one set against a wall shows black passage through it (`parts.PASSAGE_DARK`), never the wall, so the way on stays unseen; a cold `light` hangs over the cemetery's gate on both sides, and a warm one before the north road's Cinderhold end, so their stone shows. An `exit` with `boss=<dead_flag>` is a way on to a boss on another map: the compass
   points at it while that boss lives (`World.boss_target`), except a lair's `rear` door, reached only
   from inside it. `exit requires=<flag> shut="..."` stays shut
@@ -487,6 +491,8 @@ How `.map` files work and what can stand on a tile.
   Luciana's Castle hangs `loom_window`s (`style=queen|roses|night`, `rise=` its sill's height, `color=` the
   light it throws) in its Great Hall: each is 4 m wide and 5.7 m high, so it needs three tiles of solid wall
   behind it. Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
+  The hall's long table is a row of `banquet_table`s running east to west: each tile draws its own 2 m of one
+  board, its dish chosen by its place in the row (`world_view._banquet_place`), its candles' flames live.
   It builds three puzzles on fire and silk (`world/castle_puzzles.py`, worked out from the
   props and the save's flags alone; any fire serves, `World._touch_with_fire`, though never through a wall or a shut door). A `seal=<id>` shared by
   `brazier unlit`s and `secret_wall model=web`s makes that silk too thick to burn until every one of the

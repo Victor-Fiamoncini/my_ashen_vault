@@ -63,7 +63,8 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   `--at=47,20,70` (the Great Hall's feast), `--at=47,21,-90 --script "look_up:0.15"` (the queen's window), `--at=52,23,-90` (the silk over the grand stair),
   `--at=41,23,180` (the chapel), `--at=41,27,160` (the loom room), `--at=55,22,-20` (the kitchen),
   `--at=59,28,180` (Herran's cellar), `--at=45,16,0` (the Royal Gallery), `--at=58,16,-20` (the
-  bedchamber), `--at=33,19,20` (the thread room), `--at=31,20,90` (the postern, from the side it opens),
+  bedchamber), `--at=33,19,20` (the thread room), `--at=30,20,90` (the postern, from the side it opens), `--at=30,24,-90` (and from its lane),
+  `--at=49,13,-90 --script "look_down:0.5"` (the queen's chest, in the treasury),
   `--at=35,11,-90` with 215 frames (Luciana, the Loom Mother, risen),
   `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script

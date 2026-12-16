@@ -1,4 +1,5 @@
-"""The fabric of Luciana's Castle: the great windows of its hall, its doors, and the webs up its walls.
+"""The fabric of Luciana's Castle: the great windows of its hall, its doors, the webs up its walls, its
+curtain walls and the long table of its feast.
 (Its foes, furniture, puzzles and gardens are in `loom_models`.)
 
 Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). The windows
@@ -17,9 +18,10 @@ from ashen_vault.render.loom_models import (
     SILK_OLD,
     SPINNER_BODY,
     STONE_TEX,
+    TALLOW,
     web_card,
 )
-from ashen_vault.render.parts import WHITE, _bar, _dim, _ease
+from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame
 from ashen_vault.render.texture_gen import (
     LOOM_MULLION,
     LOOM_ROSE,
@@ -358,3 +360,208 @@ def _wall_web(r, seed, top, style):
             web_card(r, x + s * 0.01, y, s * 0.36, size, size, rgb=SILK if s > 0 else SILK_DARK, rx=seed + s)
             _wad(r, x + 0.05, y - 0.16, s * 0.5, 0.1, tilt=s * 0.6)
         _bar(r, (x, top - 0.1, 0.95), (x, top - 2.0, -0.9), 0.016, SILK)
+
+
+# --- its curtain walls --------------------------------------------------------------------------------
+
+SLIT = (12, 16, 13)  # the dark behind an arrow slit
+PLINTH_TOP = 0.95
+
+
+def curtain_bay(r, seed, kind, height):
+    """One 2 m bay of the castle's outer wall, on its face (the plane x = 0, facing +X, the ground at
+    y = 0, the wall's top at `height`, its battlements `cemetery_models.crenels`): a battered plinth and
+    a string course, and either a `pier` (a buttress in two stages, each shed off in a weathered slope)
+    or an `arch` (bare curtain, two in three pierced by a cross-shaped arrow slit). Nothing a walker
+    could reach stands out more than 0.4 m."""
+    dark = _dim(DRESSED, 0.78)
+    r.part("cube", 0, 0.3, 0, 0.5, 0.6, 2.0, dark, tex=STONE_TEX)
+    r.part(
+        "cube", 0.0, 0.72, 0, 0.36, 0.34, 2.0, DRESSED, tex=STONE_TEX, rz=0.35
+    )  # its battered upper course
+    belt = height * 0.62
+    r.part("cube", 0, belt, 0, 0.26, 0.16, 2.0, DRESSED, tex=STONE_TEX)
+    r.part("cube", 0, belt - 0.11, 0, 0.16, 0.08, 2.0, _dim(DRESSED, 0.6))  # its drip
+    if kind == "pier":
+        top = height - 0.75  # under the battlements' corbels
+        r.part("cube", 0, belt / 2, 0, 0.78, belt, 0.96, DRESSED, tex=STONE_TEX)
+        r.part("cube", 0.12, belt + 0.05, 0, 0.56, 0.14, 1.06, dark, tex=STONE_TEX, rz=-0.55)
+        r.part("cube", 0, (belt + top) / 2, 0, 0.44, top - belt, 0.72, DRESSED, tex=STONE_TEX)
+        r.part("cube", 0.06, top, 0, 0.36, 0.12, 0.82, dark, tex=STONE_TEX, rz=-0.6)
+        for s in (-1, 1):  # dressed quoins up its corners
+            for k in range(int(belt / 0.9)):
+                r.part(
+                    "cube", 0.2, 0.75 + k * 0.9, s * 0.44, 0.42, 0.34, 0.14, _dim(DRESSED, 1.1), tex=STONE_TEX
+                )
+        return
+    if seed % 3 == 0:
+        return
+    mid = (PLINTH_TOP + belt) / 2 + 0.3
+    high = min(belt - PLINTH_TOP - 0.7, 1.7)
+    r.part("cube", 0, mid, 0, 0.12, high + 0.34, 0.66, DRESSED, tex=STONE_TEX)  # its dressed surround
+    r.part("cube", 0, mid + high * 0.14, 0, 0.128, 0.36, 0.94, DRESSED, tex=STONE_TEX)
+    r.part("cube", 0.06, mid, 0, 0.02, high, 0.13, SLIT)
+    r.part("cube", 0.061, mid + high * 0.14, 0, 0.02, 0.13, 0.66, SLIT)
+    r.part(
+        "cyl", 0.06, mid - high / 2, 0, 0.26, 0.022, 0.26, SLIT, rz=math.pi / 2
+    )  # the fishtail's round foot
+
+
+# --- the long table -----------------------------------------------------------------------------------
+
+TABLE_TOP = 0.88
+TABLE_HALF = 0.98  # half its width, guest to guest
+PEWTER = (158, 158, 164)
+PEWTER_DARK = (104, 104, 112)
+CRUST = (146, 98, 52)
+ROAST = (112, 62, 36)
+WINE = (70, 14, 26)
+LINEN = (190, 182, 158)
+ROTTEN = ((116, 44, 40), (96, 92, 44), (84, 58, 82))  # apples, pears and plums, long past eating
+BRANCHES = ((0.0, 0.62), (-0.3, 0.5), (0.3, 0.5))  # a candelabrum's candles: (along the table, how high)
+
+
+def banquet_table(r, i, n):
+    """Tile `i` of the Great Hall's table, `n` tiles long along X (each draws its own 2 m, so the row
+    reads as one board): oak a hand thick on carved trestles joined by a stretcher, a wine-red runner
+    edged in gilt and hanging over either end, a place laid on each side, and down the middle the feast:
+    a boar on its platter, pies, fruit and candles, all of it years old and spun over with silk."""
+    ends = [s for s, last in ((-1, i == 0), (1, i == n - 1)) if last]
+    r.part("cube", 0, TABLE_TOP - 0.06, 0, 2.0, 0.12, 2 * TABLE_HALF, WHITE, tex="wood_plank")
+    for s in (-1, 1):  # its moulded edge, and the apron under it
+        r.part("cube", 0, TABLE_TOP - 0.06, s * TABLE_HALF, 2.0, 0.08, 0.05, OAK)
+        r.part("cube", 0, TABLE_TOP - 0.2, s * 0.72, 2.0, 0.16, 0.06, OAK, tex="wood_plank")
+        r.part("cube", 0, TABLE_TOP - 0.2, s * 0.755, 2.0, 0.03, 0.01, GILT_WORN)
+    for s in ends:
+        r.part("cube", s * 0.99, TABLE_TOP - 0.06, 0, 0.05, 0.14, 2 * TABLE_HALF + 0.05, OAK)
+    r.part("cube", 0, 0.24, 0, 2.0, 0.1, 0.14, OAK, tex="wood_plank")  # the stretcher
+    for s in (-1, 1):  # a trestle: turned legs on a sledge foot
+        r.part("cyl", 0, 0.42, s * 0.58, 0.18, 0.66, 0.18, OAK, tex="wood_plank")
+        r.part("sphere", 0, 0.44, s * 0.58, 0.27, 0.26, 0.27, OAK)
+        r.part("cyl", 0, 0.62, s * 0.58, 0.25, 0.05, 0.25, GILT_WORN)
+    r.part("cube", 0, 0.06, 0, 0.24, 0.12, 1.6, OAK, tex="wood_plank")
+    r.part("cube", 0, TABLE_TOP + 0.006, 0, 2.0, 0.012, 0.62, GOWN)  # the runner
+    for s in (-1, 1):
+        r.part("cube", 0, TABLE_TOP + 0.008, s * 0.28, 2.0, 0.014, 0.04, GILT_WORN)
+    for s in ends:
+        r.part("cube", s * 1.025, TABLE_TOP - 0.25, 0, 0.015, 0.5, 0.62, GOWN)
+        r.part("cube", s * 1.03, TABLE_TOP - 0.46, 0, 0.015, 0.05, 0.62, GILT_WORN)
+        for k in range(5):
+            r.part("cone", s * 1.03, TABLE_TOP - 0.54, (k - 2) * 0.13, 0.04, 0.1, 0.04, GILT_WORN, rx=math.pi)
+    for s in (-1, 1):
+        _place(r, s, i * 2 + (s > 0))
+    _DISHES[i % len(_DISHES)](r)
+    # years of silk: a sheet over a corner, and threads off the edge to the floor
+    side = 1 if i % 2 else -1
+    web_card(r, 0.55, TABLE_TOP - 0.32, side * (TABLE_HALF + 0.04), 0.7, 0.8, tex="web_rag", ry=math.pi / 2)
+    _bar(r, (-0.7, TABLE_TOP, side * TABLE_HALF), (-0.9, 0.02, side * 1.25), 0.014, SILK)
+    _bar(r, (0.8, TABLE_TOP + 0.02, -side * 0.9), (0.1, TABLE_TOP + 0.16, side * 0.2), 0.012, SILK_DARK)
+
+
+def _place(r, s, k):
+    """A place laid at the table's edge toward `s`: a pewter plate and what is left on it, a knife and a
+    goblet, one in four knocked over."""
+    y, z = TABLE_TOP, s * 0.68
+    r.part("cyl", 0, y + 0.015, z, 0.42, 0.03, 0.42, PEWTER_DARK)
+    r.part("cyl", 0, y + 0.026, z, 0.3, 0.02, 0.3, PEWTER)
+    if k % 3 == 0:
+        r.part("sphere", 0.03, y + 0.06, z, 0.17, 0.1, 0.13, CRUST)  # a heel of bread
+    elif k % 3 == 1:
+        r.part("cyl", 0, y + 0.06, z, 0.05, 0.24, 0.05, LINEN, rz=math.pi / 2, ry=0.5)  # a picked bone
+        r.part("sphere", 0.08, y + 0.07, z, 0.14, 0.1, 0.12, ROAST)
+    else:
+        r.part("sphere", 0, y + 0.05, z, 0.24, 0.09, 0.24, SILK_OLD)  # whatever it was, the silk has it
+    r.part("cube", 0.28, y + 0.01, z, 0.025, 0.012, 0.26, PEWTER)
+    with r.at(-0.3, y, s * 0.52, rz=math.pi / 2 if k % 4 == 2 else 0):
+        r.part("cyl", 0, 0.015, 0, 0.12, 0.03, 0.12, GILT)
+        r.part("cyl", 0, 0.08, 0, 0.035, 0.12, 0.035, GILT)
+        r.part("frustum", 0, 0.19, 0, 0.14, 0.13, 0.14, GILT, rx=math.pi)
+        if k % 4 != 2:
+            r.part("cyl", 0, 0.252, 0, 0.11, 0.008, 0.11, WINE)
+
+
+def _platter(r, long, wide):
+    r.part("cyl", 0, TABLE_TOP + 0.03, 0, long, 0.04, wide, PEWTER_DARK)
+    r.part("cyl", 0, TABLE_TOP + 0.05, 0, long * 0.88, 0.02, wide * 0.84, PEWTER)
+
+
+def _fruit(r):
+    """A footed bowl heaped with fruit gone to rot, and a jug of wine."""
+    y = TABLE_TOP
+    r.part("cyl", 0, y + 0.03, 0, 0.28, 0.06, 0.28, GILT_WORN)
+    r.part("cyl", 0, y + 0.12, 0, 0.08, 0.16, 0.08, GILT_WORN)
+    r.part("frustum", 0, y + 0.24, 0, 0.58, 0.16, 0.58, GILT, rx=math.pi)
+    for k in range(9):
+        a, d, up = k * 2.4, 0.17 if k < 6 else 0.07, 0.36 if k < 6 else 0.46
+        r.part("sphere", math.cos(a) * d, y + up, math.sin(a) * d, 0.16, 0.15, 0.16, ROTTEN[k % 3])
+    _jug(r, 0.66, 0.1)
+
+
+def _jug(r, x, z):
+    y = TABLE_TOP
+    r.part("sphere", x, y + 0.14, z, 0.24, 0.28, 0.24, PEWTER_DARK)
+    r.part("cyl", x, y + 0.3, z, 0.12, 0.14, 0.12, PEWTER_DARK)
+    r.part("cyl", x, y + 0.375, z, 0.16, 0.02, 0.16, PEWTER)
+    r.part("cube", x + 0.14, y + 0.24, z, 0.03, 0.2, 0.04, PEWTER)
+
+
+def _boar(r):
+    """The boar, whole on its platter, an apple in its jaws and silk over its back."""
+    _platter(r, 1.64, 0.62)
+    y = TABLE_TOP + 0.24
+    r.part("sphere", -0.08, y, 0, 1.0, 0.42, 0.46, ROAST)
+    r.part("sphere", -0.42, y + 0.01, 0, 0.46, 0.4, 0.44, _dim(ROAST, 0.9))  # the hams
+    r.part("sphere", 0.46, y + 0.05, 0, 0.42, 0.34, 0.34, _dim(ROAST, 1.1))  # the head
+    r.part("cyl", 0.68, y - 0.01, 0, 0.16, 0.2, 0.17, ROAST, rz=math.pi / 2)  # its snout
+    r.part("sphere", 0.79, y - 0.03, 0, 0.14, 0.14, 0.14, ROTTEN[0])
+    for s in (-1, 1):
+        r.part("cone", 0.4, y + 0.24, s * 0.12, 0.1, 0.16, 0.05, _dim(ROAST, 0.8), rx=s * 0.4)  # ears
+        r.part("cone", 0.68, y + 0.05, s * 0.1, 0.035, 0.14, 0.035, LINEN, rx=s * 0.3)  # tusks
+        for x in (-0.46, 0.2):  # its trotters, tucked under
+            r.part("cyl", x + 0.1, y - 0.12, s * 0.2, 0.09, 0.34, 0.09, _dim(ROAST, 0.8), rz=math.pi / 2)
+    for k in range(4):  # the scored crackling
+        r.part("cube", -0.34 + k * 0.17, y + 0.195, 0, 0.02, 0.03, 0.24, _dim(ROAST, 0.5))
+    for x, tilt in ((-0.3, 0.25), (0.08, -0.2)):
+        web_card(r, x, y + 0.04, 0, 0.56, 0.74, tex="web_rag", ry=tilt)
+    _bar(r, (-0.5, y + 0.2, 0.1), (0.5, y + 0.24, -0.08), 0.014, SILK)
+
+
+def _candelabrum(r):
+    """A gilt three-branched candelabrum, its candles still alight (`banquet_flames`), and two loaves."""
+    y = TABLE_TOP
+    r.part("cyl", 0, y + 0.03, 0, 0.3, 0.06, 0.3, GILT)
+    r.part("cyl", 0, y + 0.26, 0, 0.05, 0.46, 0.05, GILT)
+    r.part("sphere", 0, y + 0.24, 0, 0.12, 0.12, 0.12, GILT)
+    for x, high in BRANCHES:
+        if x:
+            _bar(r, (0, y + 0.3, 0), (x, y + high - 0.08, 0), 0.035, GILT)
+        r.part("cyl", x, y + high - 0.07, 0, 0.14, 0.03, 0.14, GILT)
+        r.part("cyl", x, y + high + 0.03, 0, 0.07, 0.2, 0.07, TALLOW)
+        r.part("cube", x + 0.03, y + high - 0.04, 0.01, 0.025, 0.12, 0.025, TALLOW)  # wax run down it
+    for x, turn in ((-0.66, 0.3), (0.66, -0.5)):
+        r.part("sphere", x, y + 0.08, 0, 0.42, 0.18, 0.2, CRUST, ry=turn)
+        for k in (-1, 0, 1):
+            r.part("cube", x + k * 0.1, y + 0.165, 0, 0.02, 0.02, 0.12, _dim(CRUST, 0.6), ry=turn)
+    web_card(r, 0, y + 0.36, 0.04, 0.4, 0.56, tex="web_corner", ry=math.pi / 2)
+
+
+def _pie(r):
+    """A raised pie with a wedge gone from it, a wheel of cheese turned green, and the jug."""
+    y = TABLE_TOP
+    r.part("cyl", -0.4, y + 0.02, 0, 0.6, 0.03, 0.56, PEWTER_DARK)
+    r.part("cyl", -0.4, y + 0.13, 0, 0.5, 0.2, 0.46, CRUST)
+    r.part("cyl", -0.4, y + 0.24, 0, 0.54, 0.04, 0.5, _dim(CRUST, 1.15))
+    r.part("cube", -0.26, y + 0.17, 0.12, 0.2, 0.2, 0.14, (52, 30, 24), ry=0.6)  # where it was cut
+    r.part("cyl", 0.2, y + 0.08, 0.05, 0.36, 0.14, 0.36, (150, 148, 84))
+    r.part("cyl", 0.2, y + 0.155, 0.05, 0.22, 0.01, 0.22, (98, 116, 78))  # its mould
+    _jug(r, 0.68, -0.08)
+
+
+_DISHES = (_fruit, _candelabrum, _boar, _candelabrum, _pie)
+
+
+def banquet_flames(r, i, n, t):
+    """The flames of tile `i`'s candles, drawn live over the baked table."""
+    if _DISHES[i % len(_DISHES)] is _candelabrum:
+        for k, (x, high) in enumerate(BRANCHES):
+            _flame(r, x, TABLE_TOP + high + 0.17, 0, 0.045, t + i * 1.3 + k * 0.7)

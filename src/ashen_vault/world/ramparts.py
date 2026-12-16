@@ -3,7 +3,11 @@ turns to open ground, a bay of carved stone (`town_models.rampart_bay`), cluster
 every few metres with tall blind arches between them, a stepped plinth at the foot and a crenellated
 parapet on top. The bays are laid out here from the map alone, so no marker need be placed for them.
 
-Pure: `World` turns each bay into a static `rampart_bay` prop."""
+Luciana's Castle wears the same layout in its own stone (`dress=curtain`, `loom_dressing.curtain_bay`):
+buttresses for the piers, and bare curtain wall pierced by arrow slits between them. Its battlements are
+`dress=crenels`.
+
+Pure: `World` turns each bay into a static `rampart_bay` or `curtain_bay` prop (`BAYS`)."""
 
 import math
 from dataclasses import dataclass
@@ -12,6 +16,7 @@ from ashen_vault.world.tile_map import TileMap
 
 T = TileMap.TILE
 DRESS = "rampart"
+BAYS = {DRESS: "rampart_bay", "curtain": "curtain_bay"}  # a wall's dressing -> the prop of its bays
 MIN_HEIGHT = 2.5  # metres of wall over the ground it faces, at the least, to carry a bay
 PIER_EVERY = 3  # a cluster of columns every this many tiles along a run; arches between
 TOWER_CLEAR = 1.0  # metres past a wall tower's drum that stay bare
@@ -44,13 +49,13 @@ def _towers(map_):
     return out
 
 
-def _faces(map_, clear):
-    """{(tx, tz, dx, dz): height} of every dressed wall face that can carry a bay."""
+def _faces(map_, clear, dress):
+    """{(tx, tz, dx, dz): height} of every wall face dressed as `dress` that can carry a bay."""
     towers = _towers(map_)
     taken = {(e.tx, e.tz) for e in map_.entities}
     out = {}
     for tx, tz, tile in map_.each_tile():
-        if DRESS not in (tile.dress or "").split(",") or not tile.solid or (tx, tz) in taken:
+        if dress not in (tile.dress or "").split(",") or not tile.solid or (tx, tz) in taken:
             continue
         for dx, dz in FACES:
             ox, oz = tx + dx, tz + dz
@@ -68,10 +73,10 @@ def _faces(map_, clear):
     return out
 
 
-def bays(map_, clear=frozenset()):
-    """Every bay along the map's dressed walls. `clear` holds open tiles whose face must stay bare
+def bays(map_, clear=frozenset(), dress=DRESS):
+    """Every bay along the map's walls dressed as `dress`. `clear` holds open tiles whose face must stay bare
     (a gate stands there, or something already hangs on the wall)."""
-    faces = _faces(map_, clear)
+    faces = _faces(map_, clear, dress)
     out = []
     for (tx, tz, dx, dz), height in sorted(faces.items()):
         ax, az = abs(dz), abs(dx)  # along the run
