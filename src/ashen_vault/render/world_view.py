@@ -876,7 +876,10 @@ class WorldView:
         elif k == "shelf":
             town_models.shelf(rig, seed)
         elif k == "hearth":
-            town_models.hearth(rig, t + p.tx)
+            if "chimney" in p.props:
+                verdant_models.hearth(rig, p.props["chimney"], self._ceil_h(p), t + p.tx)
+            else:
+                town_models.hearth(rig, t + p.tx)
         elif k == "fence":  # its hurdles run on into the fences and walls beside it
             town_models.fence(rig, seed, fences.fence_arms(world.map, p.tx, p.tz, world._fences))
         elif k == "lamp_post":
@@ -1597,6 +1600,9 @@ PROP_DRAWERS = {
     "ceiling_roots": lambda view, rig, p, t: verdant_models.ceiling_roots(
         rig, p.props["tuft"], view._ceil_h(p)
     ),
+    "chimney_stack": lambda view, rig, p, t: verdant_models.chimney(
+        rig, p.props["style"], float(p.props["roof"])
+    ),
     "cliff_growth": lambda view, rig, p, t: verdant_models.cliff_growth(
         rig, p.props["style"], float(p.props["height"]), int(p.props["seed"])
     ),
@@ -1886,5 +1892,8 @@ PROP_DRAWERS.update(
 )
 LIVE_PARTS["loom_table"] = lambda view, rig, p, t: loom_quarters.loom_table_flame(
     rig, _castle_seed(p), t, p.props.get("style")
+)
+LIVE_PARTS["chimney_stack"] = lambda view, rig, p, t: verdant_models.chimney_smoke(
+    rig, t + p.tx, float(p.props["roof"])
 )
 LIVE_PARTS["hollow_table"] = lambda view, rig, p, t: verdant_models.hollow_table_flame(rig, t + p.tx)

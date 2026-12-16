@@ -553,6 +553,11 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 FAR_TREE = "far_tree"
 LANDMARKS = (*LANDMARKS, FAR_TREE)
 STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
+# The chimney over a hearth that has one (`hearth chimney=<style>`): its stack over the roof, baked
+# and seen from afar, its smoke drawn live (its breast, indoors, is drawn with the hearth).
+CHIMNEY = "chimney_stack"
+LANDMARKS = (*LANDMARKS, CHIMNEY)
+STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
 # What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
 STATIC_PROPS = STATIC_PROPS | frozenset({"cliff_growth"})
 GREEN_TRAIL = ("milestone", "withered_bloom")
@@ -1222,6 +1227,7 @@ class World:
         self._dress_ceilings()
         self._plant_far_forest()
         self._dress_gorge()
+        self._raise_chimneys()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -4156,6 +4162,30 @@ class World:
                         yaw=t.seed % 360 * math.pi / 180,
                     )
                 )
+
+    def _raise_chimneys(self):
+        """The chimney over every hearth with a `chimney=<style>`: out through the
+        roof, clear of it and of the wall it backs onto."""
+        for p in [p for p in self.props if p.kind == "hearth" and "chimney" in p.props]:
+            tile = self.map[p.tx, p.tz]
+            wall = self.map.wall_behind(p.tx, p.tz, p.yaw)
+            roof = max(tile.roof or tile.ceil, wall.top if wall else tile.ceil)
+            self.props.append(
+                Prop(
+                    kind=CHIMNEY,
+                    x=p.x,
+                    z=p.z,
+                    y=p.y,
+                    tx=p.tx,
+                    tz=p.tz,
+                    props={
+                        "style": p.props["chimney"],
+                        "roof": f"{roof - tile.floor:g}",
+                    },
+                    key=None,
+                    yaw=p.yaw,
+                )
+            )
 
     def _dress_gorge(self):
         """Cracks, vines, ledges, moss and boulders along the gorge's cliffs (`world/gorge_dressing.py`)."""

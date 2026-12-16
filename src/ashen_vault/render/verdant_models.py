@@ -3,6 +3,7 @@ grass and the roots through its ceilings; the two cast-stone bridges over the Gr
 that whoever lived there cut out of the wood round them. +X is forward, as in every model; a door blocks
 movement along X and spans its tile along Z."""
 
+import itertools
 import math
 import random
 
@@ -564,6 +565,166 @@ def cliff_growth(r, style, height, seed):
         _moss_streak(r, rng, height)
     else:
         _river_boulders(r, rng)
+
+
+# --- the chimneys ------------------------------------------------------------------------------------
+# A hearth against the wall at local -X (`hearth chimney=<style>`), its breast running up to the ceiling,
+# and the chimney over it out on the roof. The fire burns in an open firebox, on the wall side of x = -0.3.
+
+BREAST = 1.6  # metres up a hearth its mantel stands, the breast above it
+FIREBOX = 1.1  # how wide its fire is laid, and how high the opening over it
+STACK = 2.3  # metres a chimney stands clear of its roof
+STACK_AT = -0.72  # its middle, over the hearth's
+FIELDSTONE = (255, 244, 222)  # tints `rough_stone`: the House's, gathered off the field
+LOOM_PALE = (228, 226, 214)  # tints `loom_stone`
+SOOT = (30, 27, 25)
+HEARTH_SMOKE = (168, 178, 166)
+EMBERS = (255, 120, 40)
+
+
+def _breast_of_daub(r, ceil):
+    """The House's: fieldstone shoulders stepping in over the mantel, and daub smoothed over the flue
+    above them, cracked by the heat, with herbs hung to dry and a smoke-blacked beam across it."""
+    r.part("cube", -0.74, BREAST + 0.16, 0, 0.52, 0.36, 1.66, FIELDSTONE, tex="rough_stone")
+    top = ceil - BREAST - 0.3
+    if top <= 0:
+        return
+    r.part("cube", -0.78, BREAST + 0.3 + top / 2, 0, 0.44, top, 1.3, WHITE, tex="daub_wall")
+    for k in range(max(2, round(top / 0.3))):  # quoins up either edge, long and short
+        y = BREAST + 0.42 + k * 0.3
+        if y > ceil - 0.1:
+            break
+        for side in (-1, 1):
+            wide = 0.34 if (k + (side > 0)) % 2 else 0.2
+            r.part("cube", -0.76, y, side * (0.66 - wide / 2), 0.46, 0.25, wide, _dim(FIELDSTONE, 0.9 + k % 3 * 0.05),
+                   tex="rough_stone")  # fmt: skip
+    r.part("cube", -0.5, BREAST + 0.5, 0, 0.1, 0.14, 1.5, _dim(POST, 0.6), tex="bark")  # the drying beam
+    for k in range(5):  # bunches of herbs hung from it
+        z = -0.56 + k * 0.28
+        drop = 0.2 + k % 2 * 0.08
+        r.part(
+            "cone", -0.46, BREAST + 0.42 - drop / 2, z, 0.14, drop, 0.14, GRASS[k % len(GRASS)], rx=math.pi
+        )
+    crack = [(BREAST + 0.62, 0.1), (BREAST + 0.85, -0.04), (BREAST + 1.1, 0.08), (BREAST + 1.3, -0.02)]
+    for (y0, z0), (y1, z1) in itertools.pairwise(crack):
+        if y1 < ceil:
+            _bar(r, (-0.555, y0, z0), (-0.555, y1, z1), 0.022, SOOT)
+
+
+def _breast_of_stone(r, ceil):
+    """The castle's: a tall hood of its pale stone drawn in course by course to the ceiling, a moulding
+    over the mantel and under the cornice, the queen's rose on its face and old web in its corners."""
+    n = 6
+    rise = (ceil - BREAST) / n
+    for k in range(n):
+        u = (k + 0.5) / n
+        wide = 1.9 - 0.7 * min(1.0, u * 1.5)
+        deep = 0.66 - 0.24 * min(1.0, u * 1.5)
+        r.part("cube", -1.0 + deep / 2, BREAST + rise * (k + 0.5), 0, deep, rise + 0.01, wide, LOOM_PALE,
+               tex="loom_stone")  # fmt: skip
+    for y, deep, wide in ((BREAST + 0.06, 0.8, 2.0), (BREAST + 0.2, 0.74, 1.94), (ceil - 0.1, 0.56, 1.36)):
+        r.part("cube", -1.0 + deep / 2, y, 0, deep, 0.1, wide, _dim(LOOM_PALE, 0.82), tex="loom_stone")
+    rose = BREAST + 0.62
+    face = -0.4
+    r.part("cyl", face, rose, 0, 0.5, 0.08, 0.5, _dim(LOOM_PALE, 0.8), tex="loom_stone", rz=math.pi / 2)
+    for k in range(5):
+        a = k * math.tau / 5
+        r.part(
+            "sphere", face + 0.05, rose + math.cos(a) * 0.13, math.sin(a) * 0.13, 0.06, 0.16, 0.16, LOOM_PALE
+        )
+    r.part("sphere", face + 0.07, rose, 0, 0.06, 0.1, 0.1, _dim(LOOM_PALE, 0.7))
+
+
+def hearth(r, style, ceil, t):
+    """A hearth with a chimney: a fire of logs on iron dogs in an open firebox, its back black with soot, a
+    pot on a crane over it, a mantel and what stands on it, and the breast above up to the ceiling `ceil`
+    metres over the floor. `style` as `chimney`'s."""
+    loom = style == "loom"
+    stone, tex = (LOOM_PALE, "loom_stone") if loom else (FIELDSTONE, "rough_stone")
+    half = FIREBOX / 2
+    cheek = 0.95 - half
+    for side in (-1, 1):  # the cheeks either side of the firebox, splayed a little
+        r.part("cube", -0.68, BREAST / 2, side * (half + cheek / 2), 0.64, BREAST, cheek, stone, tex=tex)
+        r.part("cube", -0.7, FIREBOX / 2, side * (half - 0.01), 0.58, FIREBOX, 0.03, SOOT)
+    r.part(
+        "cube", -0.68, (FIREBOX + BREAST) / 2, 0, 0.64, BREAST - FIREBOX, FIREBOX, stone, tex=tex
+    )  # lintel
+    r.part("cube", -0.98, FIREBOX / 2, 0, 0.04, FIREBOX, FIREBOX, SOOT)  # its back
+    r.part("cube", -0.66, FIREBOX - 0.02, 0, 0.6, 0.04, FIREBOX, SOOT)
+    r.part("cube", -0.5, 0.05, 0, 1.0, 0.1, 1.9, _dim(stone, 0.85), tex="flagstone")  # the hearthstone
+    if loom:  # a carved keystone, and a moulded shelf
+        r.part("cube", -0.34, 1.32, 0, 0.1, 0.42, 0.3, _dim(stone, 0.85), tex=tex)
+        r.part("cube", -0.58, BREAST, 0, 0.84, 0.12, 2.0, _dim(stone, 0.9), tex=tex)
+    else:  # a baulk of old timber, its bark still on
+        r.part("cube", -0.58, BREAST, 0, 0.8, 0.16, 1.96, (150, 116, 84), tex="bark")
+    for side in (-1, 1):  # the fire dogs
+        r.part("cube", -0.62, 0.2, side * 0.34, 0.5, 0.04, 0.04, (70, 68, 72))
+        r.part("cube", -0.38, 0.27, side * 0.34, 0.05, 0.34, 0.05, (70, 68, 72))
+    r.part("sphere", -0.68, 0.12, 0, 0.46, 0.1, 0.86, (74, 66, 60))  # ash, and embers in it
+    for k in range(5):
+        pulse = 0.7 + 0.3 * math.sin(t * 2.3 + k * 1.9)
+        r.part("cube", -0.6 + (k * 37 % 5) * 0.04 - 0.08, 0.16, -0.32 + k * 0.16, 0.08, 0.04, 0.1,
+               _dim(EMBERS, pulse), glow=True, ry=k)  # fmt: skip
+    for x, y, turn in ((-0.72, 0.27, 0.06), (-0.54, 0.26, -0.08), (-0.64, 0.38, 0.22)):  # the logs
+        r.part("cyl", x, y, 0, 0.13, 0.84, 0.13, (128, 92, 62), tex="bark", rx=math.pi / 2, ry=turn)
+    for k, (z, size) in enumerate(((-0.24, 0.24), (0.02, 0.34), (0.26, 0.22))):
+        _flame(r, -0.62, 0.42, z, size, t + k * 1.3)
+    r.part("cube", -0.86, 0.96, -0.02, 0.04, 0.04, 0.96, (70, 68, 72))  # the crane, and the pot on it
+    r.part("cube", -0.86, 0.88, 0.3, 0.02, 0.16, 0.02, (70, 68, 72))
+    r.part("sphere", -0.86, 0.74, 0.3, 0.26, 0.24, 0.26, (58, 56, 58))
+    shelf = BREAST + 0.08
+    for k, z in enumerate((-0.72, -0.54, 0.6)):  # jars on the mantel, and a candle burnt down
+        tall = 0.14 + k % 2 * 0.06
+        r.part("cyl", -0.32, shelf + tall / 2, z, 0.11, tall, 0.11, (CLAY, CLAY_PALE, CLAY)[k])
+    r.part("cyl", -0.32, shelf + 0.05, 0.78, 0.07, 0.1, 0.07, (214, 204, 170))
+    (_breast_of_stone if loom else _breast_of_daub)(r, ceil)
+
+
+def chimney(r, style, roof):
+    """The chimney over a hearth, seen from outside: its stack, from under the roof at `roof` metres over
+    the hearth's floor up STACK metres clear of it. "daub" is the
+    House's, of fieldstone and daub, moss on its shoulders; "loom" Luciana's Castle's, of her pale stone."""
+    y0, y1 = roof - 0.3, roof + STACK
+    if style == "loom":
+        stone, tex, wide = LOOM_PALE, "loom_stone", 1.5
+    else:
+        stone, tex, wide = FIELDSTONE, "rough_stone", 1.1
+    deep = 0.9
+    r.part(
+        "cube", STACK_AT, roof + 0.2, 0, deep + 0.24, 1.0, wide + 0.24, _dim(stone, 0.85), tex=tex
+    )  # its foot
+    r.part("cube", STACK_AT, (y0 + y1) / 2, 0, deep, y1 - y0, wide, stone, tex=tex)
+    for k in range(2):  # the courses oversailing at its head
+        r.part("cube", STACK_AT, y1 - 0.06 - k * 0.14, 0, deep + 0.28 - k * 0.14, 0.14, wide + 0.28 - k * 0.14,
+               _dim(stone, 0.9), tex=tex)  # fmt: skip
+    if style == "loom":  # three tall pots in a row
+        for k in (-1, 0, 1):
+            r.part("cyl", STACK_AT, y1 + 0.3, k * 0.42, 0.3, 0.6, 0.3, _dim(CLAY, 0.8))
+            r.part("cyl", STACK_AT, y1 + 0.6, k * 0.42, 0.36, 0.08, 0.36, _dim(CLAY, 0.65))
+            r.part("cyl", STACK_AT, y1 + 0.65, k * 0.42, 0.24, 0.03, 0.24, SOOT)
+    else:  # a slab propped on stones over the flue, against the rain
+        for x in (-0.3, 0.3):
+            for z in (-0.38, 0.38):
+                r.part("cube", STACK_AT + x, y1 + 0.14, z, 0.2, 0.28, 0.2, _dim(stone, 0.8), tex=tex)
+        r.part("cube", STACK_AT, y1 + 0.02, 0, 0.5, 0.04, 0.6, SOOT)
+        r.part("cube", STACK_AT, y1 + 0.33, 0, deep + 0.2, 0.1, wide + 0.2, stone, tex=tex, rx=0.05, rz=-0.04)
+        r.part("sphere", STACK_AT, y1 + 0.4, 0.1, 0.7, 0.12, 0.8, MOSS)
+        r.part("sphere", STACK_AT + 0.4, roof + 0.72, -0.2, 0.4, 0.16, 0.8, MOSS)  # moss on its shoulder
+        for side in (-1, 1):
+            r.part(
+                "cube", STACK_AT, roof + 1.1, side * (wide / 2 + 0.02), 0.5, 1.2, 0.04, IVY, tex="vine_wall"
+            )
+
+
+def chimney_smoke(r, t, roof):
+    """The thin smoke of a fire kept in, leaning off down the wind as it climbs out of the chimney."""
+    y = roof + STACK + 0.7
+    for k in range(7):
+        u = (t * 0.07 + k / 7) % 1.0
+        size = (0.45 + 1.3 * u) * min(1.0, (1.0 - u) * 2.5)
+        r.part("cube", STACK_AT + u * u * 2.6 + math.sin(t * 0.5 + k * 2.1) * 0.16 * u, y + u * 5.5,
+               math.cos(t * 0.4 + k * 1.7) * 0.2 * u + u * 0.8, size, size * 0.8, size, HEARTH_SMOKE,
+               tex="mist", ry=k + u * 1.4)  # fmt: skip
 
 
 # --- the earthen houses' furniture --------------------------------------------------------------------

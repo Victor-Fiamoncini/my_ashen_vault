@@ -258,7 +258,7 @@ J = bark_husk on=d
 N = door from=n model=withy on=&
 O = barrel on=-
 P = cobweb on=-
-Q = hearth on=1
+Q = hearth chimney=daub on=1
 R = chest item=briar_key on=-
 S = cobweb on=1
 T = tree on=w
@@ -484,7 +484,7 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 Ք = peg_rail on=Գ
 Օ = barrel on=Գ
 // The kitchen, in the east wing, and the steps down from it.
-Ұ = hearth on=т
+Ұ = hearth chimney=loom on=т
 Һ = loom_table yaw=90 on=т
 Ә = shelf on=т
 Ө = candelabra on=т
