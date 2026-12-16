@@ -164,8 +164,8 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ############################аіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
 ############################аяяяарЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
 ############################ађђђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
-############################аѓѓѓаааааааааааЭллллЪллллḄааааааафа#
-############################аєєєаҐсссҮҢсҮссллḃлллллḃлЭаĖĘČчĖаха#
+############################аѓѓѓаааааааааааЭллллЪллллḍааааааафа#
+############################аєєєаҐсссҮҢсҮссллḃлллллḋлЭаĖĘČчĖаха#
 ############################аѕѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
 ############################аnnnасЊсссссссаааааСḀУаааааČччĊчцца#
 ######################ḇ#####аnnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааḇ#
@@ -401,10 +401,13 @@ Z = bridge deck=-0.3 model=log on=~
 Ю = hint text="Silk, thick as a castle wall, seals the grand stair.|Three threads run off it into the dark, each to a cold hearth." on=л
 Я = secret_wall model=web seal=grand_stair top=6 on=п
 Ђ = light y=2.6 radius=7 color=0.5,0.62,0.45 on=о
-// Its great windows: the queen over the table, her roses either side of the way in, the night at each end.
-Ḃ = loom_window style=queen rise=1.3 color=0.95,0.5,0.62 on=л
-ḃ = loom_window style=roses rise=1.3 color=0.95,0.74,0.4 on=л
-Ḅ = loom_window style=night rise=1.3 color=0.45,0.5,1.05 on=л
+// Its great pictures: the queen over the table, a king and her marshal at the ends, her castle and her
+// roses either side of the way in.
+Ḃ = great_painting style=queen rise=1.5 on=л
+ḃ = great_painting style=castle rise=1.5 on=л
+ḋ = great_painting style=roses rise=1.5 on=л
+Ḅ = great_painting style=king rise=1.5 on=л
+ḍ = great_painting style=marshal rise=1.5 on=л
 // The chapel, in the west wing.
 Ѓ = brazier unlit seal=grand_stair on=р
 Є = pew yaw=180 on=р

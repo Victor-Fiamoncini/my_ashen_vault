@@ -1,8 +1,8 @@
-"""The fabric of Luciana's Castle: the great windows of its hall, its doors, the webs up its walls, its
+"""The fabric of Luciana's Castle: the great pictures of its hall, its doors, the webs up its walls, its
 curtain walls and the long table of its feast.
 (Its foes, furniture, puzzles and gardens are in `loom_models`.)
 
-Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). The windows
+Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). The pictures
 and webs are static, baked once; the doors are drawn every frame, so they stay lean."""
 
 import itertools
@@ -23,88 +23,71 @@ from ashen_vault.render.loom_models import (
 )
 from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame
 from ashen_vault.render.texture_gen import (
-    LOOM_MULLION,
-    LOOM_ROSE,
-    LOOM_WINDOW_HALF,
-    LOOM_WINDOW_HIGH,
-    LOOM_WINDOW_SPRING,
-    loom_arch,
+    PAINTING_HALF,
+    PAINTING_HIGH,
+    PAINTING_TILES,
 )
 
 DRESSED = (214, 214, 196)  # a tint over loom_stone for what was carved: paler, cleaner than the walls
 GILT_WORN = (148, 118, 62)
 
-# --- the great windows --------------------------------------------------------------------------------
+# --- the great pictures -------------------------------------------------------------------------------
+
+FRAME_GILT = (150, 136, 100)  # tarnished, or the candles beside it would turn it orange
+FRAME_GILT_WORN = (112, 100, 72)
+FRAME_WOOD = (50, 40, 32)
+FRAME = 0.26  # how wide a great picture's frame is
+SCONCE = PAINTING_HALF + FRAME + 0.24  # how far out from its middle a candle stands on either side
+SCONCE_HIGH = 0.7
 
 
-def _arch_points(grow, steps=7):
-    """Points (y, z) up one side of a window's opening, from its sill to its point, `grow` metres out."""
-    pts = [(0.0, LOOM_WINDOW_HALF + grow), (LOOM_WINDOW_SPRING, LOOM_WINDOW_HALF + grow)]
-    rise = LOOM_WINDOW_HIGH - LOOM_WINDOW_SPRING
-    for k in range(1, steps + 1):
-        f = k / steps
-        z = loom_arch(LOOM_WINDOW_SPRING + rise * f)
-        pts.append((LOOM_WINDOW_SPRING + (rise + grow) * f, z + grow * (1 - f)))
-    return pts
-
-
-def loom_window(r, seed, style="queen"):
-    """One of the great windows of Luciana's hall, its sill at the origin's height in the wall behind
-    (-X): three lights of stained glass under one pointed arch with a rose in its head, daylight behind
-    it. `style` is the picture in the glass (`texture_gen.LOOM_GLASS`): the `queen` with eight threads in
-    her hands, the garden's `roses`, or the castle by `night`. Carved jambs, shafts and a hood mould
-    ending in roses round it, gilt on its tracery, and old web up in its corners."""
+def great_painting(r, seed, style="queen"):
+    """One of the great pictures of Luciana's hall (`texture_gen.PAINTINGS`), as tall as a doorway, its
+    foot at the origin's height on the wall behind (-X): old oils in a deep carved frame whose gilt has
+    worn to the wood, her crown over it, a candle on a bracket either side. It has slipped a little on its
+    chain, and the spiders have had its corners. Its flames are `painting_flames`."""
     x = -0.95
-    mid = LOOM_WINDOW_HIGH / 2
-    for half, y in (("low", mid / 2), ("high", mid * 1.5)):
-        r.part("cube", x, y, 0, 0.03, mid, 2 * LOOM_WINDOW_HALF, WHITE, tex=f"loom_glass_{style}_{half}",
-               glow=True)  # fmt: skip
-    for s in (-1, 1):  # the jambs and the arch: the frame, a gilt fillet inside it, the hood over it
-        for grow, out, thick, rgb in ((0.1, 0.06, 0.22, DRESSED), (-0.02, 0.1, 0.05, GILT_WORN),
-                                      (0.28, 0.1, 0.12, _dim(DRESSED, 0.85))):  # fmt: skip
-            pts = _arch_points(grow)
-            if grow > 0.2:  # the hood springs from its stops, up at the arch
-                pts = pts[1:]
-            for (y0, z0), (y1, z1) in itertools.pairwise(pts):
-                _bar(r, (x + out, y0, s * z0), (x + out, y1, s * z1), thick, rgb)
-        z = s * (LOOM_WINDOW_HALF + 0.12)
-        r.part(
-            "cyl", x + 0.2, LOOM_WINDOW_SPRING / 2, z, 0.13, LOOM_WINDOW_SPRING, 0.13, DRESSED, tex=STONE_TEX
-        )
-        r.part("cube", x + 0.2, 0.1, z, 0.24, 0.2, 0.26, DRESSED)
-        r.part("frustum", x + 0.2, LOOM_WINDOW_SPRING, z, 0.28, 0.24, 0.3, DRESSED, rx=math.pi)
-        stop = s * (LOOM_WINDOW_HALF + 0.28)  # the hood's end, a carved rose
-        r.part("sphere", x + 0.14, LOOM_WINDOW_SPRING - 0.02, stop, 0.2, 0.28, 0.28, GILT_WORN)
-        _mullion(r, x + 0.05, s)
-    cy, rad = LOOM_ROSE
-    for k in range(16):  # the ring round the rose
-        a, b = k * math.tau / 16, (k + 1) * math.tau / 16
-        _bar(r, (x + 0.05, cy + math.sin(a) * rad, math.cos(a) * rad),
-             (x + 0.05, cy + math.sin(b) * rad, math.cos(b) * rad), 0.09, DRESSED)  # fmt: skip
-    r.part("cyl", x + 0.06, cy, 0, 0.16, 0.06, 0.16, GILT, rz=math.pi / 2)
-    r.part("cube", x + 0.12, -0.08, 0, 0.34, 0.16, 2 * LOOM_WINDOW_HALF + 0.7, DRESSED, tex=STONE_TEX)  # sill
-    r.part(
-        "cube", x + 0.08, -0.24, 0, 0.22, 0.18, 2 * LOOM_WINDOW_HALF + 0.3, _dim(DRESSED, 0.8), tex=STONE_TEX
-    )
-    r.part("cone", x + 0.12, LOOM_WINDOW_HIGH + 0.46, 0, 0.16, 0.34, 0.16, GILT_WORN)  # its finial
-    side = 1 if seed % 2 else -1
-    web_card(
-        r, x + 0.2, 0.62, side * 0.98, 1.2, 1.2, tex="web_corner", rx=math.pi if side < 0 else math.pi / 2
-    )
-    web_card(r, x + 0.24, LOOM_WINDOW_SPRING - 0.5, -side * 1.12, 0.9, 1.0, tex="web_rag", rgb=SILK_OLD)
+    high, half = PAINTING_HIGH, PAINTING_HALF
+    with r.at(0, high / 2, 0, rx=(seed % 5 - 2) * 0.012):
+        for col, row in PAINTING_TILES:
+            r.part("cube", x + 0.03, (row - 0.5) * high / 2, (0.5 - col) * half, 0.04, high / 2, half, WHITE,
+                   tex=f"loom_painting_{style}_{col}{row}")  # fmt: skip
+        # the frame in four steps, from the wall in: walnut, a gilt roll, a dark hollow, a gilt fillet
+        for grow, out, deep, wide, rgb in ((0.21, 0.04, 0.12, 0.1, FRAME_WOOD), (0.13, 0.09, 0.14, 0.1, FRAME_GILT_WORN),
+                                           (0.06, 0.06, 0.1, 0.08, FRAME_WOOD),
+                                           (0.01, 0.05, 0.08, 0.04, FRAME_GILT_WORN)):  # fmt: skip
+            z, y = half + grow, high / 2 + grow
+            for s in (-1, 1):
+                r.part("cube", x + out, 0, s * z, deep, 2 * y + wide, wide, rgb)
+                r.part("cube", x + out, s * y, 0, deep, wide, 2 * z + wide, rgb)
+        for sy in (-1, 1):  # carved leaves clasping its corners and the middle of each side
+            for sz in (-1, 1):
+                at = (sy * (high / 2 + 0.12), sz * (half + 0.12))
+                r.part("cube", x + 0.12, *at, 0.14, 0.3, 0.3, FRAME_GILT_WORN, rx=math.pi / 4)
+                r.part("sphere", x + 0.2, *at, 0.08, 0.16, 0.16, FRAME_GILT)
+            r.part("cube", x + 0.13, sy * (high / 2 + 0.12), 0, 0.12, 0.2, 0.56, FRAME_GILT_WORN)
+            r.part("cube", x + 0.12, 0, sy * (half + 0.12), 0.12, 0.5, 0.18, FRAME_GILT_WORN)
+        for k in range(6):  # where the gilt has flaked off the roll
+            s, along = (-1, 1)[k % 2], ((seed * 7 + k * 5) % 11 / 10 - 0.5) * (high - 0.6)
+            r.part("cube", x + 0.162, along, s * (half + 0.13), 0.004, 0.1 + k % 3 * 0.07, 0.07, FRAME_WOOD)
+        _crown(r, x + 0.16, high / 2 + 0.34, 0.62, FRAME_GILT)
+        side = 1 if seed % 2 else -1
+        web_card(r, x + 0.2, -high / 2 + 0.42, side * (half - 0.36), 1.0, 1.0, tex="web_corner",
+                 rx=math.pi if side < 0 else math.pi / 2, rgb=SILK_OLD)  # fmt: skip
+        web_card(r, x + 0.21, high / 2 - 0.2, -side * (half - 0.3), 0.7, 0.9, tex="web_rag", rgb=SILK_OLD)
+    for s in (-1, 1):  # the candles' brackets
+        z = s * SCONCE
+        r.part("cube", x + 0.03, SCONCE_HIGH - 0.1, z, 0.05, 0.34, 0.14, IRON)
+        _bar(r, (x + 0.04, SCONCE_HIGH - 0.2, z), (x + 0.24, SCONCE_HIGH - 0.03, z), 0.035, IRON)
+        r.part("cyl", x + 0.24, SCONCE_HIGH, z, 0.18, 0.035, 0.18, FRAME_GILT_WORN)
+        r.part("cyl", x + 0.24, SCONCE_HIGH + 0.1, z, 0.075, 0.18, 0.075, TALLOW)
+        r.part("cube", x + 0.27, SCONCE_HIGH - 0.06, z + 0.04, 0.025, 0.12, 0.025, TALLOW)  # a drip
 
 
-def _mullion(r, x, s):
-    """The mullion between the middle light and the one on the side `s`, up to the rose's ring, and the
-    pointed heads of those lights."""
-    cy, rad = LOOM_ROSE
-    z = s * LOOM_MULLION
-    top = cy - math.sqrt(rad**2 - LOOM_MULLION**2)
-    r.part("cube", x, top / 2, z, 0.09, top, 0.1, DRESSED)
-    far = (LOOM_MULLION + LOOM_WINDOW_HALF) / 2
-    for a, b in (((2.72, LOOM_MULLION), (cy - rad, 0.0)), ((2.62, LOOM_MULLION), (3.1, far)),
-                 ((3.1, far), (2.62, LOOM_WINDOW_HALF))):  # fmt: skip
-        _bar(r, (x, a[0], s * a[1]), (x, b[0], s * b[1]), 0.07, DRESSED)
+def painting_flames(r, t):
+    """The candles burning either side of a great picture, drawn live over it."""
+    for s in (-1, 1):
+        _flame(r, -0.71, SCONCE_HIGH + 0.23, s * SCONCE, 0.1, t + s)
 
 
 # --- the doors ----------------------------------------------------------------------------------------
@@ -115,11 +98,11 @@ DOOR_SWING = 1.5  # how far each leaf swings (radians)
 DOOR_BAR_LIFT = 0.3  # the share of its opening a barred one spends lifting the bar
 PORTAL_HALF = 1.62  # how far out the portal round it reaches on the wall's face
 PORTAL_HIGH = 5.0  # and how high, to the tip of its crown
-# The doors stand in the gloom of their walls, so their colours are laid on rich to show in it.
-LACQUER = (196, 46, 68)  # the queen's wine red
-WALNUT = (196, 130, 92)
-DOOR_GILT = (255, 204, 104)
-DOOR_GILT_WORN = (222, 168, 84)
+# The queen's colours gone dull with the years, though still light enough to show in the gloom of the walls.
+LACQUER = (122, 54, 56)  # her wine red, dried to old blood
+WALNUT = (142, 110, 86)
+DOOR_GILT = (176, 148, 98)
+DOOR_GILT_WORN = (138, 116, 78)
 
 
 def loom_door(r, open_t, frame, swing=1, bar=0, wall_tex=STONE_TEX, portals=()):
@@ -186,14 +169,14 @@ def _leaf(r, width, height):
     web_card(r, 0.09, 0.5, 0.42, 0.8, 0.8, tex="web_corner", rx=math.pi)  # web in a lower corner
 
 
-def _crown(r, x, y, size):
+def _crown(r, x, y, size, rgb=DOOR_GILT):
     """Luciana's crown, carved and gilt, against a face at `x`."""
-    r.part("cube", x, y - size * 0.16, 0, 0.06, size * 0.16, size, DOOR_GILT)
+    r.part("cube", x, y - size * 0.16, 0, 0.06, size * 0.16, size, rgb)
     for k in range(5):
         z = (k - 2) * size * 0.22
         high = size * (0.46 if k == 2 else 0.34 if k % 2 == 0 else 0.26)
-        r.part("cube", x, y - size * 0.08 + high / 2, z, 0.05, high, size * 0.1, DOOR_GILT)
-        r.part("sphere", x, y - size * 0.08 + high, z, 0.08, size * 0.14, size * 0.14, DOOR_GILT)
+        r.part("cube", x, y - size * 0.08 + high / 2, z, 0.05, high, size * 0.1, rgb)
+        r.part("sphere", x, y - size * 0.08 + high, z, 0.08, size * 0.14, size * 0.14, rgb)
 
 
 def _portal(r, side):

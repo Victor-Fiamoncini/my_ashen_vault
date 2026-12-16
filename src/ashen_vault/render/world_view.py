@@ -1672,9 +1672,9 @@ def _draw_cobweb(view, rig, p):
     loom_dressing.loom_web(rig, _castle_seed(p), view._ceil_h(p), corner, p.props.get("style"))
 
 
-def _draw_loom_window(view, rig, p, t):  # its sill `rise=` metres up its wall
+def _draw_great_painting(view, rig, p, t):  # its foot `rise=` metres up its wall
     with rig.at(0, _castle_rise(p, "0"), 0):
-        loom_dressing.loom_window(rig, _castle_seed(p), p.props.get("style", "queen"))
+        loom_dressing.great_painting(rig, _castle_seed(p), p.props.get("style", "queen"))
 
 
 def _banquet_place(world, p):
@@ -1709,7 +1709,7 @@ PROP_DRAWERS.update(
             float(p.props.get("width", "4.4")),
             p.props.get("style", "round"),
         ),
-        "loom_window": _draw_loom_window,
+        "great_painting": _draw_great_painting,
         "curtain_bay": lambda view, rig, p, t: loom_dressing.curtain_bay(
             rig, _castle_seed(p), p.props["kind"], float(p.props["height"])
         ),
@@ -1736,6 +1736,14 @@ PROP_DRAWERS.update(
         ),
     }
 )
+
+
+def _draw_painting_flames(view, rig, p, t):
+    with rig.at(0, _castle_rise(p, "0"), 0):
+        loom_dressing.painting_flames(rig, t)
+
+
+LIVE_PARTS["great_painting"] = _draw_painting_flames
 LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
     rig, *_banquet_place(view.world, p), t
 )

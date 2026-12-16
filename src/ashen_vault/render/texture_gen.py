@@ -1,5 +1,6 @@
 """Procedural low-resolution textures. Each generator returns RGBA bytes."""
 
+import functools
 import math
 
 from ashen_vault.util import rround
@@ -90,9 +91,9 @@ def all_textures():
         "castle_stone": castle_stone(),
         "loom_stone": loom_stone(),
         **{
-            f"loom_glass_{design}_{half}": loom_glass(design, half)
-            for design in LOOM_GLASS
-            for half in LOOM_HALVES
+            f"loom_painting_{design}_{col}{row}": loom_painting(design, col, row)
+            for design in PAINTINGS
+            for col, row in PAINTING_TILES
         },
         "web_orb": web_orb(),
         "web_corner": web_corner(),
@@ -1604,177 +1605,317 @@ def loom_stone():
     return build(px)
 
 
-# The great windows of Luciana's hall: one picture in leaded glass inside a pointed arch, painted on two
-# textures, its lower and upper halves. In metres: x across from the middle, y up from the sill.
-LOOM_WINDOW_HALF = 1.6
-LOOM_WINDOW_HIGH = 5.0
-LOOM_WINDOW_SPRING = 2.9  # where its jambs end and the arch begins
-LOOM_ROSE = (3.85, 0.7)  # the rose in its head: how high its centre is, and its radius
-LOOM_MULLION = 0.55  # how far out the two mullions between its three lights stand
-LOOM_HALVES = ("low", "high")
+# The great pictures of Luciana's hall: oils gone brown under their varnish, each painted on four
+# textures, two across and two up. In metres: x to the right of the middle, y up from the foot.
+PAINTING_HALF = 1.3
+PAINTING_HIGH = 3.6
+PAINTING_TILES = tuple((col, row) for row in (0, 1) for col in (0, 1))
+OIL_SKIN = (190, 158, 126)
+OIL_GOLD = (176, 136, 66)
+OIL_LINEN = (186, 176, 150)
+OIL_DARK = (26, 20, 16)
 
 
-def loom_arch(y):
-    """Half the width of a hall window's opening `y` metres over its sill, 0 past its point."""
-    if y <= LOOM_WINDOW_SPRING:
-        return LOOM_WINDOW_HALF
-    rise = LOOM_WINDOW_HIGH - LOOM_WINDOW_SPRING
-    off = (rise**2 - LOOM_WINDOW_HALF**2) / (2 * LOOM_WINDOW_HALF)
-    d2 = (LOOM_WINDOW_HALF + off) ** 2 - (y - LOOM_WINDOW_SPRING) ** 2
-    return max(math.sqrt(max(d2, 0.0)) - off, 0.0)
+def _oil(rgb, k):
+    return [c * k for c in rgb]
 
 
-# Each pane's colour by what it is a part of.
-LOOM_PANES = {
-    "cobalt": (40, 62, 150),
-    "teal": (34, 104, 100),
-    "green": (48, 118, 60),
-    "leaf": (84, 142, 58),
-    "amber": (176, 128, 52),
-    "straw": (196, 170, 104),
-    "gold": (226, 182, 78),
-    "ruby": (168, 30, 42),
-    "rose": (206, 82, 98),
-    "wine": (116, 32, 70),
-    "violet": (92, 56, 142),
-    "night": (30, 38, 98),
-    "pale": (222, 204, 180),
-    "hair": (70, 46, 40),
-    "silver": (206, 214, 228),
-    "stone": (120, 122, 132),
-}
-
-
-def _quarry(x, y, *colours):
-    """The pane of plain diamond quarries at (x, y), its colour drawn from `colours`."""
-    a, b = math.floor((x + y * 0.6) / 0.42), math.floor((x - y * 0.6) / 0.42)
-    return colours[int(hash_(a, b, 1731) * len(colours))], a, b
-
-
-def _blossom(x, y, cx, cy, rad):
-    """The pane of a rose `rad` across at (cx, cy): a gold eye in five petals; None outside it."""
-    d = math.hypot(x - cx, y - cy)
-    if d > rad:
+def _round(x, y, cx, cy, rx, ry):
+    """How brightly the light from the upper left falls on an oval form at (x, y); None off it."""
+    u, v = (x - cx) / rx, (y - cy) / ry
+    d2 = u * u + v * v
+    if d2 > 1:
         return None
-    if d < rad * 0.34:
-        return "gold", cx, cy
-    k = math.floor((math.atan2(y - cy, x - cx) / math.tau + 0.5) * 5)
-    return ("ruby" if k % 2 else "rose"), cx, cy, k
+    return 0.34 + 0.78 * max(-0.45 * u + 0.5 * v + 0.74 * math.sqrt(1 - d2), 0.0)
 
 
-def _climbing_rose(x, y, cx, high):
-    """The pane of a rose tree climbing a light from its foot at `cx` up to `high`; None outside it."""
-    for k in range(int(high / 0.62)):
-        side = 1 if k % 2 else -1
-        hit = _blossom(x, y, cx + side * 0.2, 0.62 + k * 0.62, 0.2)
-        if hit:
-            return hit
-        lx, ly = x - cx + side * 0.24, y - 0.56 - k * 0.62
-        if (lx / 0.17) ** 2 + (ly / 0.1) ** 2 < 1:
-            return "leaf", cx, k
-    if y < high and abs(x - cx - math.sin(y * 5) * 0.08) < 0.04:
-        return "green", cx
-    return None
-
-
-def _glass_queen(x, y):
-    """Luciana as she was: crowned, in her wine gown, eight threads running out from her hands."""
-    at = x, y
-    x, y = x / 1.35, (y + 0.12) / 1.15  # the figure as large as her light will hold
-    if abs(x) < 0.17 and 2.46 < y < 2.6 + 0.12 * abs(math.cos(x * 28)):
-        return ("gold", "crown")
-    if (x / 0.13) ** 2 + ((y - 2.3) / 0.19) ** 2 < 1:
-        return ("pale", "face")
-    if abs(x) < 0.08 and 1.96 < y < 2.2:
-        return ("pale", "neck")
-    if (x / 0.22) ** 2 + ((y - 2.3) / 0.34) ** 2 < 1 and (y > 2.2 or abs(x) > 0.1):
-        return ("hair",)
+def _oil_face(x, y, skin, beard=None):
+    """A sitter's face in three-quarter light, its middle at (0, 2.62); None off it."""
+    k = _round(x, y, 0, 2.62, 0.2, 0.28)
+    if k is None:
+        return None
     for s in (-1, 1):
-        if math.hypot(x - s * 0.13, y - 1.42) < 0.08:
-            return "pale", s
-        for k in range(4):  # the threads, fanned out over the lights either side
-            if x * s > 0.16 and abs(y - 1.42 - (x * s - 0.13) * (k * 0.5 - 0.6)) < 0.045:
-                return "silver", s, k
-    if 0.2 < y < 2.02 and abs(x) < 0.17 + (2.02 - y) * 0.16:
-        if y < 0.36:
-            return ("gold", "hem")
-        if abs(x) < 0.07:
-            return "rose", math.floor(y / 0.34)
-        return "wine", x > 0, math.floor((y + abs(x)) / 0.5)
-    if math.hypot(x, y - 2.34) < 0.44:
-        return "amber", math.floor(math.atan2(y - 2.34, x) / math.tau * 12)
-    x, y = at
-    if abs(x) < LOOM_MULLION:
-        return _quarry(x, y, "cobalt", "cobalt", "night", "violet")
-    return _climbing_rose(x, y, math.copysign(1.08, x), 2.6) or _quarry(x, y, "teal", "green", "teal")
+        ex, ey = x - s * 0.085, y - 2.65
+        if abs(ex) < 0.045 and abs(ey) < 0.02:  # the eye, its catch of light toward the window
+            return _oil((214, 200, 176), k) if abs(ex + 0.005) > 0.022 else _oil(OIL_DARK, 1.0)
+        if abs(ex) < 0.062 and 0.02 <= ey < 0.042:
+            return _oil(skin, k * 0.52)  # the lid's shadow
+        if abs(ex) < 0.07 and abs(ey - 0.075 + abs(ex) * 0.2) < 0.012:
+            return _oil(beard or (84, 62, 48), 0.7)  # the brow
+    if 0 < x < 0.035 and 2.53 < y < 2.67:
+        return _oil(skin, k * 0.72)  # the nose's shadowed side
+    if beard and (y < 2.5 or (y < 2.535 and abs(x) < 0.1)) and not (abs(x) < 0.05 and abs(y - 2.475) < 0.012):
+        return _oil(beard, k * (0.85 + 0.2 * math.sin(x * 90)))
+    if abs(x) < 0.062 and abs(y - 2.475) < 0.014:
+        return _oil((128, 62, 54), k)
+    return _oil(skin, k)
 
 
-def _glass_roses(x, y):
-    """The garden before it died: a rose tree up each light, under a straw-gold sky."""
-    cx = 0.0 if abs(x) < LOOM_MULLION else math.copysign(1.08, x)
-    if y < 0.42 and abs(x - cx) < 0.14 + y * 0.35:
-        return "violet" if y > 0.32 else "cobalt", cx  # the urn it grows from
-    return _climbing_rose(x, y, cx, 2.9 if cx == 0 else 2.5) or _quarry(x, y, "straw", "amber", "straw")
+def _oil_crown(x, y, wide=0.2):
+    """A crown on a sitter's brow: a jewelled band and five points."""
+    if abs(x) > wide or y < 2.84:
+        return None
+    if y < 2.92:
+        return (118, 44, 44) if abs((x + 0.5) % 0.1 - 0.05) < 0.014 else _oil(OIL_GOLD, 1.0 - x)
+    near = abs((x + wide) % (wide / 2) - wide / 4) / (wide / 4)
+    return _oil(OIL_GOLD, 0.9 - x) if y < 3.06 - near * 0.12 else None
 
 
-def _glass_night(x, y):
-    """The castle by night: its towers black against the dark, and a crescent moon caught in a web."""
-    mx, my = x, y - 2.2
-    d = math.hypot(mx, my)
-    if d < 0.36 and math.hypot(mx - 0.15, my - 0.06) > 0.28:
-        return ("silver", "moon")
-    for cx, half, high in ((0.0, 0.2, 1.35), (-0.34, 0.13, 0.95), (0.95, 0.17, 1.15), (-1.1, 0.2, 1.3)):
-        if abs(x - cx) < 0.06 and abs(y - high * 0.7) < 0.12:
-            return "gold", cx  # a lit window
-        if abs(x - cx) < half and y < high:
-            return "stone", cx, math.floor(y / 0.4)
-        if y >= high and abs(x - cx) < (half + 0.06) * (1 - (y - high) / 0.5):
-            return "wine", cx
-    if y < 0.5 + 0.1 * math.sin(x * 6):
-        return "teal", math.floor(x / 0.35)
-    # the web: rays and rings out from the moon, its panes deepening away from it
-    ray = math.floor((math.atan2(my, mx) / math.tau + 0.5) * 12)
-    ring = math.floor(d / 0.36)
-    return ("cobalt", "violet", "night", "cobalt")[(ring + ray % 2) % 4], ray, ring
+def _oil_room(x, y, rgb):
+    """The dark behind a sitter, lighter about the head; a heavy curtain hangs down its right side."""
+    edge = 0.78 + 0.16 * math.sin(y * 1.3 + 0.4) - 0.3 * max(y - 2.7, 0)
+    if x > edge:
+        return _oil((104, 46, 42), 0.5 + 0.34 * math.sin((x - edge) * 24 + y * 1.2))
+    return _oil(rgb, 0.45 + 0.75 * math.exp(-((x + 0.15) ** 2 + (y - 2.5) ** 2) / 0.7))
 
 
-LOOM_GLASS = {"queen": _glass_queen, "roses": _glass_roses, "night": _glass_night}
+def _oil_hand(x, y, cx, cy):
+    k = _round(x, y, cx, cy, 0.1, 0.07)
+    if k is None:
+        return None
+    return _oil(OIL_SKIN, k * (0.7 if (x - cx) % 0.045 < 0.012 and y < cy else 1.0))
 
 
-def _loom_pane(design, x, y):
-    """Which pane of a window lies at (x, y): its colour's name first, then whatever tells it apart from
-    its neighbours. The rose in the head is a wheel of petals, whatever the window shows."""
-    cy, rad = LOOM_ROSE
-    d = math.hypot(x, y - cy)
-    if d < rad:
-        k = math.floor((math.atan2(y - cy, x) / math.tau + 0.5) * 12)
-        if d < rad * 0.24:
-            return ("gold", "boss")
-        if d > rad * 0.72:
-            return ("violet", "cobalt")[k % 2], k, "rim"
-        return ("ruby", "gold", "rose")[k % 3], k
-    return LOOM_GLASS[design](x, y)
+def _oil_queen(x, y):
+    """Luciana before the fever: a wine gown, a high lace collar, a spindle in her hands."""
+    hit = _oil_crown(x, y) or _oil_face(x, y, (204, 178, 150))
+    if hit:
+        return hit
+    if abs(x) < 0.075 and 2.2 < y < 2.45:
+        return _oil(OIL_SKIN, 0.75 - x * 2)
+    k = _round(x, y, 0, 2.66, 0.28, 0.35)
+    if k:
+        return _oil((92, 62, 44), k * (0.85 + 0.2 * math.sin(x * 70)))
+    if abs(y - 2.2 - abs(x) * 0.5) < 0.016 and abs(x) < 0.2:
+        return _oil(OIL_GOLD, 1.1)  # a chain at her throat
+    d, a = math.hypot(x, y - 2.2), math.atan2(y - 2.2, x)
+    if 0.12 < d < 0.62 and a > 0.12 and a < math.pi - 0.12:  # the collar, its lace as fine as a web
+        lace = abs(math.sin(a * 11)) < 0.2 or d % 0.14 < 0.03
+        return _oil(OIL_LINEN, (1.0 if lace else 0.62) - x * 0.3)
+    if abs(x) < 0.022 and 0.98 < y < 1.62:
+        return _oil((150, 112, 70), 1.0)  # the spindle's stick
+    k = _round(x, y, 0, 1.18, 0.07, 0.13)
+    if k:
+        return _oil(OIL_LINEN, k * 1.1)
+    hit = _oil_hand(x, y, -0.12, 1.38) or _oil_hand(x, y, 0.12, 1.34)
+    if hit:
+        return hit
+    if x > 0 and abs(y - 1.18 + x * 0.9 - x * x * 0.4) < 0.012:
+        return _oil(OIL_LINEN, 0.95)  # the thread, running off out of the frame
+    wine = (124, 48, 58)
+    for s in (-1, 1):  # full sleeves, drawn in to lace cuffs at the wrists
+        if abs(x - s * 0.23) < 0.05 and abs(y - 1.4) < 0.09:
+            return _oil(OIL_LINEN, 0.95 - x * 0.5)
+        k = _round(x, y, s * 0.47, 1.78, 0.22, 0.4) or _round(x, y, s * 0.36, 1.46, 0.2, 0.14)
+        if k:
+            return _oil(wine, k * (1.15 if math.sin((x + y * 0.4) * 42) > 0.6 else 0.9))
+    if 1.3 < y < 2.22 and abs(x) < 0.24 + (y - 1.3) * 0.22:
+        if abs(x) < 0.1 - (2.22 - y) * 0.06:
+            return _oil(OIL_GOLD, 0.95 if int((y + abs(x)) / 0.06) % 2 else 0.6)  # the stomacher
+        return _oil(wine, 0.82 - x * 0.9)
+    if y <= 1.3 and abs(x) < 0.3 + (1.3 - y) * 0.62:
+        fold = math.sin(x / (0.3 + (1.3 - y) * 0.62) * 13)
+        if abs(x) < 0.1 + (1.3 - y) * 0.16:
+            return _oil((150, 112, 96), 0.68 + 0.14 * fold - x * 0.3)  # the paler petticoat
+        return _oil(wine, 0.66 + 0.3 * fold - x * 0.25)
+    return _oil_room(x, y, (74, 66, 46))
 
 
-def loom_glass(design, half):
-    """Half (`low` or `high`) of a great window's leaded glass, clear of everything outside its arch:
-    `design` is a picture of LOOM_GLASS. Grimed, and a pane here and there fallen out."""
-    w, h = 2 * LOOM_WINDOW_HALF / SIZE, LOOM_WINDOW_HIGH / 2 / SIZE
-    foot = LOOM_WINDOW_HIGH / 2 * LOOM_HALVES.index(half)
+def _oil_king(x, y):
+    """An old king of Harrowmere: a white beard over ermine and a blue robe, a sceptre in his fist."""
+    hair = (168, 160, 144)
+    hit = _oil_crown(x, y, 0.22) or _oil_face(x, y, OIL_SKIN, hair)
+    if hit:
+        return hit
+    k = _round(x, y, 0, 2.3, 0.17, 0.36)
+    if k:
+        return _oil(hair, k * (0.85 + 0.2 * math.sin(x * 80 + y * 6)))
+    k = _round(x, y, 0, 2.66, 0.27, 0.3)
+    if k:
+        return _oil(hair, k * 0.8)
+    if abs(x - 0.52 - (y - 1.4) * 0.1) < 0.028 and 0.5 < y < 2.35:
+        return _oil(OIL_GOLD, 1.0)
+    k = _round(x, y, 0.62, 2.42, 0.09, 0.1)
+    if k:
+        return _oil(OIL_GOLD, k * 1.2)
+    hit = _oil_hand(x, y, 0.5, 1.4) or _oil_hand(x, y, -0.34, 1.1)
+    if hit:
+        return hit
+    if (x / 0.62) ** 2 + ((y - 1.96) / 0.34) ** 2 < 1:  # the ermine, its black tails in rows
+        i, j = math.floor(x / 0.15 + (math.floor(y / 0.14) % 2) * 0.5), math.floor(y / 0.14)
+        if abs(x / 0.15 + (j % 2) * 0.5 - i - 0.5) < 0.12 and 0.3 < y / 0.14 - j < 0.8:
+            return _oil(OIL_DARK, 1.2)
+        return _oil(OIL_LINEN, 0.82 - x * 0.45 + (y - 1.96) * 0.5)
+    wide = 0.62 + (1.9 - y) * 0.2
+    if y < 1.9 and abs(x) < wide:
+        if abs(x) < 0.2 + (1.9 - y) * 0.1:  # the robe under the mantle, a gold belt round it
+            if abs(y - 1.22) < 0.045:
+                return _oil(OIL_GOLD, 0.9 - x)
+            return _oil((62, 74, 98), 0.8 + 0.22 * math.sin(x * 34) - x * 0.5)
+        if abs(x) < 0.28 + (1.9 - y) * 0.1:
+            return _oil(OIL_LINEN, 0.75 - x * 0.35)
+        return _oil((112, 48, 44), 0.66 + 0.28 * math.sin(x * 20 + y) - x * 0.3)
+    return _oil_room(x, y, (62, 62, 52))
+
+
+def _oil_marshal(x, y):
+    """A marshal in blackened plate, a ruff at the neck and a sash over it, before a sky of smoke."""
+    hair = (78, 64, 52)
+    hit = _oil_face(x, y, (182, 144, 112), hair)
+    if hit:
+        return hit
+    k = _round(x, y, 0, 2.72, 0.24, 0.25)
+    if k:
+        return _oil(hair, k)
+    if (x / 0.38) ** 2 + ((y - 2.26) / 0.11) ** 2 < 1:
+        return _oil(OIL_LINEN, (0.95 if math.sin(x * 60) > -0.2 else 0.55) - x * 0.5)
+    steel = (104, 108, 110)
+    if abs(x + 0.5 + (y - 1.0) * 0.12) < 0.032 and y < 1.12:
+        return _oil((150, 150, 146), 0.85)  # the sword he leans on
+    if abs(y - 1.12) < 0.035 and abs(x + 0.5) < 0.19:
+        return _oil(OIL_GOLD, 1.0)
+    k = _round(x, y, -0.5, 1.28, 0.12, 0.1) or _round(x, y, 0.46, 1.12, 0.11, 0.1)
+    if k:
+        return _oil(steel, k * 1.15)
+    if 1.0 < y < 2.2 and abs(y - 1.62 - x * 0.95) < 0.085 and abs(x) < 0.5:
+        return _oil((132, 58, 46), 0.8 + 0.2 * math.sin((y - x) * 40))  # the sash
+    for s in (-1, 1):
+        for cy, rx, ry in ((2.02, 0.25, 0.2), (1.82, 0.21, 0.2), (1.5, 0.14, 0.26)):
+            k = _round(x, y, s * (0.5 + (2.02 - cy) * 0.04), cy, rx, ry)
+            if k:
+                return _oil(steel, k * 1.1)
+    k = _round(x, y, 0, 1.66, 0.42, 0.6)
+    if k and y > 1.16:
+        return _oil(steel, k * (1.35 if abs(x + 0.12) < 0.03 else 1.0))  # the breastplate's bright ridge
+    if 0.7 < y <= 1.2 and abs(x) < 0.4 + (1.2 - y) * 0.3:
+        return _oil(steel, (0.85 if y % 0.12 > 0.03 else 0.4) - x * 0.5)  # the tassets
+    if y <= 0.7 and 0.04 < abs(x) < 0.46:
+        return _oil((84, 58, 48), 0.8 + 0.25 * math.sin(x * 36))
+    if y < 0.8 + 0.1 * math.sin(x * 4):
+        return _oil((58, 54, 38), 0.6 + 0.3 * math.sin(x * 9 + y * 22))
+    glow = math.exp(-((y - 0.95) ** 2) / 0.35)
+    smoke = 0.5 + 0.28 * math.sin(x * 3 + y * 5) + 0.2 * math.sin(x * 7 - y * 3)
+    return [44 + 96 * glow * smoke, 42 + 56 * glow * smoke, 40 + 24 * glow * smoke]
+
+
+def _oil_castle(x, y):
+    """Her castle over the river at dusk, when its windows were still lit; a tree leans in at the side."""
+    trunk = -1.02 + 0.1 * math.sin(y * 1.4)
+    if abs(x - trunk) < 0.09 - y * 0.012:
+        return _oil((40, 32, 22), 0.9 - (x - trunk) * 3)
+    if x < -0.2 and abs(y - 2.5 - (x - trunk) * 0.5) < 0.02:
+        return _oil((40, 32, 22), 0.9)  # its one low bough
+    leaf = math.sin(x * 11 + y * 5) + math.sin(y * 13 - x * 7) + math.sin(x * 23) * 0.5
+    if y > 2.6 and leaf > 1.5 * (x + 0.7) + 1.1 * (3.3 - y):
+        return _oil((62, 58, 32), 0.6 + 0.18 * leaf)
+    water, up = y < 0.95, y if y >= 0.95 else 0.95 + (0.95 - y) * 1.5  # the river gives it all back
+    u = x + (0.03 * math.sin(y * 60) if water else 0)
+    k = 0.6 if water else 1.0
+    if 0.93 < y < 1.0 + 0.04 * math.sin(x * 9):
+        return _oil((44, 42, 26), 0.9)  # the near bank
+    for cx, half, high in ((0.2, 0.17, 2.55), (-0.2, 0.11, 2.1), (0.62, 0.12, 2.2), (0.98, 0.1, 1.85)):
+        if abs(u - cx) < 0.025 and any(abs(up - high + d) < 0.045 for d in (0.2, 0.5)):
+            return _oil((222, 168, 84), k)
+        if abs(u - cx) < half and up < high:
+            return _oil((108, 98, 80), k * (0.72 - (u - cx) * 2.4))
+        if high <= up < high + half * 3 and abs(u - cx) < (half + 0.03) * (1 - (up - high) / (half * 3)):
+            return _oil((72, 54, 50), k * (0.85 - (u - cx) * 2))
+    if -0.32 < u < 1.08 and up < 1.62 + (0.05 if math.floor(u / 0.06) % 2 else 0):
+        return _oil((98, 88, 72), k * (0.6 + 0.12 * math.sin(u * 30)))
+    if up < 1.3 + 0.16 * math.sin(u * 2.6 + 1) + 0.05 * math.sin(u * 13):
+        return _oil((66, 62, 40), k * 0.8)
+    far = min(max((up - 1.2) / 2.2, 0), 1)
+    cloud = 0.16 * math.sin(u * 4 + up * 9) + 0.1 * math.sin(u * 9 - up * 14)
+    return [
+        k * (190 - 112 * far + 60 * cloud),
+        k * (142 - 62 * far + 50 * cloud),
+        k * (84 - 4 * far + 40 * cloud),
+    ]
+
+
+OIL_ROSES = (  # (x, y, radius, colour), the nearest first
+    *((0.02, 2.06, 0.3, 0), (-0.44, 1.9, 0.25, 1), (0.5, 1.98, 0.25, 2), (-0.26, 2.46, 0.25, 2)),
+    *((0.3, 2.52, 0.23, 1), (-0.7, 2.28, 0.19, 0), (0.74, 2.36, 0.18, 0), (0.04, 2.84, 0.19, 1)),
+    *((-0.5, 0.42, 0.17, 1), (0.28, 1.66, 0.16, 2)),
+)
+
+
+def _oil_roses(x, y):
+    """Her roses cut and stood in a bronze urn on a table's edge, one fallen and its petals round it."""
+    for cx, cy, rad, which in OIL_ROSES:
+        k = _round(x, y, cx, cy, rad, rad)
+        if k:
+            d, a = math.hypot(x - cx, y - cy) / rad, math.atan2(y - cy, x - cx)
+            whorl = (d * 3.2 + a / math.tau * 2 + 0.25 * math.sin(a * 5 + cx * 9)) % 1  # petal on petal
+            rgb = ((138, 46, 46), (172, 104, 92), (182, 160, 124))[which]
+            return _oil(rgb, k * (0.58 if whorl < 0.22 else 0.86 + whorl * 0.3))
+    for cx, cy in ((0.2, 0.3), (0.52, 0.44), (-0.16, 0.24), (0.78, 0.28)):
+        k = _round(x, y, cx, cy, 0.075, 0.035)
+        if k:
+            return _oil((140, 56, 52), k * 1.1)
+    for i in range(13):  # leaves thrust out among them
+        a = i * 0.5 - 0.1
+        cx, cy = math.cos(a) * 0.78, 2.18 + math.sin(a) * 0.62
+        u = (x - cx) * math.cos(a) + (y - cy) * math.sin(a)
+        v = (y - cy) * math.cos(a) - (x - cx) * math.sin(a)
+        if (u / 0.22) ** 2 + (v / 0.085) ** 2 < 1:
+            return _oil((74, 82, 46), 0.5 if abs(v) < 0.012 else 0.95 - x * 0.25 + v * 2)
+    k = _round(x, y, 0, 1.06, 0.42, 0.5)
+    if k and y < 1.46:
+        return _oil((122, 92, 54), k * (0.7 if abs(y - 1.1) < 0.02 or abs(y - 1.26) < 0.02 else 1.05))
+    if (abs(x) < 0.3 and 1.4 < y < 1.64) or (abs(x) < 0.26 and 0.46 < y < 0.62):
+        return _oil((122, 92, 54), 0.75 - x * 1.4)
+    if y < 0.58:
+        if y < 0.14:
+            return _oil((66, 44, 30), 0.55)  # the table's edge
+        return _oil((92, 64, 44), 0.62 - x * 0.2 + 0.1 * math.sin(y * 70 + math.sin(x * 3)))
+    return _oil((66, 58, 42), 0.4 + 0.7 * math.exp(-((x + 0.7) ** 2 + (y - 2.6) ** 2) / 0.9))
+
+
+PAINTINGS = {
+    "queen": _oil_queen,
+    "king": _oil_king,
+    "marshal": _oil_marshal,
+    "castle": _oil_castle,
+    "roses": _oil_roses,
+}
+SLASHED = ("king",)  # the pictures something has drawn its claws down
+
+
+def _slashed(x, y):
+    """Whether (x, y) lies in one of the four long rents down a slashed canvas."""
+    for k in range(4):
+        along = (2.5 + k * 0.1 - y) / 1.5
+        if 0 < along < 1 and abs(x + 0.5 - k * 0.2 - along * 0.5) < 0.03 * math.sin(along * math.pi) + 0.004:
+            return True
+    return False
+
+
+@functools.cache
+def _varnish():
+    """How dark the old varnish lies on each texel of a canvas: uneven, and crazed. Every canvas shares it."""
+    return [
+        (1.02 + fbm(i, j, 1731) * 0.38) * (0.8 if abs(noise(i, j, 8, 1734) - 0.5) < 0.018 else 1.0)
+        for j in range(SIZE)
+        for i in range(SIZE)
+    ]
+
+
+def loom_painting(design, col, row):
+    """A quarter of a great picture: `design` of PAINTINGS, `col` 0 its left and `row` 0 its lower half.
+    Its colours are sunk into brown varnish, darkest at the edges and crazed all over."""
+    w, h = PAINTING_HALF / SIZE, PAINTING_HIGH / 2 / SIZE
+    paint, varnish = PAINTINGS[design], _varnish()
 
     def px(i, j):
-        x, y = (0.5 + i) * w - LOOM_WINDOW_HALF, foot + (j + 0.5) * h
-        if abs(x) > loom_arch(y):
-            return (0, 0, 0, 0)
-        pane = _loom_pane(design, x, y)
-        beside, above = _loom_pane(design, x + w, y), _loom_pane(design, x, y + h)
-        if "silver" not in (pane[0], beside[0], above[0]) and (beside != pane or above != pane):
-            return [16, 14, 18, 255]  # the lead, all but round the fine silver
-        tone = hash_(len(repr(pane)) * 31 + sum(map(ord, repr(pane))), 7, 1733)
-        if tone < 0.03 and len(pane) == 3:
-            return [10, 12, 14, 255]  # a quarry gone
-        grime = fbm(i, j + SIZE * LOOM_HALVES.index(half), 1735)
-        return [*tint(LOOM_PANES[pane[0]], 0.62 + tone * 0.28 + grime * 0.45), 255]
+        x, y = (i + 0.5 + col * SIZE) * w - PAINTING_HALF, (j + 0.5 + row * SIZE) * h
+        if design in SLASHED and _slashed(x, y):
+            return [12, 10, 10]
+        edge = max(abs(x) / PAINTING_HALF, abs(y / PAINTING_HIGH * 2 - 1))
+        k = varnish[j * SIZE + i] * (1 - 0.45 * max(edge - 0.62, 0) / 0.38)
+        rgb = paint(x, y)
+        grey = sum(rgb) / 3
+        return [(c * 0.84 + grey * 0.16) * k * t for c, t in zip(rgb, (1.06, 1.0, 0.86), strict=True)]
 
     return build(px)
 

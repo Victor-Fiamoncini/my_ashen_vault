@@ -9,8 +9,20 @@ static, baked once, but the foes and the puzzles' pieces (`castle_puzzles`)."""
 import itertools
 import math
 
-from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame, death_fall, hit_tint
-from ashen_vault.render.prison_models import WATCH_TABARD, _kettle_helm
+from ashen_vault.render.parts import (
+    LEATHER,
+    WHITE,
+    _bar,
+    _dim,
+    _ease,
+    _flame,
+    crest_badge,
+    death_fall,
+    hand,
+    hit_tint,
+    skull,
+)
+from ashen_vault.render.prison_models import WATCH_MAIL, WATCH_TABARD, _kettle_helm
 
 STONE_TEX = "loom_stone"
 SILK = (222, 218, 204)
@@ -32,14 +44,18 @@ OAK = (84, 62, 42)
 OAK_DARK = (54, 40, 28)
 IRON = (74, 74, 80)
 GILT = (176, 142, 70)
+GILT_OLD = (138, 114, 70)  # the same on frames nobody has dusted
 TALLOW = (208, 198, 166)
+SILK_HOLLOW = (92, 84, 72)  # where a face has sunk in under it
+SILK_FRESH = (214, 210, 194)  # not yet gone grey
+DEAD_SKIN = (168, 152, 122)  # a man's, dried on the bone
 EARTH = (52, 44, 34)
 CANE = (74, 62, 44)
 ROSE = (74, 22, 30)
 DEAD_PETALS = ((134, 46, 56), (112, 34, 62), (150, 104, 92))  # crimson, wine, and one bleached to paper
 LEAF_DEAD = (104, 84, 50)
 SLATE = (64, 70, 66)
-PANE = (120, 200, 110)  # the green light in a tower's window
+PANE = (116, 156, 96)  # the green light in a tower's window
 
 THREAD_HIGH = 5.4  # metres up that the strands cross under the thread room's rafters
 HANG_HIGH = 3.0  # metres up that the counterweight and the sacks hang, clear of your head
@@ -267,22 +283,41 @@ def silk_spinner(r, e, t):
 # --- guests in silk -----------------------------------------------------------------------------------
 
 
+def _bands(r, turns):
+    """Thread wound round a limb or a trunk: each turn (x, y, z, deep, wide, tilt) a ring just proud of it."""
+    for x, y, z, deep, wide, tilt in turns:
+        r.part("cyl", x, y, z, deep, 0.022, wide, SILK_DARK, rx=tilt, rz=tilt * 0.6)
+
+
 def _wrapped(r, seed, silk=SILK):
-    """A body wound in silk, sat upright on a seat 0.5 m up: knees, lap, trunk and a bowed, faceless
-    head, the bands of thread round them."""
-    r.part("cube", 0.3, 0.56, 0, 0.5, 0.2, 0.42, silk)  # the thighs
-    r.part("frustum", 0.5, 0.26, 0, 0.26, 0.52, 0.38, silk)  # the shins, bound together
-    r.part("frustum", 0.02, 0.9, 0, 0.36, 0.66, 0.46, silk)  # the trunk
-    r.part("cube", 0.0, 1.16, 0, 0.28, 0.14, 0.52, silk)  # the shoulders
-    for k in range(5):
-        r.part("cube", 0.02, 0.66 + k * 0.12, 0, 0.39 - k * 0.012, 0.025, 0.5 - k * 0.01, SILK_DARK,
-               rx=0.2 * (k % 2 - 0.5))  # fmt: skip
+    """A body wound in silk, sat on a seat 0.5 m up and slumped in it: thighs and shins bound together,
+    the arms folded under the thread, and a bowed head, its sockets and open mouth hollows in the silk."""
+    for s in (-1, 1):
+        r.part("sphere", 0.26, 0.58, s * 0.1, 0.6, 0.24, 0.23, silk)  # the thighs
+        r.part("sphere", 0.5, 0.55, s * 0.09, 0.21, 0.23, 0.2, silk)  # the knees
+        r.part("sphere", 0.5, 0.32, s * 0.075, 0.2, 0.54, 0.18, silk)  # the shins
+        r.part("sphere", 0.56, 0.07, s * 0.07, 0.28, 0.13, 0.13, silk)  # the feet
+        r.part("sphere", 0.03, 1.12, s * 0.2, 0.2, 0.22, 0.2, silk)  # the shoulders
+        _bar(r, (0.04, 1.08, s * 0.24), (0.1, 0.84, s * 0.25), 0.12, silk)  # the arms, folded
+        _bar(r, (0.1, 0.84, s * 0.25), (0.2, 0.86 + s * 0.04, -s * 0.05), 0.1, silk)
+    r.part("sphere", -0.02, 0.66, 0, 0.4, 0.36, 0.44, silk)  # the hips
+    r.part("sphere", 0.0, 0.94, 0, 0.34, 0.62, 0.42, silk)  # the trunk
+    _bands(r, [(0.03, 0.7 + k * 0.1, 0, 0.36 - abs(k - 2) * 0.02, 0.55 - abs(k - 2) * 0.03, 0.22 * (k % 2 - 0.5))
+               for k in range(5)])  # fmt: skip
+    _bands(r, [(0.5, 0.18 + k * 0.12, 0, 0.21, 0.35, 0.3 * (k % 2 - 0.5)) for k in range(4)])
     for k in range(3):
-        r.part("cube", 0.14 + k * 0.16, 0.57, 0, 0.025, 0.22, 0.45, SILK_DARK)
-    with r.at(0.04, 1.34, 0, rz=-0.3 - seed % 3 * 0.1, rx=(seed % 5 - 2) * 0.08):
-        r.part("sphere", 0, 0, 0, 0.28, 0.34, 0.27, silk)
-        r.part("cube", 0.12, 0.0, 0, 0.04, 0.05, 0.12, (104, 96, 84))  # a mouth, open under the silk
-        r.part("cube", 0.0, 0.05, 0, 0.29, 0.02, 0.28, SILK_DARK)
+        r.part(
+            "cyl", 0.14 + k * 0.13, 0.58, 0, 0.25, 0.022, 0.43, SILK_DARK, rz=math.pi / 2, ry=0.16 * (k - 1)
+        )
+    _bar(r, (0.0, 1.14, 0), (0.07, 1.3, 0), 0.12, silk)  # the neck
+    with r.at(0.1, 1.36, 0, rz=-0.4 - seed % 3 * 0.12, rx=(seed % 5 - 2) * 0.11):
+        r.part("sphere", -0.01, 0.03, 0, 0.26, 0.27, 0.23, silk)
+        r.part("sphere", 0.05, -0.08, 0, 0.17, 0.2, 0.16, silk)  # the jaw, fallen open
+        for z in (-0.048, 0.048):
+            r.part("sphere", 0.1, 0.025, z, 0.05, 0.055, 0.06, SILK_HOLLOW)
+        r.part("sphere", 0.122, -0.09, 0, 0.04, 0.085, 0.07, SILK_HOLLOW)
+        _bar(r, (0.135, 0.07, -0.1), (0.135, -0.03, 0.1), 0.012, SILK_DARK)
+        _bands(r, [(0, 0.085, 0, 0.26, 0.235, 0.2), (0.02, -0.03, 0, 0.26, 0.215, -0.25)])
 
 
 def _chair(r):
@@ -320,41 +355,77 @@ def silk_guest(r, seed, crowned=False):
 
 
 def silk_watchman(r, seed, seated=False):
-    """One of the Green Patrol, taken alive: fresh white silk to the chin, the watch's red tabard showing
-    through a gap and the kettle helm still on. `seated` at the queen's table, or hung up in a web that
-    fills the wall behind (-X)."""
-    fresh = (236, 234, 224)
-    if seated:
-        _chair(r)
-        _wrapped(r, seed, fresh)
-        _anchors(r, seed)
-        r.part("cube", 0.2, 0.98, 0.02, 0.02, 0.26, 0.2, WATCH_TABARD)
-        with r.at(0.04, 1.44, 0, rz=-0.35):
-            _kettle_helm(r)
+    """One of the Green Patrol, taken alive and wound in fresh silk, the watch's red tabard showing through
+    a gap and the kettle helm still on: `seated` at the queen's table, or hung up in a web that fills the
+    wall behind (-X)."""
+    if not seated:
+        _hung_watchman(r, seed)
         return
-    for k in range(9):  # the web it hangs in
-        a = math.pi * k / 8 - math.pi / 2
-        _bar(r, (-0.9, 1.35, 0), (-0.95, 1.35 + math.sin(a) * 1.25, math.cos(a) * 0.95 * (1 if k % 2 else -1)),
-             0.02, SILK)  # fmt: skip
-    for ring in (0.45, 0.75, 1.05):
-        for k in range(8):
-            a, b = k * math.tau / 8, (k + 1) * math.tau / 8
-            _bar(r, (-0.9, 1.35 + math.sin(a) * ring, math.cos(a) * ring * 0.85),
-                 (-0.9, 1.35 + math.sin(b) * ring, math.cos(b) * ring * 0.85), 0.014, SILK)  # fmt: skip
-    with r.at(-0.6, 0.35, 0, rx=0.08):
-        r.part("frustum", 0, 0.5, 0, 0.36, 1.0, 0.4, fresh)  # bound from the feet up
-        r.part("cube", 0, 1.12, 0, 0.34, 0.4, 0.52, fresh)
-        for k in range(8):
-            r.part("cube", 0, 0.2 + k * 0.14, 0, 0.38, 0.025, 0.5 if k > 4 else 0.42, SILK_DARK,
-                   rx=0.25 * (k % 2 - 0.5))  # fmt: skip
-        r.part("cube", 0.18, 1.1, 0.04, 0.015, 0.28, 0.2, WATCH_TABARD)
-        r.part("cube", 0.2, 1.16, 0.06, 0.01, 0.12, 0.09, (212, 200, 164))  # the note pinned to it
-        with r.at(0.04, 1.45, 0, rz=-0.35):
-            r.part("sphere", 0, 0, 0, 0.24, 0.28, 0.22, (150, 138, 120))  # the face, dried on the skull
-            for z in (-0.05, 0.05):
-                r.part("cube", 0.11, 0.02, z, 0.02, 0.04, 0.04, (30, 22, 22))
-            r.part("cube", 0.11, -0.08, 0, 0.02, 0.05, 0.07, (40, 26, 26))
-            with r.at(0, 0.06, 0):
+    _chair(r)
+    _wrapped(r, seed, SILK_FRESH)
+    _anchors(r, seed)
+    r.part("cube", 0.17, 1.02, 0.02, 0.03, 0.2, 0.17, WATCH_TABARD, rz=0.2)
+    with r.at(0.1, 1.42, 0, rz=-0.4 - seed % 3 * 0.12, rx=(seed % 5 - 2) * 0.11):
+        _kettle_helm(r)
+
+
+def _hung_watchman(r, seed):
+    """The body in the web: bound from the feet to the ribs, the legs drawn together and one boot out of
+    the silk; over it the mail and tabard he came in, a note pinned to them. One wrist is caught in the web
+    over his head, the other arm hangs, and his own head has dropped on his chest, the jaw open."""
+    side = 1 if seed % 2 else -1  # the arm that is caught
+    web_card(r, -0.92, 1.4, 0, 2.6, 1.95, rgb=_dim(SILK_OLD, 0.8))  # dim, so he stands out against it
+    for y, z, to_y, to_z in ((1.5, 0.2, 2.3, 0.85), (1.5, -0.2, 2.35, -0.8), (0.95, 0.18, 0.8, 0.95),
+                             (0.95, -0.18, 1.0, -0.95), (0.3, 0.05, 0.03, 0.6), (0.3, -0.05, 0.03, -0.65),
+                             (1.6, 0.0, 2.6, 0.1)):  # fmt: skip
+        _bar(r, (-0.62, y, z), (-0.93, to_y, to_z), 0.018, SILK)  # the ropes that hold him up
+    with r.at(-0.64, 0.05, 0, rx=-side * 0.05):
+        for s in (-1, 1):
+            r.part("sphere", 0.02, 0.76, s * 0.085, 0.23, 0.6, 0.21, SILK_FRESH)  # the thighs
+            r.part("sphere", 0.03, 0.42, s * 0.06, 0.17, 0.52, 0.16, SILK_FRESH)  # the shins
+        r.part("sphere", 0.05, 0.16, side * 0.05, 0.15, 0.2, 0.12, SILK_FRESH)  # a foot, still wrapped
+        _bar(r, (0.03, 0.24, -side * 0.06), (0.05, 0.14, -side * 0.06), 0.1, LEATHER)  # a boot that isn't
+        _bar(r, (0.04, 0.12, -side * 0.06), (0.17, 0.04, -side * 0.07), 0.085, LEATHER)
+        r.part("sphere", 0, 1.02, 0, 0.31, 0.44, 0.38, SILK_FRESH)  # the hips
+        r.part("sphere", 0, 1.24, 0, 0.3, 0.5, 0.39, SILK_FRESH)  # the ribs
+        _bands(r, [(0.03, 0.3, 0, 0.18, 0.25, 0.2), (0.03, 0.42, 0, 0.19, 0.29, -0.16),
+                   (0.03, 0.53, 0, 0.2, 0.31, 0.24), (0.02, 0.68, 0, 0.24, 0.37, -0.2),
+                   (0.02, 0.8, 0, 0.25, 0.385, 0.14), (0.01, 0.93, 0, 0.305, 0.385, -0.22),
+                   (0.0, 1.05, 0, 0.325, 0.395, 0.18), (0.0, 1.17, 0, 0.315, 0.4, -0.12)])  # fmt: skip
+        # what the silk has not covered: mail, and the tabard over it
+        r.part("frustum", 0, 1.4, 0, 0.27, 0.34, 0.4, WATCH_MAIL, rx=math.pi)
+        for s in (-1, 1):
+            r.part("sphere", 0, 1.52, s * 0.19, 0.18, 0.18, 0.18, WATCH_MAIL)
+        r.part("cube", 0.128, 1.4, 0, 0.02, 0.3, 0.23, WATCH_TABARD, rz=-0.12)
+        crest_badge(r, 0.15, 1.46, 0.75)
+        for z, high in ((-0.085, 0.1), (-0.03, 0.05), (0.04, 0.12), (0.095, 0.07)):  # its torn hem
+            r.part("cube", 0.155, 1.25 - high / 2, z, 0.015, high, 0.05, _dim(WATCH_TABARD, 0.8))
+        r.part("cube", 0.172, 1.27, -side * 0.05, 0.008, 0.13, 0.1, (176, 164, 130), rx=0.12)  # the note
+        r.part("cube", 0.178, 1.32, -side * 0.05, 0.008, 0.018, 0.018, IRON)
+        for z0, z1, y in ((-0.2, 0.17, 1.31), (0.2, -0.12, 1.5)):  # threads drawn over the breast
+            _bar(r, (0.15, y, z0), (0.17, y + 0.07, z1), 0.016, SILK)
+        # the arm caught overhead, its hand limp out of the knot of silk
+        mail = _dim(WATCH_MAIL, 1.35)  # a little polish left on it, to show in the gloom
+        elbow, wrist = (-0.04, 1.8, side * 0.4), (-0.16, 2.06, side * 0.36)
+        _bar(r, (0, 1.53, side * 0.21), elbow, 0.1, mail)
+        _bar(r, elbow, wrist, 0.06, DEAD_SKIN)
+        r.part("sphere", *wrist, 0.13, 0.15, 0.13, SILK_FRESH)
+        _bar(r, wrist, (-0.28, 2.5, side * 0.5), 0.022, SILK)
+        with r.at(wrist[0] + 0.05, wrist[1] + 0.05, wrist[2], rz=0.9, ry=0.3):
+            hand(r, DEAD_SKIN, 0.09, bony=True, curl=-0.5)
+        # and the one that hangs
+        elbow, wrist = (0.02, 1.25, -side * 0.29), (0.1, 1.0, -side * 0.27)
+        _bar(r, (0, 1.52, -side * 0.22), elbow, 0.1, mail)
+        _bar(r, elbow, wrist, 0.06, DEAD_SKIN)
+        with r.at(*wrist):
+            hand(r, DEAD_SKIN, 0.09, bony=True, curl=0.35)
+        _bar(r, (0.0, 1.54, 0), (0.08, 1.66, -side * 0.02), 0.085, _dim(DEAD_SKIN, 0.85))  # the neck
+        with r.at(0.13, 1.71, -side * 0.04, rz=-0.22, rx=-side * 0.24, ry=side * 0.15):
+            skull(r, DEAD_SKIN, eyes=(28, 22, 20), jaw=0.4)
+            for s in (-1, 1):  # lank hair, and the cheeks fallen in
+                r.part("cube", 0.0, -0.04, s * 0.115, 0.13, 0.24, 0.025, HAIR, rx=s * 0.1)
+                r.part("cube", 0.07, -0.095, s * 0.065, 0.08, 0.07, 0.02, _dim(DEAD_SKIN, 0.7))
+            with r.at(-0.03, 0.06, 0, rz=0.22):
                 _kettle_helm(r)
 
 
@@ -443,21 +514,21 @@ def royal_portrait(r, reign, lit, t):
     and under it a candle on an iron bracket, alight once you have lit it."""
     x = -0.96
     for dy in (-1, 1):
-        r.part("cube", x + 0.02, 2.35 + dy * 0.92, 0, 0.1, 0.12, 1.5, GILT)
+        r.part("cube", x + 0.02, 2.35 + dy * 0.92, 0, 0.1, 0.12, 1.5, GILT_OLD)
     for dz in (-1, 1):
-        r.part("cube", x + 0.02, 2.35, dz * 0.69, 0.1, 1.9, 0.12, GILT)
+        r.part("cube", x + 0.02, 2.35, dz * 0.69, 0.1, 1.9, 0.12, GILT_OLD)
         for dy in (-1, 1):
-            r.part("cube", x + 0.04, 2.35 + dy * 0.92, dz * 0.69, 0.12, 0.2, 0.2, _dim(GILT, 1.25))
-    ground = ((104, 100, 82), (80, 102, 106), (96, 84, 100), (116, 94, 68), (94, 108, 80))[reign - 1]
+            r.part("cube", x + 0.04, 2.35 + dy * 0.92, dz * 0.69, 0.12, 0.2, 0.2, _dim(GILT_OLD, 1.25))
+    ground = ((92, 87, 70), (76, 88, 86), (86, 77, 84), (99, 84, 64), (84, 91, 70))[reign - 1]
     r.part("cube", x, 2.35, 0, 0.04, 1.78, 1.3, ground)
-    coat = ((156, 136, 104), (76, 112, 150), (36, 32, 42), (176, 110, 56), (156, 90, 122))[reign - 1]
+    coat = ((142, 126, 99), (88, 106, 124), (36, 33, 38), (148, 104, 66), (132, 86, 96))[reign - 1]
     f = x + 0.03
     r.part("cube", f, 1.85, 0, 0.02, 0.76, 0.74, coat)  # the shoulders
     r.part("cube", f, 2.2, 0, 0.02, 0.16, 0.5, coat)
-    r.part("cube", f + 0.005, 2.52, 0, 0.02, 0.4, 0.28, (178, 150, 122))  # the face
-    r.part("cube", f + 0.008, 2.76, 0, 0.02, 0.1, 0.32, GILT)  # the crown
+    r.part("cube", f + 0.005, 2.52, 0, 0.02, 0.4, 0.28, (162, 140, 114))  # the face
+    r.part("cube", f + 0.008, 2.76, 0, 0.02, 0.1, 0.32, GILT_OLD)  # the crown
     for k in range(3):
-        r.part("cube", f + 0.008, 2.84, (k - 1) * 0.12, 0.02, 0.08, 0.05, GILT)
+        r.part("cube", f + 0.008, 2.84, (k - 1) * 0.12, 0.02, 0.08, 0.05, GILT_OLD)
     if reign != 5:
         for z in (-0.06, 0.06):
             r.part("cube", f + 0.018, 2.56, z, 0.01, 0.03, 0.05, (36, 28, 26))
@@ -469,13 +540,13 @@ def royal_portrait(r, reign, lit, t):
         r.part("cube", g, 1.82, 0, 0.015, 0.07, 1.16, (146, 138, 116))
         for z in (-0.42, 0.0, 0.42):
             r.part("cube", g, 1.66, z, 0.015, 0.28, 0.08, (146, 138, 116))
-        r.part("cube", f, 1.55, 0, 0.018, 0.12, 1.2, (60, 96, 92))
+        r.part("cube", f, 1.55, 0, 0.018, 0.12, 1.2, (58, 72, 66))
     elif reign == 3:  # the veil
         r.part("cube", g + 0.004, 2.48, 0, 0.01, 0.5, 0.4, (34, 32, 40))
         r.part("cube", g + 0.008, 2.56, 0, 0.01, 0.03, 0.16, (150, 140, 136))
     elif reign == 4:  # the bell
-        r.part("frustum", g, 1.82, 0, 0.03, 0.36, 0.36, (164, 130, 64))
-        r.part("cube", g, 2.02, 0, 0.02, 0.08, 0.1, (164, 130, 64))
+        r.part("frustum", g, 1.82, 0, 0.03, 0.36, 0.36, (136, 112, 68))
+        r.part("cube", g, 2.02, 0, 0.02, 0.08, 0.1, (136, 112, 68))
         r.part("cube", g, 1.62, 0, 0.02, 0.06, 0.08, (90, 70, 40))
     else:  # the last of them, scratched through: eight strokes
         for k in range(8):

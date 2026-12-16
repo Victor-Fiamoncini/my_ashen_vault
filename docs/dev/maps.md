@@ -488,9 +488,9 @@ How `.map` files work and what can stand on a tile.
   (`models.secret_wall`), letting you through at once (`model=vines top=6` matches the jungle's vine walls; `model=web` is a sheet of
   silk that blades can't cut and only fire burns: Pyre, a fiery art, or a Flame Bolt that strikes it;
   it burns away over about two seconds, `models.burning_web`, but lets you through at once).
-  Luciana's Castle hangs `loom_window`s (`style=queen|roses|night`, `rise=` its sill's height, `color=` the
-  light it throws) in its Great Hall: each is 4 m wide and 5.7 m high, so it needs three tiles of solid wall
-  behind it. Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
+  Luciana's Castle hangs `great_painting`s (`style=queen|king|marshal|castle|roses`, `rise=` the height of
+  the canvas's foot) in its Great Hall: each is 4 m wide between its two candles and 4.4 m high to its crown,
+  so it needs three tiles of solid wall behind it. The candles are a light (`color=`, `radius=`). Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
   The hall's long table is a row of `banquet_table`s running east to west: each tile draws its own 2 m of one
   board, its dish chosen by its place in the row (`world_view._banquet_place`), its candles' flames live.
   It builds three puzzles on fire and silk (`world/castle_puzzles.py`, worked out from the

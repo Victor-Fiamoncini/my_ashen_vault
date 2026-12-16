@@ -478,42 +478,70 @@ def test_a_lit_portraits_candle_burns_and_a_parted_thread_is_gone():
     assert len(drawn(world, right)) < before / 3
 
 
-# --- its windows, doors, webs and dead roses
+# --- its pictures, doors, webs and dead roses
 
 HALL = {(tx, tz) for tx in range(43, 54) for tz in range(19, 27)}
 
 
-def test_five_great_windows_of_coloured_glass_light_the_great_hall():
-    """Each stands whole on solid wall, clear of every doorway, under the ceiling, and throws light of its
-    own colour into the hall; the queen's faces you as you come in."""
+def test_five_great_pictures_hang_in_the_great_hall_between_their_candles():
+    """Each a picture of its own, whole on solid wall, clear of every doorway, under the ceiling and over
+    your head's height at the crown; the queen's faces you as you come in."""
     _game, world = castle()
     m = world.map
-    windows = props(world, "loom_window")
-    assert len(windows) == 5 and {(p.tx, p.tz) for p in windows} <= HALL
-    assert {p.props["style"] for p in windows} == set(texture_gen.LOOM_GLASS)
-    for p in windows:
+    pictures = props(world, "great_painting")
+    assert len(pictures) == 5 and {(p.tx, p.tz) for p in pictures} <= HALL
+    assert {p.props["style"] for p in pictures} == set(texture_gen.PAINTINGS)
+    for p in pictures:
         back = (-round(math.cos(p.yaw)), -round(math.sin(p.yaw)))
         for i in (-1, 0, 1):
             assert m[p.tx + back[0] + i * back[1], p.tz + back[1] + i * back[0]].solid
         style = p.props["style"]
-        lo, hi = bounds.measure(lambda r, style=style: loom_dressing.loom_window(r, 1, style))
-        assert max(-lo[2], hi[2]) < 3.0 and lo[0] >= -1.1
-        tile = m[p.tx, p.tz]
-        assert hi[1] + float(p.props["rise"]) < tile.ceil - tile.floor
-    lights = MeshBuilder.lights_for(m)
-    assert len({tuple(li.color) for li in lights if (li.x // 2, li.z // 2) in HALL}) >= 4
-    (queen,) = props(world, "loom_window", style="queen")
+        for seed in range(5):  # however it has slipped
+            lo, hi = bounds.measure(
+                lambda r, style=style, seed=seed: loom_dressing.great_painting(r, seed, style)
+            )
+            assert max(-lo[2], hi[2]) < 3.0 and lo[0] >= -1.1
+            tile = m[p.tx, p.tz]
+            assert hi[1] + float(p.props["rise"]) < tile.ceil - tile.floor
+    lights = [li for li in MeshBuilder.lights_for(m) if (li.x // 2, li.z // 2) in HALL]
+    for p in pictures:
+        assert any(math.dist((li.x, li.z), (p.x, p.z)) < 1.2 for li in lights), p.props["style"]
+    (queen,) = props(world, "great_painting", style="queen")
     assert math.sin(queen.yaw) == pytest.approx(1) and abs(queen.tx - 48) <= 1
 
 
-@pytest.mark.parametrize("design", list(texture_gen.LOOM_GLASS))
-def test_a_windows_glass_fills_its_arch_and_nothing_past_it(design):
-    size = texture_gen.SIZE
-    low, high = (texture_gen.loom_glass(design, half) for half in texture_gen.LOOM_HALVES)
-    assert all(a == 255 for a in low[3::4])
-    top = [high[(size * (size - 1) + x) * 4 + 3] for x in range(size)]
-    assert not any(top[: size // 4]) and not any(top[-size // 4 :])
-    assert len({low[i : i + 3] for i in range(0, len(low), 4)}) > 40, "a picture, not a pane"
+def test_only_the_candles_by_a_great_picture_move():
+    _game, world = castle()
+    (queen,) = props(world, "great_painting", style="queen")
+    assert "great_painting" in STATIC_PROPS
+    assert not any(glow for *_, glow in drawn(world, queen))  # old oils, never lit from behind
+
+    def flames(t):
+        gpu = _Parts()
+        loom_dressing.painting_flames(Rig(gpu), t)
+        return gpu.drawn
+
+    assert flames(0.0) != flames(0.4) and all(glow for *_, glow in flames(0.0))
+
+
+@pytest.mark.parametrize("design", list(texture_gen.PAINTINGS))
+def test_a_great_picture_covers_its_canvas_in_sober_colours(design):
+    canvas = [texture_gen.loom_painting(design, *at) for at in texture_gen.PAINTING_TILES]
+    texels = [tuple(tex[i : i + 4]) for tex in canvas for i in range(0, len(tex), 4)]
+    assert all(a == 255 for *_, a in texels)
+    assert len(set(texels)) > 400, "a picture, not a plain ground"
+    assert sum(max(c[:3]) - min(c[:3]) for c in texels) / len(texels) < 80
+
+
+def test_the_hung_watchman_is_a_body_in_a_web_within_his_tile():
+    """Head, arms and a boot out of the silk, his back to the wall, his feet off the floor."""
+    for seed in range(6):
+        lo, hi = bounds.measure(lambda r, s=seed: loom_models.silk_watchman(r, s))
+        assert lo[0] > -1.0 and hi[0] < 0 and max(-lo[2], hi[2]) <= 1.0
+        assert lo[1] >= 0 and 2.2 < hi[1] < 2.8
+        gpu = _Parts()
+        loom_models.silk_watchman(Rig(gpu), seed)
+        assert sum(kind == "sphere" for kind, *_ in gpu.drawn) > 10
 
 
 def test_the_castles_own_doors_are_tall_and_part_away_from_you():

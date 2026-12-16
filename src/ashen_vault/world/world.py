@@ -557,11 +557,11 @@ BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
 FACING_PROPS = (*FACING_PROPS, "milestone")
 STATIC_PROPS = STATIC_PROPS | frozenset(GREEN_TRAIL)
-# Luciana's Castle (`render/loom_models.py`, `loom_dressing.py`), in this one block: its towers, windows, furniture and its guests
+# Luciana's Castle (`render/loom_models.py`, `loom_dressing.py`), in this one block: its towers, pictures, furniture and its guests
 # in silk, the dead garden, and the pieces of its puzzles (`castle_puzzles`), which are drawn live.
 LOOM_DRESSING = (
     *("loom_tower", "rose_bed", "dry_fountain", "web_span", "silk_guest", "silk_watchman", "great_loom"),
-    *("loom_window", "banquet_table", "curtain_bay"),
+    *("great_painting", "banquet_table", "curtain_bay"),
 )
 LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
 BLOCKING_PROPS = (
@@ -578,7 +578,7 @@ PROP_TOP = {
     **{"dry_fountain": 1.0, "silk_guest": 1.4, "silk_watchman": 1.4, "great_loom": 2.2, "counterweight": 0.7},
     "banquet_table": 0.95,
 }
-WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "loom_window")
+WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "great_painting")
 FACING_PROPS = (*FACING_PROPS, "silk_guest", "silk_watchman", "great_loom")
 LANDMARKS = (*LANDMARKS, "loom_tower", "curtain_bay")
 STATIC_PROPS = STATIC_PROPS | frozenset(LOOM_DRESSING)
