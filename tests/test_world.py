@@ -858,7 +858,7 @@ def _climbs_back_to(m, goal, open_tiles=()):
 
 def _hollow_places(m):
     """The Hollow's places, found by what stands there: the shrine, the castle's gatehouse door (and the
-    forecourt before it), the Undertunnel's barred gate, the Old Span (its stone arches and the open-sky
+    forecourt before it), the Undertunnel's barred gate, the Old Span (its arches and the open-sky
     stone of its pier and ramps) and the river at the bottom of its gorge."""
     (shrine,) = _spec(m, "save_statue")
     (door,) = _spec(m, "door", key="briar_key")
@@ -866,8 +866,8 @@ def _hollow_places(m):
     (postern,) = [s for s in _spec(m, "door") if s.props.get("from") and s is not gate]
     river = {(tx, tz) for tx, tz, t in m.each_tile() if t.fall == "river"}
     span = {
-        (tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.open_sky and t.floor_tex == "rough_stone"
-    } | {(s.tx, s.tz) for s in _spec(m, "bridge", model="old")}
+        (tx, tz) for tx, tz, t in m.each_tile() if t.walkable and t.open_sky and t.floor_tex == "cast_deck"
+    } | {(s.tx, s.tz) for s in _spec(m, "bridge", model="cast")}
     front = (door.tx, door.tz + 1)  # the forecourt, outside the gatehouse
     assert m[front].open_sky
     return {
@@ -1053,8 +1053,8 @@ def test_verdant_hollow_undertunnel_cuts_the_way_back_to_the_loom():
 def test_the_greenwater_is_crossed_only_by_the_old_span():
     """The Greenwater runs across the map's north part, about ten tiles wide, at the bottom of a gorge
     ten metres deep that runs on past both edges: going over its brink is a fall to your death. Only
-    the Old Span, a long stone bridge on arches held by a husk sentry on the pier in its middle, crosses
-    it; a fallen log runs out to a rock islet with a chest of Blue Moss, and no farther."""
+    the Old Span, a long bridge of cast stone on arches held by a husk sentry on the pier in its middle, crosses
+    it; the Low Span runs out to the Reed Islet with its chest of Blue Moss, and no farther."""
     m = _verdant()
     at = _hollow_places(m)
     river, span = at["river"], at["span"]
@@ -1078,19 +1078,19 @@ def test_the_greenwater_is_crossed_only_by_the_old_span():
     assert min(rows) < pier_z < max(rows)
     pier = [t for t in span if t[1] == pier_z]
     assert all(not m[t].chasm and m[t].walkable for t in pier)  # solid stone, out of the river
-    arches = {(s.tx, s.tz) for s in _spec(m, "bridge", model="old")}
+    arches = {(s.tx, s.tz) for s in _spec(m, "bridge", model="cast")}
     assert arches and arches <= river and not any("lever" in s.props for s in _spec(m, "bridge"))
     shrine = at["shrine"]
     door = at["front"]
     assert door in _reachable(m, shrine, open_tiles=[(at["gate"].tx, at["gate"].tz)])
     # Without the span you never reach the far bank (the Undertunnel's gate is barred on this side);
-    # only the islet's chest, out along its log.
+    # only the islet's chest, out along the Low Span.
     shore = _reachable(m, shrine, avoid=span)
     assert door not in shore
     (islet,) = _spec(m, "chest", item="blue_moss")
     assert (islet.tx, islet.tz) in shore and min(rows) < islet.tz < max(rows)
-    log = {(s.tx, s.tz) for s in _spec(m, "bridge", model="log")}
-    assert log <= river and (islet.tx, islet.tz) not in _reachable(m, shrine, avoid=span | log)
+    low = {(s.tx, s.tz) for s in _spec(m, "bridge", model="slab")}
+    assert low <= river and (islet.tx, islet.tz) not in _reachable(m, shrine, avoid=span | low)
     far_bank = _reachable(m, door, avoid=span | {(at["gate"].tx, at["gate"].tz)})
     assert not far_bank & shore
 

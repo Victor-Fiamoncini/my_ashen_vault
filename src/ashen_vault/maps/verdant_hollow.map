@@ -21,7 +21,7 @@ edge_tex = vine_wall
 // the Pyre scroll lies by a cold brazier (and, behind a web, the Veil), and climb north out onto the knoll
 // where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
 // (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
-// only crossing, on its stone arches, and the old track north-east to the Undertunnel, a culvert under
+// only crossing, on its arches of cast stone, and the old track north-east to the Undertunnel, a culvert under
 // the gorge, a lift down to it at each end. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
 // the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle, where the
@@ -45,7 +45,7 @@ t = wall tex=bark top=16 cap=canopy
 c = wall tex=daub_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
-| = wall tex=rough_stone top=1.4 cap=rough_stone thin=0.4
+| = wall tex=cast_stone top=1.4 cap=cast_stone thin=0.4
 = = wall tex=cliff_rock top=-10 cap=rapids
 ~ = floor tex=rapids h=-10 side=cliff_rock chasm fall=river lining=cliff_rock
 ; = floor tex=cobble_moss h=-0.4 side=mud
@@ -79,7 +79,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 8 = floor tex=dirt_path h=1 side=bark
 9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=rapids
-, = floor tex=rough_stone h=0.4 side=rough_stone
+, = floor tex=cast_deck h=0.4 side=cast_stone
 . = floor tex=dirt_path h=0.8 side=bark
 - = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
@@ -87,8 +87,8 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 ^ = water tex=bog h=0.2 side=rough_stone
 & = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 _ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
-: = floor tex=rough_stone h=0.2 side=rough_stone
-! = floor tex=rough_stone h=0 side=rough_stone
+: = floor tex=cast_deck h=0.2 side=cast_stone
+! = floor tex=cast_deck h=0 side=cast_stone
 ? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 < = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 > = floor tex=dirt_path h=0.6 side=bark dark=0.15
@@ -264,11 +264,11 @@ T = tree on=w
 Γ = tree on=s
 Δ = tree on=;
 U = lift top=0.4 on=$
-V = bridge rise=10.4 deck=0.4 model=old on=~
+V = bridge rise=10.4 deck=0.4 model=cast on=~
 W = fen_reeds on=i
 X = bark_husk on=,
 Y = chest item=blue_moss count=3 gold=150 model=worn on=i
-Z = bridge deck=-0.3 model=log on=~
+Z = bridge deck=-0.3 hinge=s model=slab on=~
 À = lift top=0 start=top on=@
 Á = tree on=m
 Â = cobweb on=%

@@ -52,6 +52,8 @@ def all_textures():
         "log_wall": log_wall(),
         "daub_wall": daub_wall(),
         "earth_wall": earth_wall(),
+        "cast_stone": cast_stone(),
+        "cast_deck": cast_deck(),
         "ossuary": ossuary(),
         "web_wall": web_wall(),
         "black_brick": black_brick(),
@@ -948,6 +950,59 @@ def earth_wall():
         if noise(x, y, 8, 2624) > 0.74 and y % 8 < 2:
             return tint(c, 0.74)  # where the spade bit
         return c
+
+    return build(px)
+
+
+CAST_STONE = [158, 156, 140]  # the ancients' cast stone: lime, ash and river gravel, gone pale with age
+
+
+def _cast(x, y, seed):
+    """The cast stone both its textures are made of: pale mortar, pitted where its bubbles broke, the
+    river pebbles it was mixed with showing through where the skin has worn away."""
+    n = fbm(x, y, seed)
+    worn = noise(x, y, 16, seed + 3)
+    if worn > 0.42:
+        cx, cy = x // 4, y // 4
+        ox, oy = hash_(cx, cy, seed + 4) * 2, hash_(cx, cy, seed + 5) * 2
+        if hash_(cx, cy, seed + 6) > 0.62 and (x % 4 - 1 - ox) ** 2 + (y % 4 - 1 - oy) ** 2 < 1.7:
+            warm = hash_(cx, cy, seed + 7)
+            return tint([118 + 38 * warm, 110 + 20 * warm, 98], 0.78 + n * 0.3)
+    if hash_(x, y, seed + 8) > 0.965:
+        return tint(CAST_STONE, 0.42 + n * 0.2)  # a pit
+    return tint(CAST_STONE, 0.66 + (n - 0.5) * 0.4 + (worn - 0.5) * 0.12)
+
+
+def cast_stone():
+    """The Greenwater's old bridges: stone cast in wooden moulds, the print of their boards still across
+    it and a seam where each day's pour stopped, streaked dark and green by the wet."""
+
+    def px(x, y):
+        c = _cast(x, y, 2641)
+        if y % 32 == 0:
+            return tint(c, 0.5)  # where one pour stopped and the next began
+        if y % 8 == 0 and noise(x, y, 8, 2655) > 0.3:
+            c = tint(c, 0.8)  # the edge of a mould's board
+        wet = noise(x, 0, 4, 2656) * 0.7 + noise(x, y, 16, 2657) * 0.3
+        if wet > 0.74:
+            return tint([98, 112, 76], 0.6 + fbm(x, y, 2658) * 0.5)  # green down the wettest streaks
+        return tint(c, 0.88) if wet > 0.64 else c
+
+    return build(px)
+
+
+def cast_deck():
+    """The same bridges underfoot: great cast slabs worn down to their gravel, moss in the joints."""
+
+    def px(x, y):
+        edge = min(x % 32, y % 32)
+        n = fbm(x, y, 2671)
+        if edge < 1 + noise(x, y, 8, 2672) * 2.2:
+            return tint([66, 92, 44], 0.55 + n * 0.55)
+        c = _cast(x, y, 2681)
+        if noise(x, y, 16, 2673) * 0.6 + n * 0.4 > 0.63:
+            return tint([84, 100, 60], 0.6 + n * 0.45)  # moss creeping in over the slab
+        return tint(c, 0.86)
 
     return build(px)
 

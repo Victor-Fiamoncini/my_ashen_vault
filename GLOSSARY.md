@@ -104,8 +104,16 @@ The open meadow out of Mossmouth, walled and broken by dense forest, falling gen
 _Avoid_: the meadow, the clearing, the hub
 
 **Old Span**:
-The long stone bridge on arches over the Greenwater's gorge, a pier rising out of the river in its middle: the only way across to the far bank.
-_Avoid_: the bridge, the stone bridge
+The long bridge of ancient cast stone on arches over the Greenwater's gorge, overgrown by the wood, a pier rising out of the river in its middle: the only way across to the far bank.
+_Avoid_: the bridge, the stone bridge, the concrete bridge
+
+**Reed Islet**:
+The rock islet in the Greenwater, grown with reeds, where a worn chest of Blue Moss lies; no way leads on from it.
+_Avoid_: the island, the rock
+
+**Low Span**:
+The low, narrow slab bridge of cast stone from the Great Field's bank out to the Reed Islet, resting on one leaning pier.
+_Avoid_: the log, the fallen log, the small bridge
 
 **The House**:
 The lone house on the Greenwater's far bank, empty, with the Briar Key in its cellar.

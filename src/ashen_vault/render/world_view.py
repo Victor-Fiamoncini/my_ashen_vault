@@ -55,6 +55,7 @@ from ashen_vault.world.world import (
     maiden_door,
 )
 
+CAST_BRIDGES = ("cast", "slab")  # the Verdant Hollow's Old Span and Low Span, baked like props
 LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, against the wall behind
 
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
@@ -209,12 +210,34 @@ class WorldView:
                 self._model_light(baker, p.x, p.y + 1.0, p.z)
                 with rig.entity(p.x, p.y, p.z, p.yaw):
                     self._draw_prop(rig, p)
+            self._bake_spans(rig, baker)
         finally:
             self._baking = False
         self._spans = baker.spans
         for ((chunk, landmark), tex), batch in baker.batches.items():
             bounds = prop_bake.batch_bounds(batch)
             self._baked.append((self.gpu.upload_batch(batch), tex, chunk, landmark, bounds))
+
+    def _bake_spans(self, rig, baker):
+        """Bakes the Hollow's bridges (CAST_BRIDGES) in with the props, as landmarks over their gorge: they
+        stand from the start and never move, and are far too overgrown to draw part by part each frame."""
+        for pl in self.world.terrain.platforms:
+            if pl.kind != "bridge" or pl.model not in CAST_BRIDGES:
+                continue
+            tx, tz = TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)
+            baker.group = (prop_bake.chunk_of(tx, tz), True)
+            baker.spread = True
+            self._model_light(baker, pl.x, pl.deck + 0.5, pl.z)
+            self._draw_cast_bridge(rig, pl)
+
+    def _draw_cast_bridge(self, rig, pl):
+        world = self.world
+        tile = tx, tz = TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)
+        with rig.at(pl.x, pl.deck, pl.z, ry=world._bridge_hinge.get(tile, 0.0)):
+            if pl.model == "cast":
+                verdant_models.cast_span(rig, world._bridge_spans[tile], tx * 7 + tz * 31)
+            else:
+                verdant_models.low_span(rig, *world._bridge_runs[tile], pl.deck - pl.bottom, tx * 7 + tz * 31)
 
     def add_light(self, spec):
         """Adds the light of a fire just kindled (the entity `spec`) to the map's mesh and the baked
@@ -324,18 +347,23 @@ class WorldView:
             with rig.at(x, y, z):
                 models.thorn_plant(rig, tx * 7 + tz * 3, world._time, rise)
         for pl in world.terrain.platforms:
+            cast = pl.kind == "bridge" and pl.model in CAST_BRIDGES
+            if cast and self._baked:
+                continue
             stone = pl.kind == "bridge" and pl.rise
             # A stone bridge is a landmark over its gorge, drawn as far as the eye can see.
             if math.hypot(pl.x - player.x, pl.z - player.z) > (sight if stone else far):
+                continue
+            if cast:
+                self._model_light(gpu, pl.x, pl.deck + 0.5, pl.z)
+                self._draw_cast_bridge(rig, pl)
                 continue
             if stone:  # a stone bridge, sunk in its chasm or rising out of it
                 y = pl.risen_y
                 self._model_light(gpu, pl.x, y + 0.5, pl.z)
                 span = world._bridge_spans[TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)]
                 with rig.at(pl.x, y, pl.z):
-                    moon_models.great_bridge(
-                        rig, span, world._time, moving=not pl.locked and not pl.afloat, old=pl.model == "old"
-                    )
+                    moon_models.great_bridge(rig, span, world._time, moving=not pl.locked and not pl.afloat)
                 continue
             self._model_light(gpu, pl.x, pl.deck + 0.5, pl.z)
             shake = math.sin(world._time * 40) * 0.03 * pl.creaking
@@ -360,8 +388,6 @@ class WorldView:
                             fen_models.rotten_drawbridge(rig, pl.lowered, *world._bridge_runs[tile])
                         elif pl.model == "watchtower":
                             fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
-                        elif pl.model == "log":
-                            models.fallen_log(rig, tile[0] * 7 + tile[1] * 3)
                         elif pl.model == "lane":
                             loom_dressing.lane_bridge(rig)
                         else:

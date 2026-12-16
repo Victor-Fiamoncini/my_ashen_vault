@@ -169,14 +169,14 @@ def test_mud_slows_the_player(river):
 
 def test_verdant_hollow_has_its_gorge():
     """The Greenwater runs at the bottom of a gorge you fall to your death in: no rafts, ledges or boards
-    cross it, only the Old Span's stone arches and the fallen log, standing from the start; the two
+    cross it, only the Old Span's arches and the Low Span, standing from the start; the two
     lifts of the Undertunnel go down under it."""
     from ashen_vault import map_path
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
     kinds = {(p.kind, p.model) for p in terrain.Terrain(m).platforms}
     # (and the lane's bridge in the castle, over the servants' passage: dry ground, not the river)
-    assert kinds == {("bridge", "old"), ("bridge", "log"), ("lift", ""), ("bridge", "lane")}
+    assert kinds == {("bridge", "cast"), ("bridge", "slab"), ("lift", ""), ("bridge", "lane")}
     lane = [p for p in terrain.Terrain(m).platforms if p.model == "lane"]
     assert lane and not any(m.tile_at(p.x, p.z).chasm for p in lane)
     assert not [p for p in terrain.Terrain(m).platforms if p.locked]
@@ -809,14 +809,14 @@ _ = floor tex=stone h=-10 chasm
 #####
 
 [entities]
-b = bridge rise=10 deck=0 model=old on=_
+b = bridge rise=10 deck=0 model=cast on=_
 """
 
 
 def test_a_stone_bridge_without_a_lever_stands_from_the_start():
     m = MapLoader(OLD_SPAN).parse()
     spans = [p for p in terrain.build_platforms(m) if p.kind == "bridge"]
-    assert len(spans) == 12 and all(not p.locked and p.afloat and p.model == "old" for p in spans)
+    assert len(spans) == 12 and all(not p.locked and p.afloat and p.model == "cast" for p in spans)
     assert all(p.risen_y == pytest.approx(0.0) for p in spans)
 
 

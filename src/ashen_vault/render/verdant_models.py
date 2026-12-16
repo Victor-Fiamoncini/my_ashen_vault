@@ -1,12 +1,15 @@
 """The Verdant Hollow's own models: the withy gate (`door model=withy`), the hollow's plain door; its meadow
-grass and the roots through its ceilings; and the furniture of its earthen houses, the table, chair and shelf
+grass and the roots through its ceilings; the two cast-stone bridges over the Greenwater; and the furniture of its earthen houses, the table, chair and shelf
 that whoever lived there cut out of the wood round them. +X is forward, as in every model; a door blocks
 movement along X and spans its tile along Z."""
 
 import math
 import random
 
-from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame
+from ashen_vault.render.parts import RUST, WHITE, _bar, _dim, _ease, _flame
+from ashen_vault.world.tile_map import TileMap
+
+T = TileMap.TILE
 
 WITHY_HALF = 0.74  # half the width of a withy gate's opening, post to post
 WITHY_TOP = 2.45  # the underside of its lintel log
@@ -227,6 +230,246 @@ def ceiling_roots(r, tuft, ceil_h):
         x = max(-0.85, min(0.85, x + rng.uniform(-0.25, 0.25)))
         z = max(-0.85, min(0.85, z + rng.uniform(-0.25, 0.25)))
         _hanging_root(r, rng, x, top, z, tuft.hang * rng.uniform(0.4, 1.0))
+
+
+# --- the bridges over the Greenwater ------------------------------------------------------------------
+# The ancients' cast stone (`cast_stone`, `cast_deck`), the wood long since grown over it. What grows on
+# it or has broken off it is for show: the deck you walk on is the whole tile, flat.
+
+CAST = (236, 238, 222)  # tints the cast stone's textures
+CAST_DARK = (176, 182, 160)
+CAST_WET = (158, 172, 136)  # the piers below the river's high mark
+IVY = (170, 196, 140)  # tints `vine_wall`, the ivy hanging in sheets
+FERN = ((70, 108, 44), (88, 124, 52), (58, 92, 42))
+SPAN_DECK = 0.9  # metres of cast stone under the Old Span's paving, down to its arches' crowns
+SPAN_ARCH = 2.6  # metres from an arch's crown down to where it springs from its piers
+SPAN_PIER = 0.8  # metres a pier stands along the span
+SPAN_SLICES = 5  # strips of walling each tile's arch is cast in, along the span
+PARAPET = 0.8  # how high the Old Span's parapet stands where it is whole
+WET_MARK = 2.2  # metres up a pier the river stains it
+LIFT = 2.0  # metres of a pier cast at a time
+SLAB = 0.34  # how thick the Low Span's slabs are
+
+
+def _fern(r, x, y, z, size, seed):
+    """A fern: long fronds arching out from one crown, each a stem of two lengths, its tip drooping."""
+    for k in range(6):
+        a = k * math.tau / 6 + seed * 0.7
+        reach = size * (0.75 + (k * 5 + seed) % 4 * 0.12)
+        rgb = FERN[(k + seed) % len(FERN)]
+        with r.at(x, y, z, ry=-a):
+            r.part("pyramid", reach * 0.3, size * 0.32, 0, 0.16 * size, reach * 0.95, 0.03, rgb, rz=-0.75)
+            r.part("pyramid", reach * 0.72, size * 0.5, 0, 0.2 * size, reach * 0.7, 0.02, _dim(rgb, 1.15),
+                   rz=-1.75)  # fmt: skip
+
+
+def _ivy(r, rng, x, y, z, drop, wide, out=1):
+    """A sheet of ivy hanging `drop` metres down a face turned to local X by `out` (+1 or -1), ragged at
+    its foot, sprigs standing off it."""
+    lengths = 3
+    for k in range(lengths):
+        d = drop * (1.0 if k == 1 else rng.uniform(0.45, 0.85))
+        dz = (k - 1) * wide / lengths
+        r.part("cube", x + out * 0.03, y - d / 2, z + dz, 0.05 + k * 0.012, d, wide / lengths + 0.04, IVY,
+               tex="vine_wall")  # fmt: skip
+        for _ in range(2):
+            r.part("sphere", x + out * 0.08, y - d * rng.uniform(0.1, 0.95), z + dz + rng.uniform(-0.1, 0.1),
+                   0.12, 0.14, 0.2, rng.choice((VINE, VINE_LEAF)))  # fmt: skip
+
+
+def _rebar(r, rng, x, y, z, height):
+    """A rusted iron rod left standing out of broken cast stone, bent as it was when it broke."""
+    a = (x, y, z)
+    for k in range(2):
+        b = (a[0] + rng.uniform(-0.12, 0.12), a[1] + height / 2, a[2] + rng.uniform(-0.16, 0.16))
+        _bar(r, a, b, 0.035, RUST if k else _dim(RUST, 0.8))
+        a = b
+
+
+def _deck_crack(r, rng, x0, z0, x1, z1, wide=0.05):
+    """A crack run crookedly across a deck, grass finding its way up through it here and there."""
+    n = 5
+    a = (x0, z0)
+    for k in range(1, n + 1):
+        u = k / n
+        bend = 0.0 if k == n else 0.18
+        b = (x0 + (x1 - x0) * u + rng.uniform(-bend, bend), z0 + (z1 - z0) * u + rng.uniform(-bend, bend))
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        r.part("cube", (a[0] + b[0]) / 2, 0.004, (a[1] + b[1]) / 2, length + wide, 0.02, wide, (34, 34, 28),
+               ry=-math.atan2(b[1] - a[1], b[0] - a[0]))  # fmt: skip
+        if rng.random() < 0.4:
+            _blades(r, *b, 4, 0.2, k)
+        a = b
+
+
+def _parapet(r, rng, side, look):
+    """One tile of the Old Span's parapet along its `side` (-1 or +1 of local X): "whole", a low cast
+    wall under its coping; "worn", its top crumbled away in steps; "broken", gone but for a stump at
+    each end, the iron that ran through it bent and rusting, its rubble on the deck."""
+    h = T / 2
+    x = side * (h - 0.2)
+    if look == "whole":
+        r.part("cube", x, PARAPET / 2, 0, 0.36, PARAPET, T, CAST, tex="cast_stone")
+        r.part("cube", x, PARAPET + 0.04, 0, 0.48, 0.12, T + 0.01, CAST_DARK, tex="cast_stone")
+        for _ in range(2):  # moss in cushions along the coping
+            r.part("sphere", x, PARAPET + 0.1, rng.uniform(-0.8, 0.8), 0.4, 0.1, rng.uniform(0.3, 0.6), MOSS)
+        return
+    n = 4
+    stand = [rng.uniform(0.4, 0.78) for _ in range(n)]
+    if look == "broken":
+        stand = [rng.uniform(0.5, 0.7), 0.12, 0.08, rng.uniform(0.35, 0.6)]
+    for k, top in enumerate(stand):
+        z = -h + T * (k + 0.5) / n
+        r.part("cube", x, top / 2, z, 0.36, top, T / n + 0.01, CAST, tex="cast_stone")
+        if top > 0.3:
+            r.part("cube", x, top, z, 0.26, 0.14, T / n * 0.7, CAST_DARK, tex="cast_stone",
+                   rx=rng.uniform(-0.3, 0.3), ry=rng.uniform(-0.3, 0.3))  # fmt: skip
+    if look == "worn":
+        r.part("sphere", x, min(stand) + 0.05, rng.uniform(-0.6, 0.6), 0.38, 0.14, 0.5, MOSS)
+        return
+    for _ in range(3):
+        _rebar(r, rng, x, 0.05, rng.uniform(-0.45, 0.45), rng.uniform(0.35, 0.7))
+    for _ in range(4):  # its rubble, small enough to step over
+        s = rng.uniform(0.1, 0.24)
+        r.part("cube", side * rng.uniform(0.35, 0.75), s * 0.3, rng.uniform(-0.7, 0.7), s, s * 0.7, s * 1.2,
+               CAST_DARK, tex="cast_stone", ry=rng.uniform(0, 3), rz=rng.uniform(-0.3, 0.3))  # fmt: skip
+    _fern(r, side * 0.72, 0.0, rng.uniform(-0.3, 0.3), 0.4, rng.randrange(9))
+
+
+def _cast_lifts(r, x, y0, y1, z, w, d, rgb, ry=0.0):
+    """A pier from `y0` up to `y1`, cast in lifts of about LIFT metres, so the print of its moulds keeps
+    its size however tall it stands."""
+    n = max(1, round((y1 - y0) / LIFT))
+    lift = (y1 - y0) / n
+    for k in range(n):
+        give = 0.02 if k % 2 else 0.0  # no two moulds were quite of a size
+        r.part("cube", x, y0 + lift * (k + 0.5), z, w - give, lift, d - give, rgb, tex="cast_stone", ry=ry)
+
+
+def _span_pier(r, rng, z, depth):
+    """One of the Old Span's piers, from its arches' springing down to the river `depth` metres under the
+    deck: battered, a cutwater on each face, stained by the river about its foot, mushrooms on its head."""
+    half = T / 2
+    top = -0.12 - SPAN_DECK - SPAN_ARCH
+    tall = depth + top
+    _cast_lifts(r, 0, top - tall, top, z, T + 0.1, SPAN_PIER, CAST)
+    r.part("cube", 0, top + 0.08, z, T + 0.34, 0.24, SPAN_PIER + 0.22, CAST_DARK, tex="cast_stone")  # its cap
+    wet = top - tall  # the river's face
+    r.part("cube", 0, wet + WET_MARK / 2, z, T + 0.3, WET_MARK, SPAN_PIER + 0.2, CAST_WET, tex="cast_stone")
+    for side in (-1, 1):
+        x = side * (half + 0.2)
+        _cast_lifts(r, x, top - tall, top, z, 0.6, 0.5, CAST_DARK, ry=math.pi / 4)
+        r.part("pyramid", x, top + 0.3, z, 0.62, 0.6, 0.62, CAST_DARK, tex="cast_stone", ry=math.pi / 4)
+        r.part("cube", x, wet + WET_MARK / 2, z, 0.72, WET_MARK * 0.9, 0.62, CAST_WET, tex="cast_stone",
+               ry=math.pi / 4)  # fmt: skip
+        for k in range(3):  # shelf mushrooms up under the cap
+            w = rng.uniform(0.16, 0.34)
+            y = top - 0.25 - k * rng.uniform(0.25, 0.45)
+            r.part("sphere", side * (half + 0.06), y, z + rng.uniform(-0.3, 0.3), w, 0.08, w, FUNGUS_CAP)
+        r.part("sphere", x, wet + 0.1, z, 1.1, 0.5, 0.9, MOSS, tex="leaf_litter")  # weed and silt at its foot
+
+
+def cast_span(r, span, seed):
+    """One tile of the Verdant Hollow's Old Span (`bridge rise= model=cast`), its deck at y=0: arches of
+    cast stone springing from piers that stand in the river `span.depth` metres down, a low parapet on
+    its outer side (`span.sides`), worn or broken through in places and whole where the bridge meets the
+    ground. Ivy hangs down its faces, roots have split its walls and run down them, and grass and ferns
+    stand in the cracks of its deck. `span` is the tile's `terrain.BridgeSpan`."""
+    rng = random.Random(seed * 7919 + 11)
+    h = T / 2
+    r.part("cube", 0, -0.06, 0, T, 0.12, T, CAST, tex="cast_deck")
+    r.part("cube", 0, -0.12 - SPAN_DECK / 2, 0, T, SPAN_DECK, T, CAST, tex="cast_stone")
+    u0, u1 = span.u
+    step = T / SPAN_SLICES
+    for i in range(SPAN_SLICES):  # the walling over the arch, deeper toward the piers it springs from
+        u = u0 + (u1 - u0) * (i + 0.5) / SPAN_SLICES
+        drop = SPAN_ARCH * (1 - math.sqrt(max(0.0, 1 - (2 * u - 1) ** 2)))
+        z = -h + step * (i + 0.5)
+        foot = -0.12 - SPAN_DECK - drop
+        if drop > 0.05:
+            r.part("cube", 0, foot + drop / 2, z, T, drop, step + 0.01, _dim(CAST, 0.9), tex="cast_stone")
+        for side in span.sides:  # the arch's ring, standing proud of the face and stepping round it
+            r.part("cube", side * (h + 0.02), foot + 0.14, z, 0.12, 0.34, step + 0.06, CAST_DARK,
+                   tex="cast_stone")  # fmt: skip
+    for end in span.piers:
+        _span_pier(r, rng, end * (h - SPAN_PIER / 2), span.depth)
+    for side in span.sides:
+        r.part(
+            "cube", side * (h - 0.02), -0.2, 0, 0.2, 0.16, T, CAST_DARK, tex="cast_stone"
+        )  # the string course
+        look = "whole" if span.ends else rng.choice(("whole", "worn", "worn", "broken"))
+        _parapet(r, rng, side, look)
+        for end in span.ends:  # a squat block closing the parapet where the bridge begins
+            z = end * (h - 0.25)
+            r.part("cube", side * (h - 0.2), 0.55, z, 0.56, 1.1, 0.5, CAST, tex="cast_stone")
+            r.part("pyramid", side * (h - 0.2), 1.24, z, 0.6, 0.28, 0.54, CAST_DARK, tex="cast_stone")
+        for _ in range(2):  # ivy down the face, from the parapet's foot
+            _ivy(r, rng, side * (h + 0.08), rng.uniform(0.0, 0.5), rng.uniform(-0.7, 0.7),
+                 rng.uniform(0.8, 3.0), rng.uniform(0.4, 0.9), side)  # fmt: skip
+        if rng.random() < 0.6:  # a root over the wall and down, splitting it
+            z = rng.uniform(-0.5, 0.5)
+            at = (side * (h - 0.7), 0.04, z)
+            for dx, y in ((0.36, 0.5), (0.7, PARAPET + 0.1), (0.86, 0.3), (0.82, -0.8), (0.84, -1.9)):
+                z += rng.uniform(-0.16, 0.16)
+                to = (side * (h - 0.7 + dx), y, z)
+                _bar(r, at, to, 0.1 if y > -0.5 else 0.06, ROOTS[0])
+                at = to
+        for _ in range(2):  # grass and a fern along the parapet's foot, where the dirt has gathered
+            x, z = side * rng.uniform(0.35, 0.55), rng.uniform(-0.8, 0.8)
+            _blades(r, x, z, 6, rng.uniform(0.25, 0.45), rng.randrange(9))
+        if rng.random() < 0.5:
+            _fern(r, side * 0.5, 0.0, rng.uniform(-0.7, 0.7), rng.uniform(0.35, 0.55), rng.randrange(9))
+    if rng.random() < 0.7:
+        _deck_crack(r, rng, -h, rng.uniform(-0.7, 0.7), h, rng.uniform(-0.7, 0.7))
+
+
+def low_span(r, i, n, depth, seed):
+    """One tile of the Low Span (`bridge model=slab`), the `i`th of `n` from the bank along local +X, its
+    deck at y=0: two thin slabs of cast stone, one from either end, meeting on a single pier that leans in
+    the current `depth` metres below. It has no parapet, only a kerb knocked away in places, and the iron
+    it was cast round shows rusting along its broken edge."""
+    rng = random.Random(seed * 6151 + 5)
+    h = T / 2
+    r.part("cube", 0, -SLAB / 2, 0, T, SLAB, T - 0.1, CAST, tex="cast_deck")
+    r.part("cube", 0, -SLAB - 0.1, 0, T, 0.2, 0.9, _dim(CAST, 0.8), tex="cast_stone")  # the rib beneath
+    for side in (-1, 1):
+        edge = side * (h - 0.05)
+        r.part("cube", 0, -SLAB / 2, edge, T, SLAB + 0.04, 0.06, CAST_DARK, tex="cast_stone")
+        for k in range(4):  # the kerb, a block of it gone now and then
+            x = -h + T * (k + 0.5) / 4
+            if rng.random() < 0.3:
+                if rng.random() < 0.6:
+                    _rebar(r, rng, x, 0.0, edge - side * 0.12, rng.uniform(0.2, 0.4))
+                continue
+            top = rng.uniform(0.12, 0.2)
+            r.part("cube", x, top / 2, edge - side * 0.1, T / 4 - 0.03, top, 0.2, CAST, tex="cast_stone",
+                   ry=rng.uniform(-0.05, 0.05))  # fmt: skip
+        for _ in range(2):  # the edge broken away, its iron bare and drooping
+            x = rng.uniform(-0.8, 0.8)
+            _bar(r, (x, -0.16, edge), (x + rng.uniform(-0.2, 0.2), -rng.uniform(0.4, 0.7), edge + side * 0.14),
+                 0.03, RUST)  # fmt: skip
+        with r.at(rng.uniform(-0.5, 0.5), 0, 0, ry=-side * math.pi / 2):  # ivy and moss over the side
+            _ivy(r, rng, h - 0.02, 0.02, 0, rng.uniform(0.5, 1.6), rng.uniform(0.4, 0.8))
+        r.part("sphere", rng.uniform(-0.7, 0.7), 0.0, edge - side * 0.3, 0.7, 0.07, 0.4, MOSS)
+        _blades(r, rng.uniform(-0.8, 0.8), edge - side * 0.28, 6, rng.uniform(0.2, 0.4), rng.randrange(9))
+    _deck_crack(r, rng, rng.uniform(-0.7, 0.7), -h + 0.1, rng.uniform(-0.7, 0.7), h - 0.1)
+    if i == n // 2:  # the joint between the slabs, and the pier they share, leaning downstream
+        r.part("cube", -h, 0.006, 0, 0.1, 0.03, T - 0.1, (34, 34, 28))
+        _fern(r, -h + 0.1, 0.0, rng.uniform(-0.5, 0.5), 0.4, 3)
+        tall = depth - SLAB - 0.3
+        r.part("cube", -h, -SLAB - 0.2, 0, 1.1, 0.4, T - 0.3, CAST_DARK, tex="cast_stone")  # its head
+        with r.at(-h, -SLAB - 0.3, 0, rx=0.07):
+            _cast_lifts(r, 0, -tall - 0.1, 0.1, 0, 0.7, 1.2, CAST)
+            r.part("cube", 0, -tall + WET_MARK / 2, 0, 0.84, WET_MARK, 1.34, CAST_WET, tex="cast_stone")
+            for side in (-1, 1):
+                r.part("cube", 0, -tall * 0.35, side * 0.6, 0.5, tall * 0.7, 0.05, IVY, tex="vine_wall")
+            r.part(
+                "cube", 0.36, -tall * 0.4, 0.1, 0.02, tall * 0.4, 0.06, (40, 40, 34), rx=0.12
+            )  # split down
+            r.part("sphere", 0, -tall + 0.1, 0, 1.5, 0.6, 1.9, MOSS, tex="leaf_litter")
+    if i in (0, n - 1):  # the corbel it rests on in the bank
+        r.part("cube", -h + 0.2 if i == 0 else h - 0.2, -SLAB - 0.3, 0, 0.5, 0.6, T - 0.3, CAST_DARK,
+               tex="cast_stone")  # fmt: skip
 
 
 # --- the earthen houses' furniture --------------------------------------------------------------------
