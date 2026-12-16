@@ -31,10 +31,10 @@ edge_tex = vine_wall
 // The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
 // joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
 // the cold hearth in each of chapel, sewing hall and cellar and the silk burns off the grand stair. Up it lie
-// the Royal Gallery, its portraits in the Line of Monarchs (candles in order of reign open the treasury),
+// the Royal Gallery, its portraits in the Line of Monarchs (candles in their order open the treasury),
 // and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
-// raises the portcullis. Beside that, the postern, barred from inside, opens on the lane back down to the
-// forecourt. Past the portcullis Luciana waits in her walled backyard under the sky.
+// unbolts the queen's door. Beside that, the postern, barred from inside, opens on the lane back down to the
+// forecourt. Past her door Luciana waits in her walled backyard under the sky.
 
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
@@ -156,7 +156,7 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа###аĻḔḔḔĻа#
 ###########################йииииииŠииииииииииааааĤаааааааааĹщĹа#
 ############################ииииииьиииаİшĚшшĜшшĞшшшшĠшĨḝĨшаḕщĿа#
-############################ииииииŇиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
+############################ииииииьиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
 ##########################Г#иŞŐыŘыыыŖŚьшĨḖĪшшḗĦшĪĨİшшшĪшḙİаĽщĿа#
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
 ############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
@@ -468,12 +468,12 @@ Z = bridge deck=-0.3 model=log on=~
 Ė = cobweb model=loom on=ч
 Ę = candles on=ч
 // The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
-Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="She ruled in black for thirty years and never sat on the throne.|A candle stands under the frame, unlit for years." on=ш
-Ĝ = royal_portrait yaw=90 line=monarchs reign=2 title="The Bridge King" read="He threw the Old Span over the Greenwater.|A candle stands under the frame, unlit for years." on=ш
+Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="Luciana, after the Founder died.|She ruled in black for thirty years and never once sat on his throne.|A candle stands under the frame, unlit for years." on=ш
+Ĝ = royal_portrait yaw=90 line=monarchs reign=2 title="The Founder's House" read="The Founder, Luciana beside him, and their two sons.|A candle stands under the frame, unlit for years." on=ш
 Ğ = royal_portrait yaw=90 line=monarchs reign=4 title="Queen Luciana" read="The paint has been scratched from her face. Eight thin strokes, over and over.|A candle stands under the frame, unlit for years." on=ш
 Ġ = royal_portrait yaw=90 line=monarchs reign=1 title="The Founder" read="He laid the first stone of Harrowmere.|A candle stands under the frame, unlit for years." on=ш
 Ĥ = secret_wall tex=loom_stone line=monarchs on=ъ
-Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every king. It wants them lit in the order they reigned, or they all go out.|'The Founder, then the bridge, then the widow. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
+Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every frame. It wants them lit in the order they were painted, or they all go out.|'The Founder, then his house, then the widow. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
 Ĩ = candles on=ш
 Ī = candelabra on=ш
 Ĭ = rafter_spider on=ш
@@ -503,8 +503,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ł = chest item=lucianas_needle model=queen on=ъ
 Ń = chest item=bitter_root count=2 gold=260 model=queen on=ъ
 Ņ = candles on=ъ
-// The thread room: the portcullis hangs by one strand, and the brood by the rest.
-Ň = gate lever=loom_threads on=ь
+// The thread room: the weight that bolts the queen's door hangs by one strand, and the brood by the rest.
 Ŋ = counterweight lever=loom_threads on=ы
 Ō = brood_sack on=ы
 Ŏ = silk_strand to=33,18 on=ы
@@ -513,11 +512,11 @@ Z = bridge deck=-0.3 model=log on=~
 Ŕ = silk_strand to=30,18 on=ы
 Ŗ = candles on=ы
 Ř = candelabra on=ы
-Ś = hint text="Four threads, pulled tight, run up into the rafters.|One of them holds the gate. Follow it with your eyes." on=ы
+Ś = hint text="Four threads, pulled tight, run up into the rafters.|One of them holds the great door's bolt. Follow it with your eyes." on=ы
 Ŝ = door from=n model=loom on=ḁ
 Ş = cobweb model=loom on=ы
 // The backyard: the queen's garden, and the queen.
-Š = door boss=spider_dead on=ь
+Š = door boss=spider_dead lever=loom_threads on=ь
 Ţ = loom_mother yaw=90 on=ю
 Ť = dry_fountain on=э
 Ŧ = mourning_statue yaw=0 on=э

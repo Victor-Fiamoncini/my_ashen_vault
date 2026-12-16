@@ -273,8 +273,9 @@ def _portal(r, side):
             for dz in (-0.1, 0.1):  # its flutes
                 r.part("cube", 0.2, top / 2 + 0.1, z + dz, 0.02, top - 1.1, 0.06, _dim(DRESSED, 0.45))
             r.part("cyl", 0.16, top / 2, s * 1.03, 0.12, top, 0.12, DOOR_GILT_WORN)
-            r.part("frustum", 0.12, top - 0.14, z, 0.36, 0.3, 0.58, DRESSED, rx=math.pi)  # its capital
-            r.part("sphere", 0.28, top - 0.12, z, 0.12, 0.2, 0.2, DOOR_GILT)
+            # its capital, a plain block of the same stone on a gilt necking
+            r.part("frustum", 0.12, top - 0.14, z, 0.36, 0.3, 0.58, DRESSED, tex=STONE_TEX, rx=math.pi)
+            r.part("cube", 0.1, top - 0.31, z, 0.3, 0.05, 0.48, DOOR_GILT_WORN)
             _bar(
                 r, (0.14, top + 0.42, s * PORTAL_HALF), (0.14, PORTAL_HIGH - 0.16, 0), 0.18, DRESSED
             )  # gable

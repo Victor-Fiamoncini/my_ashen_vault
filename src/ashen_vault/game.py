@@ -80,6 +80,7 @@ READ_LABELS = {  # what `read=` props offer, else "Read"
         "lyra_shrine": "Look at the altar",
     },
 }
+DOOR_BOLTED = "It is bolted fast. The bolt's chain runs up into the rafters."
 STORE_SIDES = ("carried", "stored")
 # Brannoc's first row: not an item for sale but his mending (scene "repair").
 MEND_ROW = Item(
@@ -1389,6 +1390,10 @@ class Game:
             self.message(
                 f"The gate is sealed. {eyes} {'eye still burns' if eyes == 1 else 'eyes still burn'} on it."
             )
+            return
+        if self.world.bolted(prop):
+            self.sfx("clunk", 0.6)
+            self.message(DOOR_BOLTED)
             return
         key = prop.props.get("key")
         if key and not self.player.inventory.has(key):

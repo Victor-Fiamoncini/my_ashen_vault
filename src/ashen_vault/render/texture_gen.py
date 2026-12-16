@@ -1938,59 +1938,40 @@ def _oil_founder(x, y):
     return [186 - 84 * far, 146 - 46 * far, 92 - 4 * far]
 
 
-def _oil_bridge_king(x, y):
-    """The Bridge King: young, in river blue, his plans rolled in his fist and the Old Span behind him."""
-    hair = (104, 70, 42)
-    hit = _oil_crown(x, y) or _oil_face(x, y, (200, 162, 128), hair)
+# The Founder's house, the nearest first: (x, y, size) of each face, skin, hair, coat and beard.
+OIL_SONS = (
+    (-0.25, 1.94, 0.64, (208, 170, 136), (112, 80, 50), (70, 98, 132)),
+    (0.25, 1.82, 0.58, (220, 186, 154), (172, 126, 70), (92, 112, 76)),
+)
+OIL_PARENTS = (
+    (0.29, 2.6, 0.76, (206, 178, 150), (92, 62, 44), (128, 48, 58), None),
+    (-0.28, 2.74, 0.8, (184, 144, 110), (112, 92, 70), (118, 84, 52), (112, 92, 70)),
+)
+
+
+def _oil_family(x, y):
+    """The Founder with Luciana beside him, crowned, and their two sons before them, a hand of each parent
+    on the shoulder of a boy."""
+    hit = _oil_hand(x, y, -0.45, 1.69) or _oil_hand(x, y, 0.42, 1.59)
     if hit:
         return hit
-    k = _round(x, y, 0.0, 2.62, 0.27, 0.34)
-    if k:
-        return _oil(hair, k * (0.8 + 0.2 * math.sin(x * 60 + y * 10)))
-    if abs(x) < 0.09 and 2.14 < y < 2.4:
-        return _oil((200, 162, 128), 0.62 - x * 2)
-    if (x / 0.22) ** 2 + ((y - 2.2) / 0.07) ** 2 < 1:
-        return _oil(OIL_LINEN, (1.0 if math.sin(x * 70) > -0.2 else 0.65) - x * 0.6)
-    hit = _oil_hand(x, y, 0.26, 1.56)
-    if hit:
-        return hit
-    if _near(x, y, 0.02, 1.42, 0.52, 1.78) < 0.05:  # the plans
-        return _oil((206, 188, 146), 1.0 - (y - 1.6 - (x - 0.27) * 0.72) * -4)
-    if abs(math.hypot(x, (y - 2.2) * 0.8) - 0.36) < 0.02 and y < 2.16:  # his chain, and its jewel
-        return _oil(OIL_GOLD, 1.25 if math.sin(math.atan2(y - 2.2, x) * 40) > 0 else 0.6)
-    k = _round(x, y, 0, 1.72, 0.06, 0.07)
-    if k:
-        return _oil((92, 148, 150), k * 1.2)
-    for s in (-1, 1):  # slashed sleeves, gold showing through
-        if (
-            1.3 < y < 2.0
-            and abs(x - s * (0.5 + (2.0 - y) * 0.06)) < 0.1
-            and (y * 1.0 + x * s * 0.6) % 0.17 < 0.05
-        ):
-            return _oil(OIL_GOLD, 0.8 - x * 0.4)
-    if abs(x) < 0.02 and y < 2.14:
-        return _oil(OIL_GOLD, 0.9 if y % 0.11 < 0.05 else 0.3)
-    hit = _oil_bust(x, y, (62, 92, 128), 0.58)
-    if hit:
-        return hit
-    if abs(y - 2.46) < 0.035:
-        return _oil((176, 158, 124), 0.95)  # the Old Span, arch on arch
-    if 1.9 < y < 2.46:
-        u = (x + 0.86) % 0.34 - 0.17
-        if (u / 0.13) ** 2 + ((y - 2.12) / 0.24) ** 2 > 1 and (y > 2.12 or abs(u) > 0.13):
-            return _oil((140, 124, 96), 0.8 - x * 0.2 if y % 0.07 > 0.012 else 0.5)
-    if y < 2.1:
-        return _oil((84, 112, 104), 0.7 + 0.22 * math.sin(y * 70 + math.sin(x * 9)))
-    if y < 2.62 + 0.1 * math.sin(x * 5 + 1.2):
-        return _oil((84, 94, 64), 0.75)
-    far = min(max((y - 2.5) / 0.8, 0), 1)
-    cloud = 12 * math.sin(x * 6 + y * 11)
-    return [196 - 88 * far + cloud, 168 - 48 * far + cloud, 118 + 6 * far + cloud]
+    for cx, cy, size, skin, hair, coat in OIL_SONS:
+        hit = _mini_sitter(x, y, cx, cy, size, skin, hair, coat, crown=False)
+        if hit:
+            return hit
+    for cx, cy, size, skin, hair, coat, beard in OIL_PARENTS:
+        u, v = (x - cx) / size, 2.62 + (y - cy) / size
+        if beard and abs(u) < 0.21 and 2.85 < v < 2.92:  # his iron circlet, as in his own portrait
+            return _oil((150, 148, 142), 1.0 - u * 1.4) if abs(u) > 0.03 else (96, 40, 36)
+        hit = _mini_sitter(x, y, cx, cy, size, skin, hair, coat, beard, crown=beard is None)
+        if hit:
+            return hit
+    return _oil_room(x, y, (84, 78, 54))
 
 
 def _oil_widow(x, y):
-    """The Widow Queen: white wimple, black veil and blacker gown, a lily in her hands, and behind her
-    the throne she never sat on."""
+    """The Widow Queen, Luciana after the Founder died: white wimple, black veil and blacker gown,
+    a lily in her hands, and behind her the throne she never sat on."""
     hit = _oil_crown(x, y, 0.19) or _oil_face(x, y, (212, 198, 178))
     if hit:
         return hit
@@ -2551,7 +2532,7 @@ PAINTINGS = {
 # The Line of Monarchs by the order they reigned, the gallery's other pictures, and the little portraits.
 MONARCHS = {
     "founder": _oil_founder,
-    "bridge_king": _oil_bridge_king,
+    "family": _oil_family,
     "widow": _oil_widow,
     "scratched": _oil_scratched,
 }

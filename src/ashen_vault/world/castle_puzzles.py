@@ -4,7 +4,7 @@ and the save's flags alone, so what a visit finds is always what the last one le
 The Three Hearths: cold braziers and walls of thick silk sharing a `seal=<id>`; the silk burns away once
 every brazier of its seal is lit, and nothing else clears it.
 The Threads: `silk_strand to=<tx>,<tz>` runs up into the rafters and down to whatever hangs over that
-tile, a `counterweight lever=<id>` (the gates on that lever rise as it falls) or a `brood_sack`.
+tile, a `counterweight lever=<id>` (as it falls it unbolts the `door lever=<id>`) or a `brood_sack`.
 The Line of Monarchs: `royal_portrait line=<id> reign=<n>`, each with a candle; lit in order of reign
 they open the `secret_wall` of their line, and one lit out of turn snuffs them all."""
 

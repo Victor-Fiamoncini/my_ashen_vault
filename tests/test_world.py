@@ -893,7 +893,7 @@ def test_verdant_hollow_is_solvable():
 
 def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
     """The castle in the order it is meant to be walked: the Briar Key opens the gatehouse, fire its web,
-    the three hearths the grand stair's silk, the right thread the portcullis, and then her door. What
+    the three hearths the grand stair's silk, the right thread the bolt on her door. What
     each step needs lies within reach before it, the next place does not, and at every step you can walk
     back to the shrine."""
     m = _verdant()
@@ -901,8 +901,7 @@ def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
     at = _hollow_places(m)
     (queen,) = _spec(m, "loom_mother")
     (lair,) = _spec(m, "door", boss="spider_dead")
-    (gate,) = _spec(m, "gate")
-    (weight,) = _spec(m, "counterweight", lever=gate.props["lever"])
+    (weight,) = _spec(m, "counterweight", lever=lair.props["lever"])
     (treasury,) = _spec(m, "secret_wall", line="monarchs")
     (web,) = [
         s for s in _spec(m, "secret_wall", model="web") if s.tz < at["door"].tz and "seal" not in s.props
@@ -923,9 +922,8 @@ def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
         ([at["door"]], [key], [web]),
         ([web], [web], hearths),
         (silk, hearths, [*strands, *_spec(m, "royal_portrait")]),
-        ([gate], strands, [lair]),
         ([treasury], _spec(m, "royal_portrait"), _spec(m, "chest", item="lucianas_needle")),
-        ([lair], [lair], [queen]),
+        ([lair], [*strands, lair], [queen]),
     ]
     opened = []
     for opens, needs, beyond in steps:
@@ -939,20 +937,19 @@ def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
 
 
 def test_the_castles_postern_is_barred_from_inside_and_makes_the_walk_back_to_her_short():
-    """The postern opens only from the thread room's side, beside the portcullis, and lets out on the
+    """The postern opens only from the thread room's side, by the queen's door, and lets out on the
     forecourt, so with the Undertunnel's gate open too the walk back from the shrine is short."""
     m = _verdant()
     at = _hollow_places(m)
     postern, gate = at["postern"], at["gate"]
     (lair,) = _spec(m, "door", boss="spider_dead")
-    (portcullis,) = _spec(m, "gate")
     goal = (lair.tx, lair.tz + 1)
     outside = (postern.tx, postern.tz + 1)
     assert postern.props["from"] == "n"
     start = tuple(int(v) for v in m.meta["start"][:2])
     shut = _reachable(m, start)
     assert outside in shut and (postern.tx, postern.tz - 1) not in shut
-    assert abs(postern.tx - portcullis.tx) + abs(postern.tz - portcullis.tz) <= 10
+    assert abs(postern.tx - lair.tx) + abs(postern.tz - lair.tz) <= 12
     ways = [(s.tx, s.tz) for s in m.entities if s.kind in ("door", "gate", "secret_wall")]
     shortcuts = {(postern.tx, postern.tz), (gate.tx, gate.tz)}
     through = [w for w in ways if w not in shortcuts]

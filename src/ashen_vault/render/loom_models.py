@@ -469,8 +469,8 @@ def _fallen(open_t):
 
 
 def counterweight(r, open_t, t):
-    """The portcullis's counterweight, an iron drum banded and ringed, hung from silk where its chain
-    rusted through, over the stone plinth it drops onto."""
+    """The counterweight of the bolt on the queen's door, an iron drum banded and ringed, hung from silk
+    where its chain rusted through, over the stone plinth it drops onto."""
     r.part("cube", 0, PLINTH / 2, 0, 1.5, PLINTH, 1.5, WHITE, tex=STONE_TEX)
     r.part("cube", 0, PLINTH + 0.02, 0, 1.2, 0.05, 1.2, _dim(IRON, 0.6))
     k = _fallen(open_t)

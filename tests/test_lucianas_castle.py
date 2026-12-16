@@ -6,6 +6,7 @@ import os
 import pytest
 
 from ashen_vault import MAP_DIR
+from ashen_vault import game as game_mod
 from ashen_vault.ai.enemy import Enemy
 from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.ai.spawns import spawn_enemies
@@ -122,21 +123,33 @@ def strands(world):
     return next(p for p in every if p.props["to"] == to), [p for p in every if p.props["to"] != to]
 
 
-def portcullis(world):
-    return props(world, "gate")[0]
+def queens_door(world):
+    return props(world, "door", boss="spider_dead")[0]
 
 
-def test_the_right_thread_drops_the_weight_and_raises_the_portcullis():
+def test_the_right_thread_drops_the_weight_and_unbolts_the_queens_door():
     game, world = castle()
     right, _wrong = strands(world)
-    gate = portcullis(world)
-    assert world.blocked_tile(gate.tx, gate.tz)
+    door = queens_door(world)
+    assert world.bolted(door) and not props(world, "gate", lever=door.props["lever"])
     scorch(world, right)
     run(world)
-    assert not world.blocked_tile(gate.tx, gate.tz)
+    assert not world.bolted(door)
+    assert door.open_t == 0, "unbolted, but yours to open"
     assert not any(e.type.id == "loom_brood" for e in world.enemies)
     _game, again = reload(game)
-    assert not again.blocked_tile(gate.tx, gate.tz)
+    assert not again.bolted(queens_door(again))
+
+
+def test_a_bolted_door_will_not_open_until_its_thread_is_burnt():
+    game, world = castle()
+    game.world, game.player = world, world.player
+    door = queens_door(world)
+    game_mod.Game._open_door(game, door)
+    assert door.open_t == 0 and game.messages[-1] == game_mod.DOOR_BOLTED
+    scorch(world, strands(world)[0])
+    game_mod.Game._open_door(game, door)
+    assert door.open_t > 0
 
 
 def test_every_wrong_thread_drops_brood_once_and_the_right_one_still_works():
@@ -149,14 +162,13 @@ def test_every_wrong_thread_drops_brood_once_and_the_right_one_still_works():
         assert sum(e.type.id == "loom_brood" for e in world.enemies) == 2 * n
         scorch(world, p)  # burnt through: nothing more comes of it
         assert len(world.enemies) == 2 * n
-    gate = portcullis(world)
-    assert world.blocked_tile(gate.tx, gate.tz)
+    assert world.bolted(queens_door(world))
     game, world = reload(game)
     right, wrong = strands(world)
     assert all(p.open_t == 1.0 for p in wrong) and right.open_t == 0
     scorch(world, right)
     run(world)
-    assert not world.blocked_tile(gate.tx, gate.tz)
+    assert not world.bolted(queens_door(world))
 
 
 def test_one_burst_of_fire_parts_one_thread():
@@ -192,7 +204,7 @@ def test_a_flame_bolt_parts_the_thread_it_is_aimed_at():
 
 # --- The Line of Monarchs
 
-REIGNS = ["The Founder", "The Bridge King", "The Widow Queen", "Queen Luciana"]
+REIGNS = ["The Founder", "The Founder's House", "The Widow Queen", "Queen Luciana"]
 
 
 def portrait(world, title):
@@ -245,18 +257,18 @@ def test_the_portraits_hang_out_of_order_and_the_sergeants_note_gives_the_order(
     assert sorted(hung) == sorted(REIGNS) and hung != REIGNS and hung != REIGNS[::-1]
     (note,) = props(world, "watchman_remains", title="The sergeant's note")
     words = note.props["read"].lower()
-    places = [words.index(w) for w in ("the founder", "the bridge", "the widow", "she comes last")]
+    places = [words.index(w) for w in ("the founder", "his house", "the widow", "she comes last")]
     assert places == sorted(places)
 
 
 def test_every_puzzle_of_fire_and_silk_on_every_map_is_whole():
-    """Each thread holds something up, each weight has its gate, each seal its hearths and silk, and each
+    """Each thread holds something up, each weight has its door, each seal its hearths and silk, and each
     line of portraits its wall and one reign apiece."""
     for world in (World(FakeGame(), name) for name in MAPS):
         for p in props(world, "silk_strand"):
             held = castle_puzzles.load(world.props, p)
             if held.kind == "counterweight":
-                assert props(world, "gate", lever=held.props["lever"])
+                assert props(world, "door", lever=held.props["lever"])
         for web in (p for p in props(world, "secret_wall") if "seal" in p.props):
             assert castle_puzzles.hearths(world.props, web.props["seal"])
         for line in {p.props["line"] for p in props(world, "royal_portrait")}:

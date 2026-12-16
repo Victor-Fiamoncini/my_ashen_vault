@@ -833,7 +833,7 @@ BEACONS_ALL_OUT = "The last beacon dies. Far off, a gate grinds open."
 HEARTH_LIT = "The hearth catches. Far off, thick silk draws tight. ({n} of {of})"
 HEARTHS_ALL_LIT = "The last hearth catches. Somewhere the thick silk is burning."
 SILK_TOO_THICK = "The silk is too thick to burn from here. Threads run off it into the dark."
-GATE_LOOSED = "The weight falls, and the portcullis grinds up."
+DOOR_LOOSED = "The weight falls, and the bolt on the great door grinds back."
 SACK_LOOSED = "The thread parts, and something soft drops and splits open."
 CANDLE_LIT = "The candle takes the flame."
 CANDLES_SNUFFED = "A cold draught. Every candle goes out."
@@ -1043,8 +1043,8 @@ class World:
         return True
 
     def burn_strand(self, p):
-        """Parts a silk strand for good, and lets fall what it held: the counterweight, whose gates rise,
-        or a sack of Loom Brood."""
+        """Parts a silk strand for good, and lets fall what it held: the counterweight, which draws the
+        bolt of its door, or a sack of Loom Brood."""
         if p.kind != "silk_strand" or p.open_t > 0:
             return False
         held = castle_puzzles.load(self.props, p)
@@ -1055,7 +1055,7 @@ class World:
         if held.kind == "counterweight":
             self._raise_gates(held.props.get("lever"))
             self.game.sfx("chain", 0.8)
-            self.game.message(GATE_LOOSED)
+            self.game.message(DOOR_LOOSED)
         else:
             self._spawn_ring(EnemyTypes.get("loom_brood"), held.x, held.z, SACK_BROOD, 0.8)
             self.game.sfx("enemy_die", 0.5)
@@ -3628,6 +3628,11 @@ class World:
         self.open_prop(p)
         self.flags.add(doors.opened_flag(p.key, p.opened_from))  # so a reload swings it the same way
 
+    def bolted(self, p):
+        """Whether a door on a lever (`door lever=`) is still bolted: nothing has worked the lever yet."""
+        lever = p.props.get("lever")
+        return lever is not None and f"lever:{lever}" not in self.flags
+
     def seal_eyes(self, p):
         """How many eyes still burn on a sealed door (`door seal=`): one for each guardian still standing."""
         name = p.props.get("seal")
@@ -3976,7 +3981,7 @@ class World:
         self.view.bake_props()
 
     def _raise_gates(self, lever):
-        """Opens every gate on `lever`, for good."""
+        """Opens every gate on `lever`, and draws the bolt of every door on it, for good."""
         self.flags.add(f"lever:{lever}")
         for g in self.props:
             if g.kind == "gate" and g.props.get("lever") == lever:
