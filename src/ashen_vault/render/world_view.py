@@ -13,6 +13,7 @@ from ashen_vault.render import (
     loom_chambers,
     loom_dressing,
     loom_models,
+    loom_quarters,
     loom_workrooms,
     models,
     moon_models,
@@ -361,6 +362,8 @@ class WorldView:
                             fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
                         elif pl.model == "log":
                             models.fallen_log(rig, tile[0] * 7 + tile[1] * 3)
+                        elif pl.model == "lane":
+                            loom_dressing.lane_bridge(rig)
                         else:
                             models.bridge(rig, pl.lowered)
                 else:
@@ -1766,3 +1769,30 @@ LIVE_PARTS["lyra_shrine"] = lambda view, rig, p, t: loom_workrooms.shrine_flames
 LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
     rig, *_banquet_place(view.world, p), t
 )
+
+
+# Its servants' wing (`render/loom_quarters.py`, `world.QUARTERS_FLOOR` and `world.QUARTERS_WALL`) and the
+# furniture of the Hollow's earthen houses (`render/verdant_models.py`).
+PROP_DRAWERS.update(
+    {
+        "loom_table": lambda view, rig, p, t: loom_quarters.loom_table(
+            rig, _castle_seed(p), p.props.get("style")
+        ),
+        "loom_chair": lambda view, rig, p, t: loom_quarters.loom_chair(
+            rig, _castle_seed(p), "fallen" in p.props
+        ),
+        "servant_bed": lambda view, rig, p, t: loom_quarters.servant_bed(rig, _castle_seed(p)),
+        "servant_drawers": lambda view, rig, p, t: loom_quarters.servant_drawers(rig, _castle_seed(p)),
+        "servant_trunk": lambda view, rig, p, t: loom_quarters.servant_trunk(rig, _castle_seed(p)),
+        "wash_stand": lambda view, rig, p, t: loom_quarters.wash_stand(rig, _castle_seed(p)),
+        "peg_rail": lambda view, rig, p, t: loom_quarters.peg_rail(rig, _castle_seed(p)),
+        "bell_board": lambda view, rig, p, t: loom_quarters.bell_board(rig, _castle_seed(p)),
+        "hollow_table": lambda view, rig, p, t: verdant_models.hollow_table(rig, _castle_seed(p)),
+        "hollow_chair": lambda view, rig, p, t: verdant_models.hollow_chair(rig, _castle_seed(p)),
+        "hollow_shelf": lambda view, rig, p, t: verdant_models.hollow_shelf(rig, _castle_seed(p)),
+    }
+)
+LIVE_PARTS["loom_table"] = lambda view, rig, p, t: loom_quarters.loom_table_flame(
+    rig, _castle_seed(p), t, p.props.get("style")
+)
+LIVE_PARTS["hollow_table"] = lambda view, rig, p, t: verdant_models.hollow_table_flame(rig, t + p.tx)

@@ -78,6 +78,7 @@ READ_LABELS = {  # what `read=` props offer, else "Read"
         "gown_stand": "Look at the gown",
         "specimen_tube": "Look into the tube",
         "lyra_shrine": "Look at the altar",
+        "bell_board": "Look at the bells",
     },
 }
 DOOR_BOLTED = "It is bolted fast. The bolt's chain runs up into the rafters."

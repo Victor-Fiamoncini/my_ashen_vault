@@ -17,13 +17,15 @@ from ashen_vault.render import (
     loom_chambers,
     loom_dressing,
     loom_models,
+    loom_quarters,
     loom_workrooms,
     models,
     texture_gen,
+    verdant_models,
 )
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
-from ashen_vault.world import castle_puzzles, ramparts
+from ashen_vault.world import castle_puzzles, collision, ramparts
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import LANDMARKS, STATIC_PROPS, World
 from test_prison_world import FakeGame
@@ -867,6 +869,109 @@ def test_the_dead_rose_beds_come_in_four_looks_and_keep_to_their_tile():
     assert looks == {0, 1, 2, 3}
 
 
+# --- the servants' wing
+
+WING_ROOMS = {
+    "hall": {(tx, tz) for tx in range(17, 23) for tz in range(26, 30)},
+    "dormitory": {(tx, tz) for tx in range(17, 23) for tz in range(22, 25)},
+    "housekeeper's": {(tx, tz) for tx in range(26, 28) for tz in range(22, 25)},
+}
+UNDER = [(29, 26), (30, 26), (31, 26)]  # the passage's tiles under the lane
+
+
+def walk(at, yaw, seconds):
+    """Walks straight ahead from the middle of tile `at` of the castle: (the tile you end on, your height)."""
+    _game, world = castle()
+    player, ground = world.player, world.terrain
+    player.place(*TileMap.center(*at), yaw, world.map)
+    ground.update(0.05, player, lambda *_a: None)
+    for _ in range(round(seconds / 0.05)):
+        player.x, player.z = collision.move(
+            world.map, player.x, player.z, math.cos(yaw) * 0.15, math.sin(yaw) * 0.15, player.RADIUS,
+            blocked=world.blocked_tile, floating=ground.open_to, ground=ground.floor,
+        )  # fmt: skip
+        ground.update(0.05, player, lambda *_a: None)
+    at = (TileMap.tile_coord(player.x), TileMap.tile_coord(player.z))
+    return at, ground.floor(player.x, player.z)
+
+
+def test_you_walk_under_the_lane_and_over_the_passage_and_never_from_one_to_the_other():
+    """Or the castle would open from the forecourt with no Briar Key."""
+    assert walk((33, 26), math.pi, 6.0) == ((24, 26), pytest.approx(-0.2))
+    assert walk((28, 26), 0.0, 4.0)[0][0] >= 33
+    at, high = walk((30, 22), math.pi / 2, 4.5)
+    assert at[0] == 30 and at[1] >= 28 and high < 2  # down the lane, over the bridge
+    for tx in (29, 30, 31):
+        for yaw in (0.0, math.pi):  # off the side of the bridge, onto the passage's mouth: rock
+            (ex, _), high = walk((tx, 26), yaw, 2.0)
+            assert 29 <= ex <= 31 and high == pytest.approx(2.8)
+
+
+def test_the_servants_wing_is_reached_only_from_the_sewing_hall():
+    _game, world = castle()
+    m = world.map
+    seen, todo = set(), [(27, 26)]
+    while todo:
+        at = todo.pop()
+        if at in seen or not m[at].walkable or at == (32, 26):
+            continue
+        seen.add(at)
+        todo += [(at[0] + dx, at[1] + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                 if at not in UNDER or dz == 0]  # fmt: skip
+    for room in WING_ROOMS.values():
+        assert room <= seen
+    assert all(tx <= 31 and tz >= 22 for tx, tz in seen), "no other way in"
+    assert (33, 26) in SEWING_HALL and not world.blocked_tile(33, 26)
+
+
+def test_every_room_of_the_servants_wing_is_furnished():
+    _game, world = castle()
+
+    def kinds(room):
+        return [p.kind for p in world.props if (p.tx, p.tz) in WING_ROOMS[room]]
+
+    assert kinds("dormitory").count("servant_bed") == 6
+    assert {"servant_drawers", "servant_trunk", "peg_rail"} <= set(kinds("dormitory"))
+    assert {"loom_table", "loom_chair", "wash_stand", "bell_board", "cupboard"} <= set(kinds("hall"))
+    assert {"servant_bed", "servant_drawers", "chest"} <= set(kinds("housekeeper's"))
+
+
+def test_the_castle_and_the_earthen_houses_have_tables_and_chairs_of_their_own():
+    _game, world = castle()
+    assert not props(world, "table")
+    assert all(p.tz < 31 for p in (*props(world, "loom_table"), *props(world, "loom_chair")))
+    for kind in ("hollow_table", "hollow_chair"):
+        where = [p.tz for p in props(world, kind)]
+        assert min(where) > 31 and max(where) - min(where) > 20, "in the House and in the Burrow"
+
+
+def test_the_servants_furniture_keeps_to_its_place():
+    models_ = {
+        **{k: (lambda r, n, k=k: loom_quarters.loom_table(r, n, k)) for k in loom_quarters.TABLE_STYLES},
+        "fallen": lambda r, n: loom_quarters.loom_chair(r, n, fallen=True),
+        **{
+            f.__name__: f
+            for f in (
+                loom_quarters.loom_chair,
+                loom_quarters.servant_bed,
+                loom_quarters.servant_drawers,
+                loom_quarters.servant_trunk,
+                loom_quarters.wash_stand,
+                loom_quarters.peg_rail,
+                loom_quarters.bell_board,
+                verdant_models.hollow_table,
+                verdant_models.hollow_chair,
+                verdant_models.hollow_shelf,
+            )
+        },
+    }
+    for kind, model in models_.items():
+        for seed in range(12):
+            lo, hi = bounds.measure(lambda r, s=seed, m=model: m(r, s))
+            assert lo[0] > -1.06 and hi[0] < 1.06 and max(-lo[2], hi[2]) < 1.06, (kind, seed)
+            assert lo[1] > -0.05 and hi[1] < 2.75, (kind, seed)
+
+
 # --- its outer walls, its feast and its chests
 
 
@@ -878,7 +983,10 @@ def test_the_postern_stands_in_the_middle_of_its_lane():
     east = next(i for i in range(1, 9) if m[postern.tx + i, z].solid)
     assert west == east == 2
     for row in range(z, z + 9):  # and the lane keeps its width down to the bank
-        assert [m[postern.tx + i, row].solid for i in (-2, -1, 0, 1, 2)] == [True, False, False, False, True]
+        walls = [m[postern.tx + i, row] for i in (-2, 2)]
+        # solid either side, or the mouth of the servants' passage under it, its ceiling below your feet
+        assert all(t.solid or t.ceil < 2.8 for t in walls)
+        assert not any(m[postern.tx + i, row].solid for i in (-1, 0, 1))
 
 
 def faces(world, kind):
@@ -962,7 +1070,7 @@ def test_the_castles_chests_are_its_own_and_stand_nowhere_else():
     _game, world = castle()
     chests = props(world, "chest")
     own = [p for p in chests if p.props.get("model") in ("queen", "silkbound")]
-    assert len(own) == 7 and {p.props["model"] for p in own} == {"queen", "silkbound"}
+    assert len(own) == 8 and {p.props["model"] for p in own} == {"queen", "silkbound"}
     assert all(p.tz < 35 for p in own)
     (needle,) = [p for p in chests if p.props["item"] == "lucianas_needle"]
     assert needle.props["model"] == "queen"

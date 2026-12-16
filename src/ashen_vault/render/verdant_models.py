@@ -1,10 +1,12 @@
-"""The Verdant Hollow's own models: the withy gate (`door model=withy`), the hollow's plain door. +X is
-forward, as in every model; a door blocks movement along X and spans its tile along Z."""
+"""The Verdant Hollow's own models: the withy gate (`door model=withy`), the hollow's plain door; its meadow
+grass and the roots through its ceilings; and the furniture of its earthen houses, the table, chair and shelf
+that whoever lived there cut out of the wood round them. +X is forward, as in every model; a door blocks
+movement along X and spans its tile along Z."""
 
 import math
 import random
 
-from ashen_vault.render.parts import WHITE, _bar, _dim, _ease
+from ashen_vault.render.parts import WHITE, _bar, _dim, _ease, _flame
 
 WITHY_HALF = 0.74  # half the width of a withy gate's opening, post to post
 WITHY_TOP = 2.45  # the underside of its lintel log
@@ -225,3 +227,95 @@ def ceiling_roots(r, tuft, ceil_h):
         x = max(-0.85, min(0.85, x + rng.uniform(-0.25, 0.25)))
         z = max(-0.85, min(0.85, z + rng.uniform(-0.25, 0.25)))
         _hanging_root(r, rng, x, top, z, tuft.hang * rng.uniform(0.4, 1.0))
+
+
+# --- the earthen houses' furniture --------------------------------------------------------------------
+
+SPLIT_WOOD = (150, 116, 76)  # the sawn face of a split log
+CLAY = (138, 96, 66)
+CLAY_PALE = (164, 138, 104)
+HOLLOW_TABLE_TOP = 0.8
+HOLLOW_CANDLE = (0.1, -0.4)
+
+
+def hollow_table(r, seed):
+    """The earthen houses' table, its length along Z: two halves of one split trunk, bark still on their
+    edges, laid over two sawn stumps and bound with vine, moss in the seam. Clay bowls and a candle stub."""
+    top = HOLLOW_TABLE_TOP
+    for s in (-1, 1):
+        long = 1.62 - (seed + s) % 3 * 0.07  # neither half sawn to the other's length
+        r.part("cube", s * 0.23, top - 0.04, s * 0.03, 0.42, 0.08, long, SPLIT_WOOD, tex="wood_plank")
+        r.part("cyl", s * 0.42, top - 0.06, s * 0.03, 0.14, long, 0.12, POST, tex="bark", rx=math.pi / 2)
+        z = s * 0.46
+        r.part("cyl", 0, (top - 0.1) / 2, z, 0.44, top - 0.1, 0.44, POST, tex="bark")  # a stump
+        r.part("cyl", 0, top - 0.09, z, 0.4, 0.03, 0.4, SPLIT_WOOD)
+        for k in range(3):  # its roots
+            a = k * math.tau / 3 + s + seed
+            foot = (math.cos(a) * 0.38, 0.03, z + math.sin(a) * 0.3)
+            _bar(r, (math.cos(a) * 0.16, 0.2, z + math.sin(a) * 0.16), foot, 0.09, POST)
+        r.part("cube", 0, top + 0.004, z + s * 0.14, 0.98, 0.02, 0.06, LASHING)
+        for x in (-0.49, 0.49):
+            r.part("cube", x, top - 0.06, z + s * 0.14, 0.03, 0.14, 0.06, LASHING)
+    for k in range(4):
+        r.part("sphere", 0, top - 0.005, -0.5 + k * 0.34, 0.07, 0.04, 0.2, MOSS)
+    r.part("cyl", -0.22, top + 0.04, 0.22, 0.26, 0.08, 0.26, CLAY)
+    r.part("cyl", -0.22, top + 0.082, 0.22, 0.2, 0.006, 0.2, (52, 40, 30))
+    r.part("cyl", 0.24, top + 0.08, 0.42, 0.12, 0.16, 0.12, CLAY_PALE)
+    if seed % 2:
+        r.part("cyl", 0.26, top + 0.03, 0.06, 0.22, 0.06, 0.22, CLAY, rz=0.12)
+    else:
+        for k in range(3):
+            r.part("sphere", 0.22 + k * 0.07, top + 0.03, 0.02 + k % 2 * 0.08, 0.08, 0.07, 0.08, FUNGUS_CAP)
+    x, z = HOLLOW_CANDLE
+    r.part("cyl", x, top + 0.015, z, 0.18, 0.03, 0.18, CLAY)
+    r.part("cyl", x, top + 0.08, z, 0.07, 0.12, 0.07, (214, 202, 168))
+
+
+def hollow_table_flame(r, t):
+    """The candle stub burning on a `hollow_table`, drawn live over it."""
+    x, z = HOLLOW_CANDLE
+    _flame(r, x, HOLLOW_TABLE_TOP + 0.17, z, 0.05, t)
+
+
+def hollow_chair(r, seed):
+    """The earthen houses' chair, drawn up to what stands before it (+X): a round of trunk for a seat on
+    three forked legs, and a back of bent withies woven between two saplings with their bark on."""
+    with r.at(0.42, 0, (seed % 3 - 1) * 0.07, ry=(seed % 5 - 2) * 0.1):
+        r.part("cyl", 0, 0.42, 0, 0.48, 0.1, 0.48, POST, tex="bark")
+        r.part("cyl", 0, 0.475, 0, 0.43, 0.02, 0.43, SPLIT_WOOD)
+        for size, rgb in ((0.3, _dim(SPLIT_WOOD, 0.82)), (0.15, SPLIT_WOOD)):  # its rings
+            r.part("cyl", 0, 0.486 + (0.3 - size) * 0.03, 0, size, 0.008, size, rgb)
+        for k in range(3):
+            a = k * math.tau / 3
+            _bar(r, (math.cos(a) * 0.13, 0.4, math.sin(a) * 0.13),
+                 (math.cos(a) * 0.24, 0.02, math.sin(a) * 0.24), 0.065, STAKE)  # fmt: skip
+        for s in (-1, 1):
+            _bar(r, (-0.17, 0.4, s * 0.16), (-0.27, 1.06 + (seed + s) % 2 * 0.08, s * 0.2), 0.05, STAKE)
+            r.part("cube", -0.17, 0.47, s * 0.16, 0.08, 0.1, 0.08, LASHING)
+        for k in range(5):  # the withies, in and out
+            y, lean = 0.6 + k * 0.1, -0.2 - k * 0.015
+            bow = 0.03 if k % 2 else -0.03
+            _bar(r, (lean, y, -0.22), (lean + bow, y + 0.01, 0), 0.032, WITHY if k % 2 else STAKE)
+            _bar(r, (lean + bow, y + 0.01, 0), (lean, y, 0.22), 0.032, WITHY if k % 2 else STAKE)
+        r.part("sphere", -0.26, 1.04, 0.2, 0.1, 0.07, 0.12, VINE_LEAF)
+
+
+def hollow_shelf(r, seed):
+    """Two half-logs on forked pegs driven into the earth at local -X: clay crocks with cloth over them,
+    dried caps on a string and a bundle of roots."""
+    for y, long in ((1.22, 1.5), (1.78, 1.24)):
+        r.part("cube", -0.84, y, 0, 0.28, 0.05, long, SPLIT_WOOD, tex="wood_plank")
+        r.part("cyl", -0.71, y - 0.02, 0, 0.08, long, 0.08, POST, tex="bark", rx=math.pi / 2)
+        for s in (-1, 1):
+            _bar(r, (-0.98, y - 0.2, s * long * 0.38), (-0.74, y - 0.03, s * long * 0.38), 0.05, STAKE)
+    for k in range(4):
+        z, high = -0.52 + k * 0.34, 0.16 + (seed + k) % 3 * 0.05
+        r.part("cyl", -0.85, 1.245 + high / 2, z, 0.18, high, 0.18, CLAY if (seed + k) % 2 else CLAY_PALE)
+        r.part("cyl", -0.85, 1.255 + high, z, 0.2, 0.03, 0.2, _dim(SPLIT_WOOD, 0.9))
+    for k in range(3):
+        _bar(r, (-0.92, 1.84, -0.42 + k * 0.03), (-0.76, 1.84 + k * 0.03, -0.06 + k * 0.04), 0.045, ROOTS[k])
+    r.part("sphere", -0.85, 1.89, 0.34, 0.2, 0.18, 0.2, CLAY)
+    r.part("cyl", -0.85, 1.99, 0.34, 0.1, 0.05, 0.1, CLAY)
+    for k in range(5):  # the caps, strung under the lower shelf
+        sag = 0.08 * math.sin((k + 0.5) * math.pi / 5)
+        r.part("sphere", -0.73, 1.1 - sag, (k - 2) * 0.17, 0.09, 0.05, 0.1, FUNGUS_CAP)

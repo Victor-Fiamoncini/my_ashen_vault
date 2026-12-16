@@ -110,6 +110,8 @@ STATIC_BLOCKERS = (
     *("telescope", "mourning_statue", "broken_statue", "surgical_trolley", "drawers", "withered_bloom"),
     *("dry_fountain", "silk_guest", "silk_watchman", "great_loom", "counterweight", "cage"),
     *("specimen_tube", "gown_stand", "dress_form", "spinning_wheel", "cutting_table", "lyra_shrine"),
+    *("loom_table", "loom_chair", "servant_bed", "servant_drawers", "servant_trunk", "wash_stand"),
+    *("hollow_table", "hollow_chair"),
 )
 
 
@@ -787,14 +789,34 @@ def _walker(m, open_tiles=(), shortcuts=False, avoid=()):
         for b in ends[1]:
             links.setdefault(b, []).extend(ends[0])
 
+    # A deck over dry floor you can also walk under (`bridge model=lane`): the tile itself counts as the
+    # deck, and whoever comes to it from below crosses to the first tile past it, never up onto it.
+    spans = {t for t, deck in decks.items() if deck - m[t].floor >= collision.BODY_HEIGHT + 0.5
+             and m[t].walkable and not m[t].needs_footing}  # fmt: skip
+
     def floating(tx, tz):
         return (tx, tz) in decks
+
+    def below(tile, n):
+        """The tile past the span that begins at `n`, walking on from `tile` at its own floor."""
+        dx, dz = n[0] - tile[0], n[1] - tile[1]
+        while n in spans:
+            if not collision.passable(m, *n, m[tile].floor):
+                return None
+            n = (n[0] + dx, n[1] + dz)
+        return n if collision.passable(m, *n, m[tile].floor) else None
 
     def moves(tile):
         x, z = tile
         out = list(links.get(tile, []))
+        if tile not in spans:
+            near = [(x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)]
+            low = [n for n in near if n in spans and decks[n] - m[tile].floor > collision.STEP_HEIGHT + 1e-6]
+            out += [past for past in (below(tile, n) for n in low) if past]
+        else:
+            low = []
         for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
-            if collision.passable(m, *n, decks.get(tile, m[tile].floor), floating=floating):
+            if n not in low and collision.passable(m, *n, decks.get(tile, m[tile].floor), floating=floating):
                 out.append(n)
         return [n for n in out if n not in blocked]
 

@@ -599,6 +599,21 @@ FACING_PROPS = (
 FACING_PROPS = (*FACING_PROPS, "spinning_wheel", "cutting_table", "lyra_shrine")
 LANDMARKS = (*LANDMARKS, "loom_tower", "curtain_bay")
 STATIC_PROPS = STATIC_PROPS | frozenset(LOOM_DRESSING)
+# Its servants' wing (`render/loom_quarters.py`), with the castle's own plain table and chair, and the
+# furniture of the Hollow's earthen houses (`render/verdant_models.py`). All are baked; a table's candle is
+# drawn live (`world_view.LIVE_PARTS`).
+QUARTERS_FLOOR = ("loom_table", "loom_chair", "servant_bed", "servant_drawers", "servant_trunk", "wash_stand")
+QUARTERS_WALL = ("peg_rail", "bell_board")
+HOLLOW_FURNITURE = ("hollow_table", "hollow_chair")
+BLOCKING_PROPS = (*BLOCKING_PROPS, *QUARTERS_FLOOR, *HOLLOW_FURNITURE)
+FACING_PROPS = (*FACING_PROPS, *QUARTERS_FLOOR, *HOLLOW_FURNITURE)
+WALL_PROPS = (*WALL_PROPS, *QUARTERS_WALL, "hollow_shelf")
+STATIC_PROPS = STATIC_PROPS | {*QUARTERS_FLOOR, *QUARTERS_WALL, *HOLLOW_FURNITURE, "hollow_shelf"}
+PROP_TOP = {
+    **PROP_TOP,
+    **{"loom_table": 0.85, "loom_chair": 1.05, "servant_bed": 0.95, "servant_drawers": 1.1},
+    **{"servant_trunk": 1.0, "wash_stand": 1.0, "hollow_table": 0.85, "hollow_chair": 1.1},
+}
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
 # live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard

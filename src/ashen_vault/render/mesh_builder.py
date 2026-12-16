@@ -77,6 +77,7 @@ LIGHT_KINDS = (
     "moss_shelf",
     "specimen_tube",
     "lyra_shrine",
+    "hollow_table",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -94,6 +95,7 @@ LIGHT_Y = {
     "vat": "1.2",
     "specimen_tube": "1.5",
     "lyra_shrine": "1.9",
+    "hollow_table": "1.3",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -182,6 +184,7 @@ LIGHT_RADIUS = {
     "moss_shelf": "5",
     "specimen_tube": "4.5",
     "lyra_shrine": "6",
+    "hollow_table": "5",
     "candelabra": "7",
     "vat": "4",
 }

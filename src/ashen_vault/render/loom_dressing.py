@@ -630,3 +630,19 @@ def banquet_flames(r, i, n, t):
     if _DISHES[i % len(_DISHES)] is _candelabrum:
         for k, (x, high) in enumerate(BRANCHES):
             _flame(r, x, TABLE_TOP + high + 0.17, 0, 0.045, t + i * 1.3 + k * 0.7)
+
+
+# --- the lane over the servants' passage --------------------------------------------------------------
+
+LANE_THICK = 0.6  # metres from the lane's earth to the crown of the passage under it: one step of the lane
+
+
+def lane_bridge(r):
+    """One tile of the bridge that carries the postern's lane over the servants' passage (`bridge
+    model=lane`), its deck at y = 0: the lane's own trodden earth on slabs of her stone, and under them a
+    rib across the passage and a timber laid to prop it."""
+    r.part("cube", 0, -0.03, 0, 2.0, 0.06, 2.0, WHITE, tex="dirt_path")
+    r.part("cube", 0, -(LANE_THICK + 0.06) / 2, 0, 2.0, LANE_THICK - 0.06, 2.0, WHITE, tex=STONE_TEX)
+    r.part("cube", 0, -LANE_THICK - 0.05, 0, 0.36, 0.1, 2.0, DRESSED, tex=STONE_TEX)
+    for s in (-1, 1):  # corbels where the rib meets the walls
+        r.part("cube", 0, -LANE_THICK - 0.18, s * 0.92, 0.3, 0.2, 0.16, DRESSED, tex=STONE_TEX)

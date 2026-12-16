@@ -50,6 +50,8 @@ def all_textures():
         "cliff_rock": cliff_rock(),
         "ravine": ravine(),
         "log_wall": log_wall(),
+        "daub_wall": daub_wall(),
+        "earth_wall": earth_wall(),
         "ossuary": ossuary(),
         "web_wall": web_wall(),
         "black_brick": black_brick(),
@@ -93,6 +95,7 @@ def all_textures():
         "rotten_wood": rotten_wood(),
         "castle_stone": castle_stone(),
         "loom_stone": loom_stone(),
+        "limewash": limewash(),
         **{
             f"loom_painting_{design}_{col}{row}": loom_painting(design, col, row)
             for design, canvas in CANVASES.items()
@@ -901,6 +904,54 @@ def log_wall():
     return build(px)
 
 
+def daub_wall():
+    """An earthen house's wall: daub of mud and straw, smoothed on by hand between rough posts, dried and
+    cracked, and fallen away along the foot of one panel from the withies woven under it."""
+
+    def px(x, y):
+        n = fbm(x, y, 2601)
+        post = 6 + noise(0, y, 8, 2602) * 2
+        if x < post:  # a post with its bark on
+            grain = (noise(x, y, 4, 2603) - 0.5) * 0.3
+            return tint([88, 64, 42], 0.58 + math.sin(x / post * math.pi) * 0.34 + grain)
+        fallen = noise(x, y, 16, 2607) * 0.6 + n * 0.4 - abs(y - 46) * 0.016 - abs(x - 40) * 0.006
+        if fallen > 0.36:  # the withies, bowed over and under their stakes
+            weave = math.sin(x * math.tau / 16 + (y // 4 % 2) * math.pi)
+            round_ = (0.55, 1.0, 0.9, 0.6)[y % 4]
+            return tint([112, 88, 58], (0.62 + weave * 0.16) * round_ + n * 0.12)
+        if fallen > 0.32:
+            return tint([92, 68, 46], 0.82 + n * 0.2)  # the daub's broken edge
+        hand = math.sin((x * 0.6 + y + noise(x, y, 16, 2604) * 22) * math.tau / 16) * 0.05
+        c = tint([138, 106, 74], 0.7 + (n - 0.5) * 0.42 + hand)
+        if abs(fbm(x, y, 2605) - 0.5) < 0.012 and noise(x, y, 16, 2608) > 0.5:
+            return tint(c, 0.66)  # a crack where it dried
+        if hash_(x // 3, y, 2606) > 0.975:
+            return tint([160, 134, 88], 0.85)  # straw
+        return c
+
+    return build(px)
+
+
+def earth_wall():
+    """A wall cut in the ground itself: packed soil in slumping bands, the marks of the spade in it and a
+    few pebbles."""
+    pebbles = ((14, 22, 3.2, 2.4), (44, 9, 2.2, 1.7), (52, 43, 3.6, 2.6), (27, 54, 2.0, 1.6))
+
+    def px(x, y):
+        n = fbm(x, y, 2621)
+        band = math.sin((y + noise(x, y, 16, 2622) * 12) * math.tau / 32)
+        c = tint([112, 82, 58], 0.68 + band * 0.1 + (n - 0.5) * 0.6)
+        for cx, cy, rx, ry in pebbles:
+            u, v = (x - cx) / rx, (y - cy) / ry
+            if u * u + v * v < 1:
+                return tint([104, 94, 80], 0.8 - v * 0.16 + (n - 0.5) * 0.3)
+        if noise(x, y, 8, 2624) > 0.74 and y % 8 < 2:
+            return tint(c, 0.74)  # where the spade bit
+        return c
+
+    return build(px)
+
+
 def _charnel(x, y):
     """The dead packed behind the Ossuary Cells' walls: courses of small skulls between courses of long
     bones stacked end-on, all grey-yellow with age, in dark mortar."""
@@ -1607,6 +1658,25 @@ def loom_stone():
         if y % 16 == 15 or xx % 32 == 31:
             k *= 0.8
         return tint([124, 124, 108], k)
+
+    return build(px)
+
+
+def limewash():
+    """The servants' walls: her stone under a coat of limewash gone yellow, flaked off in patches down to
+    the blocks and the moss in their joints."""
+    stone = loom_stone()
+
+    def px(x, y):
+        n = fbm(x, y, 1721)
+        wear = noise(x, y, 16, 1722) * 0.45 + noise(x, y, 8, 1723) * 0.2 + n * 0.35
+        at = (y * SIZE + x) * 4
+        if wear > 0.64:
+            return list(stone[at : at + 3])
+        k = 0.74 + (n - 0.5) * 0.34 - max(wear - 0.54, 0.0) * 1.4  # it greys and thins before it flakes
+        if y % 16 == 0 or (x + (0 if y // 16 % 2 == 0 else 16)) % 32 == 0:
+            k *= 0.86  # the joints showing through it
+        return tint([164, 152, 126], k)
 
     return build(px)
 

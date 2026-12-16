@@ -21,7 +21,12 @@ def test_every_house_and_burrow_of_the_hollow_has_roots_through_its_ceiling(holl
     for tx, tz, tile in hollow.each_tile():
         if tile.walkable and tile.ceil_tex in ("wood_plank", "bark", "canopy") and tile.ceil is not None:
             assert (tx, tz) in rooted, (tx, tz)
-    for kind in ("hearth", "table", "save_statue"):  # over the furniture too, but never under the sky
+    for kind in (
+        "hearth",
+        "hollow_table",
+        "loom_table",
+        "save_statue",
+    ):  # over the furniture too, but never under the sky
         for spec in (s for s in hollow.entities if s.kind == kind):
             assert ((spec.tx, spec.tz) in rooted) == (hollow[spec.tx, spec.tz].ceil is not None)
 

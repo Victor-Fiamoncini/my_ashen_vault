@@ -34,14 +34,15 @@ edge_tex = vine_wall
 // the Royal Gallery, its portraits in the Line of Monarchs (candles in their order open the treasury),
 // and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
 // unbolts the queen's door. Beside that, the postern, barred from inside, opens on the lane back down to the
-// forecourt. Past her door Luciana waits in her walled backyard under the sky.
+// forecourt. Under that lane a passage runs from the sewing hall's west end to the servants' wing: their hall,
+// the dormitory and the housekeeper's room. Past her door Luciana waits in her walled backyard under the sky.
 
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
 a = wall tex=cliff_rock top=9 cap=cliff_rock
 b = wall tex=bark top=8 cap=canopy
 t = wall tex=bark top=16 cap=canopy
-c = wall tex=log_wall top=7.3 cap=roof
+c = wall tex=daub_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
 | = wall tex=rough_stone top=1.4 cap=rough_stone thin=0.4
@@ -71,7 +72,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 0 = floor tex=grass h=1 side=bark
 1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
 2 = floor tex=dirt_path h=1.2 side=bark
-3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
@@ -80,7 +81,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=rapids
 , = floor tex=rough_stone h=0.4 side=rough_stone
 . = floor tex=dirt_path h=0.8 side=bark
-- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
 % = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 ^ = water tex=bog h=0.2 side=rough_stone
@@ -88,16 +89,16 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 _ = floor tex=dirt_path h=0.4 side=cliff_rock dark=0.2
 : = floor tex=rough_stone h=0.2 side=rough_stone
 ! = floor tex=rough_stone h=0 side=rough_stone
-? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
-< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
+< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 > = floor tex=dirt_path h=0.6 side=bark dark=0.15
 ( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
 ) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock dress=roots
 + = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
 @ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
-{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
-} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
@@ -130,14 +131,19 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ь = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=11
 э = floor tex=grass h=2.8 side=loom_stone dark=0.1
 ю = floor tex=cobble_moss h=2.8 side=loom_stone dark=0.1
-я = floor tex=dirt_path h=2.4 side=loom_stone dark=0.2
-ђ = floor tex=dirt_path h=2 side=loom_stone dark=0.2
+я = floor tex=dirt_path h=2.2 side=loom_stone dark=0.2
 ѓ = floor tex=dirt_path h=1.6 side=loom_stone dark=0.2
-є = floor tex=dirt_path h=1.2 side=loom_stone dark=0.2
-ѕ = floor tex=dirt_path h=0.8 side=loom_stone dark=0.2
+є = floor tex=dirt_path h=1 side=loom_stone dark=0.2
 і = floor tex=dirt_path h=2.8 side=loom_stone dark=0.2
 Ḁ = floor tex=cobble_moss h=0.4 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
 ḁ = floor tex=flagstone h=2.8 ceil=8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
+// Its servants' wing, under limewash: the passage below the postern's lane (its mouths, and the stretch the
+// lane's bridge roofs over), the corridor, the dormitory's boards and the servants' hall.
+Ֆ = floor tex=flagstone h=-0.2 ceil=2.2 side=loom_stone ceil_tex=loom_stone roof_tex=loom_stone dark=0.4 roof=9 lining=limewash
+Դ = floor tex=flagstone h=-0.2 side=loom_stone dark=0.5
+Ա = floor tex=flagstone h=-0.2 ceil=3 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Բ = floor tex=wood_plank h=-0.2 ceil=3.2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Գ = floor tex=flagstone h=-0.2 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9 lining=limewash
 
 [grid]
 ################################################################
@@ -161,22 +167,22 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
 ############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
 ############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
-############################ииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
-############################аіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
-############################аяяяаẇЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
-############################ађђђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
-############################аѓѓѓаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
-############################аєєєаҒẅẅẆҮẊẋҢссллḃлллллḋлЭаẍччччаха#
-############################аѕѕѕаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
-############################аnnnасЊсҚсҚсссаааааСḀУаẏччччччччцца#
-######################ḇ#####аnnnаҐсẈҢҮẉсẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
-######################аааааааnnnааааааааааааааааПаааааааааааааа#
+################ааааааааааааииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
+################аՁՂՁՂՁԵаԺаՃՁаіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
+################аԷԲՓՋԲԲԲԱԲԲԷаіііаẇЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
+################аՄԽՄՅՄԻаԱаԻՆаіііаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+################ааааааааԱааааіііаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
+################аՎԳՊՊՏՈаԱԱՀԱՖդդդՖсẅẅẆҮẊẋҢссллḃлллллḋлЭаẍччччаха#
+################аԳԳՌՑԳՇаԶааааяяяаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
+################аԳՍՐՐԳԳԱԱааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччцца#
+###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
+################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
 #ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdНḆ##
 #ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
-#cH111111IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
-#c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
+#cHե1էը11IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
+#cզ11111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
 #ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
-#c--O?<111cnnddddddDddddDDddddDdDDdddDddddoμod#ḇ##############ḇ#
+#cթ-O?<111cnnddddddDddddDDddddDdDDdddDddddoμod#ḇ##############ḇ#
 #cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oD##################
 #c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oD##################
 #ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oD##################
@@ -202,8 +208,8 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 #eeeeeeeeqвεfвÊff555ÉÉввfffввввввввввÊввввf5вввfÉÉÉfвκqÇÇÇÇÇÇÇÇ#
 #eeeeeeeeÇвffÊÊÊвв555fвfвεввfввËвÌfввввfÍв5вffвÉÉÈÉÉffqÇqqÇÇÇÇÇ#
 #eeÎ33eeeqfввввfвÍв555ввввввfËfÏвËffÊвввв5вfεffвÉÉÉвfвqÇÇÇÇÇÇÇÇ#
-#e3Ð3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
-#e33e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
+#eիÐ3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
+#eժ3e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
 #e333Ð3eeexxxxxггhгггζxxxгггÕhÓÓÓгÕгггxгhгζггhhÖггггггÔ4ÔÔÔÔÔÔÔ#
 #eØ33ÙÚee4гxxxxxxгÖгггhxxxhгггhÓгггhгxггггhггhÖÖггhhггπeeeeeeee#
 #e3Ñξ3eee4гггζxxxxÖггггhxxгhггÕгÕггhxhhhhгhгhÖгÖÖÖhζггÔeeeeeeee#
@@ -240,7 +246,12 @@ A = crate on=d
 B = barrel on=d
 C = chest item=red_tonic count=2 model=worn on=d
 D = tree on=d
-H = table on=1
+H = hollow_table yaw=0 on=1
+ե = hollow_chair yaw=180 on=1
+զ = hollow_chair yaw=-90 on=1
+է = hollow_shelf on=1
+ը = candles on=1
+թ = hollow_shelf on=-
 I = barrel on=1
 J = bark_husk on=d
 N = door from=n model=withy on=&
@@ -274,6 +285,8 @@ Z = bridge deck=-0.3 model=log on=~
 Í = bark_husk on=f
 Î = cobweb on=3
 Ï = hint text="Words worn into the standing stones:|Fire answers the green." on=f
+ժ = hollow_table yaw=0 on=3
+ի = hollow_chair yaw=90 on=3
 Ð = roots on=3
 Ñ = mire_slime on=3
 Ò = bones on=3
@@ -436,9 +449,42 @@ Z = bridge deck=-0.3 model=log on=~
 Ң = candelabra on=с
 Қ = candles on=с
 Ү = cobweb model=loom on=с
+ա = loom_chair yaw=0 on=с
+// Off the hall's west end, the servants' wing, as they left it the day she sent the court home: a passage
+// under the postern's lane, which crosses it on a bridge, to the servants' hall, the dormitory and the
+// housekeeper's room.
+դ = bridge deck=2.8 model=lane on=Դ
+Ժ = cobweb model=loom on=Ա
+Զ = peg_rail on=Ա
+Հ = candles on=Ա
+Ձ = servant_bed yaw=90 on=Բ
+Մ = servant_bed yaw=-90 on=Բ
+Ղ = servant_drawers yaw=90 on=Բ
+Խ = servant_drawers yaw=-90 on=Բ
+Ճ = servant_drawers yaw=90 title="The housekeeper's book" read="The last page, in a small square hand.|'All sent home at noon with a month's pay. She would not say why. She kept her hands in her sleeves.|'I left my keys on the hook. I have set the table for her, in case she comes down.'" on=Բ
+Յ = servant_trunk yaw=-90 on=Բ
+Ե = peg_rail on=Բ
+Է = cobweb model=loom on=Բ
+Ջ = rafter_spider on=Բ
+Ի = candles on=Բ
+Ն = chest item=red_tonic gold=70 model=silkbound on=Բ
+Վ = cupboard yaw=90 on=Գ
+Պ = loom_chair yaw=90 on=Գ
+Տ = bell_board title="The bells" read="Seven bells on springs, a room painted under each.|Six are furred with dust. The one marked 'Bedchamber' has been polished by the pull of a thread." on=Գ
+Ո = cobweb model=loom on=Գ
+Ռ = loom_table yaw=90 style=laid on=Գ
+Ց = loom_table yaw=90 style=candle on=Գ
+Ւ = candelabra on=Գ
+Ս = loom_chair yaw=90 fallen on=Գ
+Ր = loom_chair yaw=-90 on=Գ
+Շ = candles on=Գ
+Չ = wash_stand yaw=0 on=Գ
+Փ = light y=2.4 radius=7 color=0.72,0.5,0.34 on=Բ
+Ք = peg_rail on=Գ
+Օ = barrel on=Գ
 // The kitchen, in the east wing, and the steps down from it.
 Ұ = hearth on=т
-Һ = table on=т
+Һ = loom_table yaw=90 on=т
 Ә = shelf on=т
 Ө = candelabra on=т
 Ѣ = cupboard on=т
