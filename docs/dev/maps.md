@@ -484,7 +484,10 @@ How `.map` files work and what can stand on a tile.
   (`models.secret_wall`), letting you through at once (`model=vines top=6` matches the jungle's vine walls; `model=web` is a sheet of
   silk that blades can't cut and only fire burns: Pyre, a fiery art, or a Flame Bolt that strikes it;
   it burns away over about two seconds, `models.burning_web`, but lets you through at once).
-  Luciana's Castle builds three puzzles on fire and silk (`world/castle_puzzles.py`, worked out from the
+  Luciana's Castle hangs `loom_window`s (`style=queen|roses|night`, `rise=` its sill's height, `color=` the
+  light it throws) in its Great Hall: each is 4 m wide and 5.7 m high, so it needs three tiles of solid wall
+  behind it. Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
+  It builds three puzzles on fire and silk (`world/castle_puzzles.py`, worked out from the
   props and the save's flags alone; any fire serves, `World._touch_with_fire`, though never through a wall or a shut door). A `seal=<id>` shared by
   `brazier unlit`s and `secret_wall model=web`s makes that silk too thick to burn until every one of the
   seal's braziers is lit. A `silk_strand to=<tx>,<tz>` runs over the rafters to what hangs on that tile: a
@@ -545,6 +548,11 @@ How `.map` files work and what can stand on a tile.
     opened it (`doors.swings_away`). It stands in plain wall: its jambs, lintel, sill and the masonry over
     it up to the ceiling are the walls' own brick (`world_view._flank_tex`) in their own tint
     (`test_the_prison_has_no_wooden_doors_only_its_iron_cell_doors_and_two_boss_doors`).
+  - `model=loom` is Luciana's Castle's (`loom_dressing.loom_door`): two leaves of walnut and wine-red lacquer,
+    gilt-panelled, 3.7 m tall, so its tile wants a ceiling at least 5 m over its floor. They part away from
+    whoever opened them (`doors.swings_away`), a one-way door's bar lifting first. On each side where the
+    floor before it and before the wall either side is open and 5 m high, it gets a carved portal with her
+    crown in its gable (`world_view._portal_sides`).
   - `boss=<dead_flag>` is a boss's great door (`models.boss_door`, dressed for its boss by `BOSS_DOORS` /
     `DOOR_ARCHES` / `DOOR_LEAVES`, keyed by the `dead_flag`; a new boss door needs an entry in each;
     under a vault higher than its lintel, `models.boss_door_infill` walls the opening up to the ceiling,

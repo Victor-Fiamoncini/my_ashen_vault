@@ -13,6 +13,7 @@ from ashen_vault.render import (
     fen_models,
     forge_models,
     herran_models,
+    loom_dressing,
     loom_models,
     moon_models,
     prison_models,
@@ -2531,7 +2532,7 @@ DOOR_FRAME_LIGHT = (88, 80, 80)
 
 def door(
     r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
-    wall_tex=None,
+    wall_tex=None, portals=(),
 ):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
@@ -2542,6 +2543,8 @@ def door(
     a one-way door's drop-bar on the side `bar` (+1 or -1 along the slab's local X), coped when `capped`;
     "withy" is the Verdant Hollow's gate of woven saplings (`verdant_models.withy_gate`), swinging on its
     rope loops away from its bar (`bar` as a grille's), the passage's `wall_tex` round it;
+    "loom" is Luciana's Castle's, two tall leaves parting toward `swing` (`loom_dressing.loom_door`), with
+    a carved portal on the sides in `portals`;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
     `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
@@ -2562,6 +2565,9 @@ def door(
             return
         if style == "sealed":
             herran_models.sealed_gate(r, open_t, frame, eyes, t)
+            return
+        if style == "loom":
+            loom_dressing.loom_door(r, open_t, frame, swing, bar, wall_tex or "loom_stone", portals)
             return
         if style == "cell":
             cell_door(r, open_t, frame, wall_tex or "stone_brick", swing)

@@ -36,6 +36,8 @@ TALLOW = (208, 198, 166)
 EARTH = (52, 44, 34)
 CANE = (74, 62, 44)
 ROSE = (74, 22, 30)
+DEAD_PETALS = ((134, 46, 56), (112, 34, 62), (150, 104, 92))  # crimson, wine, and one bleached to paper
+LEAF_DEAD = (104, 84, 50)
 SLATE = (64, 70, 66)
 PANE = (120, 200, 110)  # the green light in a tower's window
 
@@ -518,29 +520,129 @@ def great_loom(r, seed):
         r.part("sphere", 0.5, 0.26, z, 0.26, 0.18, 0.26, (SILK, GOWN_WORN, SILK_DARK)[k])
 
 
+def web_card(r, x, y, z, high, wide, tex="web_orb", rgb=SILK, **turn):
+    """A sheet of web (`web_orb`, `web_corner` or `web_rag`) standing in the plane x, `wide` along Z: cut
+    out of a texture, so it costs one part however fine its threads."""
+    r.part("cube", x, y, z, 0.001, high, wide, rgb, tex=tex, **turn)
+
+
+def _dead_rose(r, x, y, z, size, turn, petals, wrapped=False):
+    """A rose that died open: petals curled round a black heart, nodding on its neck to `turn`; or a knob
+    of silk with a little of its red showing (`wrapped`)."""
+    with r.at(x, y, z, ry=turn, rz=-0.9):
+        if wrapped:
+            r.part("sphere", 0, 0, 0, size * 1.1, size * 1.4, size * 1.1, SILK)
+            r.part("cube", 0, 0, 0, size * 1.14, size * 0.16, size * 1.14, SILK_DARK, rx=0.3)
+            r.part("sphere", 0, size * 0.55, 0, size * 0.5, size * 0.4, size * 0.5, petals)
+            return
+        r.part("cone", 0, -size * 0.4, 0, size * 0.5, size * 0.5, size * 0.5, LEAF_DEAD, rx=math.pi)
+        for k in range(5):
+            a = k * math.tau / 5
+            r.part("sphere", math.cos(a) * size * 0.36, 0, math.sin(a) * size * 0.36, size * 0.62, size * 0.5,
+                   size * 0.3, petals if k % 2 else _dim(petals, 0.75), ry=math.pi / 2 - a)  # fmt: skip
+        r.part("sphere", 0, size * 0.12, 0, size * 0.4, size * 0.4, size * 0.4, _dim(ROSE, 0.55))
+
+
+def _rose_bush(r, x, z, seed, high, canes=4, spread=0.42):
+    """A rose bush gone to bare wood, rooted at (x, z): canes arching out of one gnarled stock, thorned,
+    with brown leaves still hanging, each ending in a dead bloom, a hip or a snapped end."""
+    r.part("frustum", x, 0.24, z, 0.16, 0.2, 0.16, _dim(CANE, 0.75), tex="bark")
+    for k in range(canes):
+        a = k * math.tau / canes + seed * 0.83
+        out = spread * (0.7 + (k * 3 + seed) % 4 * 0.14)
+        up = high * (0.72 + (k * 5 + seed) % 4 * 0.1)
+        c, s = math.cos(a), math.sin(a)
+        foot = (x, 0.26, z)
+        mid = (x + c * out * 0.35, 0.2 + up * 0.62, z + s * out * 0.35)
+        top = (x + c * out, 0.2 + up, z + s * out)
+        _bar(r, foot, mid, 0.05, CANE)
+        _bar(r, mid, top, 0.034, _dim(CANE, 1.25))
+        for i in range(3):  # thorns and shrivelled leaves up the cane
+            f = 0.35 + i * 0.3
+            px, py, pz = (foot[n] + (mid[n] - foot[n]) * f for n in range(3))
+            r.part("cone", px + s * 0.04, py, pz - c * 0.04, 0.03, 0.09, 0.03, _dim(CANE, 1.4), rx=1.2, ry=a)
+            qx, qy, qz = (mid[n] + (top[n] - mid[n]) * f for n in range(3))
+            r.part("wedge", qx, qy - 0.06, qz, 0.1, 0.13, 0.03, LEAF_DEAD, ry=a + i * 2.1, rx=0.5)
+        end = (k + seed) % 4
+        if end < 3:
+            petals = DEAD_PETALS[(k + seed // 2) % len(DEAD_PETALS)]
+            _dead_rose(r, *top, 0.17 + (seed + k) % 3 * 0.025, -a, petals, wrapped=end == 2)
+        else:
+            r.part("sphere", *top, 0.07, 0.09, 0.07, ROSE)  # a hip
+
+
+def _garden_spider(r, x, y, z, size=0.1):
+    """A small pale spider head down on its web, in the plane x."""
+    r.part("sphere", x, y + size * 0.4, z, size * 0.8, size * 1.2, size, SPINNER_BODY)
+    r.part("sphere", x, y - size * 0.4, z, size * 0.6, size * 0.6, size * 0.6, CHITIN)
+    for s in (-1, 1):
+        for k in range(4):
+            _bar(
+                r, (x, y - size * 0.2, z), (x, y + (k - 1.6) * size * 0.8, z + s * size * 1.5), 0.014, CHITIN
+            )
+
+
 def rose_bed(r, seed):
-    """A bed of roses long dead: a mossy stone kerb, grey earth, bare thorned canes leaning on each other
-    and a black bloom or two that never dropped."""
+    """A bed of roses long dead and long spun over: a mossy stone kerb, one stone of it slipped, grey
+    earth under fallen leaves and petals, and the bushes in one of four looks by `seed`: a thicket with
+    an orb web slung between its canes; a bush shrouded in a tent of old silk; a standard rose on one
+    tall stem, rags hanging from its crown; or two low bushes joined by a sheet with prey wound in it."""
     for s in (1, -1):
         r.part("cube", s * 0.8, 0.1, 0, 0.16, 0.22, 1.76, WHITE, tex=STONE_TEX)
-        r.part("cube", 0, 0.1, s * 0.8, 1.44, 0.2, 0.16, WHITE, tex=STONE_TEX)
+    r.part("cube", 0, 0.1, 0.8, 1.44, 0.2, 0.16, WHITE, tex=STONE_TEX)
+    r.part("cube", -0.36, 0.1, -0.8, 0.72, 0.2, 0.16, WHITE, tex=STONE_TEX)
+    r.part("cube", 0.36, 0.08, -0.84, 0.66, 0.2, 0.16, WHITE, tex=STONE_TEX, ry=0.16, rz=-0.06)  # slipped
     r.part("cube", 0, 0.08, 0, 1.46, 0.16, 1.46, EARTH, tex="dirt")
-    for k in range(6):
-        a = k * 2.4 + seed * 0.7
-        x, z = math.cos(a) * (0.2 + k * 0.07), math.sin(a) * (0.2 + k * 0.07)
-        high = 0.5 + (k * 7 + seed) % 5 * 0.11
-        mid = (x * 1.2 + 0.05, 0.14 + high * 0.6, z * 1.2)
-        top = (x * 1.7, 0.14 + high, z * 1.5 + 0.08)
-        _bar(r, (x, 0.12, z), mid, 0.035, CANE)
-        _bar(r, mid, top, 0.026, _dim(CANE, 1.2))
-        r.part("wedge", *mid, 0.07, 0.06, 0.02, _dim(CANE, 0.8), ry=a)
-        if (k + seed) % 3 == 0:
-            r.part("sphere", *top, 0.14, 0.12, 0.14, ROSE)
-            r.part("sphere", top[0], top[1] + 0.04, top[2], 0.08, 0.08, 0.08, _dim(ROSE, 0.6))
-    if seed % 2:  # a sheet of old web over the canes
-        _bar(r, (-0.5, 0.6, -0.4), (0.5, 0.45, 0.4), 0.012, SILK)
-        _bar(r, (-0.4, 0.5, 0.45), (0.45, 0.62, -0.35), 0.012, SILK)
-        _bar(r, (-0.1, 0.62, -0.5), (0.0, 0.5, 0.5), 0.012, SILK)
+    r.part("sphere", 0, 0.14, 0, 1.3, 0.16, 1.3, (104, 88, 62), tex="leaf_litter")
+    for k in range(7):  # petals and leaves come down
+        a = k * 2.4 + seed
+        d = 0.3 + k * 0.07
+        r.part("cube", math.cos(a) * d, 0.205 - k * 0.004, math.sin(a) * d, 0.09, 0.015, 0.07,
+               DEAD_PETALS[k % 3] if k % 2 else LEAF_DEAD, ry=a)  # fmt: skip
+    look = (seed * 2654435761 >> 7) % 4
+    if look == 0:
+        for k, (x, z) in enumerate(((-0.38, -0.4), (0.36, -0.08), (-0.2, 0.44))):
+            _rose_bush(r, x, z, seed + k, 0.85 + (seed + k) % 3 * 0.13)
+        with r.at(0.02, 0.74, 0.02, ry=0.5 + seed % 3 * 0.4):
+            web_card(r, 0, 0, 0, 1.0, 1.15, rx=0.2)
+            _garden_spider(r, 0.03, 0.04, -0.04)
+        with r.at(-0.2, 0.5, 0.5, ry=-0.9):
+            web_card(r, 0, 0, 0, 0.6, 0.6, rgb=SILK_DARK, rx=1.1)
+    elif look == 1:
+        _rose_bush(r, 0, 0, seed, 1.15, canes=5, spread=0.4)
+        for k in range(6):  # the tent: rags from the bush's crown down to the kerb
+            with r.at(0, 0, 0, ry=k * math.tau / 6 + seed):
+                web_card(r, 0.4, 0.74, 0, 1.1, 0.72, tex="web_rag", rgb=SILK if k % 2 else SILK_OLD, rz=0.42)
+        r.part("sphere", 0, 1.26, 0, 0.36, 0.16, 0.36, SILK)
+        for k in range(4):
+            a = k * math.pi / 2 + 0.6
+            _bar(r, (0, 1.28, 0), (math.cos(a) * 0.82, 0.22, math.sin(a) * 0.82), 0.016, SILK)
+    elif look == 2:
+        _bar(r, (0, 0.14, 0), (0.05, 1.2, 0.03), 0.08, _dim(CANE, 0.85))  # the standard, tied to its stake
+        _bar(r, (-0.12, 0.1, 0.05), (-0.06, 1.3, 0.05), 0.05, OAK)
+        r.part("cyl", -0.02, 0.8, 0.03, 0.2, 0.05, 0.14, SILK_OLD)
+        with r.at(0.05, 0.94, 0.03):
+            _rose_bush(r, 0, 0, seed, 0.5, canes=6, spread=0.52)
+            for k in range(3):
+                with r.at(0, 0, 0, ry=k * 2.1 + seed):
+                    web_card(r, 0.36, 0.16, 0, 0.8, 0.6, tex="web_rag", rgb=SILK if k else SILK_DARK)
+            web_card(r, 0, 0.36, 0, 0.85, 1.0, ry=seed * 0.7)
+        for s in (-1, 1):  # two more at its foot, cut back to the stock
+            _rose_bush(r, s * 0.46, -s * 0.4, seed + s, 0.45, canes=3, spread=0.24)
+    else:
+        _rose_bush(r, -0.4, -0.3, seed, 0.95)
+        _rose_bush(r, 0.4, 0.34, seed + 3, 0.8)
+        with r.at(0, 0.62, 0, ry=-0.7):  # the sheet slung between them, sagging
+            web_card(r, 0, 0.06, 0, 1.2, 1.3, rx=0.1, rz=1.15)
+            web_card(r, 0.1, -0.16, 0, 0.5, 0.9, tex="web_rag")
+            for k, (z, size) in enumerate(((-0.24, 0.2), (0.2, 0.14))):  # a thrush, a moth: something once
+                r.part("sphere", 0.08, 0.02 - k * 0.05, z, size, size * 0.8, size * 1.7, SILK, rx=0.3)
+                r.part("cube", 0.08, 0.02 - k * 0.05, z, size * 1.04, size * 0.84, 0.03, SILK_DARK, rx=0.3)
+    for k in range(3):  # threads moored to the kerb
+        a = seed * 1.3 + k * 2.2
+        x, z = math.cos(a), math.sin(a)
+        m = 0.8 / max(abs(x), abs(z))
+        _bar(r, (x * 0.3, 0.75, z * 0.3), (x * m, 0.2, z * m), 0.014, SILK)
 
 
 def dry_fountain(r, seed):

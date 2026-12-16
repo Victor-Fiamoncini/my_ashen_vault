@@ -134,40 +134,42 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 є = floor tex=dirt_path h=1.2 side=loom_stone dark=0.2
 ѕ = floor tex=dirt_path h=0.8 side=loom_stone dark=0.2
 і = floor tex=dirt_path h=2.8 side=loom_stone dark=0.2
+Ḁ = floor tex=cobble_moss h=0.4 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+ḁ = floor tex=flagstone h=2.8 ceil=8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
 
 [grid]
 ################################################################
 ##########################Айййййййййййййййййй###################
-###########################йŪŰэŬэŬэээŬээŬэŰŪй###################
-###########################йээээээююээээээŲэй###################
+###########################йŪŰэŬэŬээŲŬэŲŬэŰŪй###################
+###########################йээээээююэээээээŲй###################
 ###########################йŪэŦэээююэээээŨэŪй###################
 ###########################йээээээююээŤэээээй###################
 ###########################йŪэээээюŢэээээээŪй###################
-###########################йээююююююююююююээй###################
+###########################йээююююююююююююэŲй###################
 ###########################йээŮююююююююююŮээй###################
 ###########################йŪэээээююэээээээŪй###################
-###########################йээээээююээээээээй###################
+###########################йŲэээээююээээээээй###################
 ###########################йŪэээээююэээээээŪй##аааааа###########
-###########################йэŲŦэээююэээээŨээй#БаŅŁъŃа##В########
-###########################йŪŰэŬŰэююээŬэŬэŰŪй##аъъъъа#####ааааа#
+###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##В########
+###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа#####ааааа#
 ###########################йииииииŠииииииииииааааĤаааааааааĹĴĻа#
 ############################ииииииьиииаİшĚшшĜшшĞшшшшĠшшĢшшащщĿа#
 ############################ииииииŇиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
-##########################Г#иŞŐыŘыыыŖŚьшĨшшĪшшĦшшĨİшшшшшĪİаĽщща#
+##########################Г#иŞŐыŘыыыŖŚьшĨшİĪшшĦшшĨİшшшшİĪİаĽщĿа#
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
-############################иыыыыыыыŚыаааааЩЬлЭллЩлоЂоаӘӘтҰтѢĀа#
-############################иŖыыыŒыŘыŊааааалллллллЫнннаѲѲттӨттаД
+############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
+############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
 ############################иииŜиииииииааааЬлХлХХллмммаѴтҺҺтĄĆа#
-#############################аііаЅррІЄрЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
-#############################аяяарЃрррЇррррлллЦШлЦлллЮттĄттӨтта#
-#############################ађђаЅрЉІЄрЄрЈаллЪллллллллааааааауа#
-#############################аѓѓаааааааааааЭллллЪллллЩааааааафа#
-#############################аєєаҐссссҢсҮссллллллллллЭаĖĘČчĖаха#
+#############################аііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
+#############################аяяарЃрррЇррррлллЦШлЦлллЮттĄтĆӨтĆа#
+#############################ађђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+#############################аѓѓаааааааааааЭллллЪллллḄааааааафа#
+#############################аєєаҐсссҮҢсҮссллḃлллллḃлЭаĖĘČчĖаха#
 #############################аѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
-#############################аnnасЊсссссссаааааСкУаааааČччĊчцца#
-#############################аnnаҒсҢсЋссЌҒаааааккТаааааччĒчĔааа#
+#############################аnnасЊсссссссаааааСḀУаааааČччĊчцца#
+#############################аnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааа#
 #############################аnnааааааааааааааааПаааааааааааааа#
-#ddddddddddρAdBCρDDDDDρDDDddОdnnddddЕdЕdЕdddЕdЗdndЗdЕdЕdЕdЖdН###
+#ddddddddddρAdBCρDDDDDρDDDddОdnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdН###
 #ccccccccccdddddddDdddddDDdDddnnddЖddИdddddЛddddndddddddКdddd###
 #cH111111IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddО###
 #c111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖd###
@@ -373,13 +375,14 @@ Z = bridge deck=-0.3 model=log on=~
 Л = bones on=d
 М = watchman_remains title="Green Patrol" read="One of the Green Patrol, in the colours of the watch.|The spear is snapped. Whatever came, came from above." on=n
 Н = chest item=red_tonic count=2 model=worn on=d
-О = cobweb on=d
+О = cobweb model=loom on=d
+ḅ = torch on=d
 // The gatehouse: the Briar Key's door, the first web, and what burns it.
-П = door key=briar_key on=к
+П = door key=briar_key model=loom on=Ḁ
 Р = secret_wall model=web top=3.6 on=к
-С = silk_watchman title="A note, in silk" read="A watchman of the Green Patrol, wrapped to the chin. A note is pinned to the tabard.|'Blades stick in it. It drinks the oil off them. But Corporal Wick dropped the lamp, and the silk went up like straw.|'Silk burns. Tell the others. Burn it all.'" on=к
-Т = candles on=к
-У = cobweb on=к
+С = silk_watchman title="A note, in silk" read="A watchman of the Green Patrol, wrapped to the chin. A note is pinned to the tabard.|'Blades stick in it. It drinks the oil off them. But Corporal Wick dropped the lamp, and the silk went up like straw.|'Silk burns. Tell the others. Burn it all.'" on=Ḁ
+Т = candles on=Ḁ
+У = cobweb model=loom on=Ḁ
 // The Great Hall: a table laid for a feast, its guests in silk.
 Ф = table on=л
 Х = silk_guest yaw=90 on=л
@@ -390,10 +393,14 @@ Z = bridge deck=-0.3 model=log on=~
 Ъ = rafter_spider on=л
 Ы = silk_spinner on=л
 Ь = cocoon on=л
-Э = cobweb on=л
+Э = cobweb model=loom on=л
 Ю = hint text="Silk, thick as a castle wall, seals the grand stair.|Three threads run off it into the dark, each to a cold hearth." on=л
 Я = secret_wall model=web seal=grand_stair top=6 on=п
 Ђ = light y=2.6 radius=7 color=0.5,0.62,0.45 on=о
+// Its great windows: the queen over the table, her roses either side of the way in, the night at each end.
+Ḃ = loom_window style=queen rise=1.3 color=0.95,0.5,0.62 on=л
+ḃ = loom_window style=roses rise=1.3 color=0.95,0.74,0.4 on=л
+Ḅ = loom_window style=night rise=1.3 color=0.45,0.5,1.05 on=л
 // The chapel, in the west wing.
 Ѓ = brazier unlit seal=grand_stair on=р
 Є = pew yaw=180 on=р
@@ -401,7 +408,7 @@ Z = bridge deck=-0.3 model=log on=~
 І = candelabra on=р
 Ї = rafter_spider on=р
 Ј = chest item=bitter_root count=2 model=worn on=р
-Љ = cobweb on=р
+Љ = cobweb model=loom on=р
 // The loom room.
 Њ = brazier unlit seal=grand_stair on=с
 Ћ = great_loom yaw=0 title="The loom" read="A gown, half woven. The cloth is linen to the waist and silk from there on.|It has eight sleeves." on=с
@@ -412,7 +419,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ғ = cocoon on=с
 Қ = candles on=с
 Ң = candelabra on=с
-Ү = cobweb on=с
+Ү = cobweb model=loom on=с
 // The kitchen, in the east wing, and the steps down from it.
 Ұ = hearth on=т
 Һ = table on=т
@@ -424,7 +431,7 @@ Z = bridge deck=-0.3 model=log on=~
 Ā = chest item=red_tonic count=2 gold=60 model=worn on=т
 Ă = rafter_spider on=т
 Ą = cocoon on=т
-Ć = cobweb on=т
+Ć = cobweb model=loom on=т
 // The cellar, where Herran worked on her.
 Ĉ = brazier unlit seal=grand_stair on=ч
 Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
@@ -433,7 +440,7 @@ Z = bridge deck=-0.3 model=log on=~
 Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
 Ē = silk_spinner on=ч
 Ĕ = chest item=menders_kit model=worn on=ч
-Ė = cobweb on=ч
+Ė = cobweb model=loom on=ч
 Ę = candles on=ч
 // The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
 Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="She ruled in black for thirty years and never sat on the throne.|A candle stands under the frame, unlit for years." on=ш
@@ -447,14 +454,14 @@ Z = bridge deck=-0.3 model=log on=~
 Ī = candelabra on=ш
 Ĭ = rafter_spider on=ш
 Į = silk_spinner on=ш
-İ = cobweb on=ш
+İ = cobweb model=loom on=ш
 // The queen's bedchamber.
 Ĵ = bed yaw=0 on=щ
 Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
 Ĺ = candles on=щ
 Ļ = candelabra on=щ
 Ľ = chest item=red_tonic count=2 gold=120 on=щ
-Ŀ = cobweb on=щ
+Ŀ = cobweb model=loom on=щ
 // The hidden treasury.
 Ł = chest item=lucianas_needle on=ъ
 Ń = chest item=bitter_root count=2 gold=260 on=ъ
@@ -470,8 +477,8 @@ Z = bridge deck=-0.3 model=log on=~
 Ŗ = candles on=ы
 Ř = candelabra on=ы
 Ś = hint text="Four threads, pulled tight, run up into the rafters.|One of them holds the gate. Follow it with your eyes." on=ы
-Ŝ = door from=n on=ь
-Ş = cobweb on=ы
+Ŝ = door from=n model=loom on=ḁ
+Ş = cobweb model=loom on=ы
 // The backyard: the queen's garden, and the queen.
 Š = door boss=spider_dead on=ь
 Ţ = loom_mother yaw=90 on=ю
@@ -482,4 +489,4 @@ Z = bridge deck=-0.3 model=log on=~
 Ŭ = rose_bed yaw=90 on=э
 Ů = web_span yaw=0 span=15 on=ю
 Ű = cocoon on=э
-Ų = cobweb on=э
+Ų = cobweb model=loom on=э

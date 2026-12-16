@@ -1,0 +1,360 @@
+"""The fabric of Luciana's Castle: the great windows of its hall, its doors, and the webs up its walls.
+(Its foes, furniture, puzzles and gardens are in `loom_models`.)
+
+Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). The windows
+and webs are static, baked once; the doors are drawn every frame, so they stay lean."""
+
+import itertools
+import math
+
+from ashen_vault.render.loom_models import (
+    GILT,
+    GOWN,
+    IRON,
+    OAK,
+    SILK,
+    SILK_DARK,
+    SILK_OLD,
+    SPINNER_BODY,
+    STONE_TEX,
+    web_card,
+)
+from ashen_vault.render.parts import WHITE, _bar, _dim, _ease
+from ashen_vault.render.texture_gen import (
+    LOOM_MULLION,
+    LOOM_ROSE,
+    LOOM_WINDOW_HALF,
+    LOOM_WINDOW_HIGH,
+    LOOM_WINDOW_SPRING,
+    loom_arch,
+)
+
+DRESSED = (214, 214, 196)  # a tint over loom_stone for what was carved: paler, cleaner than the walls
+GILT_WORN = (148, 118, 62)
+
+# --- the great windows --------------------------------------------------------------------------------
+
+
+def _arch_points(grow, steps=7):
+    """Points (y, z) up one side of a window's opening, from its sill to its point, `grow` metres out."""
+    pts = [(0.0, LOOM_WINDOW_HALF + grow), (LOOM_WINDOW_SPRING, LOOM_WINDOW_HALF + grow)]
+    rise = LOOM_WINDOW_HIGH - LOOM_WINDOW_SPRING
+    for k in range(1, steps + 1):
+        f = k / steps
+        z = loom_arch(LOOM_WINDOW_SPRING + rise * f)
+        pts.append((LOOM_WINDOW_SPRING + (rise + grow) * f, z + grow * (1 - f)))
+    return pts
+
+
+def loom_window(r, seed, style="queen"):
+    """One of the great windows of Luciana's hall, its sill at the origin's height in the wall behind
+    (-X): three lights of stained glass under one pointed arch with a rose in its head, daylight behind
+    it. `style` is the picture in the glass (`texture_gen.LOOM_GLASS`): the `queen` with eight threads in
+    her hands, the garden's `roses`, or the castle by `night`. Carved jambs, shafts and a hood mould
+    ending in roses round it, gilt on its tracery, and old web up in its corners."""
+    x = -0.95
+    mid = LOOM_WINDOW_HIGH / 2
+    for half, y in (("low", mid / 2), ("high", mid * 1.5)):
+        r.part("cube", x, y, 0, 0.03, mid, 2 * LOOM_WINDOW_HALF, WHITE, tex=f"loom_glass_{style}_{half}",
+               glow=True)  # fmt: skip
+    for s in (-1, 1):  # the jambs and the arch: the frame, a gilt fillet inside it, the hood over it
+        for grow, out, thick, rgb in ((0.1, 0.06, 0.22, DRESSED), (-0.02, 0.1, 0.05, GILT_WORN),
+                                      (0.28, 0.1, 0.12, _dim(DRESSED, 0.85))):  # fmt: skip
+            pts = _arch_points(grow)
+            if grow > 0.2:  # the hood springs from its stops, up at the arch
+                pts = pts[1:]
+            for (y0, z0), (y1, z1) in itertools.pairwise(pts):
+                _bar(r, (x + out, y0, s * z0), (x + out, y1, s * z1), thick, rgb)
+        z = s * (LOOM_WINDOW_HALF + 0.12)
+        r.part(
+            "cyl", x + 0.2, LOOM_WINDOW_SPRING / 2, z, 0.13, LOOM_WINDOW_SPRING, 0.13, DRESSED, tex=STONE_TEX
+        )
+        r.part("cube", x + 0.2, 0.1, z, 0.24, 0.2, 0.26, DRESSED)
+        r.part("frustum", x + 0.2, LOOM_WINDOW_SPRING, z, 0.28, 0.24, 0.3, DRESSED, rx=math.pi)
+        stop = s * (LOOM_WINDOW_HALF + 0.28)  # the hood's end, a carved rose
+        r.part("sphere", x + 0.14, LOOM_WINDOW_SPRING - 0.02, stop, 0.2, 0.28, 0.28, GILT_WORN)
+        _mullion(r, x + 0.05, s)
+    cy, rad = LOOM_ROSE
+    for k in range(16):  # the ring round the rose
+        a, b = k * math.tau / 16, (k + 1) * math.tau / 16
+        _bar(r, (x + 0.05, cy + math.sin(a) * rad, math.cos(a) * rad),
+             (x + 0.05, cy + math.sin(b) * rad, math.cos(b) * rad), 0.09, DRESSED)  # fmt: skip
+    r.part("cyl", x + 0.06, cy, 0, 0.16, 0.06, 0.16, GILT, rz=math.pi / 2)
+    r.part("cube", x + 0.12, -0.08, 0, 0.34, 0.16, 2 * LOOM_WINDOW_HALF + 0.7, DRESSED, tex=STONE_TEX)  # sill
+    r.part(
+        "cube", x + 0.08, -0.24, 0, 0.22, 0.18, 2 * LOOM_WINDOW_HALF + 0.3, _dim(DRESSED, 0.8), tex=STONE_TEX
+    )
+    r.part("cone", x + 0.12, LOOM_WINDOW_HIGH + 0.46, 0, 0.16, 0.34, 0.16, GILT_WORN)  # its finial
+    side = 1 if seed % 2 else -1
+    web_card(
+        r, x + 0.2, 0.62, side * 0.98, 1.2, 1.2, tex="web_corner", rx=math.pi if side < 0 else math.pi / 2
+    )
+    web_card(r, x + 0.24, LOOM_WINDOW_SPRING - 0.5, -side * 1.12, 0.9, 1.0, tex="web_rag", rgb=SILK_OLD)
+
+
+def _mullion(r, x, s):
+    """The mullion between the middle light and the one on the side `s`, up to the rose's ring, and the
+    pointed heads of those lights."""
+    cy, rad = LOOM_ROSE
+    z = s * LOOM_MULLION
+    top = cy - math.sqrt(rad**2 - LOOM_MULLION**2)
+    r.part("cube", x, top / 2, z, 0.09, top, 0.1, DRESSED)
+    far = (LOOM_MULLION + LOOM_WINDOW_HALF) / 2
+    for a, b in (((2.72, LOOM_MULLION), (cy - rad, 0.0)), ((2.62, LOOM_MULLION), (3.1, far)),
+                 ((3.1, far), (2.62, LOOM_WINDOW_HALF))):  # fmt: skip
+        _bar(r, (x, a[0], s * a[1]), (x, b[0], s * b[1]), 0.07, DRESSED)
+
+
+# --- the doors ----------------------------------------------------------------------------------------
+
+DOOR_HALF = 0.88  # half the width of the opening, jamb to jamb
+DOOR_TOP = 3.7  # the underside of its lintel, half as high again as a plain door's
+DOOR_SWING = 1.5  # how far each leaf swings (radians)
+DOOR_BAR_LIFT = 0.3  # the share of its opening a barred one spends lifting the bar
+PORTAL_HALF = 1.62  # how far out the portal round it reaches on the wall's face
+PORTAL_HIGH = 5.0  # and how high, to the tip of its crown
+# The doors stand in the gloom of their walls, so their colours are laid on rich to show in it.
+LACQUER = (196, 46, 68)  # the queen's wine red
+WALNUT = (196, 130, 92)
+DOOR_GILT = (255, 204, 104)
+DOOR_GILT_WORN = (222, 168, 84)
+
+
+def loom_door(r, open_t, frame, swing=1, bar=0, wall_tex=STONE_TEX, portals=()):
+    """The door of Luciana's Castle (`door model=loom`): two tall leaves of walnut and wine-red lacquer,
+    gilt round their panels and a carved rose on each, under a lintel with her crown on it. Half as high
+    again as any plain door, it blocks movement along X. The leaves part toward `swing` (+1 or -1 along
+    X: away from whoever opened them); a barred one (`bar`: the side its bar is on) first lifts its bar
+    out of the way. The wall's own stone (`wall_tex`) fills the passage over it up to `frame`; `portals`
+    are the sides (+1, -1) whose wall has the room for the carved portal round it."""
+    half, top = DOOR_HALF, DOOR_TOP
+    for s in (-1, 1):
+        r.part("cube", 0, top / 2, s * (half + 0.06), 0.5, top, 0.12, DRESSED, tex=STONE_TEX)  # the jamb
+        for face in (-1, 1):
+            r.part("cyl", face * 0.27, top / 2, s * (half + 0.05), 0.08, top, 0.08, DOOR_GILT_WORN)
+    r.part("cube", 0, top + 0.16, 0, 0.6, 0.32, 2.0, DRESSED, tex=STONE_TEX)  # the lintel
+    r.part("cube", 0, top + 0.03, 0, 0.64, 0.06, 2.0, DOOR_GILT_WORN)
+    if frame > top + 0.32:  # the wall over it, up to the ceiling
+        r.part("cube", 0, (top + 0.32 + frame) / 2, 0, 0.44, frame - top - 0.32, 2.0, WHITE, tex=wall_tex)
+    for face in (-1, 1):
+        if face not in portals:  # the crown on the lintel, where no portal carries one
+            _crown(r, face * 0.32, top + 0.17, 0.5)
+    r.part("cube", 0, 0.02, 0, 0.56, 0.04, 2 * half, _dim(DRESSED, 0.8), tex=STONE_TEX)  # the threshold
+    k = min(max(open_t, 0.0), 1.0)
+    lift = min(k / DOOR_BAR_LIFT, 1.0) if bar else 1.0
+    turn = _ease(max(k - DOOR_BAR_LIFT, 0.0) / (1 - DOOR_BAR_LIFT) if bar else k) * DOOR_SWING
+    with r.at(0, 0, -half, ry=swing * turn):
+        _leaf(r, half - 0.01, top - 0.05)
+    with r.at(0, 0, half, ry=math.pi - swing * turn):
+        _leaf(r, half - 0.01, top - 0.05)
+    if bar:
+        for z in (-0.6, 0.6):  # the brackets it lies in, on the leaves until they part
+            if k == 0:
+                r.part("cube", bar * 0.14, 1.5, z, 0.12, 0.24, 0.1, IRON)
+        with r.at(bar * 0.2, 1.52, -half + 0.1, rx=-lift * 1.5):
+            r.part("cube", 0, 0, half - 0.1, 0.1, 0.16, 2 * half - 0.1, OAK, tex="wood_plank")
+            for z in (0.06, 2 * half - 0.26):
+                r.part("cube", 0, 0, z, 0.12, 0.18, 0.08, DOOR_GILT_WORN)
+    for side in portals:
+        _portal(r, side)
+
+
+def _leaf(r, width, height):
+    """One leaf of the castle's door, hung at z = 0 and reaching out to +Z by `width`. All but its handles
+    and a web runs through it, so each part serves both faces."""
+    r.part("cube", 0, height / 2 + 0.03, width / 2, 0.09, height, width, WALNUT, tex="door_wood")
+    r.part("cube", 0, 0.2, width / 2, 0.11, 0.34, width, DOOR_GILT_WORN, tex="iron_plate")  # the kick plate
+    mid = width / 2
+    for y, h in ((0.86, 0.8), (1.86, 0.96), (2.98, 1.04)):  # its panels, a gilt moulding round each
+        r.part("cube", 0, y, mid, 0.11, h, width - 0.16, DOOR_GILT)
+        r.part("cube", 0, y, mid, 0.13, h - 0.08, width - 0.24, LACQUER)
+        r.part("cube", 0, y, mid, 0.14, h - 0.26, width - 0.42, _dim(LACQUER, 0.72))
+    for y, size in ((0.86, 0.26), (2.98, 0.36)):  # a rose carved on the lowest and the highest
+        r.part("cyl", 0, y, mid, size, 0.17, size, DOOR_GILT, rz=math.pi / 2)
+        r.part("cyl", 0, y, mid, size * 0.66, 0.19, size * 0.66, LACQUER, rz=math.pi / 2)
+        r.part("cyl", 0, y, mid, size * 0.3, 0.21, size * 0.3, DOOR_GILT, rz=math.pi / 2)
+    r.part(
+        "cube", 0, 1.86, mid, 0.16, 0.62, 0.05, DOOR_GILT_WORN
+    )  # a spindle on the middle one, thread on it
+    r.part("sphere", 0, 1.82, mid, 0.18, 0.3, 0.18, DOOR_GILT)
+    for y in (0.5, height - 0.3):  # hinge straps
+        r.part("cube", 0, y, 0.16, 0.15, 0.07, 0.32, DOOR_GILT_WORN)
+    for face in (-1, 1):  # a long gilt pull by the meeting edge
+        r.part("cube", face * 0.12, 1.36, width - 0.06, 0.04, 0.62, 0.05, DOOR_GILT)
+    web_card(r, 0.09, 0.5, 0.42, 0.8, 0.8, tex="web_corner", rx=math.pi)  # web in a lower corner
+
+
+def _crown(r, x, y, size):
+    """Luciana's crown, carved and gilt, against a face at `x`."""
+    r.part("cube", x, y - size * 0.16, 0, 0.06, size * 0.16, size, DOOR_GILT)
+    for k in range(5):
+        z = (k - 2) * size * 0.22
+        high = size * (0.46 if k == 2 else 0.34 if k % 2 == 0 else 0.26)
+        r.part("cube", x, y - size * 0.08 + high / 2, z, 0.05, high, size * 0.1, DOOR_GILT)
+        r.part("sphere", x, y - size * 0.08 + high, z, 0.08, size * 0.14, size * 0.14, DOOR_GILT)
+
+
+def _portal(r, side):
+    """The carved portal round a door on the wall's face at x = `side`: a fluted pier and a slimmer shaft
+    each side on moulded bases, a deep entablature with a gilt frieze, and over it a steep gable with
+    her crown and a rose in it. Wound here and there with silk."""
+    top = DOOR_TOP
+    with r.at(side, 0, 0, ry=0 if side > 0 else math.pi):
+        for s in (-1, 1):
+            z = s * 1.3
+            r.part("cube", 0.1, 0.24, z, 0.34, 0.48, 0.56, DRESSED, tex=STONE_TEX)
+            r.part("cube", 0.08, top / 2, z, 0.24, top, 0.42, DRESSED, tex=STONE_TEX)
+            for dz in (-0.1, 0.1):  # its flutes
+                r.part("cube", 0.2, top / 2 + 0.1, z + dz, 0.02, top - 1.1, 0.06, _dim(DRESSED, 0.45))
+            r.part("cyl", 0.16, top / 2, s * 1.03, 0.12, top, 0.12, DOOR_GILT_WORN)
+            r.part("frustum", 0.12, top - 0.14, z, 0.36, 0.3, 0.58, DRESSED, rx=math.pi)  # its capital
+            r.part("sphere", 0.28, top - 0.12, z, 0.12, 0.2, 0.2, DOOR_GILT)
+            _bar(
+                r, (0.14, top + 0.42, s * PORTAL_HALF), (0.14, PORTAL_HIGH - 0.16, 0), 0.18, DRESSED
+            )  # gable
+            _bar(
+                r,
+                (0.2, top + 0.36, s * (PORTAL_HALF - 0.14)),
+                (0.2, PORTAL_HIGH - 0.32, 0),
+                0.06,
+                DOOR_GILT_WORN,
+            )
+        r.part("cube", 0.12, top + 0.2, 0, 0.36, 0.4, 2 * PORTAL_HALF, DRESSED, tex=STONE_TEX)  # entablature
+        r.part("cube", 0.31, top + 0.2, 0, 0.02, 0.14, 2 * PORTAL_HALF - 0.5, DOOR_GILT_WORN)  # its frieze
+        r.part("wedge", 0.04, (top + PORTAL_HIGH) / 2 + 0.1, 0, 2 * PORTAL_HALF - 0.2, PORTAL_HIGH - top - 0.4,
+               0.12, _dim(DRESSED, 0.8), tex=STONE_TEX, ry=math.pi / 2)  # fmt: skip
+        r.part("cyl", 0.1, top + 0.72, 0, 0.6, 0.06, 0.6, _dim(GOWN, 1.2), rz=math.pi / 2)
+        _crown(r, 0.16, top + 0.7, 0.46)
+        r.part("cone", 0.14, PORTAL_HIGH - 0.06, 0, 0.14, 0.26, 0.14, DOOR_GILT)
+        web_card(r, 0.36, top - 0.36, 1.22, 1.0, 0.9, tex="web_rag")  # silk off the entablature
+        web_card(r, 0.36, 0.5, -1.3, 0.9, 0.7, tex="web_corner", rx=math.pi)
+        _bar(r, (0.3, top - 0.05, -1.5), (0.3, 2.3, -1.0), 0.016, SILK)
+
+
+# --- the webs up its walls ----------------------------------------------------------------------------
+
+CORNER_WEBS = ("fan", "funnel", "hammock")
+WALL_WEBS = ("orb", "curtain", "nest", "pair")
+
+
+def _wad(r, x, y, z, size, tilt=0.4):
+    """Something small wound in silk."""
+    r.part("sphere", x, y, z, size * 0.9, size * 1.7, size, SILK, rx=tilt)
+    r.part("cube", x, y, z, size * 0.94, size * 0.14, size * 1.02, SILK_DARK, rx=tilt + 0.3)
+
+
+def _hung_wad(r, x, top, z, drop, size):
+    """The same, hung by a thread from `top`."""
+    _bar(r, (x, top, z), (x, top - drop, z), 0.014, SILK)
+    _wad(r, x, top - drop - size * 0.7, z, size, tilt=0.1)
+
+
+def loom_web(r, seed, ceil_h, corner=0, style=None):
+    """An old web on a wall of Luciana's Castle, at local -X under a ceiling `ceil_h` metres up. Where
+    another wall meets this one on the side `corner` (+1 or -1 along Z) it fills the corner between them,
+    in one of CORNER_WEBS; on an open stretch it is one of WALL_WEBS. `style` picks which, else `seed`."""
+    looks = CORNER_WEBS if corner else WALL_WEBS
+    if style not in looks:
+        style = looks[(seed * 2654435761 >> 16) % len(looks)]
+    top = min(ceil_h - 0.06, 3.3 + seed % 4 * 0.35)
+    if corner:
+        _corner_web(r, seed, top, corner, style)
+    else:
+        _wall_web(r, seed, top, style)
+
+
+def _corner_card(r, x, top, corner, size, rgb=SILK):
+    """A quarter web in the wall's plane `x`, its root up in the corner at z = `corner`."""
+    z = corner * (0.98 - size / 2)
+    web_card(
+        r, x, top - size / 2, z, size, size, tex="web_corner", rgb=rgb, rx=0 if corner > 0 else -math.pi / 2
+    )
+
+
+def _across(r, y, corner, reach, size, tex, rgb=SILK, **turn):
+    """A sheet of web slung across the corner from wall to wall, `reach` metres out from it."""
+    with r.at(-0.98 + reach / 2, y, corner * (0.98 - reach / 2), ry=corner * math.pi / 4):
+        web_card(r, 0, 0, 0, size, reach * math.sqrt(2), tex=tex, rgb=rgb, **turn)
+
+
+def _corner_web(r, seed, top, corner, style):
+    edge = corner * 0.97
+    _corner_card(r, -0.97, top, corner, 1.5 + seed % 3 * 0.15)
+    with r.at(0, 0, 0, ry=corner * math.pi / 2):  # and one on the wall beside it
+        _corner_card(r, -0.96, top - 0.1, -corner, 1.2, SILK_DARK)
+    if style == "fan":  # sheets one over the other across the corner
+        for k, reach in enumerate((0.5, 0.9, 1.25)):
+            _across(r, top - 0.45 - k * 0.28, corner, reach, 0.8, "web_orb", (SILK, SILK_DARK, SILK_OLD)[k])
+        _hung_wad(r, -0.7, top - 0.3, edge * 0.72, 0.7 + seed % 3 * 0.2, 0.15)
+    elif style == "funnel":  # a tunnel of silk running back into the corner, its mouth ringed with threads
+        x, y, z = -0.74, top - 1.1, edge * 0.76
+        for k in range(3):
+            size = 0.26 + k * 0.13
+            with r.at(
+                x + k * 0.1, y - k * 0.05, z - corner * k * 0.1, ry=corner * math.pi / 4, rz=math.pi / 2
+            ):
+                r.part("cyl", 0, 0, 0, size, 0.16, size, (SILK_OLD, SILK_DARK, SILK)[k], tex="web_wall")
+        with r.at(x + 0.26, y - 0.12, z - corner * 0.26, ry=corner * math.pi / 4, rz=math.pi / 2):
+            r.part("cyl", 0, 0, 0, 0.4, 0.04, 0.4, (14, 12, 14))
+        with r.at(x + 0.16, y - 0.06, z - corner * 0.16, ry=corner * math.pi / 4):  # the sheet it opens in
+            web_card(r, 0, 0, 0, 1.5, 1.3, rx=0.4)
+            web_card(r, 0.06, 0, 0, 0.9, 0.9, rgb=SILK_DARK, rx=1.2)
+        for k in range(7):
+            a = k * math.tau / 7 + 0.3
+            foot = (-0.97, y + math.sin(a) * 1.0, z - corner * (0.5 + math.cos(a) * 0.4))
+            if k % 2:
+                foot = (x + 0.5 + math.cos(a) * 0.4, y + math.sin(a) * 1.0, edge)
+            _bar(r, (x + 0.2, y - 0.1 + math.sin(a) * 0.24, z - corner * 0.2), foot, 0.016, SILK)
+    else:  # a hammock of matted silk, egg sacs laid in it
+        y = top - 0.9
+        with r.at(-0.5, y, edge * 0.52, ry=corner * 0.7):
+            r.part("sphere", 0, 0, 0, 0.85, 0.2, 1.05, SILK_DARK, tex="web_wall")
+            for k in range(4):
+                a = k * 1.7 + seed
+                r.part("sphere", math.cos(a) * 0.2, 0.12, math.sin(a) * 0.26, 0.24, 0.26, 0.24, SPINNER_BODY)
+        _across(r, y - 0.35, corner, 1.0, 0.75, "web_rag")
+        for dx, dz in ((-0.97, 0.1), (-0.97, 0.6), (-0.4, 0.97), (0.2, 0.97)):
+            _bar(r, (-0.5, y, edge * 0.5), (dx, top, corner * dz), 0.018, SILK)
+
+
+def _wall_web(r, seed, top, style):
+    x = -0.96
+    lean = (seed % 5 - 2) * 0.05
+    if style == "orb":  # one great wheel, its maker dried at the hub, and what it caught
+        size = 2.1
+        y, z = top - size / 2, lean
+        web_card(r, x, y, z, size, size, rx=seed * 0.5)
+        web_card(r, x - 0.01, y, z, size * 0.5, size * 0.5, rgb=SILK_DARK, rx=1.0)
+        r.part("sphere", x + 0.06, y - 0.02, z, 0.12, 0.2, 0.16, SPINNER_BODY)
+        for s in (-1, 1):
+            for k in range(4):
+                _bar(r, (x + 0.04, y, z), (x + 0.02, y + (k - 1.5) * 0.12, z + s * 0.22), 0.018, (58, 50, 62))
+        for k in range(1 + seed % 3):
+            a = k * 2.2 + seed
+            _wad(r, x + 0.05, y + math.sin(a) * 0.6, z + math.cos(a) * 0.6, 0.11, tilt=a)
+    elif style == "curtain":  # rags off a sagging rope, the nearer ones shorter
+        pts = [(x + 0.05, top - 0.5 * (1 - (f / 2) ** 2), f * 0.48) for f in (-2, -1, 0, 1, 2)]
+        for a, b in itertools.pairwise(pts):
+            _bar(r, a, b, 0.04, SILK)
+        for k, (z, high) in enumerate(((-0.62, 1.5), (0.0, 1.1), (0.6, 1.9))):
+            hang = top - 0.46 + abs(z) * 0.45
+            web_card(r, x + k * 0.03, hang - high / 2, z, high, 0.74, tex="web_rag",
+                     rgb=(SILK, SILK_OLD, SILK_DARK)[(k + seed) % 3])  # fmt: skip
+        _hung_wad(r, x + 0.1, top - 0.42, 0.3 + lean, 0.8, 0.14)
+    elif style == "nest":  # a mat of silk crowded with egg sacs, one burst
+        y = top - 0.75
+        web_card(r, x, y, 0, 1.9, 1.9, rgb=SILK_OLD, rx=seed * 0.4)
+        r.part("sphere", x, y, 0, 0.14, 0.9, 1.05, SILK_DARK, tex="web_wall")
+        for k in range(6):
+            a = k * 1.15 + seed
+            d = 0.12 + k * 0.055
+            size = 0.22 + (k * 3 + seed) % 3 * 0.05
+            r.part("sphere", x + 0.1, y + math.sin(a) * d, math.cos(a) * d, size, size * 1.15, size,
+                   SPINNER_BODY if k % 2 else SILK)  # fmt: skip
+        r.part("sphere", x + 0.2, y - 0.1, 0.06, 0.12, 0.16, 0.14, (30, 24, 24))
+        web_card(r, x + 0.02, y - 0.75, lean, 0.9, 0.8, tex="web_rag")
+    else:  # two webs at odds, a thread from one to the other
+        for s, y, size in ((1, top - 0.65, 1.25), (-1, top - 1.5, 0.95)):
+            web_card(r, x + s * 0.01, y, s * 0.36, size, size, rgb=SILK if s > 0 else SILK_DARK, rx=seed + s)
+            _wad(r, x + 0.05, y - 0.16, s * 0.5, 0.1, tilt=s * 0.6)
+        _bar(r, (x, top - 0.1, 0.95), (x, top - 2.0, -0.9), 0.016, SILK)

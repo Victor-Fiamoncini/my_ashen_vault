@@ -59,7 +59,8 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   `--at=43,47,-90` (in the culvert under the river), `--at=43,36,-90 --script "wait:0.3 interact"` (its gate, barred from
   this side), `--at=43,34,90 --script "wait:0.3 interact"` (lift the withy gate's bar from the bank path),
   Luciana's Castle: `--at=48,33,-90` (the forecourt and its gatehouse), `--at=48,28,-90` (the first web),
-  `--at=47,20,70` (the Great Hall's feast), `--at=52,23,-90` (the silk over the grand stair),
+  `--at=48,33,-90 --flags door:verdant_hollow:48,30` (its doors standing open),
+  `--at=47,20,70` (the Great Hall's feast), `--at=47,21,-90 --script "look_up:0.15"` (the queen's window), `--at=52,23,-90` (the silk over the grand stair),
   `--at=41,23,180` (the chapel), `--at=41,27,160` (the loom room), `--at=55,22,-20` (the kitchen),
   `--at=59,28,180` (Herran's cellar), `--at=45,16,0` (the Royal Gallery), `--at=58,16,-20` (the
   bedchamber), `--at=33,19,20` (the thread room), `--at=31,20,90` (the postern, from the side it opens),

@@ -10,6 +10,7 @@ from ashen_vault.render import (
     forge_models,
     fortress_props,
     herran_models,
+    loom_dressing,
     loom_models,
     models,
     moon_models,
@@ -922,8 +923,25 @@ def _draw_door(view, rig, p, t):
         eyes = world.seal_eyes(p)
         bar = DOOR_BARS.get((p.axis, p.props.get("from")), 0)
         swing = door_swing(p) if doors.swings_away(p.props) else 1
+        portals = ()
+        if style == "loom":  # carved stone and gilt, lit as the room you see it from, not its dark doorway
+            portals = _portal_sides(world, p)
+            _infill_light(view, rig, p, 4.0)
+        walled = walled or style in ("cell", "loom")
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    swing=swing, wall_tex=_flank_tex(world, p) if walled or style == "cell" else None)  # fmt: skip
+                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
+
+
+def _portal_sides(world, p):
+    """The sides (+1, -1 along its slab's local X) of a door of Luciana's Castle with the room for its
+    carved portal: open floor before it and before the wall either side, and the height for its gable."""
+    sides = []
+    for side in (1, -1):
+        dx, dz = (side, 0) if p.axis == "x" else (0, -side)  # as DOOR_BARS
+        front = [world.map[p.tx + dx + i * dz, p.tz + dz + i * dx] for i in (-1, 0, 1)]
+        if all(t.walkable and (t.ceil is None or t.ceil - p.y >= loom_dressing.PORTAL_HIGH) for t in front):
+            sides.append(side)
+    return tuple(sides)
 
 
 def _lying(p):
@@ -1366,7 +1384,7 @@ PROP_DRAWERS = {
             p.props.get("state"),
         )
     ),
-    "cobweb": lambda view, rig, p, t: models.cobweb(rig, p.tx * 7 + p.tz),
+    "cobweb": lambda view, rig, p, t: _draw_cobweb(view, rig, p),
     "skull_niche": lambda view, rig, p, t: models.skull_niche(rig, t + p.tx, p.tx + p.tz),
     "grate": lambda view, rig, p, t: models.grate(rig, t + p.tx),
     "roots": lambda view, rig, p, t: models.roots(rig, t, p.tx * 5 + p.tz * 3, view._ceil_h(p)),
@@ -1641,7 +1659,24 @@ PROP_DRAWERS.update(
 CRACK_TONES["castle_stone"] = castle_props.CASTLE_CRACK
 
 
-# Luciana's Castle's (`render/loom_models.py`, `world.LOOM_DRESSING` and `world.LOOM_PUZZLES`).
+# Luciana's Castle's (`render/loom_models.py` and `render/loom_dressing.py`, `world.LOOM_DRESSING` and
+# `world.LOOM_PUZZLES`).
+def _draw_cobweb(view, rig, p):
+    """A cobweb up the wall behind it; `model=loom` is the castle's, filling the corner if a second wall
+    meets that one beside it."""
+    if p.props.get("model") != "loom":
+        models.cobweb(rig, p.tx * 7 + p.tz)
+        return
+    dx, dz = -round(math.sin(p.yaw)), round(math.cos(p.yaw))  # along the wall, its local +Z
+    corner = next((s for s in (1, -1) if view.world.map[p.tx + s * dx, p.tz + s * dz].solid), 0)
+    loom_dressing.loom_web(rig, _castle_seed(p), view._ceil_h(p), corner, p.props.get("style"))
+
+
+def _draw_loom_window(view, rig, p, t):  # its sill `rise=` metres up its wall
+    with rig.at(0, _castle_rise(p, "0"), 0):
+        loom_dressing.loom_window(rig, _castle_seed(p), p.props.get("style", "queen"))
+
+
 def _draw_silk_strand(view, rig, p, t):
     """The strand runs to the very load it holds up (`castle_puzzles.load`), so what you trace with your
     eyes is what will fall."""
@@ -1662,6 +1697,7 @@ PROP_DRAWERS.update(
             float(p.props.get("width", "4.4")),
             p.props.get("style", "round"),
         ),
+        "loom_window": _draw_loom_window,
         "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
         "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
         "web_span": lambda view, rig, p, t: loom_models.web_span(

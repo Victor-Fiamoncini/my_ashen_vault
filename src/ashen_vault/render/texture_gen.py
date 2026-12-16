@@ -89,6 +89,14 @@ def all_textures():
         "rotten_wood": rotten_wood(),
         "castle_stone": castle_stone(),
         "loom_stone": loom_stone(),
+        **{
+            f"loom_glass_{design}_{half}": loom_glass(design, half)
+            for design in LOOM_GLASS
+            for half in LOOM_HALVES
+        },
+        "web_orb": web_orb(),
+        "web_corner": web_corner(),
+        "web_rag": web_rag(),
         "castle_slate": castle_slate(),
         "castle_flags": castle_flags(),
         "mountain_rock": mountain_rock(),
@@ -1592,6 +1600,260 @@ def loom_stone():
         if y % 16 == 15 or xx % 32 == 31:
             k *= 0.8
         return tint([124, 124, 108], k)
+
+    return build(px)
+
+
+# The great windows of Luciana's hall: one picture in leaded glass inside a pointed arch, painted on two
+# textures, its lower and upper halves. In metres: x across from the middle, y up from the sill.
+LOOM_WINDOW_HALF = 1.6
+LOOM_WINDOW_HIGH = 5.0
+LOOM_WINDOW_SPRING = 2.9  # where its jambs end and the arch begins
+LOOM_ROSE = (3.85, 0.7)  # the rose in its head: how high its centre is, and its radius
+LOOM_MULLION = 0.55  # how far out the two mullions between its three lights stand
+LOOM_HALVES = ("low", "high")
+
+
+def loom_arch(y):
+    """Half the width of a hall window's opening `y` metres over its sill, 0 past its point."""
+    if y <= LOOM_WINDOW_SPRING:
+        return LOOM_WINDOW_HALF
+    rise = LOOM_WINDOW_HIGH - LOOM_WINDOW_SPRING
+    off = (rise**2 - LOOM_WINDOW_HALF**2) / (2 * LOOM_WINDOW_HALF)
+    d2 = (LOOM_WINDOW_HALF + off) ** 2 - (y - LOOM_WINDOW_SPRING) ** 2
+    return max(math.sqrt(max(d2, 0.0)) - off, 0.0)
+
+
+# Each pane's colour by what it is a part of.
+LOOM_PANES = {
+    "cobalt": (40, 62, 150),
+    "teal": (34, 104, 100),
+    "green": (48, 118, 60),
+    "leaf": (84, 142, 58),
+    "amber": (176, 128, 52),
+    "straw": (196, 170, 104),
+    "gold": (226, 182, 78),
+    "ruby": (168, 30, 42),
+    "rose": (206, 82, 98),
+    "wine": (116, 32, 70),
+    "violet": (92, 56, 142),
+    "night": (30, 38, 98),
+    "pale": (222, 204, 180),
+    "hair": (70, 46, 40),
+    "silver": (206, 214, 228),
+    "stone": (120, 122, 132),
+}
+
+
+def _quarry(x, y, *colours):
+    """The pane of plain diamond quarries at (x, y), its colour drawn from `colours`."""
+    a, b = math.floor((x + y * 0.6) / 0.42), math.floor((x - y * 0.6) / 0.42)
+    return colours[int(hash_(a, b, 1731) * len(colours))], a, b
+
+
+def _blossom(x, y, cx, cy, rad):
+    """The pane of a rose `rad` across at (cx, cy): a gold eye in five petals; None outside it."""
+    d = math.hypot(x - cx, y - cy)
+    if d > rad:
+        return None
+    if d < rad * 0.34:
+        return "gold", cx, cy
+    k = math.floor((math.atan2(y - cy, x - cx) / math.tau + 0.5) * 5)
+    return ("ruby" if k % 2 else "rose"), cx, cy, k
+
+
+def _climbing_rose(x, y, cx, high):
+    """The pane of a rose tree climbing a light from its foot at `cx` up to `high`; None outside it."""
+    for k in range(int(high / 0.62)):
+        side = 1 if k % 2 else -1
+        hit = _blossom(x, y, cx + side * 0.2, 0.62 + k * 0.62, 0.2)
+        if hit:
+            return hit
+        lx, ly = x - cx + side * 0.24, y - 0.56 - k * 0.62
+        if (lx / 0.17) ** 2 + (ly / 0.1) ** 2 < 1:
+            return "leaf", cx, k
+    if y < high and abs(x - cx - math.sin(y * 5) * 0.08) < 0.04:
+        return "green", cx
+    return None
+
+
+def _glass_queen(x, y):
+    """Luciana as she was: crowned, in her wine gown, eight threads running out from her hands."""
+    at = x, y
+    x, y = x / 1.35, (y + 0.12) / 1.15  # the figure as large as her light will hold
+    if abs(x) < 0.17 and 2.46 < y < 2.6 + 0.12 * abs(math.cos(x * 28)):
+        return ("gold", "crown")
+    if (x / 0.13) ** 2 + ((y - 2.3) / 0.19) ** 2 < 1:
+        return ("pale", "face")
+    if abs(x) < 0.08 and 1.96 < y < 2.2:
+        return ("pale", "neck")
+    if (x / 0.22) ** 2 + ((y - 2.3) / 0.34) ** 2 < 1 and (y > 2.2 or abs(x) > 0.1):
+        return ("hair",)
+    for s in (-1, 1):
+        if math.hypot(x - s * 0.13, y - 1.42) < 0.08:
+            return "pale", s
+        for k in range(4):  # the threads, fanned out over the lights either side
+            if x * s > 0.16 and abs(y - 1.42 - (x * s - 0.13) * (k * 0.5 - 0.6)) < 0.045:
+                return "silver", s, k
+    if 0.2 < y < 2.02 and abs(x) < 0.17 + (2.02 - y) * 0.16:
+        if y < 0.36:
+            return ("gold", "hem")
+        if abs(x) < 0.07:
+            return "rose", math.floor(y / 0.34)
+        return "wine", x > 0, math.floor((y + abs(x)) / 0.5)
+    if math.hypot(x, y - 2.34) < 0.44:
+        return "amber", math.floor(math.atan2(y - 2.34, x) / math.tau * 12)
+    x, y = at
+    if abs(x) < LOOM_MULLION:
+        return _quarry(x, y, "cobalt", "cobalt", "night", "violet")
+    return _climbing_rose(x, y, math.copysign(1.08, x), 2.6) or _quarry(x, y, "teal", "green", "teal")
+
+
+def _glass_roses(x, y):
+    """The garden before it died: a rose tree up each light, under a straw-gold sky."""
+    cx = 0.0 if abs(x) < LOOM_MULLION else math.copysign(1.08, x)
+    if y < 0.42 and abs(x - cx) < 0.14 + y * 0.35:
+        return "violet" if y > 0.32 else "cobalt", cx  # the urn it grows from
+    return _climbing_rose(x, y, cx, 2.9 if cx == 0 else 2.5) or _quarry(x, y, "straw", "amber", "straw")
+
+
+def _glass_night(x, y):
+    """The castle by night: its towers black against the dark, and a crescent moon caught in a web."""
+    mx, my = x, y - 2.2
+    d = math.hypot(mx, my)
+    if d < 0.36 and math.hypot(mx - 0.15, my - 0.06) > 0.28:
+        return ("silver", "moon")
+    for cx, half, high in ((0.0, 0.2, 1.35), (-0.34, 0.13, 0.95), (0.95, 0.17, 1.15), (-1.1, 0.2, 1.3)):
+        if abs(x - cx) < 0.06 and abs(y - high * 0.7) < 0.12:
+            return "gold", cx  # a lit window
+        if abs(x - cx) < half and y < high:
+            return "stone", cx, math.floor(y / 0.4)
+        if y >= high and abs(x - cx) < (half + 0.06) * (1 - (y - high) / 0.5):
+            return "wine", cx
+    if y < 0.5 + 0.1 * math.sin(x * 6):
+        return "teal", math.floor(x / 0.35)
+    # the web: rays and rings out from the moon, its panes deepening away from it
+    ray = math.floor((math.atan2(my, mx) / math.tau + 0.5) * 12)
+    ring = math.floor(d / 0.36)
+    return ("cobalt", "violet", "night", "cobalt")[(ring + ray % 2) % 4], ray, ring
+
+
+LOOM_GLASS = {"queen": _glass_queen, "roses": _glass_roses, "night": _glass_night}
+
+
+def _loom_pane(design, x, y):
+    """Which pane of a window lies at (x, y): its colour's name first, then whatever tells it apart from
+    its neighbours. The rose in the head is a wheel of petals, whatever the window shows."""
+    cy, rad = LOOM_ROSE
+    d = math.hypot(x, y - cy)
+    if d < rad:
+        k = math.floor((math.atan2(y - cy, x) / math.tau + 0.5) * 12)
+        if d < rad * 0.24:
+            return ("gold", "boss")
+        if d > rad * 0.72:
+            return ("violet", "cobalt")[k % 2], k, "rim"
+        return ("ruby", "gold", "rose")[k % 3], k
+    return LOOM_GLASS[design](x, y)
+
+
+def loom_glass(design, half):
+    """Half (`low` or `high`) of a great window's leaded glass, clear of everything outside its arch:
+    `design` is a picture of LOOM_GLASS. Grimed, and a pane here and there fallen out."""
+    w, h = 2 * LOOM_WINDOW_HALF / SIZE, LOOM_WINDOW_HIGH / 2 / SIZE
+    foot = LOOM_WINDOW_HIGH / 2 * LOOM_HALVES.index(half)
+
+    def px(i, j):
+        x, y = (0.5 + i) * w - LOOM_WINDOW_HALF, foot + (j + 0.5) * h
+        if abs(x) > loom_arch(y):
+            return (0, 0, 0, 0)
+        pane = _loom_pane(design, x, y)
+        beside, above = _loom_pane(design, x + w, y), _loom_pane(design, x, y + h)
+        if "silver" not in (pane[0], beside[0], above[0]) and (beside != pane or above != pane):
+            return [16, 14, 18, 255]  # the lead, all but round the fine silver
+        tone = hash_(len(repr(pane)) * 31 + sum(map(ord, repr(pane))), 7, 1733)
+        if tone < 0.03 and len(pane) == 3:
+            return [10, 12, 14, 255]  # a quarry gone
+        grime = fbm(i, j + SIZE * LOOM_HALVES.index(half), 1735)
+        return [*tint(LOOM_PANES[pane[0]], 0.62 + tone * 0.28 + grime * 0.45), 255]
+
+    return build(px)
+
+
+WEB_SILK = (236, 234, 224)
+WEB_GAUZE = (170, 168, 158)
+
+
+def web_orb():
+    """An orb web cut out against nothing: uneven spokes from a hub a little off the middle, rings sagging
+    between them, a few torn away."""
+    spokes = [k * math.tau / 11 + hash_(k, 0, 1741) * 0.3 for k in range(11)]
+
+    def px(x, y):
+        dx, dy = x - 33.5, y - 35.5
+        d = math.hypot(dx, dy)
+        reach = 29 - hash_(math.floor(math.atan2(dy, dx) * 3), 1, 1742) * 4
+        if d < 2.4:
+            return [*WEB_SILK, 255]
+        a = math.atan2(dy, dx) % math.tau
+        near = min(range(11), key=lambda k: abs((a - spokes[k] + math.pi) % math.tau - math.pi))
+        off = (a - spokes[near] + math.pi) % math.tau - math.pi
+        if abs(math.sin(off)) * d < 0.62 and d < 31:
+            return [*tint(WEB_SILK, 0.85 + hash_(x, y, 1743) * 0.15), 255]
+        sector = near if off >= 0 else (near - 1) % 11
+        ring = d * (1 + 0.16 * math.sin(min(abs(off) * 5.5, math.pi / 2)))
+        band = int(ring // 4.2)
+        torn = hash_(sector, band, 1744) < 0.16
+        if d < reach and ring % 4.2 < 1.05 and not torn:
+            return [*tint(WEB_SILK, 0.7 + hash_(x, y, 1745) * 0.2), 255]
+        return (0, 0, 0, 0)
+
+    return build(px)
+
+
+def web_corner():
+    """A web filling one corner of its sheet, at x = 0 and the last row (a cube's side face shows that at
+    its top, toward +Z): spokes fanned from the corner, rings hung between them, matted at the root."""
+    spokes = [0.02, 0.27, 0.5, 0.78, 1.02, 1.3, 1.55]
+
+    def px(x, y):
+        if x == 0 or y == SIZE - 1:
+            return (0, 0, 0, 0)  # else the sheet's far edges, wrapping round, would show it again
+        dx, dy = x - 0.5, SIZE - 1.5 - y
+        d, a = math.hypot(dx, dy), math.atan2(dy, dx)
+        near = min(range(7), key=lambda k: abs(a - spokes[k]))
+        off = a - spokes[near]
+        if abs(math.sin(off)) * d < 0.7 and d < 52 + hash_(near, 0, 1751) * 11:
+            return [*tint(WEB_SILK, 0.85 + hash_(x, y, 1752) * 0.15), 255]
+        if d < 15 and noise(x, y, 4, 1753) > 0.28:
+            return [*tint(WEB_GAUZE, 0.75 + fbm(x, y, 1754) * 0.4), 255]
+        sector = near if off >= 0 else near - 1
+        ring = d * (1 + 0.14 * math.sin(min(abs(off) * 12, math.pi / 2)))
+        band = int(ring // 6)
+        if d < 50 and ring % 6 < 1.15 and hash_(sector, band, 1755) > 0.14:
+            return [*tint(WEB_SILK, 0.7 + hash_(x, y, 1756) * 0.2), 255]
+        return (0, 0, 0, 0)
+
+    return build(px)
+
+
+def web_rag():
+    """Old silk hung in rags from its sheet's last row (the top of a cube's side face): matted gauze under
+    the rope it hangs by, going to holes, then to threads of every length."""
+    ends = [0.45 + hash_(x // 3, 0, 1761) * 0.55 for x in range(SIZE)]
+
+    def px(x, y):
+        down = (SIZE - 2 - y) / (SIZE - 2)
+        if down > ends[x] or down < 0:  # its last row clear: the bottom edge would wrap round to it
+            return (0, 0, 0, 0)
+        if down < 0.04:
+            return [*WEB_SILK, 255]
+        if (x + rround(noise(x // 3, y, 16, 1762) * 2)) % 3 == 0 and hash_(x // 3, 1, 1763) > 0.2:
+            return [*tint(WEB_SILK, 0.7 + hash_(x, y, 1764) * 0.25), 255]
+        if noise(x, y, 8, 1765) * (1 - down) > 0.27:
+            return [*tint(WEB_GAUZE, 0.7 + fbm(x, y, 1766) * 0.45), 255]
+        if abs((y + 5 * math.sin(x * 0.2)) % 13) < 1 and down < ends[x] * 0.8:
+            return [*tint(WEB_SILK, 0.75), 255]  # a thread across
+        return (0, 0, 0, 0)
 
     return build(px)
 

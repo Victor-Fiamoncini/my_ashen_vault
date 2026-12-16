@@ -11,6 +11,8 @@ from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.ai.spawns import spawn_enemies
 from ashen_vault.player import weapons
 from ashen_vault.player.items import Items
+from ashen_vault.render import bounds, loom_dressing, loom_models, models, texture_gen
+from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.world import castle_puzzles
 from ashen_vault.world.tile_map import TileMap
@@ -474,3 +476,108 @@ def test_a_lit_portraits_candle_burns_and_a_parted_thread_is_gone():
     scorch(world, right)
     run(world)
     assert len(drawn(world, right)) < before / 3
+
+
+# --- its windows, doors, webs and dead roses
+
+HALL = {(tx, tz) for tx in range(43, 54) for tz in range(19, 27)}
+
+
+def test_five_great_windows_of_coloured_glass_light_the_great_hall():
+    """Each stands whole on solid wall, clear of every doorway, under the ceiling, and throws light of its
+    own colour into the hall; the queen's faces you as you come in."""
+    _game, world = castle()
+    m = world.map
+    windows = props(world, "loom_window")
+    assert len(windows) == 5 and {(p.tx, p.tz) for p in windows} <= HALL
+    assert {p.props["style"] for p in windows} == set(texture_gen.LOOM_GLASS)
+    for p in windows:
+        back = (-round(math.cos(p.yaw)), -round(math.sin(p.yaw)))
+        for i in (-1, 0, 1):
+            assert m[p.tx + back[0] + i * back[1], p.tz + back[1] + i * back[0]].solid
+        style = p.props["style"]
+        lo, hi = bounds.measure(lambda r, style=style: loom_dressing.loom_window(r, 1, style))
+        assert max(-lo[2], hi[2]) < 3.0 and lo[0] >= -1.1
+        tile = m[p.tx, p.tz]
+        assert hi[1] + float(p.props["rise"]) < tile.ceil - tile.floor
+    lights = MeshBuilder.lights_for(m)
+    assert len({tuple(li.color) for li in lights if (li.x // 2, li.z // 2) in HALL}) >= 4
+    (queen,) = props(world, "loom_window", style="queen")
+    assert math.sin(queen.yaw) == pytest.approx(1) and abs(queen.tx - 48) <= 1
+
+
+@pytest.mark.parametrize("design", list(texture_gen.LOOM_GLASS))
+def test_a_windows_glass_fills_its_arch_and_nothing_past_it(design):
+    size = texture_gen.SIZE
+    low, high = (texture_gen.loom_glass(design, half) for half in texture_gen.LOOM_HALVES)
+    assert all(a == 255 for a in low[3::4])
+    top = [high[(size * (size - 1) + x) * 4 + 3] for x in range(size)]
+    assert not any(top[: size // 4]) and not any(top[-size // 4 :])
+    assert len({low[i : i + 3] for i in range(0, len(low), 4)}) > 40, "a picture, not a pane"
+
+
+def test_the_castles_own_doors_are_tall_and_part_away_from_you():
+    _game, world = castle()
+    own = [p for p in props(world, "door") if not p.props.get("boss") and p.tz < 31]
+    assert len(own) == 2 and all(p.props["model"] == "loom" for p in own)
+    for p in own:
+        tile = world.map[p.tx, p.tz]
+        assert tile.ceil - tile.floor >= loom_dressing.PORTAL_HIGH
+    assert models.PLANK_TOP * 1.5 <= loom_dressing.DOOR_TOP
+
+    def box(open_t, swing, bar=0):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="loom", frame=5.2, swing=swing, bar=bar)
+        )
+
+    (lo, hi), (open_lo, open_hi) = box(0.0, 1), box(1.0, 1)
+    assert lo[0] > -0.45 and hi[0] < 0.45  # shut, it lies in the passage's depth
+    assert open_hi[0] > 0.8 and open_lo[0] > -0.45  # both leaves swung to +X
+    assert open_hi[1] == pytest.approx(hi[1])  # nothing rises
+    assert box(1.0, -1)[0][0] < -0.8
+    # barred, the bar comes up before the leaves stir
+    early = loom_dressing.DOOR_BAR_LIFT * 0.9
+    assert box(early, -1, bar=1)[0][0] == pytest.approx(box(0.0, -1, bar=1)[0][0])
+
+
+def test_a_portal_frames_a_castle_door_only_where_its_wall_has_the_room():
+    from ashen_vault.render.world_view import _portal_sides
+
+    _game, world = castle()
+    (front,) = props(world, "door", key="briar_key")
+    (postern,) = [p for p in props(world, "door", model="loom") if "from" in p.props]
+    assert set(_portal_sides(world, front)) == {1, -1}
+    assert _portal_sides(world, postern) == (1,)  # into the thread room; the lane outside is too narrow
+    gpu = _Parts()
+    models.door(Rig(gpu), 0.0, "z", style="loom", frame=5.2, bar=1, portals=(1, -1))
+    assert len(gpu.drawn) <= 160  # drawn every frame
+
+
+def test_the_castles_webs_hang_on_its_walls_in_many_kinds():
+    _game, world = castle()
+    webs = props(world, "cobweb", model="loom")
+    assert len(webs) >= 30 and all(p.wall and p.tz < 35 for p in webs)
+    assert not [p for p in props(world, "cobweb") if p.tz < 34 and p not in webs]
+    looks = {tuple(sorted(kind for kind, *_ in drawn(world, p))) for p in webs}
+    assert len(looks) >= 6
+
+
+@pytest.mark.parametrize("corner", [0, 1, -1])
+def test_a_web_stays_in_its_tile_under_its_ceiling(corner):
+    for style in loom_dressing.CORNER_WEBS if corner else loom_dressing.WALL_WEBS:
+        for seed in range(8):
+            lo, hi = bounds.measure(lambda r, s=seed, k=style: loom_dressing.loom_web(r, s, 3.2, corner, k))
+            assert lo[1] > 0.2 and hi[1] < 3.75, (style, seed)
+            assert lo[0] > -1.25 and max(-lo[2], hi[2]) < 1.6, (style, seed)
+
+
+def test_the_dead_rose_beds_come_in_four_looks_and_keep_to_their_tile():
+    _game, world = castle()
+    front = [p for p in props(world, "rose_bed") if p.tz == 31]
+    assert len({len(drawn(world, p)) for p in front}) >= 3
+    looks = set()
+    for seed in range(40):
+        lo, hi = bounds.measure(lambda r, s=seed: loom_models.rose_bed(r, s))
+        looks.add((seed * 2654435761 >> 7) % 4)
+        assert hi[1] < 1.9 and max(-lo[0], hi[0], -lo[2], hi[2]) < 1.3, seed
+    assert looks == {0, 1, 2, 3}
