@@ -29,8 +29,8 @@ edge_tex = vine_wall
 // `roof_tex=rapids`).
 //
 // The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
-// joins the west wing (chapel, loom room) to the east (kitchen, the steps down to Herran's cellar): light
-// the cold hearth in each of chapel, loom room and cellar and the silk burns off the grand stair. Up it lie
+// joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
+// the cold hearth in each of chapel, sewing hall and cellar and the silk burns off the grand stair. Up it lie
 // the Royal Gallery, its portraits in the Line of Monarchs (candles in order of reign open the treasury),
 // and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
 // raises the portcullis. Beside that, the postern, barred from inside, opens on the lane back down to the
@@ -121,7 +121,7 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ф = floor tex=loom_stone h=-0.8 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
 х = floor tex=loom_stone h=-1.4 ceil=2.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
 ц = floor tex=loom_stone h=-2 ceil=2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
-ч = floor tex=flagstone h=-2 ceil=1.2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ч = floor tex=flagstone h=-2 ceil=2.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
 ш = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
 щ = floor tex=wood_plank h=2.8 ceil=6.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
 Ḕ = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
@@ -155,7 +155,7 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##ВаḒḔḔḔḓа#
 ###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа###аĻḔḔḔĻа#
 ###########################йииииииŠииииииииииааааĤаааааааааĹщĹа#
-############################ииииииьиииаİшĚшшĜшшĞшшшшĠшшĢшшаḕщĿа#
+############################ииииииьиииаİшĚшшĜшшĞшшшшĠшĨḝĨшаḕщĿа#
 ############################ииииииŇиииашшшшĬшшшшĮшшшшшшĬшшщщщĶа#
 ##########################Г#иŞŐыŘыыыŖŚьшĨḖĪшшḗĦшĪĨİшшшĪшḙİаĽщĿа#
 ############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
@@ -163,13 +163,13 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
 ############################ииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
 ############################аіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
-############################аяяяарЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
+############################аяяяаẇЃрррЇррррлллЦШḈЦлллЮттĄтĆӨтĆа#
 ############################ађђђаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
-############################аѓѓѓаааааааааааЭллллЪллллḍааааааафа#
-############################аєєєаҐсссҮҢсҮссллḃлллллḋлЭаĖĘḛчĖаха#
-############################аѕѕѕаҮссЎссЏсҚааааааРааааааĐĈчĎĘаца#
-############################аnnnасЊсссссссаааааСḀУаааааČччĊчцца#
-######################ḇ#####аnnnаҒсҢсЋсҮЌҒаааааḀḀТаааааĖчĒĖĔааḇ#
+############################аѓѓѓаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
+############################аєєєаҒẅẅẆҮẊẋҢссллḃлллллḋлЭаẍччччаха#
+############################аѕѕѕаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
+############################аnnnасЊсҚсҚсссаааааСḀУаẏччччччччцца#
+######################ḇ#####аnnnаҐсẈҢҮẉсẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
 ######################аааааааnnnааааааааааааааааПаааааааааааааа#
 #ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdНḆ##
 #ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
@@ -417,16 +417,24 @@ Z = bridge deck=-0.3 model=log on=~
 Ї = rafter_spider on=р
 Ј = chest item=bitter_root count=2 model=queen on=р
 Љ = cobweb model=loom on=р
-// The loom room.
+// At its far end, over the hearth, the little altar Herran brought her.
+ẇ = lyra_shrine yaw=0 title="A little altar" read="Lyra the Embracer, no bigger than a child. The stone is cleaner than the chapel round it.|She has six arms. Someone has bound on two more, in silk." on=р
+// The queen's sewing hall: her own gown on its stand in the middle, the loom, wheel, cloth and cutting table
+// along its walls, and the gowns she was making for her guests.
 Њ = brazier unlit seal=grand_stair on=с
-Ћ = great_loom yaw=0 title="The loom" read="A gown, half woven. The cloth is linen to the waist and silk from there on.|It has eight sleeves." on=с
-Ќ = great_loom yaw=0 on=с
+Ẅ = gown_stand yaw=0 title="The gown" read="A gown on its stand, half sewn. The skirt is wine linen. From the waist up it is spider silk.|It has eight sleeves." on=с
+Ẇ = great_loom yaw=90 on=с
+ẅ = cloth_shelves yaw=90 on=с
+Ẉ = spinning_wheel yaw=-90 on=с
+ẉ = cutting_table yaw=-90 on=с
+Ẋ = dress_form style=court on=с
+ẋ = dress_form yaw=90 style=pattern on=с
 Ў = silk_spinner on=с
 Џ = rafter_spider on=с
 Ґ = drawers on=с
 Ғ = cocoon on=с
-Қ = candles on=с
 Ң = candelabra on=с
+Қ = candles on=с
 Ү = cobweb model=loom on=с
 // The kitchen, in the east wing, and the steps down from it.
 Ұ = hearth on=т
@@ -440,7 +448,8 @@ Z = bridge deck=-0.3 model=log on=~
 Ă = rafter_spider on=т
 Ą = cocoon on=т
 Ć = cobweb model=loom on=т
-// The cellar, where Herran worked on her.
+// The cellar, where Herran worked on her: his laboratory, and the wing west of it where he kept what did not
+// live, in tubes down one side with the last of them at the end.
 Ĉ = brazier unlit seal=grand_stair on=ч
 Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
 Č = specimen_jars on=ч
@@ -448,6 +457,12 @@ Z = bridge deck=-0.3 model=log on=~
 ḛ = moss_shelf item=blue_moss on=ч
 Ď = surgical_trolley on=ч
 Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
+Ẍ = specimen_tube on=ч
+Ẏ = specimen_tube yaw=90 style=splayed on=ч
+ẑ = specimen_tube yaw=-90 style=splayed on=ч
+ẓ = specimen_tube yaw=-90 style=broken color=0.12,0.13,0.07 on=ч
+ẏ = specimen_tube yaw=0 style=bride title="A brass plate" read="A plate on the foot of the tube, in a neat hand.|'No. 8. She lived four days, and asked for thread.' - H." on=ч
+ẍ = pinned_spider yaw=0 on=ч
 Ē = silk_spinner on=ч
 Ĕ = chest item=menders_kit model=silkbound on=ч
 Ė = cobweb model=loom on=ч
@@ -455,17 +470,17 @@ Z = bridge deck=-0.3 model=log on=~
 // The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
 Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="She ruled in black for thirty years and never sat on the throne.|A candle stands under the frame, unlit for years." on=ш
 Ĝ = royal_portrait yaw=90 line=monarchs reign=2 title="The Bridge King" read="He threw the Old Span over the Greenwater.|A candle stands under the frame, unlit for years." on=ш
-Ğ = royal_portrait yaw=90 line=monarchs reign=5 title="Queen Luciana" read="The paint has been scratched from her face. Eight thin strokes, over and over.|A candle stands under the frame, unlit for years." on=ш
+Ğ = royal_portrait yaw=90 line=monarchs reign=4 title="Queen Luciana" read="The paint has been scratched from her face. Eight thin strokes, over and over.|A candle stands under the frame, unlit for years." on=ш
 Ġ = royal_portrait yaw=90 line=monarchs reign=1 title="The Founder" read="He laid the first stone of Harrowmere.|A candle stands under the frame, unlit for years." on=ш
-Ģ = royal_portrait yaw=90 line=monarchs reign=4 title="The Bell King" read="He hung a bell in Harrowmere, and then forbade it to be rung.|A candle stands under the frame, unlit for years." on=ш
 Ĥ = secret_wall tex=loom_stone line=monarchs on=ъ
-Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every king. It wants them lit in the order they reigned, or they all go out.|'The Founder, then the bridge, then the widow. Then the bell. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
+Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every king. It wants them lit in the order they reigned, or they all go out.|'The Founder, then the bridge, then the widow. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
 Ĩ = candles on=ш
 Ī = candelabra on=ш
 Ĭ = rafter_spider on=ш
 Į = silk_spinner on=ш
 İ = cobweb model=loom on=ш
-// The gallery's other pictures, on the wall across from the monarchs.
+// The gallery's other pictures: Harrowmere's sun at the end of the monarchs' wall, the rest across from them.
+ḝ = gallery_painting yaw=90 style=sun title="The Sun of Harrowmere" read="The sun going down into the sea behind the old watchtower, as it does on the realm's crest.|It is the one frame in the gallery that has been kept dusted." on=ш
 Ḗ = gallery_painting style=span on=ш
 ḗ = gallery_painting style=stag on=ш
 ḙ = gallery_painting style=vanitas on=ш
@@ -478,7 +493,7 @@ Z = bridge deck=-0.3 model=log on=~
 ḑ = little_portraits style=keepsakes on=Ḕ
 Ḓ = dressing_table yaw=0 on=Ḕ
 ḓ = noble_wardrobe yaw=180 on=Ḕ
-ḕ = little_portraits style=keepsakes on=щ
+ḕ = little_portraits style=kin on=щ
 Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
 Ĺ = candles on=щ
 Ļ = candelabra on=Ḕ

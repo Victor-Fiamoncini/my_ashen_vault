@@ -109,6 +109,7 @@ STATIC_BLOCKERS = (
     *("candelabra", "gate_statue", "vat", "dissecting_table", "specimen_cage", "lab_bench", "bookcase"),
     *("telescope", "mourning_statue", "broken_statue", "surgical_trolley", "drawers", "withered_bloom"),
     *("dry_fountain", "silk_guest", "silk_watchman", "great_loom", "counterweight", "cage"),
+    *("specimen_tube", "gown_stand", "dress_form", "spinning_wheel", "cutting_table", "lyra_shrine"),
 )
 
 

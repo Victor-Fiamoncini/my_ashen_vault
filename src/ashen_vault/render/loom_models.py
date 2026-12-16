@@ -1,6 +1,6 @@
 """Luciana's Castle's own models: the queen herself where she rises out of the spider's back, her Rafter
 Spiders and Silk Spinners, her guests and the Green Patrol in silk, the pieces of the castle's three
-puzzles, its loom, its dead garden and its towers. Original low-poly models assembled from primitives, in
+puzzles, its dead garden and its towers. Original low-poly models assembled from primitives, in
 pale mossy stone, old silk and tarnished gilt.
 
 Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). All are
@@ -509,31 +509,6 @@ def brood_sack(r, open_t, t, seed):
 
 
 # --- furniture and garden -----------------------------------------------------------------------------
-
-
-def great_loom(r, seed):
-    """A standing loom as tall as a door: posts, a warp beam and a cloth beam, the warp strung down it, a
-    gown half woven on it whose sleeves are all spider silk, and baskets of thread at its foot."""
-    for z in (-0.82, 0.82):
-        r.part("cube", 0, 1.1, z, 0.14, 2.2, 0.14, OAK, tex="wood_plank")
-        r.part("cube", 0.05, 0.08, z, 0.9, 0.14, 0.16, OAK_DARK, tex="wood_plank")
-        _bar(r, (0.4, 0.12, z), (0.02, 1.0, z), 0.09, OAK_DARK)
-    for y, w in ((2.12, 0.2), (0.62, 0.17)):
-        with r.at(0, y, 0, rx=math.pi / 2):
-            r.part("cyl", 0, 0, 0, w, 1.75, w, OAK)
-    for k in range(17):
-        r.part("cube", 0.08, 1.36, -0.72 + k * 0.09, 0.012, 1.5, 0.014, SILK)
-    r.part("cube", 0.1, 0.95, 0, 0.03, 0.62, 0.8, GOWN)  # the gown, linen-dark to the waist
-    r.part("cube", 0.11, 1.34, 0, 0.03, 0.26, 0.6, SILK)
-    for k in range(4):  # its sleeves
-        for s in (1, -1):
-            r.part("cube", 0.125, 1.36 - k * 0.1, s * 0.48, 0.02, 0.06, 0.46, SILK if k % 2 else SILK_DARK,
-                   rx=-s * (0.35 - k * 0.16))  # fmt: skip
-    r.part("cube", 0.16, 1.55, 0.1, 0.05, 0.06, 0.34, OAK_DARK)  # the shuttle, left in the shed
-    for k in range(3):
-        z = -0.5 + k * 0.5 + seed % 2 * 0.08
-        r.part("frustum", 0.5, 0.12, z, 0.3, 0.24, 0.3, (116, 92, 58), rx=math.pi)
-        r.part("sphere", 0.5, 0.26, z, 0.26, 0.18, 0.26, (SILK, GOWN_WORN, SILK_DARK)[k])
 
 
 def web_card(r, x, y, z, high, wide, tex="web_orb", rgb=SILK, **turn):

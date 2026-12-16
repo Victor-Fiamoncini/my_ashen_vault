@@ -101,6 +101,9 @@ def all_textures():
         "web_orb": web_orb(),
         "web_corner": web_corner(),
         "web_rag": web_rag(),
+        "blue_moss": blue_moss(),
+        "moss_fringe": moss_fringe(),
+        "tube_glass": tube_glass(),
         "castle_slate": castle_slate(),
         "castle_flags": castle_flags(),
         "mountain_rock": mountain_rock(),
@@ -2023,38 +2026,6 @@ def _oil_widow(x, y):
     return [50 + 66 * glow, 54 + 72 * glow, 58 + 68 * glow]
 
 
-def _oil_bell_king(x, y):
-    """The Bell King: broad, ruddy and furred, one hand on the bell he had cast."""
-    hair = (146, 78, 40)
-    hit = _oil_crown(x, y, 0.22) or _oil_face(x, y, (208, 142, 108), hair)
-    if hit:
-        return hit
-    k = _round(x, y, 0, 2.5, 0.25, 0.26)  # a spade of a beard
-    if k and y < 2.56:
-        return _oil(hair, k * (0.9 + 0.25 * math.sin(x * 70)))
-    k = _round(x, y, 0, 2.66, 0.27, 0.27)
-    if k:
-        return _oil(hair, k * 0.7)
-    hit = _oil_hand(x, y, -0.2, 1.78)
-    if hit:
-        return hit
-    u, v = x + 0.3, (y - 1.28) / 0.46  # the bell, under his hand
-    if 0 <= v < 1:
-        half = 0.2 + 0.13 * (1 - v) ** 3 - 0.05 * max(v - 0.8, 0) / 0.2
-        if abs(u) < half:
-            band = abs(v - 0.2) < 0.03 or abs(v - 0.72) < 0.03
-            shine = math.exp(-(((u + 0.08) / 0.05) ** 2)) * 0.7
-            return _oil((158, 118, 62), (0.5 if band else 0.8) + shine - u * 1.5)
-    hit = _oil_bust(x, y, (132, 62, 44), 0.66)
-    if hit:
-        fur = 0.12 + max(2.2 - y, 0) * 0.16
-        if fur < abs(x) < fur + 0.2:  # a great collar of fox, down to his belt
-            tuft = math.sin(x * 60 + math.sin(y * 37) * 2) * math.sin(y * 52 + x * 17)
-            return _oil((164, 104, 58), 0.72 + 0.2 * tuft - x * 0.5)
-        return hit
-    return _oil_room(x, y, (104, 84, 52))
-
-
 def _oil_scratched(x, y):
     """Queen Luciana as the hall has her, but for her face: eight thin strokes, down to the canvas."""
     for k in range(8):
@@ -2207,6 +2178,68 @@ def _oil_vanitas(x, y):
     return [40 + 92 * glow, 34 + 62 * glow, 28 + 32 * glow]
 
 
+def _oil_sun(x, y):
+    """Harrowmere's sun, going down into the sea behind the watchtower as it does on the realm's crest: a
+    great gold disc half sunk, its rays fanned up through bars of cloud, the town's roofs and the
+    cathedral's spire dark along the shore and its light laid across the water to your feet."""
+    sea, cx = 0.56, 0.12
+    d, a = math.hypot(x - cx, y - sea), math.atan2(y - sea, x - cx)
+    # the shore to the left: the town climbing to its cathedral
+    for tx, half, top, roof in ((-0.94, 0.05, 1.0, 0.3), (-0.8, 0.12, 0.82, 0.13), (-1.1, 0.12, 0.76, 0.12),
+                                (-0.62, 0.07, 0.72, 0.1), (-0.5, 0.06, 0.66, 0.08)):  # fmt: skip
+        if abs(x - tx) < 0.016 and (abs(y - top + 0.08) < 0.022 or abs(y - top + 0.17) < 0.018):
+            return (236, 176, 88)  # a window lit already
+        if abs(x - tx) < half and 0.4 < y < top:
+            return _oil((74, 52, 50), 0.8 + (x - tx) / half * 0.3)
+        if top <= y < top + roof and abs(x - tx) < (half + 0.014) * (1 - (y - top) / roof):
+            return _oil((92, 50, 44), 0.75 + (x - tx) / half * 0.4)
+    # the watchtower on its rock, dark against the disc
+    if abs(x - cx) < 0.018 and 0.98 < y < 1.04:
+        return (250, 214, 130)
+    body = 0.07 - (y - 0.6) * 0.03
+    if 0.6 < y < 1.1 and abs(x - cx) < body:
+        return _oil((58, 40, 42), 0.75 + (x - cx) * 4)
+    if 1.08 <= y < 1.14 and abs(x - cx) < 0.085:
+        return _oil((58, 40, 42), 0.9)
+    if 1.14 <= y < 1.18 and abs(x - cx) < 0.085 and (x - cx + 0.085) % 0.0567 < 0.036:
+        return _oil((58, 40, 42), 0.9)
+    if sea - 0.04 < y < 0.64 - (x - cx) ** 2 * 2.6 + 0.012 * math.sin(x * 60):
+        return _oil((62, 46, 46), 0.8)
+    if y < 0.5 - max(x + 0.4, 0) ** 2 * 1.7 + 0.02 * math.sin(x * 19):  # the near shore
+        reed = 0.9 if math.sin(x * 120 + y * 14) > 0.5 else 0.6
+        return _oil((70, 58, 42), reed + 0.2 * math.sin(x * 9 + y * 22))
+    for gx, gy, size in ((0.62, 1.16, 0.05), (0.76, 1.23, 0.036), (0.5, 1.28, 0.03)):  # gulls
+        if abs(y - gy - abs(abs(x - gx) - size * 0.5) * -0.6) < 0.007 and abs(x - gx) < size:
+            return (66, 50, 52)
+    if y < sea:  # the sea, and the sun's path on it
+        wave = math.sin(y * 150 + math.sin(x * 11 + y * 30) * 2.2)
+        path = math.exp(-(((x - cx) / (0.1 + (sea - y) * 0.42)) ** 2))
+        deep = (sea - y) / sea
+        glint = path * (1.0 if wave > -0.1 else 0.35)
+        base = (112 - 50 * deep, 92 - 22 * deep, 88 + 2 * deep)
+        return [b * (0.86 + 0.1 * wave) + g * glint for b, g in zip(base, (136, 98, 34), strict=True)]
+    # the sky: gold at the sea, rose over it, a dusk blue at the top of the canvas
+    up = min((y - sea) / 0.94, 1)
+    low, high = ((222, 160, 92), (182, 112, 96)) if up < 0.45 else ((182, 112, 96), (84, 88, 114))
+    k = up / 0.45 if up < 0.45 else (up - 0.45) / 0.55
+    sky = [p + (q - p) * k for p, q in zip(low, high, strict=True)]
+    ray = max(math.sin(a * 17), 0) ** 0.6 * math.exp(-d * 1.5)
+    glow = math.exp(-d * 2.6)
+
+    def bar(h):
+        return math.sin(h * 23 + math.sin(x * 2.3 + 1) * 1.5) + 0.6 * math.sin(x * 5.2 + h * 9)
+
+    if d < 0.36:
+        return (250, 218 - d * 60, 140 - d * 90)
+    if d < 0.385:
+        return (236, 172, 84)
+    sky = [c + r * ray + g * glow for c, r, g in zip(sky, (44, 34, 12), (52, 36, 8), strict=True)]
+    if bar(y) > 0.95 and y > 0.74:  # bars of cloud, lit from beneath
+        lit = (238, 172, 106) if bar(y - 0.022) < 0.95 else (134 + 50 * glow, 90 + 30 * glow, 96)
+        return [c * 0.3 + q * 0.7 for c, q in zip(sky, lit, strict=True)]
+    return sky
+
+
 def _mini_sitter(x, y, cx, cy, size, skin, hair, coat, beard=None, crown=True):
     """A sitter's head and shoulders, small, the face's middle at (cx, cy); None off them."""
     u, v = (x - cx) / size, 2.62 + (y - cy) / size
@@ -2291,6 +2324,205 @@ def _oil_rose(x, y):
     return _oil((88, 80, 60), 0.45 + 0.75 * math.exp(-((x + 0.15) ** 2 + (y - 0.8) ** 2) / 0.16))
 
 
+def _mini_ground(x, y, rgb):
+    return _oil(rgb, 0.5 + 0.7 * math.exp(-((x + 0.16) ** 2 + (y - 0.85) ** 2) / 0.2))
+
+
+def _oil_grandam(x, y):
+    """The old queen her mother: a white cap and kerchief, a long jaw, a stick under one hand."""
+    u, v = x / 0.92, 2.62 + (y - 0.76) / 0.92
+    k = _round(x, y, 0.22, 0.2, 0.075, 0.055)
+    if k:
+        return _oil((196, 164, 138), k)
+    if abs(x - 0.23) < 0.018 and y < 0.24:
+        return _oil((122, 88, 54), 1.0)
+    hit = _oil_face(u, v, (206, 176, 150))
+    if hit:
+        lined = abs(u) > 0.06 and v < 2.6 and abs(math.sin(u * 46 + v * 18)) < 0.22
+        return _oil(hit, 0.74 if lined else 1.0)
+    if (u / 0.31) ** 2 + ((v - 2.72) / 0.32) ** 2 < 1 and v > 2.5:
+        return _oil(
+            (208, 202, 180), 0.94 - u * 0.8 + (0.1 if math.sin(math.atan2(v - 2.7, u) * 22) > 0 else -0.06)
+        )
+    if v < 2.36 and abs(u) < 0.14 + (2.36 - v) * 0.8 and v > 1.98:
+        return _oil((208, 202, 180), 0.82 - u * 0.6 + 0.1 * math.sin(u * 30 + v * 12))
+    return _oil_bust(u, v, (74, 66, 80), 0.56) or _mini_ground(x, y, (86, 78, 56))
+
+
+def _oil_brother(x, y):
+    """Her brother in the steel he was buried in, dark-haired, a blue scarf at his throat."""
+    u, v = x / 0.9, 2.62 + (y - 0.82) / 0.9
+    hit = _oil_face(u, v, (200, 160, 126), (64, 46, 36))
+    if hit:
+        return hit
+    k = _round(u, v, 0, 2.7, 0.27, 0.29)
+    if k:
+        return _oil((64, 46, 36), k * (0.9 + 0.3 * math.sin(u * 50 + v * 20)))
+    if (u / 0.3) ** 2 + ((v - 2.24) / 0.1) ** 2 < 1:
+        return _oil((72, 100, 136), 0.95 + 0.2 * math.sin(u * 30 + v * 40) - u)
+    for s in (-1, 1):
+        for n, cy in enumerate((2.02, 1.88, 1.74)):
+            k = _round(u, v, s * (0.42 + n * 0.03), cy, 0.2, 0.15)
+            if k:
+                return _oil((128, 132, 134), k * 1.12)
+    k = _round(u, v, 0, 1.76, 0.4, 0.46)
+    if k:
+        return _oil((128, 132, 134), k * (1.4 if abs(u + 0.1) < 0.025 else 1.0))
+    return _mini_ground(x, y, (102, 70, 52))
+
+
+def _oil_sister(x, y):
+    """Her sister, red hair let down over a green gown, a goldfinch on her finger."""
+    k = _round(x, y, -0.22, 0.47, 0.045, 0.035) or _round(x, y, -0.2, 0.505, 0.026, 0.024)
+    if k:
+        return (172, 52, 44) if x > -0.19 else _oil((204, 164, 76), k * 1.1)
+    if _near(x, y, -0.27, 0.47, -0.33, 0.43) < 0.012:
+        return (54, 44, 36)
+    k = _round(x, y, -0.18, 0.39, 0.06, 0.045)
+    if k or _near(x, y, -0.2, 0.41, -0.24, 0.43) < 0.014:
+        return _oil((220, 188, 158), k or 0.9)
+    if _near(x, y, -0.17, 0.36, -0.1, 0.1) < 0.06:
+        return _oil((78, 112, 82), 1.1 - (x + 0.14) * 4)
+    u, v = x / 0.86, 2.62 + (y - 0.84) / 0.86
+    hit = _oil_face(u, v, (222, 190, 162))
+    if hit:
+        return hit
+    wave = 0.3 + 0.03 * math.sin(v * 22) + max(2.6 - v, 0) * 0.1
+    if (1.95 < v < 2.66 and 0.12 < abs(u) < wave) or _round(u, v, 0, 2.68, 0.29, 0.31):
+        return _oil((166, 84, 46), 0.82 + 0.28 * math.sin(u * 48 + math.sin(v * 16) * 2) - u * 0.4)
+    if abs(u) < 0.2 and 2.12 - abs(u) * 0.2 < v < 2.6:
+        return _oil((222, 190, 162), 0.82 - u)
+    if abs(v - 2.1 + abs(u) * 0.2) < 0.025 and abs(u) < 0.24:
+        return _oil(OIL_GOLD, 1.1)
+    return _oil_bust(u, v, (72, 104, 76), 0.52) or _mini_ground(x, y, (66, 82, 92))
+
+
+def _oil_uncle(x, y):
+    """A stout uncle under a broad black hat with a feather in it, very pleased with his moustache."""
+    u, v = x / 0.9, 2.62 + (y - 0.7) / 0.9
+    if _near(u, v, 0.18, 2.92, 0.46, 3.1) < 0.05 - abs(u - 0.32) * 0.1:
+        return _oil((198, 188, 160), 0.9 + 0.2 * math.sin(u * 60 + v * 60))  # the feather
+    if (u / 0.5) ** 2 + ((v - 2.83 - u * 0.1) / 0.065) ** 2 < 1:
+        return _oil((46, 40, 44), 1.1 - u * 0.6)
+    if 2.84 < v < 3.1 and abs(u) < 0.24 - (v - 2.84) * 0.14:
+        return _oil((128, 48, 46), 0.9) if v < 2.9 else _oil((46, 40, 44), 1.25 - u * 1.6)
+    for s in (-1, 1):
+        if (
+            _near(u, v, s * 0.02, 2.51, s * 0.13, 2.49) < 0.026
+            or _near(u, v, s * 0.13, 2.49, s * 0.19, 2.55) < 0.016
+        ):
+            return _oil((120, 82, 48), 1.0 - u)
+    k = _round(u, v, 0.0, 2.56, 0.245, 0.24)
+    hit = _oil_face(u, v, (214, 158, 126))
+    if hit or k:
+        return hit or _oil((214, 158, 126), k * 0.92)
+    if (u / 0.4) ** 2 + ((v - 2.24) / 0.1) ** 2 < 1:
+        return _oil(OIL_LINEN, (1.0 if math.sin(u * 64) > -0.2 else 0.6) - u * 0.5)
+    if abs(u) < 0.018 and v < 2.16:
+        return _oil(OIL_GOLD, 1.1 if v % 0.1 < 0.05 else 0.4)
+    return _oil_bust(u, v, (122, 78, 44), 0.7) or _mini_ground(x, y, (78, 86, 66))
+
+
+def _oil_twins(x, y):
+    """Two small girls in white, cheek to cheek, one ribbon between them."""
+    if _near(x, y, -0.16, 0.36, 0.14, 0.33) < 0.018 + 0.006 * math.sin(x * 50):
+        return _oil((160, 56, 60), 1.0)
+    for cx, cy, hair in ((-0.17, 0.66, (186, 148, 88)), (0.17, 0.63, (92, 64, 42))):
+        hit = _mini_sitter(x, y, cx, cy, 0.66, (226, 194, 166), hair, (196, 188, 164), crown=False)
+        if hit:
+            return hit
+    return _mini_ground(x, y, (82, 92, 88))
+
+
+def _oil_cat(x, y):
+    """A black cat bolt upright on a red cushion, one white paw, looking at you."""
+    fur = (62, 58, 64)
+    for s in (-1, 1):
+        ex, ey = x - s * 0.055, y - 0.86
+        if (ex / 0.032) ** 2 + (ey / 0.024) ** 2 < 1:
+            return OIL_DARK if abs(ex) < 0.008 else (206, 190, 84)
+        u = (x - s * 0.09) / 0.055
+        if 0.94 < y < 1.08 and abs(u) < 1 - (y - 0.94) / 0.14:
+            return _oil(fur, 0.8 - s * 0.2)
+    if abs(x) < 0.016 and abs(y - 0.81) < 0.011:
+        return (156, 96, 88)
+    k = _round(x, y, 0, 0.86, 0.15, 0.13)
+    if k:
+        return _oil(fur, k * 1.2)
+    k = _round(x, y, 0.06, 0.24, 0.05, 0.035)
+    if k:
+        return _oil((214, 206, 188), k * 1.1)
+    for s in (-1, 1):
+        if _near(x, y, s * 0.055, 0.6, s * 0.06, 0.26) < 0.045:
+            return _oil(fur, 1.1 - (x - s * 0.055) * 7)
+    k = _round(x, y, 0, 0.46, 0.2, 0.32)
+    if k:
+        return _oil(fur, k * 1.1)
+    if _near(x, y, 0.16, 0.24, 0.32, 0.3) < 0.035 or _near(x, y, 0.32, 0.3, 0.33, 0.46) < 0.03:
+        return _oil(fur, 1.0)
+    k = _round(x, y, 0, 0.14, 0.42, 0.13)
+    if k:
+        return _oil(OIL_GOLD, 0.9) if abs(y - 0.13) < 0.012 else _oil((146, 52, 48), k * 1.1)
+    return _mini_ground(x, y, (102, 92, 62))
+
+
+def _oil_ship(x, y):
+    """A ship standing out of Harrowmere's harbour under all her sail, weather coming up behind."""
+    hull = 0.36 + 0.5 * x * x
+    if hull < y < hull + 0.1 and abs(x) < 0.3 - (hull + 0.1 - y) * 0.6:
+        return _oil(OIL_GOLD, 0.9) if abs(y - hull - 0.075) < 0.01 else _oil((104, 68, 42), 0.9 - x * 0.6)
+    for mx, top in ((-0.15, 0.96), (0.03, 1.08), (0.19, 0.9)):
+        if 0 < x - mx < 0.08 and abs(y - top - 0.02) < 0.016:
+            return (150, 52, 46)  # a pennant
+        for n in range(3):
+            foot = 0.5 + n * (top - 0.5) / 3
+            high = (top - 0.5) / 3 - 0.025
+            half = 0.082 - n * 0.016
+            belly = 0.02 * math.sin((y - foot) / high * math.pi)
+            if foot < y < foot + high and abs(x - mx - belly) < half:
+                return _oil((206, 194, 160), 0.98 - (x - mx) * 3.4 - 0.12 * n)
+        if abs(x - mx) < 0.009 and 0.4 < y < top + 0.04:
+            return _oil((84, 60, 42), 1.0)
+    if _near(x, y, 0.27, 0.5, 0.42, 0.6) < 0.009:
+        return _oil((84, 60, 42), 1.0)
+    if y < 0.4 + 0.02 * math.sin(x * 16):
+        foam = math.sin(y * 70 + math.sin(x * 12) * 2.4)
+        return (170, 178, 168) if foam > 0.93 else _oil((72, 100, 104), 0.72 + 0.2 * foam - (0.4 - y) * 0.6)
+    cloud = math.sin(x * 6 + y * 5) + math.sin(y * 11 - x * 4) * 0.7
+    far = min((y - 0.4) / 0.85, 1)
+    return [174 - 70 * far + 18 * cloud, 160 - 52 * far + 17 * cloud, 128 - 14 * far + 14 * cloud]
+
+
+def _oil_moth(x, y):
+    """A silk moth painted from life on a mulberry leaf, every vein of it, and its cocoon beside it."""
+    s, u, v = (-1 if x < 0 else 1), abs(x), y - 0.74
+    if _near(u, y, 0.015, 0.86, 0.1, 0.99) < 0.011 + 0.008 * (math.sin(u * 190) > 0):
+        return _oil((150, 120, 80), 1.0)
+    k = _round(x, y, 0, 0.82, 0.05, 0.06) or _round(x, y, 0, 0.66, 0.048, 0.13)
+    if k:
+        return _oil((196, 178, 140), k * (0.8 if math.sin(y * 110) > 0.5 else 1.1))
+    for cx, cy, rx, ry, turn in ((0.2, 0.1, 0.23, 0.11, 0.5), (0.15, -0.08, 0.16, 0.1, -0.4)):
+        c, n = math.cos(turn), math.sin(turn)
+        p, q = (u - cx) * c + (v - cy) * n, (v - cy) * c - (u - cx) * n
+        d = (p / rx) ** 2 + (q / ry) ** 2
+        if d < 1:
+            spot = math.hypot(p - rx * 0.15, q) / ry
+            if spot < 0.34:
+                return (86, 58, 62) if spot < 0.2 else (186, 140, 84)
+            if 0.66 < d < 0.8:
+                return _oil((150, 112, 84), 1.0)
+            vein = abs(math.sin(math.atan2(v - 0.02, u) * 13)) < 0.14
+            return _oil((214, 202, 170), (0.76 if vein else 1.0) - x * 0.3)
+    k = _round(x, y, 0.24, 0.26, 0.12, 0.065)
+    if k:
+        return _oil((216, 204, 168), k * (0.86 + 0.16 * math.sin(x * 90 + y * 60)))
+    leaf = (x / 0.43) ** 2 + ((y - 0.46) / (0.34 + 0.02 * math.sin(x * 40))) ** 2
+    if leaf < 1:
+        vein = abs(y - 0.46 - u * 0.5 + round((y - 0.46 - u * 0.5) / 0.13) * -0.13) < 0.008 or u < 0.01
+        return _oil((98, 112, 66), (1.15 if vein else 0.8) - x * 0.35 + s * 0.02)
+    return _oil((170, 154, 118), 0.82 + 0.08 * math.sin(x * 7 + y * 9))
+
+
 class Canvas(NamedTuple):
     """What a picture is painted on: its painter (metres on the canvas to a colour), where the canvas's
     left edge and its foot lie in the painter's measure, how wide and high it is, and how many textures
@@ -2321,11 +2553,14 @@ MONARCHS = {
     "founder": _oil_founder,
     "bridge_king": _oil_bridge_king,
     "widow": _oil_widow,
-    "bell_king": _oil_bell_king,
     "scratched": _oil_scratched,
 }
-GALLERY = {"span": _oil_span, "stag": _oil_stag, "vanitas": _oil_vanitas}
-LITTLE = {"pair": _oil_pair, "child": _oil_child, "hound": _oil_hound, "rose": _oil_rose}
+GALLERY = {"span": _oil_span, "stag": _oil_stag, "vanitas": _oil_vanitas, "sun": _oil_sun}
+LITTLE = {
+    **{"pair": _oil_pair, "child": _oil_child, "hound": _oil_hound, "rose": _oil_rose},
+    **{"grandam": _oil_grandam, "brother": _oil_brother, "sister": _oil_sister, "uncle": _oil_uncle},
+    **{"twins": _oil_twins, "cat": _oil_cat, "ship": _oil_ship, "moth": _oil_moth},
+}
 CANVASES = {
     **{
         d: Canvas(p, -PAINTING_HALF, 0.0, 2 * PAINTING_HALF, PAINTING_HIGH, 2, 2)
@@ -2333,6 +2568,7 @@ CANVASES = {
     },
     **{d: Canvas(p, -0.69, 1.26, 1.38, 1.96, 2, 2) for d, p in MONARCHS.items()},
     **{d: Canvas(p, -1.2, 0.0, 2.4, 1.5, 2, 1) for d, p in GALLERY.items()},
+    "sun": Canvas(_oil_sun, -1.2, 0.0, 2.4, 1.5, 3, 2),  # the finest of them, and painted finer
     **{d: Canvas(p, -0.5, 0.0, 1.0, 1.25, 1, 1) for d, p in LITTLE.items()},
 }
 SLASHED = ("king",)  # the pictures something has drawn its claws down
@@ -2373,6 +2609,53 @@ def loom_painting(design, col, row):
         rgb = canvas.paint(x, y)
         grey = sum(rgb) / 3
         return [(c * 0.84 + grey * 0.16) * k * t for c, t in zip(rgb, (1.06, 1.0, 0.86), strict=True)]
+
+    return build(px)
+
+
+MOSS_BLUES = ((24, 60, 92), (40, 98, 138), (66, 140, 176), (128, 196, 214))
+
+
+def _moss_leaf(x, y):
+    """The colour of Blue Moss at a texel: small crowded leaves, each dark at its root and pale at its tip."""
+    row = y // 4
+    xx = x + (2 if row % 2 else 0) + rround(hash_(x // 5, row, 1751))
+    tip = 1 - abs(xx % 4 - 1.5) / 2 - (y % 4) * 0.16
+    k = 0.35 + 0.5 * tip + (noise(x, y, 8, 1752) - 0.5) * 0.9 + (hash_(x, y, 1753) - 0.5) * 0.25
+    return MOSS_BLUES[min(max(int(k * 4), 0), 3)]
+
+
+def blue_moss():
+    """Blue Moss from above: a dense mat of tiny leaves."""
+    return build(_moss_leaf)
+
+
+def moss_fringe():
+    """The edge of a mat of Blue Moss where it has crept over a lip, cut out against nothing: whole along the
+    top (the last row: a cube's side face shows that uppermost), torn into broad uneven scallops below."""
+
+    def px(x, y):
+        edge = 12 + noise(x, 0, 16, 1754) * 24 + noise(x, 0, 8, 1755) * 12 + hash_(x // 2, 0, 1756) * 5
+        if y < edge or (y < edge + 8 and hash_(x // 2, y // 2, 1757) < 0.3):
+            return (0, 0, 0, 0)
+        return [*tint(_moss_leaf(x, y), 0.62 + 0.38 * min((y - edge) / 30, 1)), 255]
+
+    return build(px)
+
+
+def tube_glass():
+    """Old glass, cut out so what stands in it shows through: a long bright streak, a fainter one, and a
+    scatter of scale and scratches."""
+
+    def px(x, y):
+        streak = 9 + noise(0, y, 16, 1761) * 3
+        if abs(x - streak) < 1.5 and 6 < y < 58 and hash_(0, y // 3, 1762) > 0.12:
+            return (208, 220, 190, 255)
+        if abs(x - streak - 5) < 0.6 and 14 < y < 46:
+            return (150, 164, 130, 255)
+        if hash_(x, y, 1763) > 0.985 - 0.05 * (y < 10):
+            return (142, 150, 112, 255)
+        return (0, 0, 0, 0)
 
     return build(px)
 

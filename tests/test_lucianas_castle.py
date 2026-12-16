@@ -11,7 +11,15 @@ from ashen_vault.ai.enemy_types import EnemyTypes
 from ashen_vault.ai.spawns import spawn_enemies
 from ashen_vault.player import weapons
 from ashen_vault.player.items import Items
-from ashen_vault.render import bounds, loom_chambers, loom_dressing, loom_models, models, texture_gen
+from ashen_vault.render import (
+    bounds,
+    loom_chambers,
+    loom_dressing,
+    loom_models,
+    loom_workrooms,
+    models,
+    texture_gen,
+)
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
 from ashen_vault.world import castle_puzzles, ramparts
@@ -184,7 +192,7 @@ def test_a_flame_bolt_parts_the_thread_it_is_aimed_at():
 
 # --- The Line of Monarchs
 
-REIGNS = ["The Founder", "The Bridge King", "The Widow Queen", "The Bell King", "Queen Luciana"]
+REIGNS = ["The Founder", "The Bridge King", "The Widow Queen", "Queen Luciana"]
 
 
 def portrait(world, title):
@@ -207,10 +215,10 @@ def test_candles_lit_in_order_of_reign_open_the_treasury_for_good():
     assert all(again.candle_lit(portrait(again, t)) for t in REIGNS)
 
 
-@pytest.mark.parametrize("lit", [1, 2, 3, 4])
+@pytest.mark.parametrize("lit", [1, 2, 3])
 def test_a_candle_out_of_turn_snuffs_them_all_and_the_line_can_be_begun_again(lit):
     game, world = castle()
-    if lit < 4:
+    if lit < 3:
         for title in REIGNS[:lit]:
             scorch(world, portrait(world, title))
         scorch(world, portrait(world, REIGNS[lit + 1]))
@@ -237,9 +245,7 @@ def test_the_portraits_hang_out_of_order_and_the_sergeants_note_gives_the_order(
     assert sorted(hung) == sorted(REIGNS) and hung != REIGNS and hung != REIGNS[::-1]
     (note,) = props(world, "watchman_remains", title="The sergeant's note")
     words = note.props["read"].lower()
-    places = [
-        words.index(w) for w in ("the founder", "the bridge", "the widow", "the bell", "she comes last")
-    ]
+    places = [words.index(w) for w in ("the founder", "the bridge", "the widow", "she comes last")]
     assert places == sorted(places)
 
 
@@ -554,7 +560,7 @@ def test_the_gallerys_pictures_hang_whole_on_solid_wall_clear_of_each_other():
     _game, world = castle()
     m = world.map
     hung = [*props(world, "royal_portrait"), *props(world, "gallery_painting")]
-    assert len(props(world, "gallery_painting")) == 3
+    assert len(props(world, "gallery_painting")) == 4
     for p in hung:
         dz = -round(math.sin(p.yaw))
         tile = m[p.tx, p.tz]
@@ -607,7 +613,7 @@ def test_the_bedchambers_furniture_keeps_to_its_place():
         "dressing_table": loom_chambers.dressing_table,
         "noble_wardrobe": loom_chambers.noble_wardrobe,
         "little_portraits": loom_chambers.little_portraits,
-        "moss_shelf": loom_chambers.moss_shelf,
+        "moss_shelf": loom_workrooms.moss_shelf,
         "bed_bench": loom_chambers.bed_bench,
     }
     for kind, model in tile.items():
@@ -620,6 +626,99 @@ def test_the_bedchambers_furniture_keeps_to_its_place():
     assert hi[0] < 2 + bench_lo[0], "the bench stands clear of the bed's foot"
     lo, hi = bounds.measure(lambda r: loom_chambers.royal_carpet(r, 0))
     assert hi[1] < 0.09 and hi[0] < 3.0 and hi[2] < 3.0
+
+
+def test_no_little_portrait_hangs_twice_in_the_castle():
+    _game, world = castle()
+    hung = [
+        d for p in props(world, "little_portraits") for *_, d in loom_chambers.LITTLE_HANGS[p.props["style"]]
+    ]
+    assert len(hung) == 12 and sorted(hung) == sorted(texture_gen.LITTLE)
+
+
+# --- the laboratory, the sewing hall and the little altar
+
+LABORATORY = {(tx, tz) for tx in range(55, 60) for tz in range(25, 30)}
+WING = {(tx, tz) for tx in range(51, 55) for tz in (28, 29)} | {(54, 27)}
+SEWING_HALL = {(tx, tz) for tx in range(33, 42) for tz in range(26, 30)}
+
+
+def test_the_laboratory_has_a_wing_of_tubes_and_one_way_in():
+    _game, world = castle()
+    m = world.map
+    room = LABORATORY | WING
+    assert all(m[at].walkable for at in room)
+    beside = {(tx + dx, tz + dz) for tx, tz in room for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - room
+    assert {at for at in beside if m[at].walkable} == {(60, 28)}, "the stair, and no other way"
+    tubes = props(world, "specimen_tube")
+    assert {p.props.get("style", "curled") for p in tubes} == set(loom_workrooms.TUBE_STYLES)
+    for p in tubes:
+        assert (p.tx, p.tz) in room and world.blocked_tile(p.tx, p.tz)
+    clear = {(tx, 28) for tx in range(52, 60)}
+    assert not any(world.blocked_tile(*at) for at in clear), "you can walk the length of it"
+
+
+@pytest.mark.parametrize("style", loom_workrooms.TUBE_STYLES)
+def test_a_specimen_tube_stands_in_its_tile_up_to_the_ceiling(style):
+    for seed in range(6):
+        lo, hi = bounds.measure(lambda r, s=seed: loom_workrooms.specimen_tube(r, s, style, 4.6))
+        assert lo[0] > -1 and hi[0] < 1.15 and max(-lo[2], hi[2]) < 1 and lo[1] > -0.1, seed
+        assert 4.4 < hi[1] < 4.65
+
+
+def test_the_moss_lies_low_on_its_trays_and_hangs_in_no_strands():
+    """It is one mat to a tray: nothing that glows stands up off it or dangles below its edge."""
+    gpu = _Parts()
+    loom_workrooms.moss_shelf(Rig(gpu), 3)
+    for kind, m, glow in gpu.drawn:
+        high = math.hypot(*m[4:7])  # the part's own height: the Y row of its matrix
+        assert not glow or (kind in ("cube", "sphere") and high < 0.3)
+    mats = [tuple(texture_gen.moss_fringe()[i : i + 4]) for i in range(0, 64 * 64 * 4, 4)]
+    assert all(a == 255 for *_, a in mats[-64:]) and all(a == 0 for *_, a in mats[:64])
+
+
+def test_the_sewing_hall_is_laid_out_round_the_gown():
+    _game, world = castle()
+    (gown,) = props(world, "gown_stand")
+    assert (gown.tx, gown.tz) in SEWING_HALL and "eight sleeves" in gown.props["read"]
+    for kind in ("great_loom", "spinning_wheel", "cutting_table", "cloth_shelves", "dress_form"):
+        assert {(p.tx, p.tz) for p in props(world, kind)} <= SEWING_HALL and props(world, kind), kind
+    round_it = {(gown.tx + dx, gown.tz + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1))}
+    assert not any(world.blocked_tile(*at) for at in round_it)
+
+
+def test_the_workrooms_furniture_keeps_to_its_place():
+    models_ = {
+        "pinned_spider": loom_workrooms.pinned_spider,
+        "great_loom": loom_workrooms.great_loom,
+        "gown_stand": loom_workrooms.gown_stand,
+        "spinning_wheel": loom_workrooms.spinning_wheel,
+        "cutting_table": loom_workrooms.cutting_table,
+        "cloth_shelves": loom_workrooms.cloth_shelves,
+        "lyra_shrine": loom_workrooms.lyra_shrine,
+        **{s: (lambda r, n, s=s: loom_workrooms.dress_form(r, n, s)) for s in loom_workrooms.DRESS_STYLES},
+    }
+    for kind, model in models_.items():
+        for seed in range(4):
+            lo, hi = bounds.measure(lambda r, s=seed, m=model: m(r, s))
+            assert lo[0] > -1.06 and hi[0] < 1.06 and max(-lo[2], hi[2]) < 1.06 and lo[1] > -0.05, kind
+            assert hi[1] < 4.5, kind
+
+
+def test_a_little_altar_to_lyra_stands_at_the_end_of_the_chapel_with_its_candles_lit():
+    _game, world = castle()
+    (altar,) = props(world, "lyra_shrine")
+    assert (altar.tx, altar.tz) == (33, 23) and math.cos(altar.yaw) == pytest.approx(1)
+    assert world.map[32, 23].solid
+    stand_by(world, altar)
+    assert world.focus() is altar, "read from beside it, for the cold hearth stands before it"
+
+    def flames(t):
+        gpu = _Parts()
+        loom_workrooms.shrine_flames(Rig(gpu), t)
+        return gpu.drawn
+
+    assert flames(0.0) != flames(0.4) and "lyra_shrine" in STATIC_PROPS
 
 
 def moss_shelf(world):

@@ -72,7 +72,14 @@ SLOTS_LIST = (40, 108, 240)  # the title's save slot chooser
 CONFIRM_LIST = (90, 120, 140)  # "Overwrite Slot N?" over it
 SHRINE_LIST = (110, 84, 100)  # what to do at a shrine
 SHRINE_OPTIONS = ["Rest", "Storage", "Leave"]
-READ_LABELS = {"royal_portrait": "Look at the portrait", "great_loom": "Look at the loom"}  # else "Read"
+READ_LABELS = {  # what `read=` props offer, else "Read"
+    **{"royal_portrait": "Look at the portrait", "gallery_painting": "Look at the painting"},
+    **{
+        "gown_stand": "Look at the gown",
+        "specimen_tube": "Look into the tube",
+        "lyra_shrine": "Look at the altar",
+    },
+}
 STORE_SIDES = ("carried", "stored")
 # Brannoc's first row: not an item for sale but his mending (scene "repair").
 MEND_ROW = Item(

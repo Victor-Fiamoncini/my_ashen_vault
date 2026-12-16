@@ -75,6 +75,8 @@ LIGHT_KINDS = (
     "grave_lantern",
     "great_painting",
     "moss_shelf",
+    "specimen_tube",
+    "lyra_shrine",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -90,6 +92,8 @@ LIGHT_Y = {
     "moon_lamp": "2.95",
     "candelabra": "2.0",
     "vat": "1.2",
+    "specimen_tube": "1.5",
+    "lyra_shrine": "1.9",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -143,6 +147,8 @@ LIGHT_COLOR = {
     "candelabra": "1.3,0.8,0.45",  # candlelight, warm and small in the castle's cold halls
     "great_painting": "1.05,0.7,0.42",  # the candles either side of it
     "moss_shelf": "0.28,0.62,0.95",
+    "specimen_tube": "0.46,0.48,0.24",  # the stale yellow-green of the fluid in it
+    "lyra_shrine": "1.0,0.82,0.62",  # candles on pale stone
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -174,6 +180,8 @@ LIGHT_RADIUS = {
     "moon_great_window": "11",
     "great_painting": "8",
     "moss_shelf": "5",
+    "specimen_tube": "4.5",
+    "lyra_shrine": "6",
     "candelabra": "7",
     "vat": "4",
 }

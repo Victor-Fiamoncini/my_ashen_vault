@@ -491,11 +491,15 @@ How `.map` files work and what can stand on a tile.
   Luciana's Castle hangs `great_painting`s (`style=queen|king|marshal|castle|roses`, `rise=` the height of
   the canvas's foot) in its Great Hall: each is 4 m wide between its two candles and 4.4 m high to its crown,
   so it needs three tiles of solid wall behind it. The candles are a light (`color=`, `radius=`).
-  Its Royal Gallery hangs the smaller `gallery_painting`s (`style=span|stag|vanitas`, 2.9 m wide, three tiles of
-  wall too) across from the monarchs. The queen's bedchamber has a `noble_bed` (`yaw=` faces away from its
+  Its Royal Gallery hangs the smaller `gallery_painting`s (`style=span|stag|vanitas|sun`, 2.9 m wide, three tiles of
+  wall too) across from the monarchs, but for Harrowmere's `sun`, which ends their own wall. The queen's bedchamber has a `noble_bed` (`yaw=` faces away from its
   headboard's wall; its foot reaches half a metre over the next tile, where a `bed_bench` stands), a
   `royal_carpet` (5.6 by 4.2 m round its tile, long along its `yaw=`; you walk on it), a `dressing_table`, a
-  `noble_wardrobe` and clusters of `little_portraits` (`style=family|keepsakes`). The laboratory's
+  `noble_wardrobe` and clusters of `little_portraits` (`style=family|kin|keepsakes`; no picture hangs twice). Its sewing hall has a
+  `gown_stand`, `dress_form`s (`style=court|pattern|shroud`), a `great_loom`, a `spinning_wheel`, a `cutting_table`
+  and `cloth_shelves` (a wall prop); its chapel a `lyra_shrine`, a little altar with nothing to take from it, unlike
+  an `altar`. The laboratory has `specimen_tube`s (`style=curled|splayed|bride|broken`, piped up to whatever ceiling
+  is over them; each is a light, so a `broken` one sets a dark `color=`) and a `pinned_spider` (a wall prop). Its
   `moss_shelf` (`item=`, Blue Moss unless it says otherwise) is a wall prop and a light: interact takes one, as
   often as you carry none (`World.pick_shelf`), so running out of magic never leaves you stuck at a puzzle of fire. Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
   The hall's long table is a row of `banquet_table`s running east to west: each tile draws its own 2 m of one

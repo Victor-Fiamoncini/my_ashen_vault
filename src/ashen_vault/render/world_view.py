@@ -13,6 +13,7 @@ from ashen_vault.render import (
     loom_chambers,
     loom_dressing,
     loom_models,
+    loom_workrooms,
     models,
     moon_models,
     prison_models,
@@ -1660,7 +1661,7 @@ PROP_DRAWERS.update(
 CRACK_TONES["castle_stone"] = castle_props.CASTLE_CRACK
 
 
-# Luciana's Castle's (`render/loom_models.py`, `loom_dressing.py` and `loom_chambers.py`,
+# Luciana's Castle's (`render/loom_models.py`, `loom_dressing.py`, `loom_chambers.py` and `loom_workrooms.py`,
 # `world.LOOM_DRESSING` and `world.LOOM_PUZZLES`).
 def _draw_cobweb(view, rig, p):
     """A cobweb up the wall behind it; `model=loom` is the castle's, filling the corner if a second wall
@@ -1722,7 +1723,19 @@ PROP_DRAWERS.update(
         "royal_carpet": lambda view, rig, p, t: loom_chambers.royal_carpet(rig, _castle_seed(p)),
         "dressing_table": lambda view, rig, p, t: loom_chambers.dressing_table(rig, _castle_seed(p)),
         "noble_wardrobe": lambda view, rig, p, t: loom_chambers.noble_wardrobe(rig, _castle_seed(p)),
-        "moss_shelf": lambda view, rig, p, t: loom_chambers.moss_shelf(rig, _castle_seed(p)),
+        "moss_shelf": lambda view, rig, p, t: loom_workrooms.moss_shelf(rig, _castle_seed(p)),
+        "specimen_tube": lambda view, rig, p, t: loom_workrooms.specimen_tube(
+            rig, _castle_seed(p), p.props.get("style", "curled"), view._ceil_h(p)
+        ),
+        "pinned_spider": lambda view, rig, p, t: loom_workrooms.pinned_spider(rig, _castle_seed(p)),
+        "gown_stand": lambda view, rig, p, t: loom_workrooms.gown_stand(rig, _castle_seed(p)),
+        "dress_form": lambda view, rig, p, t: loom_workrooms.dress_form(
+            rig, _castle_seed(p), p.props.get("style", "court")
+        ),
+        "spinning_wheel": lambda view, rig, p, t: loom_workrooms.spinning_wheel(rig, _castle_seed(p)),
+        "cutting_table": lambda view, rig, p, t: loom_workrooms.cutting_table(rig, _castle_seed(p)),
+        "cloth_shelves": lambda view, rig, p, t: loom_workrooms.cloth_shelves(rig, _castle_seed(p)),
+        "lyra_shrine": lambda view, rig, p, t: loom_workrooms.lyra_shrine(rig, _castle_seed(p)),
         "curtain_bay": lambda view, rig, p, t: loom_dressing.curtain_bay(
             rig, _castle_seed(p), p.props["kind"], float(p.props["height"])
         ),
@@ -1740,7 +1753,7 @@ PROP_DRAWERS.update(
         "silk_watchman": lambda view, rig, p, t: loom_models.silk_watchman(
             rig, _castle_seed(p), "seated" in p.props
         ),
-        "great_loom": lambda view, rig, p, t: loom_models.great_loom(rig, _castle_seed(p)),
+        "great_loom": lambda view, rig, p, t: loom_workrooms.great_loom(rig, _castle_seed(p)),
         "silk_strand": _draw_silk_strand,
         "counterweight": lambda view, rig, p, t: loom_models.counterweight(rig, p.open_t, t),
         "brood_sack": lambda view, rig, p, t: loom_models.brood_sack(rig, p.open_t, t, _castle_seed(p)),
@@ -1757,6 +1770,7 @@ def _draw_painting_flames(view, rig, p, t):
 
 
 LIVE_PARTS["great_painting"] = _draw_painting_flames
+LIVE_PARTS["lyra_shrine"] = lambda view, rig, p, t: loom_workrooms.shrine_flames(rig, t)
 LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
     rig, *_banquet_place(view.world, p), t
 )

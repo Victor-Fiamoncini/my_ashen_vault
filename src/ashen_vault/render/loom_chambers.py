@@ -1,7 +1,6 @@
-"""What furnishes the upper rooms and the cellar of Luciana's Castle: her bedchamber (the great bed and its
-bench, the carpet, her dressing table and wardrobe, the little portraits on its walls) and the shelf of
-Blue Moss Herran kept for her.
-(The castle's pictures, doors and webs are in `loom_dressing`, its foes and puzzles in `loom_models`.)
+"""What furnishes Luciana's bedchamber: the great bed and its bench, the carpet, her dressing table and
+wardrobe, the little portraits on its walls.
+(Her sewing hall and Herran's laboratory are in `loom_workrooms`, the castle's pictures, doors and webs are in `loom_dressing`, its foes and puzzles in `loom_models`.)
 
 Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). All are static,
 baked once."""
@@ -18,7 +17,7 @@ from ashen_vault.render.loom_dressing import (
     _crown,
     canvas,
 )
-from ashen_vault.render.loom_models import GOWN, GOWN_WORN, OAK, OAK_DARK, SILK, SILK_OLD, web_card
+from ashen_vault.render.loom_models import GOWN, GOWN_WORN, OAK_DARK, SILK, SILK_OLD, web_card
 from ashen_vault.render.parts import _bar, _dim
 
 LINEN = (206, 198, 176)
@@ -211,26 +210,33 @@ def royal_carpet(r, seed):
         )
 
 
-# (height of its middle, along the wall, width, picture) of each little portrait in a cluster.
+# (height of its middle, along the wall, width, picture) of each little portrait in a cluster: no picture
+# hangs twice in the castle.
 LITTLE_HANGS = {
-    "family": (
-        (1.95, 0.0, 0.62, "pair"),
-        (2.12, 0.64, 0.38, "child"),
-        (1.62, 0.62, 0.36, "rose"),
-        (1.86, -0.64, 0.44, "hound"),
+    "family": (  # those she lived with
+        (1.98, 0.0, 0.64, "pair"),
+        (2.14, 0.66, 0.4, "child"),
+        (1.6, 0.64, 0.42, "twins"),
+        (1.86, -0.66, 0.44, "hound"),
+    ),
+    "kin": (  # those she was born to
+        (2.06, -0.36, 0.52, "grandam"),
+        (2.1, 0.38, 0.5, "brother"),
+        (1.36, -0.4, 0.46, "sister"),
+        (1.4, 0.34, 0.48, "uncle"),
     ),
     "keepsakes": (
-        (2.0, -0.34, 0.48, "child"),
-        (1.94, 0.34, 0.54, "hound"),
-        (1.36, -0.2, 0.34, "rose"),
-        (1.4, 0.3, 0.3, "pair"),
+        (2.1, 0.06, 0.56, "ship"),
+        (1.88, 0.7, 0.38, "rose"),
+        (1.34, 0.18, 0.46, "cat"),
+        (1.68, -0.56, 0.48, "moth"),
     ),
 }
 
 
 def little_portraits(r, seed, style="family"):
-    """A cluster of little portraits on the wall at local -X, each in its own gilt or walnut frame and
-    each a little askew: the pair she and her king made, a child, her hound and a rose."""
+    """A cluster of little portraits on the wall at local -X (LITTLE_HANGS), each in its own gilt or walnut
+    frame and each a little askew: her `family`, the `kin` she left to marry, or her `keepsakes`."""
     x = -0.97
     for k, (y, z, wide, design) in enumerate(LITTLE_HANGS[style]):
         high = wide * 1.25
@@ -319,53 +325,3 @@ def noble_wardrobe(r, seed):
         r.part("cube", x, 1.8, z, 0.34, 0.14, 0.1, _dim(rgb, 0.85))
     for k in range(4):
         _bar(r, (x + 0.16, 1.78 - k * 0.1, 0.63), (x + 0.27, 1.3 - k * 0.1, 0.55 + k * 0.05), 0.04, SILK_OLD)
-
-
-# --- the laboratory -----------------------------------------------------------------------------------
-
-MOSS = ((60, 140, 190), (88, 176, 214), (44, 108, 164))
-MOSS_HIGH = 2.05
-OAK_SHELF = (138, 108, 78)  # paler than the castle's other oak, or its own light would leave it black
-
-
-def moss_shelf(r, seed):
-    """Herran's shelf of Blue Moss, against the wall at local -X: three slate trays of black soil in an oak
-    rack, moss heaped on them and trailing over their lips, glowing as it does on the cliffs. However much
-    is taken there is as much again, so it never looks any barer."""
-    x, deep, wide = -0.76, 0.42, 1.5
-    r.part("cube", -0.96, MOSS_HIGH / 2, 0, 0.04, MOSS_HIGH, wide, _dim(OAK, 0.9), tex="wood_plank")
-    for s in (-1, 1):
-        r.part("cube", x, MOSS_HIGH / 2, s * wide / 2, deep, MOSS_HIGH, 0.07, OAK_SHELF, tex="wood_plank")
-    r.part("cube", x, MOSS_HIGH + 0.03, 0, deep + 0.08, 0.07, wide + 0.16, OAK_SHELF, tex="wood_plank")
-    for row, y in enumerate((0.34, 0.92, 1.5)):
-        r.part("cube", x, y - 0.06, 0, deep, 0.05, wide, OAK_SHELF, tex="wood_plank")
-        r.part("cube", x, y, 0, deep + 0.02, 0.1, wide - 0.1, (70, 74, 78), tex="rough_stone")  # the tray
-        r.part("cube", x, y + 0.045, 0, deep - 0.06, 0.03, wide - 0.18, (34, 28, 24))
-        for k in range(7):
-            n = (seed * 3 + row * 11 + k * 7) % 10
-            z = (k - 3) * 0.2 + (n - 4.5) * 0.008
-            size = 0.2 + n * 0.012
-            r.part("sphere", x + 0.03 + (n % 3 - 1) * 0.07, y + 0.09, z, size * 1.15, size * 0.85, size * 1.2,
-                   MOSS[(n + k) % 3], glow=True)  # fmt: skip
-            if n % 3 != 1:  # a strand of it, trailing over the lip
-                drop = 0.1 + n * 0.018
-                r.part(
-                    "cube",
-                    x + deep / 2 + 0.025,
-                    y + 0.03 - drop / 2,
-                    z,
-                    0.03,
-                    drop,
-                    0.06,
-                    MOSS[n % 3],
-                    glow=True,
-                )
-                r.part(
-                    "sphere", x + deep / 2 + 0.03, y + 0.03 - drop, z, 0.06, 0.07, 0.07, MOSS[1], glow=True
-                )
-    r.part(
-        "cube", x + deep / 2 + 0.04, MOSS_HIGH - 0.13, 0, 0.02, 0.15, 0.44, IVORY
-    )  # its label, in his hand
-    for k in range(2):
-        r.part("cube", x + deep / 2 + 0.052, MOSS_HIGH - 0.1 - k * 0.05, 0.02 * k, 0.004, 0.014, 0.32 - k * 0.08,
-               OAK_DARK)  # fmt: skip
