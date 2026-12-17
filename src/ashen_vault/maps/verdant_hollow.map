@@ -172,10 +172,10 @@ _ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 ################аԳՍՐՐԳԳṔԱааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччṎца#
 ###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
 ################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
-#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕddḅnḅddЕdЕОЕdЖdНḆ##
-#ccccccccccdddddddDdddddDDdDdnnndṀЖṀṀИṀṀdṃdЛddddṄdddddddКddddḆ##
-#cHե1էը11IcdṀṀṀṀṀddṀṀṀṀṀdṀṀṀЖdnnnnṄnnnnnnnnṄnnМnndddИdЙddИddОḆ##
-#cզ11111111nnnnṄnnnnnnṄnnnnnṄnnnnnnnnnnṄnnnnnnṄnnndddddddddЖdḆ##
+#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdnnЕnnḅnḅnnЕnЕОЕnЖnНḆ##
+#ccccccccccdddddddDdddddDDdDdnnnnṀЖṀṀИṀṀdṃnЛnnnnṄnnnnnnnКnnnnḆ##
+#cHե1էը11IcdṀṀṀṀṀddṀṀṀṀṀdṀṀṀЖnnnnnṄnnnnnnnnṄnnМnnnnnИnЙnnИnnОḆ##
+#cզ11111111nnnnṄnnnnnnṄnnnnnṄnnnnnnnnnnṄnnnnnnṄnnnnnnnnnnnnЖnḆ##
 #ccccccc1ccnnnnnnnṄnnnnnnṄnnnnnṄnnnnṄnnnnṃṁṁṁṁḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
 #cթ-O?<111cnnṃṁṁṁṁdDṁṁṁṁDDdṁṁṁDṁDDṁṁdDṁṁṁddDdd#ḇ##############ḇ#
 #cP--?<11QcnṄṂddDDDDdDDdddDdJdDdddDDddddddddDD##################
@@ -387,13 +387,13 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 Е = rose_bed on=d
 Ж = tree kind=dead on=d
 И = withered_bloom on=d
-Й = dry_fountain on=d
-К = silk_spinner on=d
-Л = bones on=d
+Й = dry_fountain on=n
+К = silk_spinner on=n
+Л = bones on=n
 М = watchman_remains title="Green Patrol" read="One of the Green Patrol, in the colours of the watch.|The spear is snapped. Whatever came, came from above." on=n
-Н = chest item=red_tonic count=2 model=silkbound on=d
+Н = chest item=red_tonic count=2 model=silkbound on=n
 О = cobweb model=loom on=d
-ḅ = torch on=d
+ḅ = torch on=n
 // The gatehouse: the Briar Key's door, the first web, and what burns it.
 П = door key=briar_key model=loom on=Ḁ
 Р = secret_wall model=web top=3.6 on=к

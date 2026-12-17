@@ -3553,9 +3553,13 @@ def _variant(seed, n):
 FADE = (104, 92, 74)  # the grey-brown that rot takes a mushroom's colour to
 
 
-def _faded(rgb):
-    """`rgb` most of the way gone to rot: two thirds of it `FADE`, the rest its own."""
-    return tuple(rround(c * 0.35 + f * 0.65) for c, f in zip(rgb, FADE, strict=True))
+ROT = 0.65  # how far a faded mushroom's colour has gone to `FADE`
+MUSHROOM_ROT = 0.3  # and how far every mushroom in the leaf litter has, so none of them stands out
+
+
+def _faded(rgb, rot=ROT):
+    """`rgb` gone `rot` of the way to rot's `FADE`: by default most of the way."""
+    return tuple(rround(c * (1 - rot) + f * rot) for c, f in zip(rgb, FADE, strict=True))
 
 
 FUNGUS_STEM = (190, 200, 170)
@@ -3803,8 +3807,12 @@ def mushrooms(r, seed, faded=False):
     """Mushrooms in the leaf litter, which don't glow, in one of six looks: a clump of brown and red
     caps, a few tall parasols, a fairy ring, two spotted red caps (one knocked over), a rotten stick
     sprouting tiny orange caps, or a nest of white puffballs. `faded` ones (`style=faded`) have gone
-    the grey-brown of rot."""
-    shade = _faded if faded else tuple
+    the grey-brown of rot; the rest are only a little dulled towards it."""
+    rot = ROT if faded else MUSHROOM_ROT
+
+    def shade(rgb):
+        return _faded(rgb, rot)
+
     look = _variant(seed, 6)
     if look == 0:  # the clump
         for k in range(5):
