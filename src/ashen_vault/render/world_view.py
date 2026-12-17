@@ -971,6 +971,13 @@ def _draw_altar(view, rig, p, t):
         models.warden_altar(rig, p.open_t > 0, t, p.props.get("model", "warden"))
 
 
+def _draw_lyra(view, rig, p, t):
+    """A colossus of Lyra, broken as its `seed=` (or its tile) has it; `model=overgrown` is the jungle's."""
+    seed = int(p.props.get("seed", p.tx * 7 + p.tz))
+    draw = verdant_models.lyra_overgrown if p.props.get("model") == "overgrown" else prison_models.lyra_ruin
+    draw(rig, seed)
+
+
 def _draw_door(view, rig, p, t):
     world = view.world
     if p.props.get("boss"):
@@ -1470,7 +1477,7 @@ PROP_DRAWERS = {
     ),
     "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
-    "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
+    "lyra_statue": _draw_lyra,
     "cage": lambda view, rig, p, t: (
         models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam, p.props.get("state"))
         if p.beam

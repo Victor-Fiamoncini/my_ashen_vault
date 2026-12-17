@@ -7,7 +7,7 @@ import itertools
 import math
 import random
 
-from ashen_vault.render import sunken_models
+from ashen_vault.render import prison_models, sunken_models
 from ashen_vault.render.parts import RUST, WHITE, _bar, _dim, _ease, _flame
 from ashen_vault.world.tile_map import TileMap
 
@@ -500,6 +500,117 @@ def broken_pier(r, top, seed):
     _fern(r, -0.55, top + 0.3, -0.2, 0.6, 5)
     with r.at(-0.2, top + 0.25, 0.6):
         _blades(r, 0, 0, 7, 0.4, 3)
+
+
+# --- the old god on the Reed Islet ----------------------------------------------------------------
+
+LEAFAGE = ((146, 208, 100), (118, 178, 84), (172, 218, 118))  # tint `canopy` and `leaf_litter`
+BLOSSOM = ((226, 220, 196), (206, 196, 214))  # the fig's few pale flowers
+
+
+def _creep(r, points, thick, rgb):
+    """A root or stem through `points`, thinning toward its end."""
+    n = len(points) - 1
+    for k, (a, b) in enumerate(itertools.pairwise(points)):
+        w = thick * (1 - 0.6 * k / n)
+        _bar(r, a, b, w, rgb)
+        if k:
+            r.part("sphere", *a, w * 1.1, w * 1.1, w * 1.1, rgb)  # its joints never gape
+
+
+def _trail(r, rng, x, y, z, drop):
+    """A vine hanging free from (x, y, z), leaves down it."""
+    n = max(2, int(drop / 0.5))
+    a = (x, y, z)
+    for k in range(n):
+        b = (a[0] + rng.uniform(-0.06, 0.06), a[1] - drop / n, a[2] + rng.uniform(-0.06, 0.06))
+        _bar(r, a, b, 0.045, VINE)
+        r.part("sphere", b[0], b[1] + 0.1, b[2], 0.2, 0.16, 0.24, VINE_LEAF if k % 2 else VINE)
+        a = b
+
+
+def lyra_overgrown(r, seed):
+    """A colossus of Lyra the Embracer (`prison_models.lyra_ruin`) that the jungle has had for longer than
+    the old cities did (`lyra_statue model=overgrown`): a strangler fig has seeded itself behind her and
+    stands over her head, its roots down her shoulders and wound round her robe to the ground. Ivy has
+    taken her plinth, ferns the bowl in her lap, and vines trail from what arms she has left."""
+    prison_models.lyra_ruin(r, seed)
+    rng = random.Random(seed * 4409 + 3)
+    for face in range(4):  # ivy in sheets down the plinth, and over its steps
+        with r.at(0, 0, 0, ry=face * math.pi / 2):
+            for z in (-0.65, 0.1, 0.7):
+                if rng.random() < 0.8:
+                    _ivy(r, rng, 1.04, 1.78, z + rng.uniform(-0.1, 0.1), rng.uniform(0.6, 1.5), 0.55)
+            r.part(
+                "sphere",
+                1.1,
+                0.82,
+                rng.uniform(-0.6, 0.6),
+                0.5,
+                0.16,
+                0.9,
+                LEAFAGE[face % 3],
+                tex="leaf_litter",
+            )
+            _fern(r, 1.25, 0.0, rng.uniform(-0.9, 0.9), rng.uniform(0.6, 0.95), rng.randrange(9))
+    for face in range(4):  # it has her robe too: ivy down over her crossed legs, moss run down the stone
+        reach = (0.84, 0.96, 1.08, 0.96)[face]  # how far each face of her legs stands from her middle
+        with r.at(0, 0, 0, ry=face * math.pi / 2):
+            for k in range(5):
+                z = (k - 2) * 0.38 + rng.uniform(-0.06, 0.06)
+                _ivy(r, rng, reach, 3.74, z, rng.uniform(0.5, 1.9), rng.uniform(0.3, 0.46))
+            for z in (-0.6, 0.45):
+                r.part("cube", reach + 0.015, 2.75, z, 0.02, 1.9, rng.uniform(0.3, 0.5), LEAFAGE[face % 3],
+                       tex="leaf_litter")  # fmt: skip
+    for z, drop in ((-0.62, 1.5), (-0.28, 0.7), (0.34, 1.1), (0.66, 1.7)):  # and down her breast
+        _ivy(r, rng, 0.84, 7.3, z, drop, 0.34)
+    _ivy(r, rng, 0.62, 8.5, 0.0, 0.5, 0.4)  # over her brow
+    for turn, start in ((1.15, 0.5), (-1.3, 2.6)):  # two great roots wound up round her robe
+        points = []
+        for k in range(12):
+            u = k / 11
+            a = start + turn * math.tau * u
+            reach = 1.45 - 0.35 * u if u < 0.45 else 1.29 - 0.62 * (u - 0.45) / 0.55
+            points.append((math.cos(a) * reach, 0.05 + 6.0 * u, math.sin(a) * reach))
+        _creep(r, points, 0.3, ROOTS[0] if turn > 0 else ROOTS[1])
+    # The fig behind her: its trunk up her back, forking about her head, its crown over it.
+    _creep(r, ((-1.15, 0.0, 0.25), (-1.1, 2.4, 0.05), (-0.95, 4.6, -0.2), (-0.75, 6.6, -0.1), (-0.6, 8.2, 0.1),
+               (-0.4, 9.4, 0.2)), 0.62, ROOTS[2])  # fmt: skip
+    for s in (-1, 1):
+        _creep(
+            r,
+            ((-0.8, 6.4, 0), (-0.5, 7.5, s * 0.7), (-0.2, 8.6, s * 1.4), (0.1, 9.2, s * 2.0)),
+            0.3,
+            ROOTS[2],
+        )
+        # and its roots down over each shoulder to her lap
+        _creep(r, ((-0.7, 7.2, s * 0.3), (0.0, 7.4, s * 0.55), (0.75, 6.9, s * 0.6), (0.85, 5.6, s * 0.5),
+                   (0.9, 4.4, s * 0.75), (1.15, 3.0, s * 0.9), (1.1, 1.8, s * 0.95)), 0.24, ROOTS[s])  # fmt: skip
+        r.part(
+            "sphere", 0.1, 7.2, s * 0.72, 1.0, 0.3, 0.7, LEAFAGE[1], tex="leaf_litter"
+        )  # moss on her shoulders
+    for k in range(13):  # the crown
+        a = k * 2.399
+        reach = 0.4 + 0.5 * math.sqrt(k)
+        y = 10.1 - reach * 0.42 + rng.uniform(-0.2, 0.2)
+        size = rng.uniform(1.3, 1.9)
+        at = (-0.35 + math.cos(a) * reach * 0.8, y, math.sin(a) * reach * 1.15)
+        r.part("sphere", *at, size, size * 0.6, size, LEAFAGE[k % 3], tex="canopy")
+        if k > 4:
+            _trail(r, rng, at[0], y - size * 0.2, at[2], rng.uniform(0.8, 2.4))
+        if k % 4 == 0:
+            r.part("sphere", at[0] + 0.5, y - size * 0.2, at[2], 0.14, 0.12, 0.14, BLOSSOM[k % 2])
+    for k in range(3):  # vines off her arms, wherever one is left to hang them on
+        for side in (-1, 1):
+            shoulder, elbow, _wrist = prison_models.lyra_arm_at(k, side)
+            for (x, y, z), drop in ((shoulder, 0.9), (elbow, 1.8 - 0.3 * k)):
+                if prison_models.lyra_arm_whole(seed, k, side, elbow=True) or (x, y, z) == shoulder:
+                    _trail(r, rng, x, y, z, drop * rng.uniform(0.7, 1.2))
+    _fern(r, 0.75, 4.0, 0.0, 1.0, 4)  # in the bowl in her lap
+    _fern(r, 0.65, 3.95, 0.25, 0.7, 7)
+    for k in range(5):  # shelf mushrooms up the fig's root
+        w = rng.uniform(0.18, 0.36)
+        r.part("sphere", -1.1 + 0.05 * k, 1.0 + k * 0.45, 0.35, w, 0.08, w, FUNGUS_CAP)
 
 
 # --- the gorge's cliffs ------------------------------------------------------------------------------

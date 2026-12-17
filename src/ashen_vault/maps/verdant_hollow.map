@@ -24,7 +24,7 @@ edge_tex = vine_wall
 // where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
 // (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
 // only crossing, on its arches of cast stone, and the old track north-east to the Low Span, out to the Reed
-// Islet and its chest. Off the field's south-west corner lies the Sporefold, a glade
+// Islet, its chest and a colossus of Lyra under a fig. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
 // the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle.
 //
@@ -183,7 +183,7 @@ _ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iii~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iṆi~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiWƤWii~~~~~~~
 ~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iWiYiii~~~~~~~
 ~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiiii~~~~~~~~
@@ -262,6 +262,8 @@ X = bark_husk on=,
 Y = chest item=blue_moss count=3 gold=150 model=worn yaw=90 on=i
 // The stump of an older bridge's pier, at the chest's back.
 Ƥ = broken_pier on=Ω
+// Behind it, Lyra the Embracer, older than either bridge, under the fig that has grown over her.
+Ṇ = lyra_statue model=overgrown seed=84 yaw=90 on=i
 Z = bridge deck=-0.3 hinge=s model=slab on=~
 Á = tree on=m
 Ã = tree on=g
