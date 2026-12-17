@@ -23,12 +23,10 @@ edge_tex = vine_wall
 // the Pyre scroll lies by a cold brazier (and, behind a web, the Veil), and climb north out onto the knoll
 // where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
 // (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
-// only crossing, on its arches of cast stone, and the old track north-east to the Undertunnel, a culvert under
-// the gorge, a lift down to it at each end. Off the field's south-west corner lies the Sporefold, a glade
+// only crossing, on its arches of cast stone, and the old track north-east to the Low Span, out to the Reed
+// Islet and its chest. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
-// the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle, where the
-// Undertunnel's gate opens only from the bank. The culvert's roof is drawn as the river over it (`roofs`,
-// `roof_tex=greenwater`).
+// the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle.
 //
 // The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
 // joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
@@ -45,11 +43,9 @@ a = wall tex=cliff_rock top=9 cap=cliff_rock
 b = wall tex=bark top=8 cap=canopy
 t = wall tex=bark top=16 cap=canopy
 c = wall tex=daub_wall top=7.3 cap=roof
-o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
 Ω = wall tex=cast_stone top=0.7 cap=cast_stone
 | = wall tex=cast_stone top=1.4 cap=cast_stone thin=0.4
-= = wall tex=cliff_rock top=-10 cap=greenwater gleam=0.3,0.4,0.32
 ~ = floor tex=greenwater h=-10 side=gorge_rock chasm fall=river lining=gorge_rock gleam=0.3,0.4,0.32
 ; = floor tex=cobble_moss h=-0.4 side=mud
 i = floor tex=grass h=-0.2 side=gorge_rock
@@ -81,14 +77,11 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 6 = floor tex=dirt_path h=0 side=bark
 7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 8 = floor tex=dirt_path h=1 side=bark
-9 = floor tex=rough_stone h=-12.8 ceil=-10.8 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=-10 roof_tex=greenwater gleam=0.3,0.4,0.32
 , = floor tex=cast_deck h=0.4 side=cast_stone
 . = floor tex=dirt_path h=0.8 side=bark
 - = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
-% = floor tex=rough_stone h=0 ceil=2.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 ^ = water tex=bog h=0.2 side=rough_stone
-& = floor tex=rough_stone h=0.4 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock
 _ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 : = floor tex=cast_deck h=0.2 side=cast_stone
 ! = floor tex=cast_deck h=0 side=cast_stone
@@ -98,8 +91,6 @@ _ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 ( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
 ) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock dress=roots
 + = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
-$ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
-@ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
 { = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=earth_wall side=earth_wall dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 } = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=earth_wall side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
@@ -180,34 +171,34 @@ $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock d
 ################аԳՍՐՐԳԳԱԱааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччцца#
 ###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
 ################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
-#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕdЗḅnḅЗdЕdЕОЕdЖdНḆ##
+#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕddḅnḅddЕdЕОЕdЖdНḆ##
 #ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
 #cHե1էը11IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
 #cզ11111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
-#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndoNodḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
-#cթ-O?<111cnnddddddDddddDDddddDdDDdddDddddoμod#ḇ##############ḇ#
-#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddo&oD##################
-#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDo&oD##################
-#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDo&oD##################
-Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~iii~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iiWƤWii~~~~~~~
-~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iWiYiii~~~~~~~
-~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~iiiii~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
-Γsssssssss:::sssssssssssssssssssssssssssssoÀossssssssssssssssssΓ
-Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;o%o;;;;;;;;;;;;;;;;;;Δ
-#ÁÁÁÁÁÁÁmmg66gδggбббggббgбgббggббδббббggббoÂoббббббббgmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁmÁб6666бÃбббδбббgббgбббббббgggбббgo%oббδббggбgmmÁÁÁÁÁÁÁ#
-#ÁÁÁÁÁmÁÁÁgg6666gббббббgббббgggббgбÄббδбббoÅoÃgбgббggбÁmÁÁÁÁÁÁÁ#
-#ÁÁÁÁmÁÁÁÁιббg666бÆÆÆgбgббgбδgбgбббgбgббббo%oбббgбббббÁmmmmÁÁÁÁ#
-#ÁÁÁÁÁÁmÁÁgбббб666ÆÆÆÆδббббббббgббgggбÃÃббo%oбббgбδÃббÁÁÁÁmÁÁÁÁ#
-#ÇÇÇÇφÇÇÇÇвввfвв555ÈÉÉвffввввffввввεвввввввввfffÉÉÉвввqÇÇÇÇÇÇÇÇ#
+#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
+#cթ-O?<111cnnddddddDddddDDddddDdDDdddDdddddDdd#ḇ##############ḇ#
+#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddddDD##################
+#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDDddD##################
+#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDdDdD##################
+Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iii~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiWƤWii~~~~~~~
+~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iWiYiii~~~~~~~
+~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiiii~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+Γsssssssss:::ssssssssssssssssssssssssssssssssssssssssssssssssssΓ
+Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;Δ
+#ÁÁÁÁÁÁÁmmg66gδggбббggббgбgббggббδббббggбббgбббббббб66mmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁmÁб6666бÃбббδбббgббgбббббббgggбббggббббδбб666gmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁÁÁgg6666gббббббgббббgggббgбÄббδббббgбÃg6666ggбÁmÁÁÁÁÁÁÁ#
+#ÁÁÁÁmÁÁÁÁιббg666бÆÆÆgбgббgбδgбgбббgбgббббббg666gбббббÁmmmmÁÁÁÁ#
+#ÁÁÁÁÁÁmÁÁgбббб666ÆÆÆÆδббббббббgббgggбÃÃббб666ббgбδÃббÁÁÁÁmÁÁÁÁ#
+#ÇÇÇÇφÇÇÇÇвввfвв555ÈÉÉвffввввffввввεвввввв55вfffÉÉÉвввqÇÇÇÇÇÇÇÇ#
 #eeeeeeeeqвεfвÊff555ÉÉввfffввввввввввÊввввf5вввfÉÉÉfвκqÇÇÇÇÇÇÇÇ#
 #eeeeeeeeÇвffÊÊÊвв555fвfвεввfввËвÌfввввfÍв5вffвÉÉÈÉÉffqÇqqÇÇÇÇÇ#
 #eeÎ33eeeqfввввfвÍв555ввввввfËfÏвËffÊвввв5вfεffвÉÉÉвfвqÇÇÇÇÇÇÇÇ#
@@ -257,7 +248,6 @@ H = hollow_table yaw=0 on=1
 թ = hollow_shelf on=-
 I = barrel on=1
 J = bark_husk on=d
-N = door from=n model=withy on=&
 O = barrel on=-
 P = cobweb on=-
 Q = hearth chimney=daub on=1
@@ -266,7 +256,6 @@ S = cobweb on=1
 T = tree on=w
 Γ = tree on=s
 Δ = tree on=;
-U = lift top=0.4 on=$
 V = bridge rise=10.4 deck=0.4 model=cast on=~
 W = fen_reeds on=i
 X = bark_husk on=,
@@ -274,12 +263,9 @@ Y = chest item=blue_moss count=3 gold=150 model=worn yaw=90 on=i
 // The stump of an older bridge's pier, at the chest's back.
 Ƥ = broken_pier on=Ω
 Z = bridge deck=-0.3 hinge=s model=slab on=~
-À = lift top=0 start=top on=@
 Á = tree on=m
-Â = cobweb on=%
 Ã = tree on=g
 Ä = bark_husk on=g
-Å = shelf_fungus on=%
 Æ = fen_reeds on=g
 Ç = tree on=q
 È = snare_bloom on=f
@@ -345,7 +331,6 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 ι = spore_pod every=5.1 on=g
 κ = spore_pod every=4.6 phase=1.7 on=f
 λ = spore_pod every=5.6 phase=3 on=l
-μ = shelf_fungus on=&
 ν = shelf_fungus on=0
 ξ = shelf_fungus on=3
 π = shelf_fungus on=4
@@ -390,7 +375,6 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 // The forecourt: a dead garden, and the first of the Green Patrol.
 Е = rose_bed on=d
 Ж = tree kind=dead on=d
-З = broken_statue yaw=90 on=d
 И = withered_bloom on=d
 Й = dry_fountain on=d
 К = silk_spinner on=d

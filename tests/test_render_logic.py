@@ -3684,7 +3684,7 @@ def test_loose_bones_lie_three_ways_within_their_tile():
 def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages_wall():
     """The Verdant Hollow's plain door (`door model=withy`) is its own: a hurdle of woven saplings that,
     as the cemetery's grille does, lifts its bar and then swings away from it, never rising. The hollow
-    uses it in place of the cemetery's grille, and it is drawn every frame, so it stays lean."""
+    has none of the cemetery's grilles, and it is drawn every frame, so it stays lean."""
     from ashen_vault.render import bounds, verdant_models
 
     def box(open_t, bar):
@@ -3709,7 +3709,7 @@ def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages
         name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
         for name in ("ashen_cemetery", "verdant_hollow")
     }
-    assert "withy" in doors_by_map["verdant_hollow"] and "grille" not in doors_by_map["verdant_hollow"]
+    assert "grille" not in doors_by_map["verdant_hollow"]
     assert "withy" not in doors_by_map["ashen_cemetery"]
 
 

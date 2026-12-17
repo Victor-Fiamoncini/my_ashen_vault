@@ -11,6 +11,7 @@ from ashen_vault.world import currents, gorge_dressing
 from ashen_vault.world.map_loader import MapLoader
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import BLOCKING_PROPS, STATIC_PROPS, World
+from test_currents import CULVERT
 from test_prison_world import FakeGame
 
 
@@ -72,7 +73,7 @@ def test_a_growth_keeps_to_its_cliff(style):
         assert lo_y > -1.6 and lo_x > -1.6
 
 
-def test_the_river_lights_its_gorge_and_neither_the_banks_nor_the_undertunnel(hollow):
+def test_the_river_lights_its_gorge_and_not_the_banks(hollow):
     light = MeshBuilder(hollow).light_at
     river = next((x, z) for (x, z) in sorted(currents.river_tiles(hollow)) if x == 30)
     x, z = TileMap.center(*river)
@@ -81,8 +82,12 @@ def test_the_river_lights_its_gorge_and_neither_the_banks_nor_the_undertunnel(ho
     assert all(a > b for a, b in zip(light(x, level + 2, z), ambient, strict=True))
     assert light(x, level + 11, z) == pytest.approx(ambient)  # gone by the brink
     assert light(-30.0, level + 2, z) == pytest.approx(light(x, level + 2, z))  # on past the edge
-    (ux, uz) = next((x, z) for x, z in currents.river_tiles(hollow) if hollow[x, z].ceil is not None)
-    cx, cz = TileMap.center(ux, uz)
-    under = hollow[ux, uz]
-    assert all(a <= b for a, b in zip(light(cx, under.floor + 1, cz), ambient, strict=True))
-    assert light(cx, under.roof, cz) == pytest.approx(light(x, level, z))
+
+
+def test_the_river_lights_nothing_in_a_culvert_under_it():
+    m = MapLoader(CULVERT, name="culvert").parse()
+    light = MeshBuilder(m).light_at
+    x, z = TileMap.center(2, 1)
+    under, ambient = m[2, 1], m.meta["ambient"]
+    assert all(a <= b for a, b in zip(light(x, under.floor + 1, z), ambient, strict=True))
+    assert light(x, under.roof, z) == pytest.approx(light(TileMap.center(0, 1)[0], -10, z))

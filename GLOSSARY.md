@@ -100,7 +100,7 @@ The river that rises as the stream crossing the Green Trail at the Greenwater Fo
 _Avoid_: the river, the lake
 
 **Great Field**:
-The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Undertunnel and the Old Span.
+The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Low Span and the Old Span.
 _Avoid_: the meadow, the clearing, the hub
 
 **Old Span**:
@@ -138,7 +138,3 @@ _Avoid_: the castle (that is Herran's), spider castle, Loomhold
 **Luciana, the Loom Mother**:
 The queen who ruled Harrowmere before the Enthroned, Herran's first patient, whom he gave eight limbs; now the great spider that keeps the Verdant Sigil. Whether she and the Enthroned were kin is never said.
 _Avoid_: the spider, the spider boss, the old queen
-
-**Undertunnel**:
-The dry culvert under the Greenwater's gorge from the Great Field to the forecourt of Luciana's Castle, a lift down to it at each end, barred by a gate that opens only from the far bank.
-_Avoid_: tunnel, shortcut cave

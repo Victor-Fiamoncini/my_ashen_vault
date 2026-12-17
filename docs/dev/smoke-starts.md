@@ -54,10 +54,8 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   "forward:2"` (out along the Low Span to the Reed Islet), `--at=11,53,-90` (the Old Span from its foot),
   `--at=14,58,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=11,72,180` (the Sporefold's spore pods and giant mushrooms), `--at=4,77,90` (down the passage into the Deep Sporefold, its chest at the far end), `--at=20,64,180` (the field's meadow grass), `--at=13,45,0` (the Greenwater's gorge from the span's pier), `--at=58,51,-20` and `--at=6,51,200` (the
   gorge running on out of sight past the east and west edges), `--at=11,34,180` (the House's door),
-  `--at=6,37,180` (its cellar stair down to the Briar Key), `--at=43,59,-90` (the Undertunnel's mouth),
-  `--at=43,53,-90 --script "forward:1.2 wait:9"` (onto its lift's plate and down under the gorge),
-  `--at=43,47,-90` (in the culvert under the river), `--at=43,36,-90 --script "wait:0.3 interact"` (its gate, barred from
-  this side), `--at=43,34,90 --script "wait:0.3 interact"` (lift the withy gate's bar from the bank path),
+  `--at=6,37,180` (its cellar stair down to the Briar Key), `--at=43,59,-45` (the old track to
+  the Low Span),
   Luciana's Castle: `--at=48,33,-90` (the forecourt and its gatehouse), `--at=48,28,-90` (the first web),
   `--at=48,33,-90 --flags door:verdant_hollow:48,30` (its doors standing open),
   `--at=47,20,70` (the Great Hall's feast), `--at=47,21,-90 --script "look_up:0.15"` (the queen's portrait), `--at=45,21,180 --script "look_up:0.1"` (the slashed king), `--at=48,28,180` (the watchman hung in the web), `--at=52,23,-90` (the silk over the grand stair),

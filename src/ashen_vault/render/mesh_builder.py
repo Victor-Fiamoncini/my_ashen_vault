@@ -387,8 +387,8 @@ class MeshBuilder:
 
     def _gleam(self, x, y, z):
         """The moonlight a river throws up its gorge (a tile's `gleam`) at a point over it: whole up the
-        cliffs, fading out over GLEAM_FADE below GLEAM_TOP. None anywhere else, under the river too, where
-        the Undertunnel runs. Past the grid's edges the gorge runs on as it left them, and so does its
+        cliffs, fading out over GLEAM_FADE below GLEAM_TOP. None anywhere else, under the river
+        too, in a culvert. Past the grid's edges the gorge runs on as it left them, and so does its
         light."""
         tx = min(max(TileMap.tile_coord(x), 0), self.map.width - 1)
         tile = self.map[tx, TileMap.tile_coord(z)]

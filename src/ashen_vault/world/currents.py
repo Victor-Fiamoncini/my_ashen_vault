@@ -59,7 +59,7 @@ def foam_shift(sheet, flow, t):
 
 def river_tiles(map_):
     """{(tx, tz): height} of the gorge's river wherever its surface shows: its own tiles, and the roofs
-    and caps it is drawn over (the Undertunnel's, sunk beneath it)."""
+    and caps it is drawn over (a culvert's, sunk beneath it)."""
     tex = {t.floor_tex: t.floor for _, _, t in map_.each_tile() if not t.solid and t.fall == "river"}
     out = {}
     for tx, tz, tile in map_.each_tile():

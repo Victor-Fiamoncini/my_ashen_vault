@@ -169,14 +169,13 @@ def test_mud_slows_the_player(river):
 
 def test_verdant_hollow_has_its_gorge():
     """The Greenwater runs at the bottom of a gorge you fall to your death in: no rafts, ledges or boards
-    cross it, only the Old Span's arches and the Low Span, standing from the start; the two
-    lifts of the Undertunnel go down under it."""
+    cross it, only the Old Span's arches and the Low Span, standing from the start."""
     from ashen_vault import map_path
 
     m = MapLoader.load_file(map_path("verdant_hollow"))
     kinds = {(p.kind, p.model) for p in terrain.Terrain(m).platforms}
     # (and the lane's bridge in the castle, over the servants' passage: dry ground, not the river)
-    assert kinds == {("bridge", "cast"), ("bridge", "slab"), ("lift", ""), ("bridge", "lane")}
+    assert kinds == {("bridge", "cast"), ("bridge", "slab"), ("bridge", "lane")}
     lane = [p for p in terrain.Terrain(m).platforms if p.model == "lane"]
     assert lane and not any(m.tile_at(p.x, p.z).chasm for p in lane)
     assert not [p for p in terrain.Terrain(m).platforms if p.locked]
