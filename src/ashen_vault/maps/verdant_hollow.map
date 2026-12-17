@@ -73,7 +73,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 0 = floor tex=grass h=1 side=bark
 1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
 2 = floor tex=dirt_path h=1.2 side=bark
-3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=bark side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=earth_wall side=earth_wall dark=0.55 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
@@ -98,8 +98,8 @@ _ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 + = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
 $ = floor tex=rough_stone h=-12.8 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
 @ = floor tex=rough_stone h=-12.8 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=4 roof_tex=cliff_rock chasm
-{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=bark side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
-} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=bark side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=earth_wall side=earth_wall dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=earth_wall side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots

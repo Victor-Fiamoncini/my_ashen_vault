@@ -46,6 +46,7 @@ from ashen_vault.world import (
     crenels,
     crows,
     doors,
+    earth_dressing,
     edition,
     elements,
     gibbets,
@@ -558,6 +559,8 @@ STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
 CHIMNEY = "chimney_stack"
 LANDMARKS = (*LANDMARKS, CHIMNEY)
 STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
+# The cracks, stones, roots and clods in walls of bare earth (`world/earth_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"earth_face"})
 # What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
 STATIC_PROPS = STATIC_PROPS | frozenset({"cliff_growth"})
 GREEN_TRAIL = ("milestone", "withered_bloom")
@@ -1227,6 +1230,7 @@ class World:
         self._dress_ceilings()
         self._plant_far_forest()
         self._dress_gorge()
+        self._dress_earth()
         self._raise_chimneys()
         self._respill_slain_loot()
         if (
@@ -4162,6 +4166,23 @@ class World:
                         yaw=t.seed % 360 * math.pi / 180,
                     )
                 )
+
+    def _dress_earth(self):
+        """Cracks, stones, roots and clods in the walls of bare earth (`world/earth_dressing.py`)."""
+        for f in earth_dressing.faces(self.map):
+            self.props.append(
+                Prop(
+                    kind="earth_face",
+                    x=f.x,
+                    z=f.z,
+                    y=f.y,
+                    tx=f.tx,
+                    tz=f.tz,
+                    props={"look": f.look, "height": f"{f.height:g}", "seed": str(f.seed)},
+                    key=None,
+                    yaw=f.yaw,
+                )
+            )
 
     def _raise_chimneys(self):
         """The chimney over every hearth with a `chimney=<style>`: out through the

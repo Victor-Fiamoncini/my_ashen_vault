@@ -1002,18 +1002,36 @@ def daub_wall():
 
 
 def earth_wall():
-    """A wall cut in the ground itself: packed soil in slumping bands, the marks of the spade in it and a
-    few pebbles."""
-    pebbles = ((14, 22, 3.2, 2.4), (44, 9, 2.2, 1.7), (52, 43, 3.6, 2.6), (27, 54, 2.0, 1.6))
+    """A wall cut in the ground itself: packed soil in slumping beds, dark and pale by turns, split where
+    it has dried, pebbles and grit in it, threads of root through it and the marks of the spade."""
+    pebbles = (
+        (14, 22, 3.2, 2.4),
+        (44, 9, 2.2, 1.7),
+        (52, 43, 3.6, 2.6),
+        (27, 54, 2.0, 1.6),
+        (33, 30, 2.6, 1.8),
+    )
 
     def px(x, y):
         n = fbm(x, y, 2621)
-        band = math.sin((y + noise(x, y, 16, 2622) * 12) * math.tau / 32)
-        c = tint([112, 82, 58], 0.68 + band * 0.1 + (n - 0.5) * 0.6)
+        bed = (y + noise(x, y, 16, 2622) * 12) * math.tau / 32
+        band = math.sin(bed)
+        c = tint([122, 88, 60] if band > -0.2 else [96, 70, 52], 0.68 + band * 0.12 + (n - 0.5) * 0.65)
         for cx, cy, rx, ry in pebbles:
             u, v = (x - cx) / rx, (y - cy) / ry
-            if u * u + v * v < 1:
-                return tint([104, 94, 80], 0.8 - v * 0.16 + (n - 0.5) * 0.3)
+            d = u * u + v * v
+            if d < 1:
+                return tint([124, 114, 98], 0.82 - v * 0.2 + (n - 0.5) * 0.3)
+            if d < 1.7 and v > 0:
+                return tint(c, 0.6)  # the shadow it sits in
+        # cracks where it dried: the edges between patches of soil, broken off here and there
+        if abs(noise(x, y, 16, 2625) - 0.5) < 0.022 and noise(x, y, 8, 2626) > 0.38:
+            return tint(c, 0.42)
+        thread = min(abs(y - at - noise(x, 0, 16, 2627 + at) * 13) for at in (4, 37))
+        if thread < 0.7 and noise(x, y, 16, 2628) > 0.42:
+            return tint([158, 130, 92], 0.7 + n * 0.3)  # a thread of root
+        if hash_(x, y, 2629) > 0.97:
+            return tint(c, 1.35)  # grit
         if noise(x, y, 8, 2624) > 0.74 and y % 8 < 2:
             return tint(c, 0.74)  # where the spade bit
         return c

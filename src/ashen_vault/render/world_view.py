@@ -267,7 +267,9 @@ class WorldView:
                 baker.group = (prop_bake.chunk_of(p.tx, p.tz), p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
                 baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
-                if p.kind == "cliff_growth":  # on the cliff's face: lit as the open gorge before it is
+                if p.kind == "earth_face":  # on the wall's face: lit as the room before it is
+                    self._model_light(baker, p.x + math.cos(p.yaw), p.y + 1.0, p.z + math.sin(p.yaw))
+                elif p.kind == "cliff_growth":  # on the cliff's face: lit as the open gorge before it is
                     self._model_light(baker, p.x + math.cos(p.yaw), p.y + 3.0, p.z + math.sin(p.yaw))
                 else:
                     self._model_light(baker, p.x, p.y + 1.0, p.z)
@@ -1602,6 +1604,9 @@ PROP_DRAWERS = {
     ),
     "chimney_stack": lambda view, rig, p, t: verdant_models.chimney(
         rig, p.props["style"], float(p.props["roof"])
+    ),
+    "earth_face": lambda view, rig, p, t: verdant_models.earth_face(
+        rig, p.props["look"], float(p.props["height"]), int(p.props["seed"])
     ),
     "cliff_growth": lambda view, rig, p, t: verdant_models.cliff_growth(
         rig, p.props["style"], float(p.props["height"]), int(p.props["seed"])

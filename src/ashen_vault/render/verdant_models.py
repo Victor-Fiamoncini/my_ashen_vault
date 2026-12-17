@@ -7,6 +7,7 @@ import itertools
 import math
 import random
 
+from ashen_vault.render import sunken_models
 from ashen_vault.render.parts import RUST, WHITE, _bar, _dim, _ease, _flame
 from ashen_vault.world.tile_map import TileMap
 
@@ -565,6 +566,104 @@ def cliff_growth(r, style, height, seed):
         _moss_streak(r, rng, height)
     else:
         _river_boulders(r, rng)
+
+
+# --- walls of bare earth -----------------------------------------------------------------------------
+# What shows in one 2 m stretch of them (`world/earth_dressing.py`): local +X out of the wall, whose face
+# is x = 0, the origin at the middle of its foot.
+
+EARTH_DARK = (40, 28, 20)  # the depth of a crack
+EARTH_LIP = (86, 62, 44)
+CLOD = ((196, 178, 160), (168, 150, 134), (214, 192, 168))  # tint `earth_wall`
+BEDDED = ((190, 182, 166), (164, 158, 146), (206, 190, 166))  # stones, tinting `rough_stone`
+
+
+def _earth_crack(r, rng, height):
+    """A crack climbing the soil from near its foot, forking once or twice, its lips crumbling."""
+    crack_path, crack_seg = sunken_models._crack_path, sunken_models._crack_seg
+    top = height * rng.uniform(0.75, 0.98)
+    trunk = crack_path(rng, rng.uniform(0.0, 0.3), rng.uniform(-0.4, 0.4), top, 0.75, 0.32, 0.0, 0.7)
+    n = len(trunk) - 1
+    with r.at(rz=-math.pi / 2):
+        for i in range(n):
+            w = 0.07 * (0.35 + 0.65 * math.sin(math.pi * (i + 0.5) / n))
+            crack_seg(r, trunk[i], trunk[i + 1], w * 2.4, 0.02, EARTH_LIP)
+            crack_seg(r, trunk[i], trunk[i + 1], w, 0.035, EARTH_DARK)
+            if i and rng.random() < 0.55:
+                y, z = trunk[i]
+                lean = rng.choice((-1, 1)) * rng.uniform(0.7, 1.2)
+                fork = crack_path(rng, y, z, min(top, y + rng.uniform(0.3, 0.7)), 0.9, 0.2, lean, 0.4)
+                for a, b in itertools.pairwise(fork):
+                    crack_seg(r, a, b, w * 0.55, 0.035, EARTH_DARK)
+    for _ in range(4):  # crumbs broken out along it
+        y, z = rng.choice(trunk)
+        s = rng.uniform(0.06, 0.13)
+        r.part("sphere", 0.01, y, z + rng.uniform(-0.12, 0.12), s, s * 0.8, s * 1.3, rng.choice(CLOD),
+               tex="earth_wall")  # fmt: skip
+
+
+def _bedded_stones(r, rng, height):
+    """Stones bedded in the soil, dark hollows round the biggest where it has shrunk back from them."""
+    for k in range(rng.randint(5, 8)):
+        s = rng.uniform(0.34, 0.5) if k < 2 else rng.uniform(0.1, 0.26)
+        y, z = rng.uniform(0.15, height - 0.3), rng.uniform(-0.8, 0.8)
+        tilt = rng.uniform(-0.6, 0.6)
+        if k < 2:
+            r.part("sphere", 0.0, y - 0.03, z, 0.05, s * 0.95, s * 1.4, EARTH_DARK, rx=tilt)
+        r.part("sphere", 0.02, y, z, s * 0.55, s * 0.75, s * 1.2, rng.choice(BEDDED), tex="rough_stone",
+               rx=tilt)  # fmt: skip
+
+
+def _root_ends(r, rng, height):
+    """Roots come through the soil: thick ones crossing the face, thin ends feeling out into the dark."""
+    for _ in range(rng.randint(1, 2)):
+        z = rng.uniform(-0.8, -0.4)
+        a = (0.0, height * rng.uniform(0.45, 0.95), z)
+        for k in range(4):
+            b = (0.05 if k < 3 else -0.02, a[1] - rng.uniform(0.05, 0.3), a[2] + rng.uniform(0.25, 0.45))
+            _bar(r, a, b, 0.09 - k * 0.015, ROOTS[k % len(ROOTS)])
+            a = b
+    for _ in range(rng.randint(4, 7)):
+        a = (0.0, height * rng.uniform(0.3, 0.95), rng.uniform(-0.8, 0.8))
+        for k in range(2):
+            b = (a[0] + rng.uniform(0.06, 0.16), a[1] - rng.uniform(0.04, 0.2), a[2] + rng.uniform(-0.1, 0.1))
+            _bar(r, a, b, 0.032 - k * 0.012, ROOT_TIP if k else ROOTS[0])
+            a = b
+
+
+def _slump(r, rng, height):
+    """Soil fallen out of the wall: the dark hollow it left and the heap of it at the foot."""
+    y, z = height * rng.uniform(0.45, 0.7), rng.uniform(-0.3, 0.3)
+    for k in range(5):  # the hollow, ragged, darkest under its upper lip
+        wide = rng.uniform(0.3, 0.6)
+        r.part("cube", 0.012 + k * 0.004, y + (k - 2) * 0.13, z + rng.uniform(-0.14, 0.14), 0.02, 0.17, wide,
+               _dim(CLOD[1], 0.62 - 0.07 * k), tex="earth_wall", rx=rng.uniform(-0.25, 0.25))  # fmt: skip
+    for dz in (-0.2, 0.15):  # its lip, overhanging
+        r.part("sphere", 0.04, y + 0.36, z + dz, 0.2, 0.14, 0.5, CLOD[0], tex="earth_wall")
+    r.part("sphere", 0.08, 0.02, z, 0.5, 0.34, 1.2, CLOD[1], tex="earth_wall")
+    for _ in range(5):
+        s = rng.uniform(0.1, 0.22)
+        r.part("sphere", rng.uniform(0.1, 0.36), s * 0.3, z + rng.uniform(-0.6, 0.6), s, s * 0.75, s * 1.1,
+               rng.choice(CLOD), tex="earth_wall", ry=rng.uniform(0, 3))  # fmt: skip
+
+
+def earth_face(r, look, height, seed):
+    """One stretch of a wall cut in the ground, `height` metres to the ceiling: a "crack", "stones", "roots"
+    or a "slump", and whatever the look a few clods and pebbles along its foot."""
+    rng = random.Random(seed)
+    if look == "crack":
+        _earth_crack(r, rng, height)
+    elif look == "stones":
+        _bedded_stones(r, rng, height)
+    elif look == "roots":
+        _root_ends(r, rng, height)
+    else:
+        _slump(r, rng, height)
+    for k in range(rng.randint(3, 6)):
+        s = rng.uniform(0.05, 0.15)
+        rgb, tex = (rng.choice(BEDDED), "rough_stone") if k % 3 == 2 else (rng.choice(CLOD), "earth_wall")
+        r.part("sphere", rng.uniform(0.04, 0.22), s * 0.25, rng.uniform(-0.9, 0.9), s * 1.2, s * 0.8, s, rgb,
+               tex=tex, ry=rng.uniform(0, 3))  # fmt: skip
 
 
 # --- the chimneys ------------------------------------------------------------------------------------
