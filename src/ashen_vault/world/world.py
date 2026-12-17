@@ -82,6 +82,11 @@ from ashen_vault.world.map_loader import MapLoader
 from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
 
 
+def _faces_along(a, b):
+    """Whether two yaws point the same way."""
+    return math.cos(a - b) > 0.99
+
+
 @dataclass(eq=False)
 class Prop:
     kind: str
@@ -4045,8 +4050,13 @@ class World:
                 clear.add((e.tx, e.tz))
             elif e.kind in RAMPART_GATES or e.kind in WALL_FACE_PROPS:
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        chests = [p for p in self.props if p.kind == "chest"]
         for dress, kind in ramparts.BAYS.items():
             for bay in ramparts.bays(self.map, frozenset(clear), dress):
+                for c in chests:  # one backed onto this very face stands out against its stonework
+                    if (c.tx - bay.dx, c.tz - bay.dz) == (bay.tx, bay.tz) and _faces_along(c.yaw, bay.yaw):
+                        c.x += bay.dx * ramparts.DEPTH[bay.kind]
+                        c.z += bay.dz * ramparts.DEPTH[bay.kind]
                 self.props.append(
                     Prop(
                         kind=kind,
