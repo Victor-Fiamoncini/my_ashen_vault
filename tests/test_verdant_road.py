@@ -1,8 +1,10 @@
-"""The colossus of Lyra on the Reed Islet."""
+"""The old road from the Old Span to Luciana's Castle, and the colossus of Lyra on the Reed Islet."""
 
 import pytest
 
 from ashen_vault.render import bounds, prison_models, verdant_models
+from ashen_vault.world import footsteps
+from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import World
 from test_prison_world import FakeGame
 
@@ -14,6 +16,62 @@ def world():
 
 def _props(world, kind):
     return [p for p in world.props if p.kind == kind]
+
+
+def _walk(world, start, keep=lambda _at: True):
+    seen, todo = set(), [start]
+    while todo:
+        at = todo.pop()
+        if at in seen or not keep(at) or not world.map[at].walkable or world.blocked_tile(*at):
+            continue
+        seen.add(at)
+        todo += [(at[0] + dx, at[1] + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    return seen
+
+
+def _road(world):
+    return {(x, z) for x, z, t in world.map.each_tile() if t.floor_tex == "noble_paving"}
+
+
+def test_the_road_is_paved_unbroken_from_the_old_span_to_the_castles_door(world):
+    road = _road(world)
+    (door,) = [p for p in _props(world, "door") if p.props.get("key") == "briar_key"]
+    foot = min(
+        (p for p in world.terrain.platforms if p.kind == "bridge" and p.model == "cast"), key=lambda p: p.z
+    )
+    start = (TileMap.tile_coord(foot.x), TileMap.tile_coord(foot.z) - 1)
+    assert start in road and (door.tx, door.tz + 1) in _walk(world, start, road.__contains__)
+    assert footsteps.surface(world.map[start]) == "stone"
+
+
+def test_the_roads_fence_faces_it_and_leaves_ways_into_the_woods(world):
+    road, fences = _road(world), _props(world, "noble_fence")
+    rails = [p for p in fences if p.props.get("style") != "pier"]
+    assert len(rails) > 30 and len(fences) - len(rails) == 3
+    for p in rails:
+        dx, dz = {0: (1, 0), 90: (0, 1), 180: (-1, 0), -90: (0, -1)}[int(p.props["yaw"])]
+        assert (p.tx + dx, p.tz + dz) in road, (p.tx, p.tz)
+    reach = _walk(world, (20, 34))
+    (chest,) = [p for p in _props(world, "chest") if (p.tx, p.tz) == (15, 31)]
+    assert (chest.tx, chest.tz + 1) in reach  # the woods' chest, north of it
+    assert any(z == 37 and 14 < x < 40 for x, z in reach)  # and the trees to its south
+    assert all((p.tx, p.tz) in road for p in _props(world, "paving_growth"))
+
+
+def test_the_fence_keeps_to_its_tile_in_many_states_of_ruin():
+    shapes = set()
+    for seed in range(24):
+        for style, reach, high in (("pier", 1.7, 4.6), (None, 1.35, 2.2)):  # the pier's ferns lean out of it
+            lo, hi = bounds.measure(lambda r, s=seed, k=style: verdant_models.noble_fence(r, s, k))
+            assert max(-lo[0], hi[0], -lo[2], hi[2]) < reach and hi[1] < high, (seed, style)
+        shapes.add(round(hi[1], 2))
+    assert len(shapes) > 4
+
+
+def test_what_breaks_up_the_paving_is_low_enough_to_walk_over():
+    for seed in range(12):
+        _lo, hi = bounds.measure(lambda r, s=seed: verdant_models.paving_growth(r, s))
+        assert hi[1] < 0.6, seed
 
 
 def test_lyra_stands_over_the_islets_chest_taken_by_the_jungle(world):

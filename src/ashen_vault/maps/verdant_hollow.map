@@ -26,7 +26,8 @@ edge_tex = vine_wall
 // only crossing, on its arches of cast stone, and the old track north-east to the Low Span, out to the Reed
 // Islet, its chest and a colossus of Lyra under a fig. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
-// the Briar Key in its cellar, and the bank path east to the forecourt of Luciana's Castle.
+// the Briar Key in its cellar, and the old paved road east, between broken fences, to the forecourt of
+// Luciana's Castle.
 //
 // The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
 // joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
@@ -57,7 +58,7 @@ j = floor tex=grass h=0.8 side=bark
 k = floor tex=grass h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy dress=roots
 l = floor tex=grass h=0.6 side=bark
 m = floor tex=grass h=0 side=bark dark=0.15
-n = floor tex=dirt_path h=0.4 side=bark dark=0.2
+n = floor tex=noble_paving h=0.4 side=bark dark=0.2
 p = floor tex=grass h=0.8 side=bark dark=0.15
 q = floor tex=grass h=0.2 side=bark dark=0.15
 r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock dress=roots
@@ -82,7 +83,7 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 - = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 * = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
 ^ = water tex=bog h=0.2 side=rough_stone
-_ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
+_ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 : = floor tex=cast_deck h=0.2 side=cast_stone
 ! = floor tex=cast_deck h=0 side=cast_stone
 ? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
@@ -172,14 +173,14 @@ _ = floor tex=dirt_path h=0.4 side=gorge_rock dark=0.2
 ###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
 ################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
 #ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdddЕddḅnḅddЕdЕОЕdЖdНḆ##
-#ccccccccccdddddddDdddddDDdDdnnnddЖddИdddddЛddddndddddddКddddḆ##
-#cHե1էը11IcdddddddddddddddddЖdnnnnnnnnnnnnnnnnМnndddИdЙddИddОḆ##
-#cզ11111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddddddЖdḆ##
-#ccccccc1ccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndddddḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
-#cթ-O?<111cnnddddddDddddDDddddDdDDdddDdddddDdd#ḇ##############ḇ#
-#cP--?<11QcnndddDDDDdDDdddDdJdDdddDDddddddddDD##################
-#c-R-cc11ScnnddDDddddDDdDddddddDDdDDDddDDDDddD##################
-#ccccccccccnnddDddddDddDddDDDddDddddDdDdDDdDdD##################
+#ccccccccccdddddddDdddddDDdDdnnndṀЖṀṀИṀṀdṃdЛddddṄdddddddКddddḆ##
+#cHե1էը11IcdṀṀṀṀṀddṀṀṀṀṀdṀṀṀЖdnnnnṄnnnnnnnnṄnnМnndddИdЙddИddОḆ##
+#cզ11111111nnnnṄnnnnnnṄnnnnnṄnnnnnnnnnnṄnnnnnnṄnnndddddddddЖdḆ##
+#ccccccc1ccnnnnnnnṄnnnnnnṄnnnnnṄnnnnṄnnnnṃṁṁṁṁḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
+#cթ-O?<111cnnṃṁṁṁṁdDṁṁṁṁDDdṁṁṁDṁDDṁṁdDṁṁṁddDdd#ḇ##############ḇ#
+#cP--?<11QcnṄṂddDDDDdDDdddDdJdDdddDDddddddddDD##################
+#c-R-cc11ScnnṂdDDddddDDdDddddddDDdDDDddDDDDddD##################
+#ccccccccccnnṂdDddddDddDddDDDddDddddDdDdDDdDdD##################
 Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -374,6 +375,13 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 Д = loom_tower height=18 width=3.6 on=#
 // and the lower ones at the corners of its outer walls.
 ḇ = loom_tower height=12.5 width=3.4 on=#
+// The old road from the Old Span to the castle: its fence, with gaps into the woods either side, the gate
+// piers where it turns and where the forecourt begins, and what has broken up its paving.
+Ṁ = noble_fence yaw=90 on=d
+ṁ = noble_fence yaw=-90 on=d
+Ṃ = noble_fence yaw=180 on=d
+ṃ = noble_fence style=pier yaw=180 on=d
+Ṅ = paving_growth on=n
 // The forecourt: a dead garden, and the first of the Green Patrol.
 Е = rose_bed on=d
 Ж = tree kind=dead on=d

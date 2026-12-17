@@ -12,6 +12,7 @@ _BY_TEX = {
         "cobble_moss",
         "cast_stone",
         "cast_deck",
+        "noble_paving",
         "cathedral_floor",
         "moonstone",
         "moon_paving",

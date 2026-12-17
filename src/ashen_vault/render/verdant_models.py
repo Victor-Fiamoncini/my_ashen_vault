@@ -613,6 +613,146 @@ def lyra_overgrown(r, seed):
         r.part("sphere", -1.1 + 0.05 * k, 1.0 + k * 0.45, 0.35, w, 0.08, w, FUNGUS_CAP)
 
 
+# --- the old road to the castle -------------------------------------------------------------------
+
+FENCE_AT = 0.72  # how far toward the road its railing stands from its tile's middle
+FENCE_HIGH = 1.24  # the top rail's height
+FENCE_LOOKS = ("whole", "whole", "leaning", "broken", "swallowed")
+FENCE_IRON = (52, 56, 50)  # wrought iron, its black gone green
+HEDGE = ((104, 150, 74), (84, 128, 62), (126, 162, 84))  # tint `canopy`
+
+
+def _hedge(r, rng, high):
+    """The hedge behind the railing, run wild: it fills its tile from the railing back."""
+    for x in (-0.6, 0.05):
+        for k in range(3):
+            size = rng.uniform(0.8, 1.05)
+            top = high * rng.uniform(0.75, 1.1)
+            r.part("sphere", x + rng.uniform(-0.1, 0.1), top * 0.42, (k - 1) * 0.66 + rng.uniform(-0.1, 0.1), size,
+                   top * 1.15, size, rng.choice(HEDGE), tex="canopy")  # fmt: skip
+    for _ in range(3):  # brambles out of it
+        a = (rng.uniform(-0.5, 0.2), high * 0.7, rng.uniform(-0.7, 0.7))
+        b = (a[0] + rng.uniform(0.1, 0.4), high * rng.uniform(1.0, 1.3), a[2] + rng.uniform(-0.3, 0.3))
+        _bar(r, a, b, 0.03, TWIG)
+        _bar(r, b, (b[0] + 0.25, b[1] - 0.25, b[2] + rng.uniform(-0.3, 0.3)), 0.022, TWIG)
+
+
+def _railing(r, rng, side, look):
+    """Half a tile of iron railing from the pier at its middle out along `side` of Z: two rails and their
+    spear-headed bars, some of them bent or gone."""
+    start, end = 0.2, 1.0
+    if look == "broken" and side > 0:  # fallen flat into the road's edge, all but a stub
+        _bar(r, (0, 0.5, start), (0.05, 0.42, 0.5), 0.05, RUST)
+        _bar(r, (0, 1.05, start), (0.1, 0.95, 0.42), 0.05, RUST)
+        for k in range(3):
+            _bar(r, (0.1, 0.04, 0.35 + k * 0.2), (0.24, 0.05, 0.5 + k * 0.16), 0.03, RUST)
+        return
+    with r.at(0, 0, 0, rz=-0.16 if look == "leaning" else 0.0):
+        for y in (0.46, 1.06):
+            r.part("cube", 0, y, side * (start + end) / 2, 0.05, 0.05, end - start, FENCE_IRON)
+        for k in range(4):
+            if look != "whole" and rng.random() < 0.2:
+                continue
+            z = side * (start + 0.1 + k * 0.2)
+            bend = rng.uniform(-0.12, 0.12) if look != "whole" else 0.0
+            rgb = RUST if rng.random() < 0.25 else FENCE_IRON
+            r.part("cube", 0, 0.28 + FENCE_HIGH / 2 - 0.1, z, 0.03, FENCE_HIGH - 0.2, 0.03, rgb, rx=bend)
+            r.part("pyramid", 0, FENCE_HIGH + 0.14, z - bend * 0.5, 0.06, 0.16, 0.06, rgb, rx=bend)
+
+
+def noble_fence(r, seed, style=None):
+    """One tile of the fence along the old road to Luciana's Castle, the road at local +X: a kerb and a
+    pier of cast stone, wrought-iron railings out to either side of it, and behind them the hedge, long
+    since let go, over the rest of the tile. Its look is one of `FENCE_LOOKS` by `seed`; `style=pier` is a
+    tall gate pier with a stone urn instead."""
+    rng = random.Random(seed * 5381 + 7)
+    if style == "pier":
+        _gate_pier(r, rng)
+        return
+    look = FENCE_LOOKS[(seed * 2654435761 >> 16) % len(FENCE_LOOKS)]
+    _hedge(r, rng, 1.5 if look == "swallowed" else 1.05)
+    with r.at(FENCE_AT, 0, 0):
+        r.part("cube", 0, 0.13, 0, 0.36, 0.26, T, CAST, tex="cast_stone")
+        r.part("cube", 0, 0.28, 0, 0.26, 0.06, T, CAST_DARK, tex="cast_stone")
+        with r.at(0, 0, 0, rx=0.05 if look == "leaning" else 0.0):
+            top = 0.8 if look == "broken" else 1.36
+            r.part("cube", 0, top / 2, 0, 0.38, top, 0.38, CAST, tex="cast_stone")
+            if look == "broken":
+                r.part("cube", 0.02, top, 0.03, 0.28, 0.14, 0.26, CAST_DARK, tex="cast_stone", rx=0.3, rz=0.2)
+                _rebar(r, rng, 0, top, 0, 0.4)
+            else:
+                r.part("cube", 0, top + 0.04, 0, 0.5, 0.1, 0.5, CAST_DARK, tex="cast_stone")
+                r.part("pyramid", 0, top + 0.19, 0, 0.42, 0.22, 0.42, CAST, tex="cast_stone")
+            r.part("sphere", 0, top + 0.08, 0.08, 0.5, 0.1, 0.34, MOSS)
+        for side in (-1, 1):
+            _railing(r, rng, side, look)
+        _ivy(r, rng, 0.17, rng.uniform(0.9, 1.3), rng.uniform(-0.1, 0.1), 0.9, 0.36)
+        if look == "swallowed":  # the hedge through the bars and over them
+            for z in (-0.65, 0.55):
+                r.part("sphere", 0.04, 0.85, z, 0.5, 0.9, 0.75, rng.choice(HEDGE), tex="canopy")
+                _ivy(r, rng, 0.14, 1.15, z, 1.0, 0.6)
+        _blades(r, 0.2, rng.uniform(-0.8, 0.8), 6, rng.uniform(0.25, 0.45), rng.randrange(9))
+    if look == "broken":  # its head lies where it fell
+        r.part(
+            "cube", FENCE_AT + 0.1, 0.36, -0.55, 0.32, 0.24, 0.36, CAST_DARK, tex="cast_stone", ry=0.5, rz=0.4
+        )
+
+
+def _gate_pier(r, rng):
+    """A gate pier where the road turns or comes to the castle's grounds: cast stone on a stepped foot, a
+    panel sunk in each face and an urn on its head, whose roses went to bramble; ivy up it."""
+    r.part("cube", 0, 0.15, 0, 1.5, 0.3, 1.5, CAST_DARK, tex="cast_stone")
+    r.part("cube", 0, 0.4, 0, 1.24, 0.24, 1.24, CAST, tex="cast_stone")
+    r.part("cube", 0, 1.5, 0, 1.0, 2.0, 1.0, CAST, tex="cast_stone")
+    for face in range(4):
+        with r.at(0, 0, 0, ry=face * math.pi / 2):
+            r.part("cube", 0.505, 1.5, 0, 0.02, 1.4, 0.64, _dim(CAST_DARK, 0.8), tex="cast_stone")
+            if face != 1:
+                _ivy(r, rng, 0.52, 2.5, rng.uniform(-0.25, 0.25), rng.uniform(1.0, 2.3), 0.6)
+            _fern(r, 0.8, 0.0, rng.uniform(-0.6, 0.6), rng.uniform(0.45, 0.7), rng.randrange(9))
+    r.part("cube", 0, 2.56, 0, 1.24, 0.14, 1.24, CAST_DARK, tex="cast_stone")
+    r.part("cube", 0, 2.7, 0, 1.06, 0.14, 1.06, CAST, tex="cast_stone")
+    r.part("cyl", 0, 2.86, 0, 0.3, 0.2, 0.3, CAST_DARK, tex="cast_stone")  # the urn
+    with r.at(0, 3.16, 0, rx=math.pi):
+        r.part("cone", 0, 0.0, 0, 0.8, 0.6, 0.8, CAST, tex="cast_stone")
+    r.part("cyl", 0, 3.42, 0, 0.86, 0.1, 0.86, CAST_DARK, tex="cast_stone")
+    r.part("sphere", 0, 3.55, 0, 0.86, 0.5, 0.86, rng.choice(HEDGE), tex="canopy")
+    _fern(r, 0, 3.5, 0, 0.7, 5)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.6
+        _trail(r, rng, math.cos(a) * 0.46, 3.45, math.sin(a) * 0.46, rng.uniform(0.6, 1.4))
+
+
+def paving_growth(r, seed):
+    """What has broken up a tile of the old road: cracks with grass in them, and by `seed` a root heaved
+    across it, a slab tipped up on one, or leaf mould with ferns in it. All low enough to walk over."""
+    rng = random.Random(seed * 3571 + 13)
+    h = T / 2
+    _deck_crack(r, rng, -h, rng.uniform(-0.7, 0.7), h, rng.uniform(-0.7, 0.7))
+    look = seed % 3
+    if look == 0:
+        z = rng.uniform(-0.4, 0.4)
+        for s in (-1, 1):
+            points = [
+                (s * h * k / 3, 0.03 if k else 0.07, z + rng.uniform(-0.25, 0.25) * k) for k in range(4)
+            ]
+            _creep(r, points, 0.15, ROOTS[0])
+    elif look == 1:
+        with r.at(rng.uniform(-0.3, 0.3), 0.0, rng.uniform(-0.3, 0.3), ry=rng.uniform(0, 3), rz=0.1):
+            r.part("cube", 0, 0.02, 0, 0.9, 0.1, 0.9, CAST, tex="cast_stone")
+            _blades(r, 0.5, 0.1, 5, 0.3, 3)
+    else:
+        for _ in range(3):
+            r.part("sphere", rng.uniform(-0.6, 0.6), 0.0, rng.uniform(-0.6, 0.6), 0.9, 0.09, 0.7,
+                   rng.choice(LEAFAGE), tex="leaf_litter")  # fmt: skip
+        _fern(r, rng.uniform(-0.5, 0.5), 0.0, rng.uniform(-0.5, 0.5), 0.45, seed % 9)
+    r.part("sphere", rng.uniform(-0.6, 0.6), 0.0, rng.uniform(-0.6, 0.6), 0.6, 0.06, 0.5, MOSS)
+    for _ in range(3):
+        _blades(
+            r, rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8), 5, rng.uniform(0.15, 0.32), rng.randrange(9)
+        )
+
+
 # --- the gorge's cliffs ------------------------------------------------------------------------------
 # What grows on them (`world/gorge_dressing.py`): local +X out of the rock, whose face is x = 0, the
 # origin at the river's level and `height` metres of cliff over it.

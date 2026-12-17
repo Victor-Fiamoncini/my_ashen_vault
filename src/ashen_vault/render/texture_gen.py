@@ -58,6 +58,7 @@ def all_textures():
         "earth_wall": earth_wall(),
         "cast_stone": cast_stone(),
         "cast_deck": cast_deck(),
+        "noble_paving": noble_paving(),
         "ossuary": ossuary(),
         "web_wall": web_wall(),
         "black_brick": black_brick(),
@@ -1088,6 +1089,32 @@ def cast_deck():
         if noise(x, y, 16, 2673) * 0.6 + n * 0.4 > 0.63:
             return tint([84, 100, 60], 0.6 + n * 0.45)  # moss creeping in over the slab
         return tint(c, 0.86)
+
+    return build(px)
+
+
+def noble_paving():
+    """The old road to Luciana's Castle: eight-sided slabs of the same cast stone, a small dark square set
+    at every corner between them, their edges trowelled smooth; moss in the joints and spreading."""
+
+    def px(x, y):
+        u, v = x % 32, y % 32
+        du, dv = min(u, 32 - u), min(v, 32 - v)  # how far from the nearest joint either way
+        n = fbm(x, y, 2691)
+        inset = du + dv
+        joint = min(du, dv) < 1 or 9 <= inset < 10.5
+        if joint:
+            if noise(x, y, 8, 2692) > 0.4:
+                return tint([62, 86, 42], 0.55 + n * 0.5)
+            return tint([44, 44, 36], 0.8 + n * 0.3)
+        if noise(x, y, 16, 2693) * 0.6 + n * 0.4 > 0.64:
+            return tint([76, 94, 52], 0.6 + n * 0.45)  # moss over the slab
+        if inset < 9:
+            return tint([84, 80, 78], 0.7 + n * 0.5)  # the dark squares
+        c = _cast(x, y, 2701)
+        if min(du, dv) < 3 or inset < 13:
+            return tint(c, 1.14)  # the trowelled margin
+        return tint(c, 0.88 + hash_(x // 32, y // 32, 2694) * 0.16)
 
     return build(px)
 

@@ -1478,6 +1478,10 @@ PROP_DRAWERS = {
     "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
     "lyra_statue": _draw_lyra,
+    "noble_fence": lambda view, rig, p, t: verdant_models.noble_fence(
+        rig, p.tx * 7 + p.tz * 3, p.props.get("style")
+    ),
+    "paving_growth": lambda view, rig, p, t: verdant_models.paving_growth(rig, p.tx * 7 + p.tz * 3),
     "cage": lambda view, rig, p, t: (
         models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam, p.props.get("state"))
         if p.beam

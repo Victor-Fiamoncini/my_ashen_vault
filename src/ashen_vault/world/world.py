@@ -566,6 +566,12 @@ LANDMARKS = (*LANDMARKS, CHIMNEY)
 STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
 # The stump of an older bridge's pier behind the Reed Islet's chest, standing on its wall: baked.
 STATIC_PROPS = STATIC_PROPS | frozenset({"broken_pier"})
+# The old road from the Old Span to Luciana's Castle: the cast-stone and iron fence along it, whose hedge
+# fills the rest of its tile, and what has broken up its paving. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "noble_fence")
+PROP_TOP = {**PROP_TOP, "noble_fence": 1.2}
+FACING_PROPS = (*FACING_PROPS, "noble_fence")
+STATIC_PROPS = STATIC_PROPS | frozenset({"noble_fence", "paving_growth"})
 # The cracks, stones, roots and clods in walls of bare earth (`world/earth_dressing.py`): baked.
 STATIC_PROPS = STATIC_PROPS | frozenset({"earth_face"})
 # What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
