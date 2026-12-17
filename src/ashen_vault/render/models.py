@@ -2324,11 +2324,15 @@ CHEST_SHELLS = {
 }
 
 
+CHEST_LID = 1.9  # how far back an open lid lies (radians)
+CHEST_LID_FLUSH = (
+    1.42  # and one whose chest stands hard against its wall, which stops it just short of upright
+)
 CHEST_WALL = 0.05  # how thick an open chest's planks show at its rim
 CHEST_CLOTH = (150, 50, 44)  # the faded red cloth an open chest's floor is lined with
 
 
-def chest(r, is_open, style="wood"):
+def chest(r, is_open, style="wood", lid=CHEST_LID):
     """A chest facing +X, its lid hinged at the back. `style` (see CHEST_SHELLS) picks its look: "wood"
     the plain one; "worn" weathered, roped shut, its lid cracked; "banded" dark wood strapped in iron
     with a ring pull; "coffer" a small brass-cornered strongbox on feet with a domed lid; "iron" the
@@ -2336,15 +2340,15 @@ def chest(r, is_open, style="wood"):
     an ember-lit keyhole; "anatomist" Herran's (`_chest_anatomist`), a pitched reliquary lid over a
     panel of wine leather bearing his open hand; "queen" Luciana's own (`_chest_queen`), lacquer and gilt
     as her doors are; "silkbound" the rest of her castle's (`_chest_silkbound`), spun shut. Shut, its body is one block; open, it is hollow (`_chest_body`), and the
-    battens under its lid show."""
+    battens under its lid show, the lid `lid` radians back."""
     shell, tex = CHEST_SHELLS.get(style, CHEST_SHELLS["wood"])
     if style in _CHEST_STYLES:
-        _CHEST_STYLES[style](r, is_open, shell, tex)
+        _CHEST_STYLES[style](r, is_open, shell, tex, lid)
         return
     if style != "iron":
         _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open)
         _belt(r, 0, 0.26, 0, 0.62, 0.06, 0.92, IRON, is_open)
-        with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+        with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
             r.part("cube", 0.3, 0.08, 0, 0.6, 0.16, 0.9, shell, tex=tex)
             if is_open:
                 _lid_inside(r, 0.3, 0.6, 0.9, shell, tex)
@@ -2360,7 +2364,7 @@ def chest(r, is_open, style="wood"):
         for y in (0.12, 0.29, 0.46):
             r.part("cube", 0.32, y, z, 0.02, 0.035, 0.035, RIVET_IRON)
     _belt(r, 0, 0.5, 0, 0.63, 0.05, 0.93, IRON_CHEST_BAND, is_open)  # the rim
-    with r.at(-0.3, 0.52, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.52, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.06, 0, 0.6, 0.12, 0.9, shell, tex=tex)
         r.part("cyl", 0.3, 0.12, 0, 0.58, 0.88, 0.2, shell, tex=tex, rx=math.pi / 2)  # the rounded top
         for z in (-0.25, 0.25):
@@ -2426,13 +2430,13 @@ def _lid_inside(r, cx, w, d, shell, tex, strap=None):
         r.part("cube", cx, -0.02, z, w * 0.8, 0.03, 0.06, strap or _dim(shell, 0.65), tex="white")
 
 
-def _chest_worn(r, is_open, shell, tex):
+def _chest_worn(r, is_open, shell, tex, lid):
     """Weathered planks gone grey, a corner of the lid split away, roped shut and pegged."""
     _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open, wall=0.045)
     r.part("cube", 0.0, 0.03, 0, 0.64, 0.06, 0.94, _dim(shell, 0.7), tex=tex)  # the warped skid
     for z in (-0.3, 0.3):  # rope lashings round the body
         _belt(r, 0, 0.3, z, 0.63, 0.04, 0.05, CHEST_ROPE, is_open, t=0.02)
-    with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.07, 0.05, 0.6, 0.14, 0.8, shell, tex=tex)  # a corner plank gone
         r.part("cube", 0.3, 0.07, -0.41, 0.36, 0.14, 0.08, shell, tex=tex, ry=0.05)
         r.part("cube", 0.3, 0.145, 0.1, 0.62, 0.01, 0.03, (40, 34, 28))  # the split along it
@@ -2443,7 +2447,7 @@ def _chest_worn(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.42, 0, 0.05, 0.1, 0.04, (110, 86, 58))  # the peg through it
 
 
-def _chest_banded(r, is_open, shell, tex):
+def _chest_banded(r, is_open, shell, tex, lid):
     """Dark-stained wood strapped by three iron bands, studded, capped at the corners, with a heavy
     ring pull on the front."""
     _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open)
@@ -2452,7 +2456,7 @@ def _chest_banded(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.1, z, 0.02, 0.03, 0.03, RIVET_IRON)
     for x, z in ((0.28, 0.43), (0.28, -0.43), (-0.28, 0.43), (-0.28, -0.43)):
         r.part("cube", x, 0.06, z, 0.08, 0.12, 0.08, DARK_IRON)  # corner caps
-    with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.08, 0, 0.6, 0.16, 0.9, shell, tex=tex)
         for z in (-0.32, 0, 0.32):
             r.part("cube", 0.3, 0.08, z, 0.63, 0.18, 0.06, DARK_IRON)
@@ -2464,14 +2468,14 @@ def _chest_banded(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.46, 0, 0.03, 0.1, 0.1, IRON)  # the hasp
 
 
-def _chest_coffer(r, is_open, shell, tex):
+def _chest_coffer(r, is_open, shell, tex, lid):
     """A small strongbox on short feet: oiled wood, brass corners and a brass lock plate, a domed lid."""
     for x, z in ((0.17, 0.28), (0.17, -0.28), (-0.17, 0.28), (-0.17, -0.28)):
         r.part("sphere", x, 0.04, z, 0.08, 0.08, 0.08, CHEST_BRASS)  # feet
     _chest_body(r, 0.45, 0.36, 0.7, 0.06, shell, tex, is_open, wall=0.04)
     for x, z in ((0.22, 0.34), (0.22, -0.34), (-0.22, 0.34), (-0.22, -0.34)):
         r.part("cube", x, 0.24, z, 0.04, 0.38, 0.04, CHEST_BRASS)
-    with r.at(-0.22, 0.42, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.22, 0.42, 0, rz=lid if is_open else 0):
         r.part("cyl", 0.22, 0.02, 0, 0.44, 0.7, 0.2, shell, tex=tex, rx=math.pi / 2)  # the dome
         for z in (-0.33, 0.33):
             r.part("cyl", 0.22, 0.02, z, 0.46, 0.04, 0.22, CHEST_BRASS)
@@ -2482,7 +2486,7 @@ def _chest_coffer(r, is_open, shell, tex):
         r.part("cube", 0.25, 0.33, 0, 0.01, 0.05, 0.02, (30, 24, 20))  # its keyhole
 
 
-def _chest_anatomist(r, is_open, shell, tex):
+def _chest_anatomist(r, is_open, shell, tex, lid):
     """Herran's household chest, like a reliquary: oak stained near black on four brass claws, each
     clutching a ball, strapped with lead at its corners and banded in brass at its foot and rim; on its
     front a panel of wine leather studded in brass, his open hand on it with the sun in its palm, and
@@ -2506,7 +2510,7 @@ def _chest_anatomist(r, is_open, shell, tex):
     castle_props.hand_sigil(r, 0.314, 0.33, 0, 0.24, ANATOMIST_BRASS, sun=_dim(herran_models.SUN_GOLD, 0.7))
     if not is_open:
         r.part("cube", 0.335, 0.33, 0, 0.01, 0.035, 0.014, herran_models.SUN_GOLD, glow=True)  # the keyhole
-    with r.at(-0.31, 0.56, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.31, 0.56, 0, rz=lid if is_open else 0):
         r.part("cube", 0.31, 0.04, 0, 0.64, 0.08, 0.96, shell, tex=tex)  # the lid's frame
         for side in (-1, 1):  # its two pitches, meeting at the ridge
             r.part("cube", 0.31 + side * 0.15, 0.13, 0, 0.36, 0.05, 0.96, shell, tex=tex, rz=-side * 0.42)
@@ -2523,7 +2527,7 @@ def _chest_anatomist(r, is_open, shell, tex):
             _lid_inside(r, 0.31, 0.62, 0.94, shell, tex, strap=ANATOMIST_BRASS)
 
 
-def _chest_queen(r, is_open, shell, tex):
+def _chest_queen(r, is_open, shell, tex, lid):
     """Luciana's own, made to go with her doors: walnut on gilt ball feet, panels of wine-red lacquer in
     gilt mouldings with a carved rose on each, a barrel lid ribbed in gilt with her crown standing on it,
     and, for a clasp, a gilt spider whose body hides the keyhole, lit green while it is shut."""
@@ -2543,7 +2547,7 @@ def _chest_queen(r, is_open, shell, tex):
         r.part("cyl", 0.34, 0.32, z, 0.05, 0.02, 0.05, gilt, rz=math.pi / 2)
         r.part("cube", 0, 0.32, s * 0.472, 0.42, 0.26, 0.02, gilt)  # and one on either end
         r.part("cube", 0, 0.32, s * 0.478, 0.36, 0.2, 0.02, lacquer)
-    with r.at(-0.31, 0.54, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.31, 0.54, 0, rz=lid if is_open else 0):
         r.part("cube", 0.31, 0.03, 0, 0.64, 0.06, 0.96, shell, tex=tex)  # the lid's frame
         r.part("cyl", 0.31, 0.06, 0, 0.58, 0.92, 0.34, lacquer, rx=math.pi / 2)  # its barrel
         for z in (-0.45, -0.17, 0.17, 0.45):
@@ -2562,7 +2566,7 @@ def _chest_queen(r, is_open, shell, tex):
         r.part("cube", 0.372, 0.47, 0, 0.012, 0.045, 0.02, loom_models.PANE, glow=True)  # the keyhole
 
 
-def _chest_silkbound(r, is_open, shell, tex):
+def _chest_silkbound(r, is_open, shell, tex, lid):
     """One of the household's that the spiders have had: grey planks bound round and over in ropes of
     silk, wads of it at the corners, a sheet spun down the front and something small wrapped on the lid.
     Open, the binding hangs torn from the lid's edge."""
@@ -2577,7 +2581,7 @@ def _chest_silkbound(r, is_open, shell, tex):
     for s in (-1, 1):  # and threads holding it down to the floor
         _bar(r, (0.3, 0.4, s * 0.4), (0.52, 0.01, s * 0.62), 0.014, silk)
     loom_models.web_card(r, 0.335, 0.25, -0.08, 0.46, 0.6, tex="web_orb")
-    with r.at(-0.3, 0.48, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.48, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.07, 0, 0.6, 0.14, 0.9, shell, tex=tex)
         for z, wide in ((-0.31, 0.09), (-0.05, 0.05), (0.24, 0.13)):
             r.part("cube", 0.3, 0.07, z, 0.63, 0.165, wide, silk if wide > 0.06 else dark)

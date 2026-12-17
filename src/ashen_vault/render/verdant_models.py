@@ -476,6 +476,32 @@ def low_span(r, i, n, depth, seed):
                tex="cast_stone")  # fmt: skip
 
 
+def broken_pier(r, top, seed):
+    """The stump of an older bridge's pier, on a wall tile `top` metres over its floor: its broken head of
+    jagged cast stone, rusted iron standing out of it, and the moss, ferns and ivy that have it now."""
+    rng = random.Random(seed)
+    half = T / 2
+    for gx in range(3):
+        for gz in range(3):
+            x, z = (gx - 1) * 0.62, (gz - 1) * 0.62
+            h = rng.uniform(0.15, 0.4) + (
+                0.35 if gz == 0 else 0.0
+            )  # highest at the back, broken off this way
+            r.part("cube", x, top + h / 2 - 0.05, z, 0.6, h, 0.6, CAST if (gx + gz) % 2 else CAST_DARK,
+                   tex="cast_stone", rx=rng.uniform(-0.2, 0.2), rz=rng.uniform(-0.2, 0.2))  # fmt: skip
+    for _ in range(4):
+        _rebar(r, rng, rng.uniform(-0.6, 0.6), top + 0.2, rng.uniform(-0.6, 0.3), rng.uniform(0.4, 0.8))
+    for side in (-1, 1):
+        _ivy(r, rng, side * half, top + 0.1, rng.uniform(-0.4, 0.4), top * rng.uniform(0.5, 0.9), 0.8, side)
+    for _ in range(3):
+        r.part("sphere", rng.uniform(-0.6, 0.6), top + 0.22, rng.uniform(-0.4, 0.7), 0.6, 0.16, 0.5,
+               (146, 208, 100), tex="leaf_litter")  # fmt: skip
+    _fern(r, 0.5, top + 0.25, 0.5, 0.5, 2)
+    _fern(r, -0.55, top + 0.3, -0.2, 0.6, 5)
+    with r.at(-0.2, top + 0.25, 0.6):
+        _blades(r, 0, 0, 7, 0.4, 3)
+
+
 # --- the gorge's cliffs ------------------------------------------------------------------------------
 # What grows on them (`world/gorge_dressing.py`): local +X out of the rock, whose face is x = 0, the
 # origin at the river's level and `height` metres of cliff over it.
@@ -637,7 +663,7 @@ def _slump(r, rng, height):
     for k in range(5):  # the hollow, ragged, darkest under its upper lip
         wide = rng.uniform(0.3, 0.6)
         r.part("cube", 0.012 + k * 0.004, y + (k - 2) * 0.13, z + rng.uniform(-0.14, 0.14), 0.02, 0.17, wide,
-               _dim(CLOD[1], 0.62 - 0.07 * k), tex="earth_wall", rx=rng.uniform(-0.25, 0.25))  # fmt: skip
+               _dim(CLOD[1], 0.8 - 0.07 * k), tex="earth_wall", rx=rng.uniform(-0.25, 0.25))  # fmt: skip
     for dz in (-0.2, 0.15):  # its lip, overhanging
         r.part("sphere", 0.04, y + 0.36, z + dz, 0.2, 0.14, 0.5, CLOD[0], tex="earth_wall")
     r.part("sphere", 0.08, 0.02, z, 0.5, 0.34, 1.2, CLOD[1], tex="earth_wall")

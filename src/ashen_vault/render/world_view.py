@@ -1446,7 +1446,12 @@ PROP_DRAWERS = {
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
     "shelf_fungus": lambda view, rig, p, t: models.shelf_fungus(rig, p.tx * 3 + p.tz * 7, t),
     "mushrooms": lambda view, rig, p, t: models.mushrooms(rig, p.tx * 7 + p.tz * 5),
-    "chest": lambda view, rig, p, t: models.chest(rig, p.open_t > 0, p.props.get("model", "wood")),
+    "chest": lambda view, rig, p, t: models.chest(
+        rig,
+        p.open_t > 0,
+        p.props.get("model", "wood"),
+        models.CHEST_LID_FLUSH if view.world.map.flush_chests else models.CHEST_LID,
+    ),
     "door": _draw_door,
     "gate": _draw_gate,
     "lever": _draw_lever,
@@ -1607,6 +1612,9 @@ PROP_DRAWERS = {
     ),
     "earth_face": lambda view, rig, p, t: verdant_models.earth_face(
         rig, p.props["look"], float(p.props["height"]), int(p.props["seed"])
+    ),
+    "broken_pier": lambda view, rig, p, t: verdant_models.broken_pier(
+        rig, _wall_top(view, p) - p.y, p.tx * 7 + p.tz * 3
     ),
     "cliff_growth": lambda view, rig, p, t: verdant_models.cliff_growth(
         rig, p.props["style"], float(p.props["height"]), int(p.props["seed"])

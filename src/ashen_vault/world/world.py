@@ -79,7 +79,7 @@ from ashen_vault.world.hazards import (
     SpikeTrap,
 )
 from ashen_vault.world.map_loader import MapLoader
-from ashen_vault.world.tile_map import TileMap
+from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
 
 
 @dataclass(eq=False)
@@ -559,6 +559,8 @@ STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
 CHIMNEY = "chimney_stack"
 LANDMARKS = (*LANDMARKS, CHIMNEY)
 STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
+# The stump of an older bridge's pier behind the Reed Islet's chest, standing on its wall: baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"broken_pier"})
 # The cracks, stones, roots and clods in walls of bare earth (`world/earth_dressing.py`): baked.
 STATIC_PROPS = STATIC_PROPS | frozenset({"earth_face"})
 # What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
@@ -1170,7 +1172,8 @@ class World:
                 elif spec.kind in FACING_PROPS:
                     yaw = self.map.open_facing(spec.tx, spec.tz)
             if spec.kind == "chest":
-                x, z = self.map.seated(spec.tx, spec.tz, yaw)
+                depth = FLUSH_SEAT if self.map.flush_chests else SEAT_DEPTH
+                x, z = self.map.seated(spec.tx, spec.tz, yaw, depth)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
             # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a

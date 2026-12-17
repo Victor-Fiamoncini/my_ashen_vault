@@ -4,7 +4,8 @@ import math
 
 import pytest
 
-from ashen_vault.world.tile_map import SEAT_DEPTH, TileMap
+from ashen_vault.render import bounds, models
+from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
 from ashen_vault.world.world import World
 from test_prison_world import FakeGame
 
@@ -41,16 +42,34 @@ def test_every_chest_backs_onto_its_wall_and_can_still_be_opened(name):
     world = World(game, name)
     chests = [p for p in world.props if p.kind == "chest"] + [e for e in world.enemies if e.dormant]
     assert chests
+    seat = FLUSH_SEAT if world.map.flush_chests else SEAT_DEPTH
     for c in chests:
         tx, tz = _tile(c.x, c.z)
         cx, cz = TileMap.center(tx, tz)
         bx, bz = -math.cos(c.yaw), -math.sin(c.yaw)
         if world.map[tx + round(bx), tz + round(bz)].solid:
-            assert (c.x - cx) * bx + (c.z - cz) * bz == pytest.approx(SEAT_DEPTH), (name, tx, tz)
+            assert (c.x - cx) * bx + (c.z - cz) * bz == pytest.approx(seat), (name, tx, tz)
         # walked up to from the open side, the chest is the thing in front of you
         px, pz = c.x - bx * 1.4, c.z - bz * 1.4
         game.player.place(px, pz, math.atan2(bz, bx), world.map)
         assert world.focus() is c, (name, tx, tz)
+
+
+def test_every_chest_in_the_verdant_hollow_stands_hard_against_a_wall():
+    """None stands free or sideways to its wall, the Reed Islet's too, which has the stump of an old pier
+    at its back. Open, its lid stops short of upright, so none of its inside is lost in the wall."""
+    world = World(FakeGame(), "verdant_hollow")
+    chests = [p for p in world.props if p.kind == "chest"]
+    for c in chests:
+        assert world.map.wall_behind(c.tx, c.tz, c.yaw) is not None, (c.tx, c.tz)
+        gap = TileMap.TILE / 2 - FLUSH_SEAT
+        style = c.props.get("model", "wood")
+        (lo_x, _, _), _ = bounds.measure(lambda r, s=style: models.chest(r, False, s))
+        assert -lo_x > gap - 0.03, (c.tx, c.tz)  # its back meets the stones
+    assert models.CHEST_LID_FLUSH < math.pi / 2 < models.CHEST_LID
+    (islet,) = [c for c in chests if c.props["item"] == "blue_moss"]
+    (stump,) = [p for p in world.props if p.kind == "broken_pier"]
+    assert (stump.tx, stump.tz) == (islet.tx, islet.tz - 1) and world.map[stump.tx, stump.tz].solid
 
 
 def test_props_wholly_behind_the_eye_are_not_drawn():

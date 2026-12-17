@@ -13,6 +13,7 @@ start = 34 85 180
 default = #
 open_gorge = true
 river_flow = 2.6 0
+chests = flush
 edge_top = 6
 edge_tex = vine_wall
 
@@ -46,6 +47,7 @@ t = wall tex=bark top=16 cap=canopy
 c = wall tex=daub_wall top=7.3 cap=roof
 o = wall tex=cliff_rock top=4 cap=cliff_rock
 e = wall tex=cliff_rock top=6 cap=canopy
+Ω = wall tex=cast_stone top=0.7 cap=cast_stone
 | = wall tex=cast_stone top=1.4 cap=cast_stone thin=0.4
 = = wall tex=cliff_rock top=-10 cap=greenwater gleam=0.3,0.4,0.32
 ~ = floor tex=greenwater h=-10 side=gorge_rock chasm fall=river lining=gorge_rock gleam=0.3,0.4,0.32
@@ -191,7 +193,7 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~iii~~~~~~~~~
-~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iiWiWii~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iiWƤWii~~~~~~~
 ~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~iWiYiii~~~~~~~
 ~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~iiiii~~~~~~~~
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=9=~~~~~~~~Z~~~~~~~~~~
@@ -245,7 +247,7 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwoUoTbbbbbbbbbbbbbbbbbb
 [entities]
 A = crate on=d
 B = barrel on=d
-C = chest item=red_tonic count=2 model=worn on=d
+C = chest item=red_tonic count=2 model=worn yaw=90 on=d
 D = tree on=d
 H = hollow_table yaw=0 on=1
 ե = hollow_chair yaw=180 on=1
@@ -268,7 +270,9 @@ U = lift top=0.4 on=$
 V = bridge rise=10.4 deck=0.4 model=cast on=~
 W = fen_reeds on=i
 X = bark_husk on=,
-Y = chest item=blue_moss count=3 gold=150 model=worn on=i
+Y = chest item=blue_moss count=3 gold=150 model=worn yaw=90 on=i
+// The stump of an older bridge's pier, at the chest's back.
+Ƥ = broken_pier on=Ω
 Z = bridge deck=-0.3 hinge=s model=slab on=~
 À = lift top=0 start=top on=@
 Á = tree on=m
