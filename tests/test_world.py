@@ -99,7 +99,7 @@ def test_separate_pushes_apart():
 
 STATIC_BLOCKERS = (
     *("barrel", "crate", "urn", "iron_maiden", "save_statue", "well", "npc"),
-    *("altar", "table", "rack", "rubble", "cocoon", "frog_idol"),
+    *("altar", "table", "rack", "rubble", "cocoon", "frog_idol", "lyra_statue", "noble_fence"),
     *("pillar", "sarcophagus", "headsman_block", "bonfire", "giant_mushroom"),
     *("anvil", "chimney", "gargoyle_statue", "forge_hearth", "quench_trough", "crucible", "impaler"),
     *("pew", "bed", "cupboard", "fence", "lamp_post", "tree"),
@@ -945,7 +945,7 @@ def test_lucianas_castle_opens_step_by_step_and_never_traps_you():
         ([treasury], _spec(m, "royal_portrait"), _spec(m, "chest", item="lucianas_needle")),
         ([lair], [*strands, lair], [queen]),
     ]
-    opened = []
+    opened = [(s.tx, s.tz) for s in _spec(m, "door", model="chamber")]  # its inner doors have no lock
     for opens, needs, beyond in steps:
         before = _reachable(m, start, open_tiles=opened)
         assert all(touch(before, s) for s in needs), opens[0].props
