@@ -1124,6 +1124,37 @@ def test_the_tables_tiles_meet_as_one_board_and_only_its_candles_move():
             assert flames(0.0) == []
 
 
+def test_a_chandelier_hangs_over_the_middle_of_the_table_and_lights_it():
+    _game, world = castle()
+    (lamp,) = props(world, "chandelier")
+    table = props(world, "banquet_table")
+    assert lamp.x == pytest.approx(sum(p.x for p in table) / len(table))
+    assert lamp.z == pytest.approx(table[0].z)
+    assert not world.blocked_tile(lamp.tx, lamp.tz)  # you walk under it
+    (spec,) = [e for e in world.map.entities if e.kind == "chandelier"]
+    light = MeshBuilder.light_for(world.map, spec)
+    assert (light.x, light.z) == (lamp.x, lamp.z)
+    assert light in MeshBuilder.lights_for(world.map)
+
+
+def test_the_chandelier_clears_your_head_and_only_its_lit_candles_move():
+    ceil_h = 7.0
+    lo, hi = bounds.measure(lambda r: loom_dressing.chandelier(r, 3, ceil_h))
+    assert lo[1] > 2.9 and ceil_h - 0.1 < hi[1] < ceil_h + 0.1
+    assert max(-lo[0], hi[0], -lo[2], hi[2]) < 2.1
+
+    def flames(t):
+        gpu = _Parts()
+        loom_dressing.chandelier_flames(Rig(gpu), ceil_h, t)
+        return gpu.drawn
+
+    candles = len(loom_dressing._chandelier_candles())
+    one = _Parts()
+    loom_dressing._flame(Rig(one), 0, 0, 0, 0.1, 0.0)
+    assert len(flames(0.0)) == (candles - len(loom_dressing.CHANDELIER_DEAD)) * len(one.drawn)
+    assert flames(0.0) != flames(0.4)
+
+
 def test_the_castles_chests_are_its_own_and_stand_nowhere_else():
     _game, world = castle()
     chests = props(world, "chest")

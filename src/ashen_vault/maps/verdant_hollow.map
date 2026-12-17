@@ -210,24 +210,24 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
 #e3Ñξ3eee4гггζxxxxÖггггhxxгhггÕгÕггhxhhhhгhгhÖгÖÖÖhζггÔeeeeeeee#
 #eeeeeeee4гггггhxxxÖÖhггÛxxζhгhhгггxгhhггhhггhÖгÖhгггhÔeeeÜzzee#
 #eeeeeeeeÝдддlддluuuulдlдuuuдÞдηдßulддlдllддддlßдддllдÝeezzzàáe#
-#ÝÝΘοΨΘÝÝÝλllдддддuuuuддддu8жжж0lulllâââдддlηдlдlдllддveez^^zze#
+#ÝÝΘοΨοÝÝÝλllдддддuuuuддддu8жжж0lulllâââдддlηдlдlдllддveez^^zze#
 #ÝοΛοΘοΞοοlllдlllдддuuulдж888y0ж8жlдââãââддддluuuuuuuu>βγz^^zäe#
-#ÝΦοΠοΦοΛοдlηддâllдддåuuжжз222з2зж0дlâââllluuuuuuuuuuu>eez^^eze#
-#ÝΘΞοΘΨοΘÝlддâââââдllдu882зз22ззззж0lддuuuuuuuuддlßдηдψeeæzzzze#
+#ÝΦοΠοοοΛοдlηддâllдддåuuжжз222з2зж0дlâââllluuuuuuuuuuu>eez^^eze#
+#ÝΘΞοοοοΘÝlддâââââдllдu882зз22ззззж0lддuuuuuuuuддlßдηдψeeæzzzze#
 #çοοΣοΠοοçееèèèéèèèеееж8222ззззyзззж8.......jеjееêêjееçeezàzzëe#
 #çΘΠοΦοΞοοjееèèèèèееθj0жз222зìyзз2288...jjеjèèèèèеêеjjpeeezízze#
 #çΨοΛΘοΣοοjθееjèееееjеîжзy222зз222288jеêêееèèèéèèèjеееpeeeeeeee#
-#çΨΘοοΘΨÝçêеêеêеêеjеêêêжжзз22зy22200jеêêêêθеèèèèèêêêеêpççpççççç#
+#çΨΘοοοοÝçêеêеêеêеjеêêêжжзз22зy22200jеêêêêθеèèèèèêêêеêpççpççççç#
 #çççςςçυççêêêσêêêêêеееσе00ззyзyзyжνêеêjеjσêêjеêjσеêêееçυpçççççç#
 ####ςς#######aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
 ####Ϟς#######aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
-###ϣςςϣ######aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
+###ϣςςς######aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
 ##ϡςϟςςςϣ####aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
-##ϣςςϣςϞς####aaaaaaarχarñròaaaaaaaaaaaaaaa######################
+##ϣςςςςϞς####aaaaaaarχarñròaaaaaaaaaaaaaaa######################
 ##ςϞςςςςϠ####aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
-##Ϡςϣϟςϣς####aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
+##Ϡςϣϟςςς####aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
 ###ςςςϟςϣ####aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
-####ϣςϢϣ#####aaaaaaarrrúrrrôôôû7777aaaaaaa######################
+####ϣςϢς#####aaaaaaarrrúrrrôôôû7777aaaaaaa######################
 #############aaaaaaarχrrraraaaaaaaaaaaaaaa######################
 #############aaaaaaaaarrrraaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
@@ -344,19 +344,20 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 χ = shelf_fungus on=r
 ψ = shelf_fungus on=v
 ω = shelf_fungus on=}
-// The Sporefold, a glade in the south-west woods: spore pods bursting out of step under giant mushrooms.
+// The Sporefold, a glade in the south-west woods: spore pods bursting out of step under giant mushrooms,
+// everything in it faded with rot.
 Θ = giant_mushroom on=ο
 Λ = spore_pod every=3.8 on=ο
 Ξ = spore_pod every=4.4 phase=1.3 on=ο
 Π = spore_pod every=5 phase=2.6 on=ο
 Σ = spore_pod every=4.1 phase=0.7 on=ο
-Φ = fungus radius=4 on=ο
-Ψ = mushrooms on=ο
+Φ = fungus style=faded radius=4 color=0.3,0.5,0.38 on=ο
+Ψ = mushrooms style=faded on=ο
 // Down the passage south, the deeper hollow, darker and lower, the chest in a nook at its far end.
 Ϟ = spore_pod every=3.6 phase=0.4 on=ς
 ϟ = spore_pod every=4.6 phase=2.1 on=ς
-Ϡ = fungus radius=4 on=ς
-ϡ = mushrooms on=ς
+Ϡ = fungus style=faded radius=4 color=0.3,0.5,0.38 on=ς
+ϡ = mushrooms style=faded on=ς
 Ϣ = chest item=bitter_root count=3 gold=220 on=ς
 ϣ = giant_mushroom on=ς
 // Short meadow grass over the open field.
@@ -401,7 +402,8 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 У = cobweb model=loom on=Ḁ
 // The Great Hall: one long table laid for a feast, its guests in silk.
 Ф = banquet_table on=л
-Ḉ = light y=1.7 radius=6 color=1.1,0.72,0.42 on=л
+// The chandelier over the middle of the table, hung from the tile beside it: the table's light.
+Ḉ = chandelier shift=-2,-2 on=л
 Х = silk_guest yaw=90 on=л
 Ц = silk_guest yaw=-90 on=л
 Ч = silk_guest yaw=0 crowned on=л

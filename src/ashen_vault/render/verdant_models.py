@@ -617,22 +617,21 @@ def lyra_overgrown(r, seed):
 
 FENCE_AT = 0.72  # how far toward the road its railing stands from its tile's middle
 FENCE_HIGH = 1.24  # the top rail's height
-FENCE_LOOKS = ("whole", "whole", "leaning", "broken", "swallowed")
+FENCE_LOOKS = ("whole", "whole", "leaning", "broken", "swallowed")  # only the last still in leaf
 FENCE_IRON = (52, 56, 50)  # wrought iron, its black gone green
-HEDGE = ((104, 150, 74), (84, 128, 62), (126, 162, 84))  # tint `canopy`
+HEDGE = ((104, 118, 74), (92, 104, 66), (122, 118, 78))  # tint `canopy`: half dead
 
 
 def _hedge(r, rng, high):
-    """The hedge behind the railing, run wild: it fills its tile from the railing back."""
-    for x in (-0.6, 0.05):
-        for k in range(3):
-            size = rng.uniform(0.8, 1.05)
-            top = high * rng.uniform(0.75, 1.1)
-            r.part("sphere", x + rng.uniform(-0.1, 0.1), top * 0.42, (k - 1) * 0.66 + rng.uniform(-0.1, 0.1), size,
-                   top * 1.15, size, rng.choice(HEDGE), tex="canopy")  # fmt: skip
-    for _ in range(3):  # brambles out of it
-        a = (rng.uniform(-0.5, 0.2), high * 0.7, rng.uniform(-0.7, 0.7))
-        b = (a[0] + rng.uniform(0.1, 0.4), high * rng.uniform(1.0, 1.3), a[2] + rng.uniform(-0.3, 0.3))
+    """What is left of the hedge behind the railing: a low bush or two and a tangle of dead brambles."""
+    for k in range(2 if high > 1 else 1):
+        size = rng.uniform(0.5, 0.75)
+        top = high * rng.uniform(0.45, 0.6)
+        r.part("sphere", rng.uniform(-0.6, 0.0), top * 0.4, (k - 0.5) * 0.9 + rng.uniform(-0.2, 0.2), size,
+               top * 1.1, size, rng.choice(HEDGE), tex="canopy")  # fmt: skip
+    for k in range(5):  # canes arching out of the dead roots
+        a = (rng.uniform(-0.7, 0.1), 0.0, (k - 2) * 0.36 + rng.uniform(-0.15, 0.15))
+        b = (a[0] + rng.uniform(-0.2, 0.3), high * rng.uniform(0.5, 0.95), a[2] + rng.uniform(-0.3, 0.3))
         _bar(r, a, b, 0.03, TWIG)
         _bar(r, b, (b[0] + 0.25, b[1] - 0.25, b[2] + rng.uniform(-0.3, 0.3)), 0.022, TWIG)
 
@@ -662,8 +661,8 @@ def _railing(r, rng, side, look):
 
 def noble_fence(r, seed, style=None):
     """One tile of the fence along the old road to Luciana's Castle, the road at local +X: a kerb and a
-    pier of cast stone, wrought-iron railings out to either side of it, and behind them the hedge, long
-    since let go, over the rest of the tile. Its look is one of `FENCE_LOOKS` by `seed`; `style=pier` is a
+    pier of cast stone, wrought-iron railings out to either side of it, and behind them the dead tangle
+    of its hedge, a little green still in it, over the rest of the tile. Its look is one of `FENCE_LOOKS` by `seed`; `style=pier` is a
     tall gate pier with a stone urn instead."""
     rng = random.Random(seed * 5381 + 7)
     if style == "pier":
@@ -683,15 +682,15 @@ def noble_fence(r, seed, style=None):
             else:
                 r.part("cube", 0, top + 0.04, 0, 0.5, 0.1, 0.5, CAST_DARK, tex="cast_stone")
                 r.part("pyramid", 0, top + 0.19, 0, 0.42, 0.22, 0.42, CAST, tex="cast_stone")
-            r.part("sphere", 0, top + 0.08, 0.08, 0.5, 0.1, 0.34, MOSS)
+            if rng.random() < 0.4:
+                r.part("sphere", 0, top + 0.08, 0.08, 0.4, 0.07, 0.26, MOSS)
         for side in (-1, 1):
             _railing(r, rng, side, look)
-        _ivy(r, rng, 0.17, rng.uniform(0.9, 1.3), rng.uniform(-0.1, 0.1), 0.9, 0.36)
-        if look == "swallowed":  # the hedge through the bars and over them
-            for z in (-0.65, 0.55):
-                r.part("sphere", 0.04, 0.85, z, 0.5, 0.9, 0.75, rng.choice(HEDGE), tex="canopy")
-                _ivy(r, rng, 0.14, 1.15, z, 1.0, 0.6)
-        _blades(r, 0.2, rng.uniform(-0.8, 0.8), 6, rng.uniform(0.25, 0.45), rng.randrange(9))
+        if look == "swallowed":  # ivy up the pier, and the hedge through the bars beside it
+            _ivy(r, rng, 0.17, rng.uniform(0.9, 1.3), rng.uniform(-0.1, 0.1), 0.7, 0.3)
+            r.part("sphere", 0.0, 0.5, 0.6, 0.4, 0.7, 0.55, rng.choice(HEDGE), tex="canopy")
+        if rng.random() < 0.5:
+            _blades(r, 0.2, rng.uniform(-0.8, 0.8), 4, rng.uniform(0.2, 0.35), rng.randrange(9))
     if look == "broken":  # its head lies where it fell
         r.part(
             "cube", FENCE_AT + 0.1, 0.36, -0.55, 0.32, 0.24, 0.36, CAST_DARK, tex="cast_stone", ry=0.5, rz=0.4
@@ -700,27 +699,30 @@ def noble_fence(r, seed, style=None):
 
 def _gate_pier(r, rng):
     """A gate pier where the road turns or comes to the castle's grounds: cast stone on a stepped foot, a
-    panel sunk in each face and an urn on its head, whose roses went to bramble; ivy up it."""
+    panel sunk in each face and an urn on its head, whose roses died in it; ivy up one face."""
     r.part("cube", 0, 0.15, 0, 1.5, 0.3, 1.5, CAST_DARK, tex="cast_stone")
     r.part("cube", 0, 0.4, 0, 1.24, 0.24, 1.24, CAST, tex="cast_stone")
     r.part("cube", 0, 1.5, 0, 1.0, 2.0, 1.0, CAST, tex="cast_stone")
     for face in range(4):
         with r.at(0, 0, 0, ry=face * math.pi / 2):
             r.part("cube", 0.505, 1.5, 0, 0.02, 1.4, 0.64, _dim(CAST_DARK, 0.8), tex="cast_stone")
-            if face != 1:
-                _ivy(r, rng, 0.52, 2.5, rng.uniform(-0.25, 0.25), rng.uniform(1.0, 2.3), 0.6)
-            _fern(r, 0.8, 0.0, rng.uniform(-0.6, 0.6), rng.uniform(0.45, 0.7), rng.randrange(9))
+            if face == 0:
+                _ivy(r, rng, 0.52, 2.5, rng.uniform(-0.25, 0.25), rng.uniform(0.9, 1.6), 0.45)
+            elif face == 2:
+                _fern(r, 0.8, 0.0, rng.uniform(-0.6, 0.6), 0.45, rng.randrange(9))
     r.part("cube", 0, 2.56, 0, 1.24, 0.14, 1.24, CAST_DARK, tex="cast_stone")
     r.part("cube", 0, 2.7, 0, 1.06, 0.14, 1.06, CAST, tex="cast_stone")
     r.part("cyl", 0, 2.86, 0, 0.3, 0.2, 0.3, CAST_DARK, tex="cast_stone")  # the urn
     with r.at(0, 3.16, 0, rx=math.pi):
         r.part("cone", 0, 0.0, 0, 0.8, 0.6, 0.8, CAST, tex="cast_stone")
     r.part("cyl", 0, 3.42, 0, 0.86, 0.1, 0.86, CAST_DARK, tex="cast_stone")
-    r.part("sphere", 0, 3.55, 0, 0.86, 0.5, 0.86, rng.choice(HEDGE), tex="canopy")
-    _fern(r, 0, 3.5, 0, 0.7, 5)
-    for k in range(4):
-        a = k * math.pi / 2 + 0.6
-        _trail(r, rng, math.cos(a) * 0.46, 3.45, math.sin(a) * 0.46, rng.uniform(0.6, 1.4))
+    r.part("cyl", 0, 3.47, 0, 0.72, 0.04, 0.72, _dim(TWIG, 0.6))  # the earth in it, and the dead canes
+    for k in range(7):
+        a = k * 0.9 + 0.4
+        b = (math.cos(a) * 0.4, 3.47 + rng.uniform(0.35, 0.7), math.sin(a) * 0.4)
+        _bar(r, (math.cos(a) * 0.12, 3.47, math.sin(a) * 0.12), b, 0.035, TWIG)
+        _bar(r, b, (b[0] * 1.5, b[1] - 0.16, b[2] * 1.5), 0.025, TWIG)
+    _trail(r, rng, 0.38, 3.45, 0.26, rng.uniform(0.6, 1.0))
 
 
 def paving_growth(r, seed):

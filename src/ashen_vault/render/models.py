@@ -3550,31 +3550,42 @@ def _variant(seed, n):
     return (seed * 2654435761 >> 7) % n
 
 
+FADE = (104, 92, 74)  # the grey-brown that rot takes a mushroom's colour to
+
+
+def _faded(rgb):
+    """`rgb` most of the way gone to rot: two thirds of it `FADE`, the rest its own."""
+    return tuple(rround(c * 0.35 + f * 0.65) for c, f in zip(rgb, FADE, strict=True))
+
+
 FUNGUS_STEM = (190, 200, 170)
 FUNGUS_GLOW = (80, 220, 170)
 FUNGUS_BLUE = (90, 170, 240)
 
 
-def fungus(r, seed, t):
+def fungus(r, seed, t, faded=False):
     """Glowing toadstools, in one of four looks: a cluster of round caps, a tall lantern-cap with two
     little ones at its foot, a scatter of tiny glowing buttons, or a tuft of blue pins on hair-thin
-    stems."""
+    stems. `faded` ones (`style=faded`) have sickened, their glow nearly gone out of them."""
+    stem, glow, blue, bell = (
+        _faded(rgb) if faded else rgb for rgb in (FUNGUS_STEM, FUNGUS_GLOW, FUNGUS_BLUE, (60, 150, 130))
+    )
     pulse = 1 + math.sin(t * 1.3 + seed) * 0.06
     look = _variant(seed, 4)
     if look == 0:  # the cluster
         for k, (x, z, h) in enumerate(
             ((0, 0, 0.55), (0.25, 0.18, 0.35), (-0.2, 0.22, 0.3), (0.1, -0.25, 0.25))
         ):
-            r.part("cyl", x, h / 2, z, 0.08, h, 0.08, FUNGUS_STEM)
+            r.part("cyl", x, h / 2, z, 0.08, h, 0.08, stem)
             d = (0.42 - k * 0.06) * pulse
-            r.part("sphere", x, h, z, d, d * 0.45, d, FUNGUS_GLOW, glow=True)
+            r.part("sphere", x, h, z, d, d * 0.45, d, glow, glow=True)
     elif look == 1:  # the lantern: a bell cap on a tall stem
-        r.part("cyl", 0, 0.45, 0, 0.1, 0.9, 0.1, FUNGUS_STEM, rz=0.08)
-        r.part("cone", 0.03, 0.98, 0, 0.5 * pulse, 0.32, 0.5 * pulse, (60, 150, 130))
-        r.part("cyl", 0.03, 0.83, 0, 0.42 * pulse, 0.04, 0.42 * pulse, FUNGUS_GLOW, glow=True)
+        r.part("cyl", 0, 0.45, 0, 0.1, 0.9, 0.1, stem, rz=0.08)
+        r.part("cone", 0.03, 0.98, 0, 0.5 * pulse, 0.32, 0.5 * pulse, bell)
+        r.part("cyl", 0.03, 0.83, 0, 0.42 * pulse, 0.04, 0.42 * pulse, glow, glow=True)
         for x, z, h in ((0.24, -0.16, 0.22), (-0.18, 0.2, 0.16)):
-            r.part("cyl", x, h / 2, z, 0.06, h, 0.06, FUNGUS_STEM)
-            r.part("sphere", x, h, z, 0.2 * pulse, 0.1, 0.2 * pulse, FUNGUS_GLOW, glow=True)
+            r.part("cyl", x, h / 2, z, 0.06, h, 0.06, stem)
+            r.part("sphere", x, h, z, 0.2 * pulse, 0.1, 0.2 * pulse, glow, glow=True)
     elif look == 2:  # a scatter of buttons through the litter
         for k in range(9):
             a = k * 2.4 + seed
@@ -3588,7 +3599,7 @@ def fungus(r, seed, t):
                 size,
                 size * 0.6,
                 size,
-                FUNGUS_GLOW,
+                glow,
                 glow=True,
             )
     else:  # blue pins
@@ -3597,8 +3608,8 @@ def fungus(r, seed, t):
             lean = 0.12 + (k % 3) * 0.08
             h = 0.3 + (k * 7 + seed) % 4 * 0.08
             with r.at(math.cos(a) * 0.08, 0, math.sin(a) * 0.08, ry=-a, rz=-lean):
-                r.part("cyl", 0, h / 2, 0, 0.025, h, 0.025, FUNGUS_STEM)
-                r.part("sphere", 0, h, 0, 0.09 * pulse, 0.09 * pulse, 0.09 * pulse, FUNGUS_BLUE, glow=True)
+                r.part("cyl", 0, h / 2, 0, 0.025, h, 0.025, stem)
+                r.part("sphere", 0, h, 0, 0.09 * pulse, 0.09 * pulse, 0.09 * pulse, blue, glow=True)
 
 
 def bonfire(r, t, lit=True):
@@ -3655,14 +3666,14 @@ def bonfire(r, t, lit=True):
         )
 
 
-GIANT_STEM = (200, 190, 170)
-GIANT_CAP = (120, 70, 140)
-GIANT_GILLS = (170, 120, 255)
-GIANT_SPOT = (230, 220, 240)
+GIANT_STEM = (138, 128, 110)
+GIANT_CAP = (86, 68, 74)  # a bruise's colour, the violet all but gone from it
+GIANT_GILLS = (106, 92, 112)  # what light is left under it, a dull mauve
+GIANT_SPOT = (146, 136, 122)
 
 
 def _giant_cap(r, x, h, z, width, pulse, seed, cap=GIANT_CAP, spots=5):
-    """A broad toadstool cap at height `h`, violet gills glowing under it and pale spots on top."""
+    """A broad toadstool cap at height `h`, its gills glowing dully under it and pale spots on top."""
     r.part("sphere", x, h + 0.1, z, width, width * 0.29, width, cap)
     r.part("cyl", x, h - 0.05, z, width * 0.88 * pulse, 0.08, width * 0.88 * pulse, GIANT_GILLS, glow=True)
     for k in range(spots):
@@ -3674,7 +3685,7 @@ def _giant_cap(r, x, h, z, width, pulse, seed, cap=GIANT_CAP, spots=5):
 
 
 def giant_mushroom(r, seed, t):
-    """A toadstool taller than a man, its cap glowing violet from the gills, in one of four looks:
+    """A toadstool taller than a man, past its best, a dull mauve light in its gills, in one of four looks:
     a broad cap on a pale skirted stem; a pair, a young one budding from the old one's foot; a tall
     bell with a drooping fringe of gills; or a squat old cap, flat as a table, brackets up its stem."""
     pulse = 1 + math.sin(t * 1.1 + seed) * 0.05
@@ -3684,23 +3695,23 @@ def giant_mushroom(r, seed, t):
         h = 2.3 + (seed % 3) * 0.25
         with r.at(0, 0, 0, rz=lean):
             r.part("cyl", 0, h / 2, 0, 0.42, h, 0.42, GIANT_STEM)
-            r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (170, 160, 140))  # swollen foot
-            r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (220, 210, 196))  # the skirt
+            r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (112, 102, 84))  # swollen foot
+            r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (150, 140, 122))  # the skirt
             _giant_cap(r, 0, h, 0, 2.4, pulse, seed)
     elif look == 1:  # the pair
         with r.at(-0.2, 0, -0.1, rz=lean):
             r.part("cyl", 0, 1.25, 0, 0.4, 2.5, 0.4, GIANT_STEM)
-            r.part("cyl", 0, 0.15, 0, 0.58, 0.3, 0.58, (170, 160, 140))
+            r.part("cyl", 0, 0.15, 0, 0.58, 0.3, 0.58, (112, 102, 84))
             _giant_cap(r, 0, 2.5, 0, 2.2, pulse, seed)
         with r.at(0.55, 0, 0.45, rz=-0.25, rx=0.2):
             r.part("cyl", 0, 0.65, 0, 0.24, 1.3, 0.24, GIANT_STEM)
-            _giant_cap(r, 0, 1.3, 0, 1.0, pulse, seed + 1, cap=(140, 82, 160), spots=3)
+            _giant_cap(r, 0, 1.3, 0, 1.0, pulse, seed + 1, cap=(98, 76, 84), spots=3)
     elif look == 2:  # the bell
         h = 2.8 + (seed % 2) * 0.3
         with r.at(0, 0, 0, rz=lean):
-            r.part("cyl", 0, h / 2, 0, 0.3, h, 0.3, (186, 176, 168))
-            r.part("cyl", 0, 0.12, 0, 0.5, 0.24, 0.5, (160, 150, 136))
-            r.part("cone", 0, h + 0.35, 0, 1.8, 1.1, 1.8, (104, 52, 128))
+            r.part("cyl", 0, h / 2, 0, 0.3, h, 0.3, (128, 118, 104))
+            r.part("cyl", 0, 0.12, 0, 0.5, 0.24, 0.5, (106, 96, 80))
+            r.part("cone", 0, h + 0.35, 0, 1.8, 1.1, 1.8, (74, 58, 64))
             r.part("cyl", 0, h - 0.2, 0, 1.7 * pulse, 0.06, 1.7 * pulse, GIANT_GILLS, glow=True)
             for k in range(8):  # the fringe of gills hanging from its rim
                 a = k * math.tau / 8 + seed
@@ -3719,12 +3730,12 @@ def giant_mushroom(r, seed, t):
             r.part("sphere", 0, h + 0.88, 0, 0.3, 0.2, 0.3, GIANT_SPOT)
     else:  # the old table
         h = 1.7
-        r.part("cyl", 0, h / 2, 0, 0.62, h, 0.62, (176, 166, 148))
-        r.part("cyl", 0, 0.18, 0, 0.84, 0.36, 0.84, (150, 140, 122))
+        r.part("cyl", 0, h / 2, 0, 0.62, h, 0.62, (120, 110, 94))
+        r.part("cyl", 0, 0.18, 0, 0.84, 0.36, 0.84, (100, 90, 76))
         for k in range(3):  # brackets up the stem
             a = k * 2.1 + seed
             y = 0.5 + k * 0.38
-            r.part("sphere", math.cos(a) * 0.36, y, math.sin(a) * 0.36, 0.42, 0.1, 0.42, (150, 120, 84))
+            r.part("sphere", math.cos(a) * 0.36, y, math.sin(a) * 0.36, 0.42, 0.1, 0.42, (104, 86, 64))
             r.part(
                 "cyl",
                 math.cos(a) * 0.36,
@@ -3736,7 +3747,7 @@ def giant_mushroom(r, seed, t):
                 GIANT_GILLS,
                 glow=True,
             )
-        r.part("cyl", 0, h + 0.1, 0, 2.7, 0.3, 2.7, (96, 58, 118))
+        r.part("cyl", 0, h + 0.1, 0, 2.7, 0.3, 2.7, (72, 58, 58))
         r.part("cyl", 0, h - 0.06, 0, 2.5 * pulse, 0.06, 2.5 * pulse, GIANT_GILLS, glow=True)
         for k in range(7):  # warts across its flat top
             a = k * 1.7 + seed
@@ -3788,10 +3799,12 @@ def shelf_fungus(r, seed, t):
 MUSHROOM_STEM = (220, 210, 190)
 
 
-def mushrooms(r, seed):
+def mushrooms(r, seed, faded=False):
     """Mushrooms in the leaf litter, which don't glow, in one of six looks: a clump of brown and red
     caps, a few tall parasols, a fairy ring, two spotted red caps (one knocked over), a rotten stick
-    sprouting tiny orange caps, or a nest of white puffballs."""
+    sprouting tiny orange caps, or a nest of white puffballs. `faded` ones (`style=faded`) have gone
+    the grey-brown of rot."""
+    shade = _faded if faded else tuple
     look = _variant(seed, 6)
     if look == 0:  # the clump
         for k in range(5):
@@ -3799,18 +3812,18 @@ def mushrooms(r, seed):
             d = 0.18 + (k * 13 + seed) % 4 * 0.06
             x, z = math.cos(a) * (0.15 + k * 0.08), math.sin(a) * (0.15 + k * 0.08)
             h = 0.12 + (k + seed) % 3 * 0.08
-            r.part("cyl", x, h / 2, z, 0.05, h, 0.05, MUSHROOM_STEM)
+            r.part("cyl", x, h / 2, z, 0.05, h, 0.05, shade(MUSHROOM_STEM))
             cap = (150, 40, 30) if (k + seed) % 3 == 0 else (130, 92, 56)
-            r.part("sphere", x, h, z, d, d * 0.5, d, cap)
+            r.part("sphere", x, h, z, d, d * 0.5, d, shade(cap))
     elif look == 1:  # parasols
         for k, (x, z, h, d) in enumerate(
             ((0, 0, 0.55, 0.42), (0.3, 0.22, 0.42, 0.34), (-0.26, 0.18, 0.12, 0.14))
         ):
             with r.at(x, 0, z, rz=(k - 1) * 0.08):
-                r.part("cyl", 0, h / 2, 0, 0.045, h, 0.045, (214, 200, 172))
-                r.part("cyl", 0, h * 0.72, 0, 0.1, 0.03, 0.1, (200, 186, 160))  # the ring on the stem
-                r.part("cone", 0, h + 0.04, 0, d, 0.1 + d * 0.1, d, (176, 150, 112))
-                r.part("sphere", 0, h + 0.1, 0, d * 0.3, 0.06, d * 0.3, (110, 80, 54))  # the dark boss
+                r.part("cyl", 0, h / 2, 0, 0.045, h, 0.045, shade((214, 200, 172)))
+                r.part("cyl", 0, h * 0.72, 0, 0.1, 0.03, 0.1, shade((200, 186, 160)))  # the ring on the stem
+                r.part("cone", 0, h + 0.04, 0, d, 0.1 + d * 0.1, d, shade((176, 150, 112)))
+                r.part("sphere", 0, h + 0.1, 0, d * 0.3, 0.06, d * 0.3, shade((110, 80, 54)))  # the dark boss
     elif look == 2:  # a fairy ring
         for k in range(9):
             a = k * math.tau / 9 + seed * 0.3
@@ -3818,12 +3831,12 @@ def mushrooms(r, seed):
             h = 0.06 + (k + seed) % 3 * 0.03
             d = 0.12 + (k * 5 + seed) % 3 * 0.03
             x, z = math.cos(a) * ring, math.sin(a) * ring
-            r.part("cyl", x, h / 2, z, 0.03, h, 0.03, MUSHROOM_STEM)
-            r.part("sphere", x, h, z, d, d * 0.45, d, (196, 170, 120))
+            r.part("cyl", x, h / 2, z, 0.03, h, 0.03, shade(MUSHROOM_STEM))
+            r.part("sphere", x, h, z, d, d * 0.45, d, shade((196, 170, 120)))
     elif look == 3:  # spotted red caps
         for x, z, h, d in ((0, 0, 0.32, 0.4), (0.26, -0.2, 0.18, 0.24)):
-            r.part("cyl", x, h / 2, z, 0.07, h, 0.07, (236, 230, 214))
-            r.part("sphere", x, h, z, d, d * 0.45, d, (176, 34, 26))
+            r.part("cyl", x, h / 2, z, 0.07, h, 0.07, shade((236, 230, 214)))
+            r.part("sphere", x, h, z, d, d * 0.45, d, shade((176, 34, 26)))
             for k in range(5):
                 a = k * 1.25 + seed
                 r.part(
@@ -3834,11 +3847,11 @@ def mushrooms(r, seed):
                     0.05,
                     0.03,
                     0.05,
-                    (240, 236, 220),
+                    shade((240, 236, 220)),
                 )
         with r.at(-0.32, 0.08, 0.18, rx=1.4, ry=seed):  # knocked over
-            r.part("cyl", 0, 0.1, 0, 0.06, 0.2, 0.06, (236, 230, 214))
-            r.part("sphere", 0, 0.2, 0, 0.26, 0.12, 0.26, (160, 30, 24))
+            r.part("cyl", 0, 0.1, 0, 0.06, 0.2, 0.06, shade((236, 230, 214)))
+            r.part("sphere", 0, 0.2, 0, 0.26, 0.12, 0.26, shade((160, 30, 24)))
     elif look == 4:  # a rotten stick and its little orange caps
         with r.at(0, 0.08, 0, ry=seed * 0.7):
             r.part("cyl", 0, 0, 0, 0.16, 1.1, 0.16, (84, 62, 42), tex="bark", rz=math.pi / 2)
@@ -3846,16 +3859,23 @@ def mushrooms(r, seed):
                 x = -0.45 + k * 0.13
                 side = 1 if k % 2 else -1
                 h = 0.06 + (k + seed) % 3 * 0.03
-                r.part("cyl", x, 0.06 + h / 2, side * 0.05, 0.025, h, 0.025, (230, 190, 130))
-                r.part("sphere", x, 0.06 + h, side * 0.05, 0.1, 0.05, 0.1, (214, 120, 40))
+                r.part("cyl", x, 0.06 + h / 2, side * 0.05, 0.025, h, 0.025, shade((230, 190, 130)))
+                r.part("sphere", x, 0.06 + h, side * 0.05, 0.1, 0.05, 0.1, shade((214, 120, 40)))
     else:  # puffballs
         for k, (x, z, d) in enumerate(
             ((0, 0, 0.3), (0.24, 0.12, 0.2), (-0.18, 0.2, 0.16), (0.08, -0.24, 0.12))
         ):
             r.part(
-                "sphere", x, d * 0.4, z, d, d * 0.85, d, (226, 220, 204) if k % 2 == 0 else (206, 198, 176)
+                "sphere",
+                x,
+                d * 0.4,
+                z,
+                d,
+                d * 0.85,
+                d,
+                shade((226, 220, 204) if k % 2 == 0 else (206, 198, 176)),
             )
-        r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, (70, 96, 50))  # the moss they sit in
+        r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, shade((70, 96, 50)))  # the moss they sit in
 
 
 CAVE_TIMBER = (88, 64, 42)

@@ -3,6 +3,7 @@
 import pytest
 
 from ashen_vault.render import bounds, prison_models, verdant_models
+from ashen_vault.render.rig import Rig
 from ashen_vault.world import footsteps
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.world import World
@@ -65,7 +66,33 @@ def test_the_fence_keeps_to_its_tile_in_many_states_of_ruin():
             lo, hi = bounds.measure(lambda r, s=seed, k=style: verdant_models.noble_fence(r, s, k))
             assert max(-lo[0], hi[0], -lo[2], hi[2]) < reach and hi[1] < high, (seed, style)
         shapes.add(round(hi[1], 2))
-    assert len(shapes) > 4
+    assert len(shapes) >= 3  # standing, leaning and broken
+
+
+class _Leaves:
+    """Counts the parts drawn, and those of them in leaf."""
+
+    def __init__(self):
+        self.parts = self.green = 0
+
+    @staticmethod
+    def to_matrix(m):
+        return m
+
+    def draw_part(self, _kind, _matrix, _rgb, tex="white", glow=False):
+        self.parts += 1
+        self.green += tex in ("canopy", "vine_wall")
+
+
+def test_the_fence_is_bare_stone_and_iron_with_only_a_little_green_on_it(world):
+    ivied = 0
+    fences = _props(world, "noble_fence")
+    for p in fences:
+        gpu = _Leaves()
+        verdant_models.noble_fence(Rig(gpu), p.tx * 7 + p.tz * 3, p.props.get("style"))
+        assert gpu.green < gpu.parts * 0.2, (p.tx, p.tz)
+        ivied += gpu.green > 2  # more than its hedge's last bushes
+    assert 0 < ivied < len(fences) / 2
 
 
 def test_what_breaks_up_the_paving_is_low_enough_to_walk_over():

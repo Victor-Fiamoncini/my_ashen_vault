@@ -419,7 +419,7 @@ How `.map` files work and what can stand on a tile.
   `hand_cart`, `hay_wagon`, `cargo`, `town_statue`, `flying_buttress`, `tree`, `forge_bellows`, `grindstone`, `armor_stand`, `katana_stand`, `bookcase` and `drawers`, the Cinderhold `forge_statue` and `ore_cart`, the cemetery `gravestone`, `cemetery_gate`, `mourning_statue`, `grave_railing` and `grave_lantern` (an iron lantern on a post, a light, `yaw=` its crook out over the way; its post and cage are baked and only its candle's flame is drawn each frame, `world_view.LIVE_PARTS`), Vesperholm's `moon_lamp` (a light), `veiled_statue`, `silver_tree` and `moon_crystal` (`size=`; a light, and it blocks), and `hanging_crystal` (hung from its tile's ceiling) and `crystal_arch` (`height=`, a cave mouth's face built up over its tile's -X edge); `test_harrowmere_trees_cut_off_no_part_of_the_town`
   keeps the trees out of the only way anywhere). Decor that blocks nothing:
   `boat` rides on water, `ash_mound` and `bones` lie on the floor, `shelf`, `hearth` and `window` hang on a wall (the last two are lights), `roots` and `meat_hooks` hang from the ceiling (`wall_roots` break in through a wall under the ceiling and creep down its face, or `rise=` metres up it under a vault too high to see them; `ground_roots` heave up out of the floor at a wall's foot and snake out over it), as does a `cage` on its chain (`bottom=` how high its floor hangs, 1 m by default; `shift=dx,dz` hangs it off its tile's middle, as over a blocking prop; `state=empty` hangs it empty and `state=broken` broken open, its door hanging out, `models.CAGE_STATES`; with no `state` its dead lie in it) unless its tile is open to the sky: there it hangs from a short iron beam out of the nearest wall behind it within `gibbets.REACH` tiles, its hook `gibbets.HOOK` m up (from a post over a parapet lower than that, else set in the wall's face), not on a chain from a vault far above (`test_every_cage_under_open_sky_has_a_wall_near_for_its_beam` keeps a wall near every such cage), `prisoner_remains` slump in their chains against a wall, the Lost Watch's `watchman_remains` lie against one (slumped, face down or sat, by their tile), as do the Butcher's `gaoler_remains` (face down out in the open; `pose=` sets any of `prison_models.REMAINS_POSES`), a bare `skeleton` sprawls on its back (`pose=` too), and his `carcass`es (a side of ribs or hacked joints) lie on the floor, `grate` sits in the
-  floor, `mushrooms` dot it (each of the jungle's mushrooms, `mushrooms`, `fungus`, `shelf_fungus` and `giant_mushroom`, takes one of several looks, `models._variant` of its tile's seed, so no two clumps near each other match; the sewers grow their own: pale `inkcaps`, and `sump_caps` on rotten timber, a
+  floor, `mushrooms` dot it (each of the jungle's mushrooms, `mushrooms`, `fungus`, `shelf_fungus` and `giant_mushroom`, takes one of several looks, `models._variant` of its tile's seed, so no two clumps near each other match; `style=faded` on `mushrooms` or `fungus` takes the colour out of them, as in the Sporefold, where a `fungus` sets a dimmer `color=` for its light to match; the sewers grow their own: pale `inkcaps`, and `sump_caps` on rotten timber, a
   dim yellow-green light), and `cobweb`, `skull_niche`, `winch`, `lever` and `shelf_fungus` mount on
   the nearest wall (`WALL_PROPS`), as does Vesperholm's `moon_window`, a traceried pair of lancets of
   moon-glass and a light (`rise=` hangs it up its wall, `size=` scales it about the wall's face), and
@@ -516,6 +516,9 @@ How `.map` files work and what can stand on a tile.
   often as you carry none (`World.pick_shelf`), so running out of magic never leaves you stuck at a puzzle of fire. Its webs are `cobweb model=loom` (`style=` picks a look, else the tile does).
   The hall's long table is a row of `banquet_table`s running east to west: each tile draws its own 2 m of one
   board, its dish chosen by its place in the row (`world_view._banquet_place`), its candles' flames live.
+  A `chandelier` (`loom_dressing.chandelier`; a light) hangs on its chain from its tile's ceiling, its lowest
+  point about 3.3 m up, and blocks nothing. Give it 6 m or more of room, and `shift=dx,dz` (metres) to hang it over a
+  blocking prop, as over the hall's table: its light moves with it.
   It builds three puzzles on fire and silk (`world/castle_puzzles.py`, worked out from the
   props and the save's flags alone; any fire serves, `World._touch_with_fire`, though never through a wall or a shut door). A `seal=<id>` shared by
   `brazier unlit`s and `secret_wall model=web`s makes that silk too thick to burn until every one of the
@@ -547,7 +550,7 @@ How `.map` files work and what can stand on a tile.
   their entity markers uppercase or Latin-1, so the two never collide; keep it that way.
 - The Verdant Hollow's old road, from the Old Span to the castle's door, is floored in `noble_paving`. A
   `noble_fence` (`verdant_models.noble_fence`: kerb, pier and iron railing at its tile's local +X edge, a
-  hedge run wild over the rest; its ruin by seed, or `style=pier` a gate pier with an urn) blocks its tile,
+  dead hedge with a little green in it over the rest; its ruin by seed, or `style=pier` a gate pier with an urn) blocks its tile,
   so face it to the road with `yaw=` and leave gaps in the row for ways into the woods.
   `paving_growth` (cracks, roots, a tipped slab, leaf mould) lies on the paving and blocks nothing
   (`tests/test_verdant_road.py`).

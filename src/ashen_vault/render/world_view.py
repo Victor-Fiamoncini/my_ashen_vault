@@ -1455,7 +1455,9 @@ PROP_DRAWERS = {
     "bonfire": lambda view, rig, p, t: models.bonfire(rig, t + p.tx, lit=view.world.is_lit(p)),
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
     "shelf_fungus": lambda view, rig, p, t: models.shelf_fungus(rig, p.tx * 3 + p.tz * 7, t),
-    "mushrooms": lambda view, rig, p, t: models.mushrooms(rig, p.tx * 7 + p.tz * 5),
+    "mushrooms": lambda view, rig, p, t: models.mushrooms(
+        rig, p.tx * 7 + p.tz * 5, p.props.get("style") == "faded"
+    ),
     "chest": lambda view, rig, p, t: models.chest(
         rig,
         p.open_t > 0,
@@ -1509,7 +1511,7 @@ PROP_DRAWERS = {
     "tree": _draw_tree,
     "far_tree": _draw_far_tree,
     "jungle_tree": lambda view, rig, p, t: models.jungle_tree(rig, p.tx * 7 + p.tz, t),
-    "fungus": lambda view, rig, p, t: models.fungus(rig, p.tx * 5 + p.tz, t),
+    "fungus": lambda view, rig, p, t: models.fungus(rig, p.tx * 5 + p.tz, t, p.props.get("style") == "faded"),
     "pickup": lambda view, rig, p, t: models.pickup(rig, t, p.props.get("item")),
     "remnant": lambda view, rig, p, t: cemetery_models.remnant(rig, t),
     "npc": _draw_npc,
@@ -1862,6 +1864,7 @@ PROP_DRAWERS.update(
         "banquet_table": lambda view, rig, p, t: loom_dressing.banquet_table(
             rig, *_banquet_place(view.world, p)
         ),
+        "chandelier": lambda view, rig, p, t: loom_dressing.chandelier(rig, _castle_seed(p), view._ceil_h(p)),
         "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
         "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
         "web_span": lambda view, rig, p, t: loom_models.web_span(
@@ -1891,6 +1894,7 @@ def _draw_painting_flames(view, rig, p, t):
 
 LIVE_PARTS["great_painting"] = _draw_painting_flames
 LIVE_PARTS["lyra_shrine"] = lambda view, rig, p, t: loom_workrooms.shrine_flames(rig, t)
+LIVE_PARTS["chandelier"] = lambda view, rig, p, t: loom_dressing.chandelier_flames(rig, view._ceil_h(p), t)
 LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
     rig, *_banquet_place(view.world, p), t
 )

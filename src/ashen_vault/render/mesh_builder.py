@@ -78,6 +78,7 @@ LIGHT_KINDS = (
     "specimen_tube",
     "lyra_shrine",
     "hollow_table",
+    "chandelier",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -96,6 +97,7 @@ LIGHT_Y = {
     "specimen_tube": "1.5",
     "lyra_shrine": "1.9",
     "hollow_table": "1.3",
+    "chandelier": "3.7",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -128,7 +130,7 @@ LIGHT_COLOR = {
     "energy_core": "0.45,1.25,1.0",
     "fungus": "0.3,0.85,0.65",
     "sump_caps": "0.62,0.74,0.3",
-    "giant_mushroom": "0.55,0.35,0.85",
+    "giant_mushroom": "0.46,0.4,0.48",  # a dull mauve, as its gills
     "shelf_fungus": "0.25,0.7,0.75",
     "bonfire": "1.0,0.55,0.25",
     "hearth": "1.0,0.6,0.3",
@@ -151,6 +153,7 @@ LIGHT_COLOR = {
     "moss_shelf": "0.28,0.62,0.95",
     "specimen_tube": "0.46,0.48,0.24",  # the stale yellow-green of the fluid in it
     "lyra_shrine": "1.0,0.82,0.62",  # candles on pale stone
+    "chandelier": "1.3,0.8,0.45",  # as the candelabra's
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -185,6 +188,7 @@ LIGHT_RADIUS = {
     "specimen_tube": "4.5",
     "lyra_shrine": "6",
     "hollow_table": "5",
+    "chandelier": "10",
     "candelabra": "7",
     "vat": "4",
 }
@@ -321,6 +325,9 @@ class MeshBuilder:
         if wall is not None:  # a sconce, a bracket fungus, a hearth or a window: up against the wall
             x, z = map_.backed(e.tx, e.tz, wall, 0.6)
             height = LIGHT_Y_WALL.get(e.kind, "1.9")
+        if e.kind == "chandelier" and "shift" in e.props:  # hung off its tile's middle, as over a table
+            dx, dz = (float(v) for v in e.props["shift"].split(","))
+            x, z = x + dx, z + dz
         y = map_[e.tx, e.tz].floor + float(e.props.get("rise", "0")) + float(e.props.get("y", height))
         color = [float(c) for c in e.props.get("color", LIGHT_COLOR.get(e.kind, "1.0,0.62,0.32")).split(",")]
         # The energy core's `radius=` is the reach it sustains golems within; its light's is `light_radius=`.

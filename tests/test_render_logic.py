@@ -96,8 +96,9 @@ def test_fungus_glows_teal_by_default():
     lights = MeshBuilder.lights_for(m)
     fungus = [s for s in m.entities if s.kind == "fungus"]
     assert fungus
+    plain = [s for s in fungus if "color" not in s.props]  # the Sporefold's has faded
     teal = [l for l in lights if l.color == [0.3, 0.85, 0.65]]
-    assert len(teal) == len(fungus)
+    assert plain and len(teal) == len(plain)
     assert all(l.y < 1.6 + 1.2 for l in teal)
 
 
@@ -2719,6 +2720,22 @@ def test_each_jungle_mushroom_takes_one_of_several_looks():
     assert len(shapes(verdant_models.grass_tuft, 4)) == 4  # the field's grass, the same way
     looks = {models._variant(s, 6) for s in range(30)}
     assert looks == set(range(6))
+
+
+def test_faded_mushrooms_keep_their_shape_and_lose_their_colour():
+    def looks(draw, seed, faded):
+        gpu = _GlowGpu()
+        draw(rig.Rig(gpu), seed, faded)
+        return gpu
+
+    def vivid(gpu):
+        return max(max(rgb) - min(rgb) for _, rgb, _ in gpu.looks)
+
+    for draw in (models.mushrooms, lambda r, s, faded: models.fungus(r, s, 0.0, faded)):
+        for seed in range(12):
+            fresh, faded = looks(draw, seed, False), looks(draw, seed, True)
+            assert fresh.parts == faded.parts and fresh.glows == faded.glows
+            assert vivid(faded) < vivid(fresh), seed
 
 
 def test_the_sewers_grow_their_own_mushrooms_and_the_sump_caps_light_the_dark():

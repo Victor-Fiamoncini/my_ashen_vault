@@ -1,5 +1,5 @@
 """The fabric of Luciana's Castle: the pictures of its hall and gallery, its doors, the webs up its walls, its
-curtain walls and the long table of its feast.
+curtain walls, the long table of its feast and the chandelier over it.
 (Its foes, furniture, puzzles and gardens are in `loom_models`.)
 
 Models face +X. A wall prop is drawn with its wall at local -X (the tile's edge at x = -1). The pictures
@@ -630,6 +630,127 @@ def banquet_flames(r, i, n, t):
     if _DISHES[i % len(_DISHES)] is _candelabrum:
         for k, (x, high) in enumerate(BRANCHES):
             _flame(r, x, TABLE_TOP + high + 0.17, 0, 0.045, t + i * 1.3 + k * 0.7)
+
+
+# --- the chandelier ---------------------------------------------------------------------------------------
+
+CHANDELIER_RING = 3.9  # metres up that its ring of candles hangs
+CHANDELIER_WIDE = 1.6  # the ring's radius
+CHANDELIER_ARMS = 8
+CROWN_RING = 4.95  # the little crown of candles over its body
+CROWN_WIDE = 0.5
+CHANDELIER_DEAD = (2, 5, 6, 9, 11)  # the candles burnt out: the ring's eight first, then the crown's four
+CHANDELIER_IRON = (46, 46, 52)
+CHANDELIER_BRASS = (94, 92, 76)  # gone dull and cold, or its candles would turn it the roots' orange
+
+
+def _spoke(k, n, radius, y):
+    a = (k + 0.5) * math.tau / n
+    return math.cos(a) * radius, y, math.sin(a) * radius
+
+
+def _chandelier_candles():
+    """(x, y, z) of the foot of each candle: the ring's, then the crown's."""
+    ring = [
+        _spoke(k, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING + 0.1) for k in range(CHANDELIER_ARMS)
+    ]
+    return ring + [_spoke(k, 4, CROWN_WIDE, CROWN_RING + 0.08) for k in range(4)]
+
+
+def _candle_high(k):
+    return 0.07 if k in CHANDELIER_DEAD else 0.16 + k * 5 % 4 * 0.03
+
+
+def _hung(r, ceil_h):
+    """The chandelier's frame: hung a little out of true from its rosette in the ceiling."""
+    lean = 0.035
+    return r.at(-math.sin(lean) * ceil_h, (1 - math.cos(lean)) * ceil_h, 0, rz=-lean)
+
+
+def chandelier(r, seed, ceil_h):
+    """The Great Hall's chandelier, hung on a chain from a ceiling `ceil_h` metres up, high enough to walk
+    under: eight arms of blackened brass that bend like a spider's legs from a swollen body, a candle at the
+    foot of each, joined by an iron ring, and a little crown of four more over it. Nearly half are burnt
+    out. Silk hangs in the arms, and something small is wrapped up in it. Its flames are drawn live
+    (`chandelier_flames`)."""
+    with _hung(r, ceil_h):
+        r.part("cyl", 0, ceil_h - 0.06, 0, 0.8, 0.12, 0.8, CHANDELIER_BRASS)  # the rosette
+        r.part("cyl", 0, ceil_h - 0.16, 0, 0.44, 0.12, 0.44, CHANDELIER_IRON)
+        links = max(1, int((ceil_h - 5.75) / 0.2))
+        step = (ceil_h - 0.2 - 5.55) / links
+        for k in range(links):  # the chain, its links turned each across the last
+            wide, deep = (0.13, 0.04) if k % 2 else (0.04, 0.13)
+            r.part("cube", 0, 5.55 + (k + 0.5) * step, 0, wide, step * 1.15, deep, CHANDELIER_IRON)
+        r.part("cyl", 0, 5.5, 0, 0.26, 0.12, 0.26, CHANDELIER_BRASS)  # the collar, and the shaft below it
+        r.part("cyl", 0, 4.9, 0, 0.1, 1.2, 0.1, CHANDELIER_BRASS)
+        r.part("sphere", 0, 5.2, 0, 0.24, 0.2, 0.24, GILT)
+        r.part("sphere", 0, 4.22, 0, 0.62, 0.72, 0.62, CHANDELIER_BRASS)  # the body, banded, and its drop
+        r.part("cyl", 0, 4.3, 0, 0.64, 0.06, 0.64, GILT)
+        r.part("cyl", 0, 4.08, 0, 0.6, 0.05, 0.6, GILT)
+        r.part("sphere", 0, 3.82, 0, 0.26, 0.22, 0.26, GILT)
+        r.part("cone", 0, 3.6, 0, 0.16, 0.34, 0.16, CHANDELIER_BRASS, rx=math.pi)
+        for k in range(CHANDELIER_ARMS):  # an arm: up to its knee, then down to its foot on the ring
+            hip = _spoke(k, CHANDELIER_ARMS, 0.26, 4.26)
+            knee = _spoke(k, CHANDELIER_ARMS, 0.95, 4.66)
+            foot = _spoke(k, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING)
+            _bar(r, hip, knee, 0.1, CHANDELIER_BRASS)
+            _bar(r, knee, foot, 0.075, CHANDELIER_BRASS)
+            r.part("sphere", *knee, 0.17, 0.17, 0.17, GILT)
+            _bar(
+                r,
+                foot,
+                _spoke(k + 1, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING),
+                0.06,
+                CHANDELIER_IRON,
+            )
+            r.part("cone", foot[0], foot[1] - 0.14, foot[2], 0.09, 0.2, 0.09, CHANDELIER_BRASS, rx=math.pi)
+        for k in range(4):  # the crown, held off the shaft, and the stays up to the collar
+            at = _spoke(k, 4, CROWN_WIDE, CROWN_RING)
+            _bar(r, (0, CROWN_RING - 0.16, 0), at, 0.045, CHANDELIER_BRASS)
+            _bar(r, at, _spoke(k + 1, 4, CROWN_WIDE, CROWN_RING), 0.045, CHANDELIER_IRON)
+            _bar(
+                r,
+                (0, 5.5, 0),
+                _spoke(k * 2, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING),
+                0.022,
+                CHANDELIER_IRON,
+            )
+        for k, (x, y, z) in enumerate(_chandelier_candles()):
+            high = _candle_high(k)
+            r.part(
+                "cyl", x, y - 0.05, z, 0.24, 0.04, 0.24, CHANDELIER_BRASS
+            )  # its pan, the candle, and wax run down it
+            r.part("cyl", x, y + high / 2, z, 0.1, high, 0.1, TALLOW)
+            r.part(
+                "cube", x * 1.03, y - 0.1 - k % 3 * 0.03, z * 1.03, 0.03, 0.14 + k % 3 * 0.06, 0.03, TALLOW
+            )
+            if k in CHANDELIER_DEAD:
+                r.part("cube", x, y + high + 0.02, z, 0.014, 0.05, 0.014, SLIT)  # a black wick
+        _chandelier_silk(r, seed)
+
+
+def _chandelier_silk(r, seed):
+    """The silk on the chandelier: sheets between its arms, threads off its ring, and a small wrapped thing
+    hung from it."""
+    for k, tex in ((0, "web_corner"), (3, "web_rag"), (5, "web_rag")):
+        a = (k + seed % 2) * math.tau / CHANDELIER_ARMS
+        r_mid = 1.0
+        web_card(r, math.cos(a) * r_mid, 3.95, math.sin(a) * r_mid, 0.9, 0.95, tex=tex, rgb=SILK_OLD, ry=-a)
+    for k in (1, 4, 6):  # rags of it off the ring
+        x, y, z = _spoke(k, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING)
+        _bar(r, (x, y, z), (x * 0.96, y - 0.3 - k * 0.06, z * 0.96), 0.014, SILK_DARK)
+    x, y, z = _spoke(2, CHANDELIER_ARMS, CHANDELIER_WIDE, CHANDELIER_RING)
+    _bar(r, (x, y, z), (x, y - 0.35, z), 0.016, SILK)
+    r.part("sphere", x, y - 0.5, z, 0.17, 0.36, 0.17, SILK_OLD)
+    r.part("cyl", x, y - 0.46, z, 0.165, 0.03, 0.165, SILK_DARK, rz=0.3)
+
+
+def chandelier_flames(r, ceil_h, t):
+    """The flames of the candles still alight, drawn live over the baked chandelier."""
+    with _hung(r, ceil_h):
+        for k, (x, y, z) in enumerate(_chandelier_candles()):
+            if k not in CHANDELIER_DEAD:
+                _flame(r, x, y + _candle_high(k) + 0.07, z, 0.1, t + k * 0.9)
 
 
 # --- the lane over the servants' passage --------------------------------------------------------------

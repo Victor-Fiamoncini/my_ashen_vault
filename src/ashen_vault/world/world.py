@@ -590,7 +590,7 @@ LOOM_DRESSING = (
     *("great_painting", "banquet_table", "curtain_bay", "gallery_painting", "little_portraits"),
     *("noble_bed", "bed_bench", "royal_carpet", "dressing_table", "noble_wardrobe", "moss_shelf"),
     *("specimen_tube", "pinned_spider", "gown_stand", "dress_form", "spinning_wheel", "cutting_table"),
-    *("cloth_shelves", "lyra_shrine"),
+    *("cloth_shelves", "lyra_shrine", "chandelier"),
 )
 LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
 BLOCKING_PROPS = (
@@ -1188,8 +1188,8 @@ class World:
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
             # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a
-            # headsman's block
-            if spec.kind in ("exit", "cage") and "shift" in spec.props:
+            # headsman's block, a chandelier over a table
+            if spec.kind in ("exit", "cage", "chandelier") and "shift" in spec.props:
                 dx, dz = (float(v) for v in spec.props["shift"].split(","))
                 x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
