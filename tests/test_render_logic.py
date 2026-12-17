@@ -3667,6 +3667,20 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     assert parts_drawn(0) < parts_drawn(1) <= 90
 
 
+def test_loose_bones_lie_three_ways_within_their_tile():
+    """A body fallen on its back, one strewn about or a heap, by seed: whole skulls, jointed long bones,
+    each low on the floor, inside its own tile, and lean enough for a Bone Crawler to lie disguised as one."""
+    from ashen_vault.render import bounds
+
+    assert {models.bone_layout(s) for s in range(3)} == set(models.BONE_LAYOUTS)
+    for seed in range(12):
+        (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(lambda r, s=seed: models.bones(r, s))
+        assert max(-lo_x, -lo_z, hi_x, hi_z) < 1.0 and 0.25 < hi_y < 0.6 and lo_y > -0.08
+        gpu = _RecordingGpu()
+        models.bones(rig.Rig(gpu), seed)
+        assert 60 < len(gpu.parts) <= 130
+
+
 def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages_wall():
     """The Verdant Hollow's plain door (`door model=withy`) is its own: a hurdle of woven saplings that,
     as the cemetery's grille does, lifts its bar and then swings away from it, never rising. The hollow

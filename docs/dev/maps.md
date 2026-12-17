@@ -208,7 +208,10 @@ How `.map` files work and what can stand on a tile.
   (`tests/test_ui_logic.py`).
 - A chest backs onto the wall behind it (its `yaw=`, or facing the most open side). `[meta] chests = flush`
   (the Verdant Hollow) stands a map's chests hard against their walls, their open lids upright
-  (`TileMap.flush_chests`).
+  (`TileMap.flush_chests`). One backed onto a `dress=curtain` or `rampart` wall stands out by the depth of
+  the bay behind it (`ramparts.DEPTH`), so no buttress swallows it.
+- Loose `bones` lie one of three ways by their tile (`models.bone_layout`): a body `fallen` on its back, one
+  `strewn` about, or a `heap` with two skulls on it. A Bone Crawler at rest is drawn as one.
 - Map grids are whitespace-sensitive. Don't reformat `.map` files. Each grid character is one 2 m tile;
   an `[entities]` marker places a prop, enemy or hazard there, standing on the legend tile named by
   `on=` (the map's `default` otherwise). With `entity_floor = auto` in `[meta]` (the prison uses it), a

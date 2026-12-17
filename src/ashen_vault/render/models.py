@@ -3,6 +3,7 @@
 import math
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from itertools import pairwise
 
 from ashen_vault.player import view_blend, weapons
 from ashen_vault.player.items import Items
@@ -4698,29 +4699,166 @@ def frog_idol(r, croak):
         r.part("sphere", -0.05, 0.47, 0.1, 0.2, 0.05, 0.2, MOSS)
 
 
+BONE_OLD = (142, 126, 96)  # where earth and damp have got into them
+BONE_ENDS = (226, 218, 194)  # a joint's end, rubbed pale
+SHROUD = (74, 62, 52)  # a rag of whatever they wore
+BONE_LAYOUTS = ("fallen", "strewn", "heap")
+
+
+def bone_layout(seed):
+    """How the bones lie at `seed`: a body fallen where it stood, one long since strewn about, or a heap."""
+    return BONE_LAYOUTS[seed % len(BONE_LAYOUTS)]
+
+
+def _long_bone(r, a, b, thick=0.045, rgb=BONE):
+    """A thigh or arm bone from a to b: a slim shaft flaring to both ends, a round head on a short neck at
+    a and the two knuckles of a joint at b."""
+    (ax, ay, az), (bx, by, bz) = a, b
+    length = math.dist(a, b)
+    ux, uy, uz = (bx - ax) / length, (by - ay) / length, (bz - az) / length
+    sx, sz = -uz, ux  # across it, level
+
+    def along(k, side=0.0):
+        return ax + ux * k + sx * side, ay + uy * k, az + uz * k + sz * side
+
+    _bar(r, along(0.03), along(length - 0.03), thick * 0.8, rgb)
+    _bar(r, along(length * 0.74), along(length - 0.01), thick * 1.15, rgb)
+    _bar(r, along(0.02), along(length * 0.2), thick * 1.1, _dim(rgb, 0.92))
+    d = thick * 1.75
+    r.part("sphere", *along(0.0, thick * 0.6), d, d, d, BONE_ENDS)
+    for side in (-1, 1):
+        r.part("sphere", *along(length, side * thick * 0.62), d * 0.95, d * 0.9, d * 0.95, BONE_ENDS)
+
+
+def _vertebra(r, x, y, z, ry=0.0, rgb=BONE, size=1.0):
+    """One bone of the spine lying along X: its drum, the spur on its back and the wings at its sides."""
+    k = size
+    with r.at(x, y, z, ry=ry):
+        r.part("cube", 0, 0, 0, 0.05 * k, 0.06 * k, 0.07 * k, rgb)
+        r.part("cube", -0.01 * k, 0.045 * k, 0, 0.025 * k, 0.05 * k, 0.02 * k, BONE_SHADE)
+        r.part("cube", 0, 0.01 * k, 0, 0.022 * k, 0.02 * k, 0.15 * k, BONE_SHADE)
+
+
+def _rib(r, x, side, reach, rise, whole=1.0, rgb=BONE):
+    """A rib curving up off the floor from a spine along X, out to `side` and over toward the middle:
+    `reach` metres out at its widest, `rise` at its top. `whole` under 1 is where it has snapped."""
+    end = 2.5 * whole
+    steps = 4 if whole > 0.7 else 2
+    at = [
+        (x - 0.05 * k / steps, 0.04 + rise * (1 - math.cos(end * k / steps)) / 1.8,
+         side * (0.03 + reach * math.sin(end * k / steps)))
+        for k in range(steps + 1)
+    ]  # fmt: skip
+    for k in range(steps):
+        _bar(r, at[k], at[k + 1], 0.034 - 0.003 * k, rgb)
+
+
+def _loose_rib(r, x, z, ry, rgb=BONE):
+    """A rib come away, lying flat on the floor in its curve."""
+    with r.at(x, 0.02, z, ry=ry):
+        at = [(0.17 * math.cos(a), 0.0, 0.13 * math.sin(a)) for a in (0.1, 0.9, 1.7, 2.5)]
+        for a, b in pairwise(at):
+            _bar(r, a, b, 0.028, rgb)
+
+
+def _pelvis(r, x, y, z, ry=0.0, rz=0.0):
+    """The hips: the wedge at the spine's foot, a flared wing either side and the ring under them."""
+    with r.at(x, y, z, ry=ry, rz=rz):
+        r.part("cube", 0, 0, 0, 0.12, 0.07, 0.1, BONE_SHADE)
+        for s in (-1, 1):
+            r.part("sphere", -0.03, 0.03, s * 0.11, 0.2, 0.07, 0.15, BONE, rx=s * 0.5)
+            r.part("cube", 0.08, -0.01, s * 0.085, 0.13, 0.04, 0.045, BONE, ry=s * 0.5)
+            r.part("sphere", 0.02, 0.005, s * 0.15, 0.07, 0.07, 0.05, BONE_OLD)  # the hip's socket
+
+
+def _finger_bones(r, x, z, ry, rgb=BONE):
+    """What is left of a hand, flat on the floor: the palm's small bones and four fingers fanned out."""
+    with r.at(x, 0.018, z, ry=ry):
+        r.part("cube", 0, 0, 0, 0.05, 0.03, 0.07, BONE_SHADE)
+        for i in range(4):
+            a = (i - 1.5) * 0.24
+            for near, far in ((0.04, 0.09), (0.1, 0.135), (0.145, 0.17)):
+                _bar(r, (near * math.cos(a), 0, near * math.sin(a)), (far * math.cos(a), 0, far * math.sin(a)),
+                     0.017, rgb)  # fmt: skip
+
+
+def _cracked_skull(r, x, y, z, ry, rx=0.0, rz=0.0, jaw=0.0):
+    """A skull come off its neck, stained at the crown, a crack running back from its brow."""
+    with r.at(x, y, z, ry=ry, rx=rx, rz=rz):
+        skull(r, BONE, eyes=(24, 18, 14), jaw=jaw)
+        r.part("sphere", -0.05, 0.065, 0.02, 0.22, 0.2, 0.19, BONE_SHADE)
+        _bar(r, (0.06, 0.145, 0.035), (0.0, 0.17, 0.06), 0.012, (44, 34, 28))
+        _bar(r, (0.0, 0.17, 0.06), (-0.06, 0.17, 0.045), 0.012, (44, 34, 28))
+
+
 def bones(r, seed):
-    """A skull and a scatter of long bones on the floor."""
+    """What is left of someone on the floor, by `seed` (`bone_layout`): "fallen", on their back, the ribs
+    standing broken out of the floor and the skull rolled from the neck; "strewn", the hips, the long bones
+    and a string of the spine scattered round a skull; or a "heap", long bones thrown together with two
+    skulls on them."""
     with r.at(0, 0, 0, ry=seed * 0.9):
-        with r.at(0.3, 0.12, -0.2, ry=seed * 0.4, rz=0.3):
-            r.part("sphere", 0, 0, 0, 0.24, 0.22, 0.22, BONE)
-            r.part("cube", 0.09, -0.02, -0.05, 0.05, 0.05, 0.05, (30, 22, 18))
-            r.part("cube", 0.09, -0.02, 0.05, 0.05, 0.05, 0.05, (30, 22, 18))
-        for i in range(3 + seed % 3):
-            a = i * 2.3 + seed
-            x = math.cos(a) * 0.35
-            z = math.sin(a) * 0.35
-            r.part("cube", x, 0.04, z, 0.5, 0.06, 0.06, BONE, ry=a * 1.7)
-            r.part(
-                "sphere",
-                x + math.cos(a * 1.7) * 0.25,
-                0.05,
-                z - math.sin(a * 1.7) * 0.25,
-                0.1,
-                0.1,
-                0.1,
-                BONE,
-            )
-        r.part("cube", -0.25, 0.05, 0.25, 0.3, 0.05, 0.28, (200, 190, 165), ry=0.4)  # ribs
+        _BONE_LAYOUTS[bone_layout(seed)](r, seed)
+
+
+def _bones_fallen(r, seed):
+    r.part("cube", -0.04, 0.012, 0.02, 0.5, 0.02, 0.36, SHROUD, ry=0.2)  # the last of a shirt
+    r.part("cube", 0.17, 0.016, -0.14, 0.2, 0.02, 0.24, _dim(SHROUD, 0.85), ry=0.7)
+    for i in range(8):  # the spine, sagging out of line toward the hips
+        _vertebra(r, -0.3 + i * 0.075, 0.04, 0.012 * (i % 3 - 1), ry=0.1 * (i % 3 - 1))
+    for i in range(5):
+        for s in (-1, 1):
+            snapped = (i * 2 + (s > 0) + seed) % 4 == 0
+            _rib(r, -0.25 + i * 0.08, s, 0.17 - 0.012 * abs(i - 2), 0.2 - 0.014 * i, 0.45 if snapped else 1.0,
+                 BONE_SHADE if (i + (s > 0)) % 3 == 0 else BONE)  # fmt: skip
+    _pelvis(r, 0.36, 0.06, 0.02, ry=0.25)
+    _cracked_skull(r, -0.5, 0.135, 0.1, ry=0.7 + (seed % 4) * 0.5, rx=0.35, jaw=0.3)
+    _long_bone(r, (0.42, 0.05, 0.16), (0.7, 0.04, 0.42), 0.05)
+    _long_bone(r, (0.4, 0.05, -0.14), (0.76, 0.04, -0.24), 0.05, BONE_SHADE)
+    _long_bone(r, (-0.28, 0.04, -0.27), (-0.02, 0.035, -0.45), 0.04)
+    _bar(r, (0.01, 0.03, -0.47), (0.24, 0.03, -0.45), 0.028, BONE)  # the forearm's pair
+    _bar(r, (0.01, 0.03, -0.51), (0.24, 0.03, -0.5), 0.024, BONE_SHADE)
+    _finger_bones(r, 0.3, -0.48, 0.1)
+    _long_bone(r, (-0.26, 0.04, 0.29), (-0.46, 0.035, 0.5), 0.04, BONE_SHADE)
+    _loose_rib(r, 0.12, 0.42, 0.6 + seed)
+
+
+def _bones_strewn(r, seed):
+    _cracked_skull(r, 0.26, 0.135, -0.16, ry=-0.3 - (seed % 3) * 0.4, rz=0.08, jaw=0.0)
+    _pelvis(r, -0.28, 0.06, 0.14, ry=1.1, rz=0.15)
+    _long_bone(r, (-0.46, 0.04, -0.28), (0.0, 0.04, -0.36), 0.052)
+    _long_bone(r, (-0.3, 0.1, -0.44), (-0.12, 0.045, -0.06), 0.052, BONE_SHADE)  # across the first
+    _long_bone(r, (0.08, 0.04, 0.42), (0.46, 0.04, 0.24), 0.042)
+    _bar(r, (0.4, 0.03, 0.44), (0.62, 0.03, 0.34), 0.026, BONE_SHADE)
+    for i in range(5):  # a string of the spine, still holding its curve
+        a = 0.5 + i * 0.3
+        _vertebra(r, 0.28 * math.cos(a) - 0.1, 0.035, 0.28 * math.sin(a) + 0.02, ry=-a - math.pi / 2)
+    _vertebra(r, 0.5, 0.035, -0.4, ry=0.8, rgb=BONE_SHADE)
+    for i, (x, z) in enumerate(((0.06, 0.06), (0.14, 0.14), (-0.54, 0.02), (0.5, 0.0))):
+        _loose_rib(r, x, z, seed * 0.7 + i * 1.3, BONE if i % 2 else BONE_SHADE)
+    _finger_bones(r, -0.1, 0.56, 1.9 + seed * 0.3)
+
+
+def _bones_heap(r, seed):
+    for i in range(6):  # the bottom of it, splayed out every way
+        a = i * math.pi / 3 + 0.3 * (i % 2) + seed * 0.1
+        c, s = math.cos(a), math.sin(a)
+        _long_bone(r, (c * 0.1 - s * 0.08, 0.05, s * 0.1 + c * 0.08), (c * 0.52, 0.04, s * 0.52), 0.05,
+                   (BONE, BONE_SHADE, BONE_OLD)[i % 3])  # fmt: skip
+    for i in range(3):  # and those thrown on top
+        a = 0.6 + i * 2.1
+        c, s = math.cos(a), math.sin(a)
+        _long_bone(r, (-c * 0.26, 0.12 + i * 0.03, -s * 0.26), (c * 0.24, 0.1 + i * 0.03, s * 0.24), 0.046,
+                   BONE if i % 2 else BONE_SHADE)  # fmt: skip
+    _cracked_skull(r, 0.06, 0.31, 0.02, ry=0.4 + seed % 3, rx=-0.15, jaw=0.0)
+    _cracked_skull(r, -0.28, 0.14, 0.34, ry=2.2, rx=0.5, jaw=0.35)
+    _pelvis(r, 0.3, 0.13, -0.24, ry=0.9, rz=-0.4)
+    for i in range(3):
+        _vertebra(r, -0.36 + i * 0.12, 0.035, -0.46 + 0.04 * (i % 2), ry=i * 0.9)
+    for i in range(3):
+        _loose_rib(r, (0.46, -0.5, 0.1)[i], (0.28, -0.1, 0.5)[i], i * 1.7 + seed)
+
+
+_BONE_LAYOUTS = {"fallen": _bones_fallen, "strewn": _bones_strewn, "heap": _bones_heap}
 
 
 def shackles(r):
