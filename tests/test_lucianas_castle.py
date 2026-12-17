@@ -15,6 +15,7 @@ from ashen_vault.player.items import Items
 from ashen_vault.render import (
     bounds,
     loom_chambers,
+    loom_doors,
     loom_dressing,
     loom_models,
     loom_quarters,
@@ -22,6 +23,7 @@ from ashen_vault.render import (
     models,
     texture_gen,
     verdant_models,
+    world_view,
 )
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
@@ -775,6 +777,9 @@ def test_one_moss_pays_for_a_spell_of_fire_and_the_shelf_needs_none_to_reach():
     _game, world = castle()
     assert Items.get("blue_moss").mana >= max(Spells.get(s).cost for s in ("flame", "pyre"))
     shelf = moss_shelf(world)
+    for door in props(world, "door", model="chamber"):  # no lock on any
+        world.open_prop(door)
+        door.open_t = 1.0
     seen, todo = set(), [(48, 25)]
     while todo:
         at = todo.pop()
@@ -801,8 +806,8 @@ def test_the_hung_watchman_is_a_body_in_a_web_within_his_tile():
 
 def test_the_castles_own_doors_are_tall_and_part_away_from_you():
     _game, world = castle()
-    own = [p for p in props(world, "door") if not p.props.get("boss") and p.tz < 31]
-    assert len(own) == 2 and all(p.props["model"] == "loom" for p in own)
+    own = props(world, "door", model="loom")  # the gatehouse's and the postern
+    assert len(own) == 2
     for p in own:
         tile = world.map[p.tx, p.tz]
         assert tile.ceil - tile.floor >= loom_dressing.PORTAL_HIGH
@@ -821,6 +826,59 @@ def test_the_castles_own_doors_are_tall_and_part_away_from_you():
     # barred, the bar comes up before the leaves stir
     early = loom_dressing.DOOR_BAR_LIFT * 0.9
     assert box(early, -1, bar=1)[0][0] == pytest.approx(box(0.0, -1, bar=1)[0][0])
+
+
+def test_every_room_of_the_castle_has_a_wooden_door_of_its_own():
+    """One to a room, each carved for it, in a plain gap between two walls, with headroom for its arch,
+    and no lock, bar or bolt on any."""
+    _game, world = castle()
+    inner = props(world, "door", model="chamber")
+    assert sorted(p.props["style"] for p in inner) == sorted(loom_doors.CHAMBERS)
+    assert len({made.carving for made in loom_doors.CHAMBERS.values()}) == len(loom_doors.CHAMBERS)
+    for p in inner:
+        tile = world.map[p.tx, p.tz]
+        assert tile.ceil - tile.floor > loom_doors.HEAD, p.props["style"]
+        dx, dz = (1, 0) if p.axis == "x" else (0, 1)
+        assert all(world.map[p.tx + s * dz, p.tz + s * dx].solid for s in (-1, 1))
+        for s in (-1, 1):  # floor to stand on either side, nothing in the way
+            at = (p.tx + s * dx, p.tz + s * dz)
+            assert world.map[at].walkable and not world.blocked_tile(*at), p.props["style"]
+            assert world.map[at].floor == tile.floor
+        assert not {"key", "from", "lever", "boss", "seal"} & p.props.keys()
+
+
+def test_an_inner_door_opens_from_either_side_away_from_you_and_stays_open():
+    game, world = castle()
+    game.world, game.player = world, world.player
+    (door,) = props(world, "door", style="chapel")
+    for side, swing in ((-1, 1), (1, -1)):
+        world.player.x, world.player.z = door.x + side * 2, door.z
+        door.open_t = 0.0
+        assert world.blocked_tile(door.tx, door.tz)
+        game_mod.Game._open_door(game, door)
+        assert world_view.door_swing(door) == swing
+        for _ in range(240):
+            world.update(1 / 60)
+        assert not world.blocked_tile(door.tx, door.tz)
+    _game, again = reload(game)
+    assert not again.blocked_tile(door.tx, door.tz)
+
+
+@pytest.mark.parametrize("style", sorted(loom_doors.CHAMBERS))
+def test_an_inner_doors_leaf_swings_under_its_arch(style):
+    def box(open_t, swing=1):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="chamber", frame=3.2, swing=swing, look=style)
+        )
+
+    (lo, hi), (open_lo, open_hi) = box(0.0), box(1.0)
+    assert lo[0] > -0.45 and hi[0] < 0.45 and max(-lo[2], hi[2]) < 1.05
+    assert open_hi[0] > 1.2 and open_lo[0] > -0.45 and open_hi[1] == pytest.approx(hi[1])
+    assert box(1.0, -1)[0][0] < -1.2
+    assert all(top < loom_doors.CROWN for _z, top in map(loom_doors._board, range(loom_doors.BOARDS)))
+    gpu = _Parts()
+    models.door(Rig(gpu), 0.0, "x", style="chamber", frame=3.2, look=style)
+    assert len(gpu.drawn) <= 160  # drawn every frame
 
 
 def test_a_portal_frames_a_castle_door_only_where_its_wall_has_the_room():

@@ -33,8 +33,9 @@ def is_plain(props):
 
 def swings_away(props):
     """Whether a door's leaf swings open away from whoever opened it: a plain wooden door's, a cell
-    door's (`model=cell`) or the two leaves of Luciana's Castle's (`model=loom`)."""
-    return is_plain(props) or props.get("model") in ("cell", "loom")
+    door's (`model=cell`), the two leaves of Luciana's Castle's (`model=loom`) or one of its inner doors'
+    (`model=chamber`)."""
+    return is_plain(props) or props.get("model") in ("cell", "loom", "chamber")
 
 
 def side_of(axis, door_x, door_z, px, pz):

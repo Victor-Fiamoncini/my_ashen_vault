@@ -1017,9 +1017,12 @@ def _draw_door(view, rig, p, t):
         if style == "loom":  # carved stone and gilt, lit as the room you see it from, not its dark doorway
             portals = _portal_sides(world, p)
             _infill_light(view, rig, p, 4.0)
-        walled = walled or style in ("cell", "loom")
+        elif style == "chamber":  # its wood too is lit as the room you see it from
+            _infill_light(view, rig, p, 3.0)
+        walled = walled or style in ("cell", "loom", "chamber")
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
+                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None,
+                    look=p.props.get("style"))  # fmt: skip
 
 
 def _portal_sides(world, p):

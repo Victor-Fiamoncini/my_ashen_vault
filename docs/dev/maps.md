@@ -580,6 +580,12 @@ How `.map` files work and what can stand on a tile.
     whoever opened them (`doors.swings_away`), a one-way door's bar lifting first. On each side where the
     floor before it and before the wall either side is open and 5 m high, it gets a carved portal with her
     crown in its gable (`world_view._portal_sides`).
+  - `model=chamber style=<room>` is that castle's inner door (`loom_doors.chamber_door`): one leaf of upright
+    boards under a low arch of her dressed stone, built and carved for its room (`loom_doors.CHAMBERS`:
+    `chapel`, `sewing`, `kitchen`, `laboratory`, `thread`, `bedchamber`, `servants`, `dormitory`,
+    `housekeeper`). It wants a gap one tile wide and a ceiling more than `loom_doors.HEAD` (2.62 m) over its
+    floor, so the servants' passage, 2.4 m high, has none. It swings away from whoever opens it and has no
+    lock (`test_every_room_of_the_castle_has_a_wooden_door_of_its_own`).
   - `boss=<dead_flag>` is a boss's great door (`models.boss_door`, dressed for its boss by `BOSS_DOORS` /
     `DOOR_ARCHES` / `DOOR_LEAVES`, keyed by the `dead_flag`; a new boss door needs an entry in each;
     under a vault higher than its lintel, `models.boss_door_infill` walls the opening up to the ceiling,
