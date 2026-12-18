@@ -1114,7 +1114,7 @@ def test_the_great_field_falls_from_the_shrines_knoll_to_the_river_walled_by_for
 
 
 def test_verdant_hollow_caves_are_dark_but_readable_with_a_cold_fire_and_new_spells():
-    """Mossmouth eases from about 0.6 in its depths to about 0.35 at its mouth, and the Burrow and
+    """Mossmouth eases from about 0.5 by its cold brazier to about 0.35 at its mouth, and the Burrow and
     the Grotto are about 0.55: dark, but none as dark as the old caves' 0.85."""
     m = _verdant()
     caves = [

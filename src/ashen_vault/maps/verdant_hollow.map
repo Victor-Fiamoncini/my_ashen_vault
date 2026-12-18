@@ -61,7 +61,7 @@ m = floor tex=grass h=0 side=bark dark=0.15
 n = floor tex=noble_paving h=0.4 side=bark dark=0.2
 p = floor tex=grass h=0.8 side=bark dark=0.15
 q = floor tex=grass h=0.2 side=bark dark=0.15
-r = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.6 roof=9 roof_tex=cliff_rock dress=roots
+r = floor tex=dirt h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.42 roof=9 roof_tex=cliff_rock dress=roots
 s = floor tex=cobble_moss h=-0.4 side=gorge_rock
 u = floor tex=dirt_path h=0.6 side=bark
 v = floor tex=grass h=0.6 side=bark dark=0.15
@@ -76,12 +76,12 @@ z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dar
 4 = floor tex=grass h=0.4 side=bark dark=0.15
 5 = floor tex=dirt_path h=0.2 side=bark
 6 = floor tex=dirt_path h=0 side=bark
-7 = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
+7 = floor tex=dirt h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
 8 = floor tex=dirt_path h=1 side=bark
 , = floor tex=cast_deck h=0.4 side=cast_stone
 . = floor tex=dirt_path h=0.8 side=bark
 - = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
-* = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=9 roof_tex=cliff_rock dress=roots
+* = floor tex=dirt h=0 ceil=4.2 ceil_tex=cliff_rock side=cliff_rock dark=0.4 roof=9 roof_tex=cliff_rock dress=roots
 ^ = water tex=bog h=0.2 side=rough_stone
 _ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 : = floor tex=cast_deck h=0.2 side=cast_stone
@@ -89,11 +89,16 @@ _ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 ? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 < = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
 > = floor tex=dirt_path h=0.6 side=bark dark=0.15
-( = floor tex=rough_stone h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
-) = floor tex=rough_stone h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=9 roof_tex=cliff_rock dress=roots
-+ = floor tex=rough_stone h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.5 roof=9 roof_tex=cliff_rock dress=roots
+( = floor tex=dirt h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
+) = floor tex=dirt h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.34 roof=9 roof_tex=cliff_rock dress=roots
++ = floor tex=dirt h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.38 roof=9 roof_tex=cliff_rock dress=roots
 { = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=earth_wall side=earth_wall dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
 } = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=earth_wall side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+// Mossmouth's earth floor: its middle vaulted higher, the low corner of the cold brazier, and the wet hollow
+// by the web.
+ń = floor tex=dirt h=0 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.38 roof=9 roof_tex=cliff_rock dress=roots
+ł = floor tex=dirt h=0 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.52 roof=9 roof_tex=cliff_rock dress=roots
+ŀ = floor tex=mud h=-0.2 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.42 roof=9 roof_tex=cliff_rock dress=roots
 α = floor tex=dirt_path h=0.4 side=bark dark=0.15
 β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
 γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
@@ -220,18 +225,18 @@ Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
 #çΨΘοοοοÝçêеêеêеêеjеêêêжжзз22зy22200jеêêêêθеèèèèèêêêеêpççpççççç#
 #çççςςçυççêêêσêêêêêеееσе00ззyзyзyжνêеêjеjσêêjеêjσеêêееçυpçççççç#
 ####ςς#######aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
-####Ϟς#######aaaaaaaaaaaaa)ïaaaaaaaaaaaaaa######################
-###ϣςςς######aaaaaaaaaaaaa++aaaaaaaaaaaaaa######################
-##ϡςϟςςςϣ####aaaaaaaaðrrrrraaaaaaaaaaaaaaa######################
+####Ϟς#######aaaaaaaaaaaaaűïaaaaaaaaaaaaaa######################
+###ϣςςς######aaaaaaaaaaaaa+ŋaaaaaaaaaaaaaa######################
+##ϡςϟςςςϣ####aaaaaaaaðřrőŧśaaaaaaaaaaaaaaa######################
 ##ϣςςςςϞς####aaaaaaarχarñròaaaaaaaaaaaaaaa######################
-##ςϞςςςςϠ####aaaaaaaórrrrrraaaaaaaaaaaaaaa######################
-##Ϡςϣϟςςς####aaaaaaarrrrrrrôôô777õ7aaaaaaa######################
-###ςςςϟςϣ####aaaaaaaörrrrrrôôô7ø777ùaaaaaa######################
-####ϣςϢς#####aaaaaaarrrúrrrôôôû7777aaaaaaa######################
-#############aaaaaaarχrrraraaaaaaaaaaaaaaa######################
-#############aaaaaaaaarrrraaaaaaaaaaaaaaaa######################
+##ςϞςςςςϠ####aaaaaaaórrrrršaaaaaaaaaaaaaaa######################
+##Ϡςϣϟςςς####aaaaaaałrńńńńrôôôţŕ7õūaaaaaaa######################
+###ςςςϟςϣ####aaaaaaaörńńńńrôôô7ø777ùaaaaaa######################
+####ϣςϢς#####aaaaaaałũœúrŭŏôôôû77ŝ7aaaaaaa######################
+#############aaaaaaaşχŀŀŀaůaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaŗŀŉťaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
-#############aaaaaaaaaýrðaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaýōðaaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaarþχaaaaaaaaaaaaaaaaa######################
 #############aaaaaaaaaaaaaaaaaaaaaaaaaaaaa######################
 ################################################################
@@ -318,7 +323,7 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 ó = chest item=scroll_pyre gold=20 on=r
 ô = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse." on=*
 õ = cobweb on=7
-ö = brazier unlit on=r
+ö = brazier unlit on=ł
 ø = roots on=7
 ù = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180 on=7
 ú = roots on=r
@@ -326,6 +331,29 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 ü = secret_wall model=web top=3.6 on=r
 ý = bones on=r
 þ = chest item=scroll_veil gold=120 on=r
+// Mossmouth's cave life: slimes in its damp corners, glowing fungus, roots heaved up through the floor and
+// crept down the walls, and the green daylight falling down the passage from the knoll.
+ŉ = mire_slime on=ŀ
+ŋ = mire_slime on=+
+ō = mire_slime on=r
+ŏ = mire_slime on=r
+ő = fungus radius=5 on=r
+œ = fungus radius=5 on=r
+ŕ = fungus radius=5 on=7
+ŗ = fungus radius=4 on=r
+ř = ground_roots on=r
+ś = ground_roots on=r
+ŝ = ground_roots on=7
+ş = ground_roots on=ł
+š = wall_roots rise=2.8 on=r
+ţ = wall_roots rise=2.8 on=7
+ť = wall_roots rise=2.6 on=r
+ŧ = inkcaps on=r
+ũ = inkcaps on=r
+ū = inkcaps on=7
+ŭ = mushrooms on=r
+ů = bones on=r
+ű = light y=3 color=0.62,0.74,0.5 radius=9 on=)
 δ = mushrooms on=g
 ε = mushrooms on=f
 ζ = mushrooms on=h
