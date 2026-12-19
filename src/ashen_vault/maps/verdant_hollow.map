@@ -26,7 +26,7 @@ edge_tex = vine_wall
 // only crossing, on its arches of cast stone, and the old track north-east to the Low Span, out to the Reed
 // Islet, its chest and a colossus of Lyra under a fig. Off the field's south-west corner lies the Sporefold, a glade
 // of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
-// the Briar Key in its cellar, and the old paved road east, between broken fences, to the forecourt of
+// the Briar Key in its cellar among the hoard two of the castle's looters died over, and the old paved road east, between broken fences, to the forecourt of
 // Luciana's Castle.
 //
 // The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
@@ -170,11 +170,11 @@ _ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 ################ааааааааааааииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
 ################аՁՂՁՂՁԵаԺаՃՁаіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
 ################аԷԲՓՋԲԲṖԱṘԲԷаіііаẇЃрррЇрррṈлллЦШḈЦлллЮṌтĄтĆӨтĆа#
-################аՄԽՄՅՄԻаԱаԻՆаіііаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
-################ааааааааԱааааіііаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
-################аՎԳՊՊՏՈаԱԱՀԱՖդդդՖсẅẅẆҮẊẋҢсṊллḃлллллḋлЭаẍччччаха#
+################аՄԽՄՅՄԻаǗаԻՆаіііаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+################ааааааааǛааааіііаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
+################аՎԳՊՊՏՈаԱǙՀȚՖդդդՖсẅẅẆҮẊẋҢсṊллḃлллллḋлЭаẍччччаха#
 ################аԳԳՌՑԳՇаԶааааяяяаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
-################аԳՍՐՐԳԳṔԱааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччṎца#
+################аԳՍՐՐԳԳṔȘааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччṎца#
 ###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
 ################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
 #ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdnnЕnnḅnḅnnЕnЕОЕnЖnНḆ##
@@ -182,9 +182,9 @@ _ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
 #cHե1էը11IcdṀṀṀṀṀddṀṀṀṀṀdṀṀṀЖnnnnnṄnnnnnnnnṄnnМnnnnnИnЙnnИnnОḆ##
 #cզ11111111nnnnṄnnnnnnṄnnnnnṄnnnnnnnnnnṄnnnnnnṄnnnnnnnnnnnnЖnḆ##
 #ccccccc1ccnnnnnnnṄnnnnnnṄnnnnnṄnnnnṄnnnnṃṁṁṁṁḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
-#cթ-O?<111cnnṃṁṁṁṁdDṁṁṁṁDDdṁṁṁDṁDDṁṁdDṁṁṁddDdd#ḇ##############ḇ#
-#cP--?<11QcnṄṂddDDDDdDDdddDdJdDdddDDddddddddDD##################
-#c-R-cc11ScnnṂdDDddddDDdDddddddDDdDDDddDDDDddD##################
+#cթǍǕ?<111cnnṃṁṁṁṁdDṁṁṁṁDDdṁṁṁDṁDDṁṁdDṁṁṁddDdd#ḇ##############ḇ#
+#cǓǏǑ?<11QcnṄṂddDDDDdDDdddDdJdDdddDDddddddddDD##################
+#cPROcc11ScnnṂdDDddddDDdDddddddDDdDDDddDDDDddD##################
 #ccccccccccnnṂdDddddDddDddDDDddDddddDdDdDDdDdD##################
 Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
 ~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -254,10 +254,17 @@ H = hollow_table yaw=0 on=1
 թ = hollow_shelf on=-
 I = barrel on=1
 J = bark_husk on=d
-O = barrel on=-
-P = cobweb on=-
 Q = hearth chimney=daub on=1
+// Its cellar, where two of the Green Patrol hid what they carried off from the castle, and the key they
+// locked the gatehouse with, and where they killed each other over it.
 R = chest item=briar_key on=-
+Ǎ = treasure_hoard style=heap on=-
+O = treasure_hoard style=chest on=-
+P = treasure_hoard style=sacks on=-
+Ǐ = spilt_coins on=-
+Ǒ = spilt_coins on=-
+Ǔ = watchman_remains loot title="Green Patrol" read="Two of the patrol, down here among the queen's silver. They never went in after the others.|Scratched in the earth over them, a tally: plate, candlesticks, a crown, a chest of hers.|And under it: 'the gate key, so none follow.'" on=-
+Ǖ = watchman_remains loot title="Green Patrol" read="The other one, a coin still in the fist.|Each has the other's knife in him. 'Halves', the tally says, and somebody wanted more.|The key they locked the others in with lies in the chest beside them." on=-
 S = cobweb on=1
 T = tree on=w
 Γ = tree on=s
@@ -452,7 +459,7 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 Ḅ = great_painting style=king rise=1.5 on=л
 ḍ = great_painting style=marshal rise=1.5 on=л
 // The chapel, in the west wing.
-Ѓ = brazier unlit seal=grand_stair on=р
+Ѓ = brazier unlit seal=grand_stair model=noble on=р
 Є = pew yaw=180 on=р
 Ѕ = candles on=р
 І = candelabra on=р
@@ -463,7 +470,7 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 ẇ = lyra_shrine yaw=0 title="A little altar" read="Lyra the Embracer, no bigger than a child. The stone is cleaner than the chapel round it.|She has six arms. Someone has bound on two more, in silk." on=р
 // The queen's sewing hall: her own gown on its stand in the middle, the loom, wheel, cloth and cutting table
 // along its walls, and the gowns she was making for her guests.
-Њ = brazier unlit seal=grand_stair on=с
+Њ = brazier unlit seal=grand_stair model=noble on=с
 Ẅ = gown_stand yaw=0 title="The gown" read="A gown on its stand, half sewn. The skirt is wine linen. From the waist up it is spider silk.|It has eight sleeves." on=с
 Ẇ = great_loom yaw=90 on=с
 ẅ = cloth_shelves yaw=90 on=с
@@ -483,7 +490,14 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 // under the postern's lane, which crosses it on a bridge, to the servants' hall, the dormitory and the
 // housekeeper's room.
 դ = bridge deck=2.8 model=lane on=Դ
-Ժ = cobweb model=loom on=Ա
+// Its corridor, the way they came and went: the bench where they pulled their boots on, a runner of rags,
+// a girl's sampler, the housekeeper's slate of the week's work, the broom put away.
+Ժ = boot_bench on=Ա
+Ș = rag_runner length=6 yaw=90 on=Ա
+Ț = rag_runner length=3 yaw=0 on=Ա
+Ǘ = sampler title="A sampler" read="A girl's first needlework: her letters, a house with a red door and a rose either side.|Stitched under it, crooked: 'Ennet Marle, her work, aged nine.'|Somebody framed it and hung it where they would pass it every day." on=Ա
+Ǚ = rota_board title="The rota" read="The week's work in the housekeeper's chalk: floors, linen, lamps, the long stair, the queen's carpets.|Against 'the queen's tray', the same name every day. Then nobody's.|The last line has been rubbed out with a thumb." on=Ա
+Ǜ = broom_corner on=Ա
 Զ = peg_rail on=Ա
 Հ = candles on=Ա
 Ձ = servant_bed yaw=90 on=Բ
@@ -525,7 +539,7 @@ Z = bridge deck=-0.3 hinge=s model=slab on=~
 Ć = cobweb model=loom on=т
 // The cellar, where Herran worked on her: his laboratory, and the wing west of it where he kept what did not
 // live, in tubes down one side with the last of them at the end.
-Ĉ = brazier unlit seal=grand_stair on=ч
+Ĉ = brazier unlit seal=grand_stair model=noble on=ч
 Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
 Č = specimen_jars on=ч
 // Herran's Blue Moss never runs out, so nobody without the magic for a spell of fire is stuck here.

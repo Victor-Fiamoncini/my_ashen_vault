@@ -638,6 +638,20 @@ PROP_TOP = {
     **{"loom_table": 0.85, "loom_chair": 1.05, "servant_bed": 0.95, "servant_drawers": 1.1},
     **{"servant_trunk": 1.0, "wash_stand": 1.0, "hollow_table": 0.85, "hollow_chair": 1.1},
 }
+# The servants' corridor, as they left it: the bench at its end, the rag runner down it (`length=` tiles
+# toward local -X from its tile, as a `nave_runner`) and what hangs on its walls. All are baked.
+CORRIDOR_WALL = ("sampler", "rota_board", "broom_corner")
+BLOCKING_PROPS = (*BLOCKING_PROPS, "boot_bench")
+FACING_PROPS = (*FACING_PROPS, "boot_bench")
+WALL_PROPS = (*WALL_PROPS, *CORRIDOR_WALL)
+STATIC_PROPS = STATIC_PROPS | {"boot_bench", "rag_runner", *CORRIDOR_WALL}
+PROP_TOP = {**PROP_TOP, "boot_bench": 0.5}
+# The watch's hoard in the House's cellar (`render/verdant_models.py`): heaps, a chest and sacks of what it
+# carried off from Luciana's Castle, which fill their tiles, and coin strewn where you walk. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "treasure_hoard")
+FACING_PROPS = (*FACING_PROPS, "treasure_hoard")
+STATIC_PROPS = STATIC_PROPS | {"treasure_hoard", "spilt_coins"}
+PROP_TOP = {**PROP_TOP, "treasure_hoard": 0.6}
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
 # live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard

@@ -1195,3 +1195,209 @@ def hollow_shelf(r, seed):
     for k in range(5):  # the caps, strung under the lower shelf
         sag = 0.08 * math.sin((k + 0.5) * math.pi / 5)
         r.part("sphere", -0.73, 1.1 - sag, (k - 2) * 0.17, 0.09, 0.05, 0.1, FUNGUS_CAP)
+
+
+# --- the watch's hoard in the House's cellar ----------------------------------------------------------
+
+GOLD = (196, 158, 70)
+GOLD_DARK = (146, 114, 50)
+GOLD_GLINT = (236, 206, 128)
+SILVER = (164, 166, 170)
+SILVER_DARK = (110, 112, 118)
+GEMS = ((176, 32, 44), (40, 132, 76), (52, 74, 176), (148, 62, 158), (220, 210, 196))  # ruby to pearl
+SACKING = (120, 102, 74)
+SACKING_DARK = (90, 74, 52)
+STRONGBOX = (88, 58, 40)
+STRONGBOX_IRON = (62, 60, 58)
+QUEENS_WINE = (112, 52, 56)  # her lacquer and velvet, carried off with the rest
+HOARD_STYLES = ("heap", "chest", "sacks")
+
+
+def hoard_style(style, seed):
+    return style if style in HOARD_STYLES else HOARD_STYLES[seed % len(HOARD_STYLES)]
+
+
+def _coin(r, rng, x, y, z):
+    """One coin, lying as it fell."""
+    rgb = rng.choice((GOLD, GOLD, GOLD_DARK, GOLD_GLINT, SILVER))
+    r.part(
+        "cyl", x, y + 0.008, z, 0.09, 0.016, 0.09, rgb, rx=rng.uniform(-0.4, 0.4), rz=rng.uniform(-0.4, 0.4)
+    )
+
+
+def _spill(r, rng, x, z, reach, count, y=0.0):
+    """Coins strewn on the floor round (x, z), thinning out to `reach` metres."""
+    for _ in range(count):
+        a, d = rng.uniform(0, math.tau), reach * math.sqrt(rng.random())
+        _coin(r, rng, x + math.cos(a) * d, y, z + math.sin(a) * d)
+
+
+def _coin_heap(r, rng, x, y, z, wide, high):
+    """A heap of coins: a lumpy mound of gold, a few coins stacked in columns at its foot, and loose coins
+    thick over its slopes."""
+    r.part("cone", x, y + high / 2, z, wide * 0.9, high, wide * 0.9, GOLD_DARK)
+    for _ in range(6):  # its lumps, where the coin slid
+        a, d = rng.uniform(0, math.tau), wide * rng.uniform(0.1, 0.3)
+        size = wide * rng.uniform(0.25, 0.4)
+        lx, lz = x + math.cos(a) * d, z + math.sin(a) * d
+        lift = high * (1 - d / (wide / 2)) * 0.5
+        r.part("sphere", lx, y + lift, lz, size, size * 0.5, size, rng.choice((GOLD, GOLD_DARK)))
+    for _ in range(int(wide * 4)):  # coins stacked as they were counted, and knocked over
+        a = rng.uniform(0, math.tau)
+        sx, sz, n = x + math.cos(a) * wide * 0.55, z + math.sin(a) * wide * 0.55, rng.randint(3, 7)
+        r.part("cyl", sx, y + n * 0.009, sz, 0.09, n * 0.018, 0.09, GOLD, rz=rng.uniform(-0.08, 0.08))
+    for _ in range(int(wide * 40)):
+        a, d = rng.uniform(0, math.tau), wide / 2 * rng.uniform(0.15, 1.0)
+        _coin(r, rng, x + math.cos(a) * d, y + high * (1 - d / (wide / 2)) * 0.8, z + math.sin(a) * d)
+
+
+def _gems(r, rng, x, y, z, reach, count):
+    """Cut stones scattered among the coins, each catching what light there is."""
+    for _ in range(count):
+        a, d = rng.uniform(0, math.tau), reach * rng.random()
+        size = rng.uniform(0.04, 0.07)
+        r.part("cube", x + math.cos(a) * d, y + size / 2, z + math.sin(a) * d, size, size, size, rng.choice(GEMS),
+               ry=rng.uniform(0, 1.5), rx=0.6)  # fmt: skip
+
+
+def _goblet(r, x, y, z, rgb=GOLD, lying=False):
+    """A goblet, standing, or knocked on its side."""
+    with r.at(x, y + (0.07 if lying else 0.0), z, rx=math.pi / 2 if lying else 0.0):
+        r.part("cyl", 0, 0.01, 0, 0.12, 0.02, 0.12, rgb)  # its foot
+        r.part("cyl", 0, 0.08, 0, 0.03, 0.12, 0.03, rgb)
+        r.part("sphere", 0, 0.14, 0, 0.05, 0.04, 0.05, rgb)
+        r.part("cone", 0, 0.2, 0, 0.14, 0.12, 0.14, rgb, rx=math.pi)  # its cup
+        r.part("cyl", 0, 0.255, 0, 0.145, 0.02, 0.145, GOLD_GLINT if rgb == GOLD else SILVER)
+
+
+def _crown(r, x, y, z, tilt):
+    """A crown thrown on the heap: a gilt band with five points and a stone in its front."""
+    with r.at(x, y, z, rz=tilt, ry=0.6):
+        r.part("cyl", 0, 0.05, 0, 0.26, 0.1, 0.26, GOLD)
+        r.part("cyl", 0, 0.05, 0, 0.21, 0.11, 0.21, QUEENS_WINE)  # its velvet cap, gone dark
+        for k in range(5):
+            a = k * math.tau / 5
+            r.part("cone", math.cos(a) * 0.12, 0.15, math.sin(a) * 0.12, 0.05, 0.11, 0.05, GOLD)
+            r.part("sphere", math.cos(a) * 0.12, 0.21, math.sin(a) * 0.12, 0.03, 0.03, 0.03, GEMS[4])
+        r.part("cube", 0.13, 0.05, 0, 0.02, 0.05, 0.05, GEMS[0])
+
+
+def _candlestick(r, x, y, z, yaw, lying=True):
+    """A silver candlestick, its socket empty."""
+    with r.at(x, y + (0.09 if lying else 0.0), z, ry=yaw, rz=math.pi / 2 if lying else 0.0):
+        r.part("cyl", 0, 0.02, 0, 0.18, 0.04, 0.18, SILVER)
+        r.part("cyl", 0, 0.22, 0, 0.04, 0.36, 0.04, SILVER)
+        for y_ in (0.12, 0.3):
+            r.part("sphere", 0, y_, 0, 0.07, 0.05, 0.07, SILVER_DARK)
+        r.part("cyl", 0, 0.42, 0, 0.1, 0.05, 0.1, SILVER)
+
+
+def _pearls(r, a, b, sag, count=9):
+    """A string of pearls drooping from `a` to `b`."""
+    for k in range(count):
+        f = k / (count - 1)
+        x, y, z = (a[i] + (b[i] - a[i]) * f for i in range(3))
+        r.part("sphere", x, y - sag * math.sin(f * math.pi), z, 0.035, 0.035, 0.035, GEMS[4])
+
+
+def _sack(r, x, z, size, yaw, slit=False):
+    """A sack of coarse cloth, stuffed and tied at its neck; a `slit` one has gold showing at the tear."""
+    with r.at(x, 0, z, ry=yaw):
+        r.part("sphere", 0, size * 0.45, 0, size, size * 0.9, size * 0.9, SACKING, tex="plaster")
+        r.part("cyl", 0, size * 0.92, 0, size * 0.3, size * 0.12, size * 0.3, SACKING_DARK)  # gathered
+        r.part("cyl", 0, size * 0.99, 0, size * 0.26, size * 0.04, size * 0.26, (64, 52, 36))  # the cord
+        r.part("cone", 0, size * 1.1, 0, size * 0.36, size * 0.2, size * 0.36, SACKING)  # the neck's ruff
+        if slit:
+            r.part("sphere", size * 0.42, size * 0.3, 0, size * 0.12, size * 0.3, size * 0.4, GOLD)
+
+
+def _strongbox(r, rng, x, z, ry):
+    """The queen's treasure chest, its domed lid flung back against the wall, so full the gold heaps over
+    its rim: lacquer gone dark under iron straps and studs, a hasp hanging broken, pearls over its lip."""
+    with r.at(x, 0, z, ry=ry):
+        w, d, h = 0.72, 1.1, 0.52
+        r.part("cube", 0, h / 2, 0, w, h, d, STRONGBOX, tex="wood_plank")
+        r.part("cube", 0, h / 2, 0, w + 0.02, h * 0.6, d + 0.02, QUEENS_WINE)  # the lacquered panels
+        for sz in (-0.4, 0.0, 0.4):  # its straps, studded
+            r.part("cube", 0, h / 2, sz, w + 0.04, h + 0.02, 0.06, STRONGBOX_IRON)
+            for sy in (0.12, 0.4):
+                r.part("sphere", w / 2 + 0.025, sy, sz, 0.04, 0.04, 0.04, GOLD_DARK)
+        for sx in (-1, 1):  # its corners in gilt
+            for sz in (-1, 1):
+                r.part(
+                    "cube", sx * (w / 2 - 0.02), h / 2, sz * (d / 2 - 0.02), 0.06, h + 0.03, 0.06, GOLD_DARK
+                )
+        with r.at(-w / 2, h, 0, rz=0.22):  # the lid, flung back onto the wall, its dome toward it
+            r.part("cyl", -0.04, w / 2, 0, 0.2, d, w * 0.96, STRONGBOX, tex="wood_plank", rx=math.pi / 2)
+            r.part("cube", 0.03, w / 2, 0, 0.04, w * 0.9, d * 0.94, QUEENS_WINE)  # its lining
+            for sz in (-0.4, 0.0, 0.4):  # its straps, bent over the dome
+                r.part("cyl", -0.04, w / 2, sz, 0.22, 0.06, w * 0.98, STRONGBOX_IRON, rx=math.pi / 2)
+        r.part("cube", w / 2 + 0.03, h - 0.14, 0, 0.03, 0.12, 0.1, STRONGBOX_IRON, rz=-0.5)  # the hasp
+        r.part("cube", 0, h - 0.02, 0, w * 0.92, 0.04, d * 0.92, GOLD_DARK)
+        _coin_heap(r, rng, 0, h, 0, 0.9, 0.24)  # over its rim
+        _gems(r, rng, 0, h + 0.1, 0, 0.32, 5)
+        _pearls(r, (w / 2 + 0.02, h + 0.02, -0.34), (w / 2 + 0.02, h + 0.02, 0.18), 0.22)
+        _goblet(r, 0.08, h + 0.14, 0.24, SILVER)
+
+
+def treasure_hoard(r, seed, style=None):
+    """What the watch carried off from Luciana's Castle and hid under the House, its back to the wall at
+    local -X: a `heap` of coin with a crown thrown on it, a goblet and a silver plate leant at the wall;
+    the queen's own treasure `chest`, flung open and spilling; or `sacks`, stuffed and tied, one slit, a
+    little portrait of her in its gilt frame cut from its wall and leant behind them, candlesticks among
+    them. Coins strew the floor round each. Static, baked."""
+    rng = random.Random(seed * 7919 + 31)
+    style = hoard_style(style, seed)
+    if style == "heap":
+        _coin_heap(r, rng, -0.3, 0, 0.05, 1.3, 0.5)
+        _crown(r, -0.25, 0.42, 0.0, 0.35)
+        _gems(r, rng, -0.2, 0.05, 0.1, 0.7, 9)
+        r.part("cyl", -0.88, 0.42, -0.42, 0.62, 0.03, 0.62, SILVER, rz=1.3)  # a platter leant at the wall
+        r.part("cyl", -0.86, 0.42, -0.42, 0.44, 0.032, 0.44, SILVER_DARK, rz=1.3)
+        _goblet(r, 0.3, 0, 0.5, lying=True)
+        _goblet(r, -0.62, 0, 0.62)
+        _candlestick(r, 0.25, 0, -0.45, 0.8)
+        _spill(r, rng, 0.15, 0.0, 0.75, 26)
+    elif style == "chest":
+        _strongbox(r, rng, -0.3, 0.0, 0.0)
+        _spill(r, rng, 0.3, 0.0, 0.66, 30)
+        _gems(r, rng, 0.3, 0.0, 0.0, 0.6, 5)
+        _goblet(r, 0.42, 0, -0.5, lying=True)
+    else:
+        with r.at(-0.86, 0.34, 0.38, rz=0.14):  # the little portrait, leant at the wall
+            r.part("cube", 0, 0, 0, 0.06, 0.66, 0.54, GOLD_DARK)
+            r.part("cube", 0.032, 0, 0, 0.02, 0.5, 0.38, QUEENS_WINE)
+            r.part("sphere", 0.045, 0.06, 0, 0.012, 0.13, 0.1, (176, 160, 136))  # her face, a pale oval
+            r.part("cube", 0.04, -0.12, 0, 0.012, 0.16, 0.26, (60, 30, 36))  # her black
+        _sack(r, -0.58, -0.32, 0.56, 0.4, slit=True)
+        _sack(r, -0.3, 0.42, 0.46, -0.3)
+        _sack(r, 0.12, -0.5, 0.36, 1.1)
+        _candlestick(r, -0.1, 0, 0.0, 2.2, lying=False)
+        _candlestick(r, 0.38, 0, 0.36, -0.4)
+        _coin_heap(r, rng, -0.15, 0, -0.2, 0.36, 0.12)  # out of the slit
+        _spill(r, rng, 0.0, -0.1, 0.8, 24)
+        _gems(r, rng, 0.1, 0.0, 0.0, 0.6, 4)
+
+
+def spilt_coins(r, seed):
+    """The hoard's leavings across a floor where people still walk: coins, a stone or two, a dropped ring
+    and a goblet. Flat, and in the way of no step. Static, baked."""
+    rng = random.Random(seed * 104729 + 7)
+    _spill(r, rng, 0, 0, 0.9, 22)
+    _gems(r, rng, 0, 0.0, 0, 0.8, 3)
+    a = rng.uniform(0, math.tau)
+    r.part("cyl", math.cos(a) * 0.4, 0.02, math.sin(a) * 0.4, 0.09, 0.02, 0.09, GOLD, rx=math.pi / 2, ry=a)
+    if seed % 2:
+        _goblet(r, -0.3, 0, 0.35, SILVER, lying=True)
+
+
+def looters_share(r, seed):
+    """Beside a looter of the watch, what he died over: his own sack, slit, coin strewn round his boots,
+    and the knife that did it."""
+    rng = random.Random(seed * 613 + 5)
+    _sack(r, -0.62, 0.62 if seed % 2 else -0.62, 0.42, seed * 0.7, slit=True)
+    _spill(r, rng, 0.15, 0.0, 0.7, 16)
+    with r.at(0.35, 0.015, -0.3 if seed % 2 else 0.3, ry=seed * 1.1):  # the knife
+        r.part("cube", 0, 0, 0, 0.26, 0.012, 0.035, (150, 150, 156))
+        r.part("cube", -0.17, 0.01, 0, 0.1, 0.03, 0.04, STAKE)
+        r.part("cube", -0.12, 0.01, 0, 0.02, 0.03, 0.1, STRONGBOX_IRON)

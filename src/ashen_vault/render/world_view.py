@@ -1433,6 +1433,18 @@ def _draw_lever(view, rig, p, t):
         models.lever(rig, p.open_t, p.wall, wood=model == "wood")
 
 
+def _draw_watchman(rig, p):
+    """One of the watch, dead against the wall; a `loot` one died over what he stole beside him."""
+    prison_models.watchman_remains(rig, p.tx + p.tz * 2)
+    if "loot" in p.props:
+        verdant_models.looters_share(rig, p.tx + p.tz * 2)
+
+
+# A brazier's look by its `model=`: Herran's iron hand (`castle`), the gilt hearths of Luciana's Three Hearths
+# (`noble`), or the plain bowl on its post.
+BRAZIERS = {"castle": castle_props.castle_brazier, "noble": loom_dressing.noble_brazier}
+
+
 PROP_DRAWERS = {
     "torch": _draw_torch,
     "banner": lambda view, rig, p, t: models.banner(
@@ -1447,10 +1459,8 @@ PROP_DRAWERS = {
     ),
     "urn": lambda view, rig, p, t: models.urn(rig, p.tx * 3 + p.tz * 7, broken=p.open_t > 0, t=p.break_t),
     "altar": _draw_altar,
-    "brazier": lambda view, rig, p, t: (
-        castle_props.castle_brazier(rig, t + p.tx, view.world.is_lit(p))
-        if p.props.get("model") == "castle"
-        else models.brazier(rig, t, lit=view.world.is_lit(p))
+    "brazier": lambda view, rig, p, t: BRAZIERS.get(p.props.get("model"), models.brazier)(
+        rig, t + p.tx, view.world.is_lit(p)
     ),
     "bonfire": lambda view, rig, p, t: models.bonfire(rig, t + p.tx, lit=view.world.is_lit(p)),
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
@@ -1470,7 +1480,7 @@ PROP_DRAWERS = {
     "pillar": lambda view, rig, p, t: _draw_pillar(view, rig, p),
     "sarcophagus": lambda view, rig, p, t: models.sarcophagus(rig, p.tx * 5 + p.tz),
     "prisoner_remains": lambda view, rig, p, t: prison_models.prisoner_remains(rig, p.tx * 5 + p.tz * 3),
-    "watchman_remains": lambda view, rig, p, t: prison_models.watchman_remains(rig, p.tx + p.tz * 2),
+    "watchman_remains": lambda view, rig, p, t: _draw_watchman(rig, p),
     "gaoler_remains": lambda view, rig, p, t: prison_models.gaoler_remains(
         rig, p.tx * 5 + p.tz * 7, _lying(p)
     ),
@@ -1919,6 +1929,17 @@ PROP_DRAWERS.update(
         "hollow_table": lambda view, rig, p, t: verdant_models.hollow_table(rig, _castle_seed(p)),
         "hollow_chair": lambda view, rig, p, t: verdant_models.hollow_chair(rig, _castle_seed(p)),
         "hollow_shelf": lambda view, rig, p, t: verdant_models.hollow_shelf(rig, _castle_seed(p)),
+        "boot_bench": lambda view, rig, p, t: loom_quarters.boot_bench(rig, _castle_seed(p)),
+        "rag_runner": lambda view, rig, p, t: loom_quarters.rag_runner(
+            rig, _castle_seed(p), int(p.props.get("length", "4"))
+        ),
+        "sampler": lambda view, rig, p, t: loom_quarters.sampler(rig, _castle_seed(p)),
+        "rota_board": lambda view, rig, p, t: loom_quarters.rota_board(rig, _castle_seed(p)),
+        "broom_corner": lambda view, rig, p, t: loom_quarters.broom_corner(rig, _castle_seed(p)),
+        "treasure_hoard": lambda view, rig, p, t: verdant_models.treasure_hoard(
+            rig, _castle_seed(p), p.props.get("style")
+        ),
+        "spilt_coins": lambda view, rig, p, t: verdant_models.spilt_coins(rig, _castle_seed(p)),
     }
 )
 LIVE_PARTS["loom_table"] = lambda view, rig, p, t: loom_quarters.loom_table_flame(

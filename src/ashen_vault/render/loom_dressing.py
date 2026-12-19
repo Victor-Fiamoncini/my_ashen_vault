@@ -767,3 +767,62 @@ def lane_bridge(r):
     r.part("cube", 0, -LANE_THICK - 0.05, 0, 0.36, 0.1, 2.0, DRESSED, tex=STONE_TEX)
     for s in (-1, 1):  # corbels where the rib meets the walls
         r.part("cube", 0, -LANE_THICK - 0.18, s * 0.92, 0.3, 0.2, 0.16, DRESSED, tex=STONE_TEX)
+
+
+# --- the Three Hearths --------------------------------------------------------------------------------
+
+BRAZIER_IRON = (44, 42, 48)  # blackened by the years of fires in it
+BRAZIER_GILT = (134, 120, 86)  # tarnished past the frames' gilt, or its own fire would turn it orange
+BRAZIER_ASH = (90, 88, 86)
+BRAZIER_BOWL = 0.95  # the middle of its bowl, as the plain brazier's (`models.brazier`)
+BRAZIER_ROSES = 4  # the roundels round the bowl, one to each side
+
+
+def noble_brazier(r, t, lit=True):
+    """A hearth of the Three Hearths (`brazier model=noble`): the plain fire-bowl on its post (`models.brazier`)
+    made for a queen. A round plinth stepped in gilt on three gilt lion's paws; the post of blackened iron
+    ringed with gilt knops, four gilt scrolls curling up from it under the bowl; the bowl banded in gilt at
+    lip and foot, a roundel on each face with her wine-lacquer rose in it, and a crown of little gilt
+    flames round its rim. Cold, a bowl of grey ash and charred sticks; lit, it burns as the plain one does.
+    It is drawn live, like every fire that can be kindled."""
+    iron, gilt = BRAZIER_IRON, BRAZIER_GILT
+    r.part("cyl", 0, 0.12, 0, 0.62, 0.1, 0.62, iron)  # the plinth, stepped
+    r.part("cyl", 0, 0.185, 0, 0.66, 0.03, 0.66, gilt)
+    r.part("cyl", 0, 0.24, 0, 0.42, 0.08, 0.42, iron)
+    r.part("cyl", 0, 0.29, 0, 0.34, 0.03, 0.34, gilt)
+    for k in range(3):  # its paws, each a pad and three toes
+        a = k * math.tau / 3 + math.pi / 6
+        x, z = math.cos(a) * 0.3, math.sin(a) * 0.3
+        r.part("sphere", x, 0.08, z, 0.2, 0.15, 0.2, gilt)
+        for c in (-0.4, 0.0, 0.4):
+            r.part("sphere", x + math.cos(a + c) * 0.12, 0.035, z + math.sin(a + c) * 0.12, 0.07, 0.07, 0.07,
+                   gilt)  # fmt: skip
+    r.part("cyl", 0, 0.58, 0, 0.12, 0.58, 0.12, iron)  # the post
+    for y, w in ((0.38, 0.18), (0.6, 0.22), (0.8, 0.16)):  # its knops
+        r.part("sphere", 0, y, 0, w, 0.09, w, gilt)
+    for k in range(4):  # the scrolls up to the bowl, each curled back at its foot and its head
+        with r.at(0, 0, 0, ry=k * math.tau / 4 + math.pi / 4):
+            _bar(r, (0.05, 0.64, 0), (0.17, 0.7, 0), 0.03, gilt)
+            _bar(r, (0.17, 0.7, 0), (0.22, 0.82, 0), 0.03, gilt)
+            r.part("sphere", 0.2, 0.66, 0, 0.06, 0.06, 0.04, gilt)
+            r.part("sphere", 0.22, 0.83, 0, 0.05, 0.05, 0.05, gilt)
+    y = BRAZIER_BOWL
+    r.part("cyl", 0, y - 0.13, 0, 0.4, 0.06, 0.4, gilt)  # the collar under the bowl
+    r.part("cyl", 0, y, 0, 0.6, 0.2, 0.6, iron)  # the bowl
+    r.part("cyl", 0, y - 0.085, 0, 0.62, 0.03, 0.62, gilt)  # its bands, at foot and lip
+    r.part("cyl", 0, y + 0.095, 0, 0.66, 0.04, 0.66, gilt)
+    for k in range(BRAZIER_ROSES):  # her rose in a gilt roundel on each face
+        with r.at(0, 0, 0, ry=k * math.tau / BRAZIER_ROSES):
+            r.part("cyl", 0.3, y, 0, 0.13, 0.03, 0.13, gilt, rz=math.pi / 2)
+            r.part("sphere", 0.318, y, 0, 0.04, 0.07, 0.07, LACQUER)
+    for k in range(8):  # the crown of gilt flames round the rim
+        a = (k + 0.5) * math.tau / 8
+        r.part("cone", math.cos(a) * 0.31, y + 0.16, math.sin(a) * 0.31, 0.06, 0.12, 0.06, gilt)
+    if not lit:  # a cold bowl of grey ash and charred sticks
+        r.part("cyl", 0, y + 0.11, 0, 0.5, 0.06, 0.5, BRAZIER_ASH)
+        for k in range(3):
+            r.part("cube", 0, y + 0.15, 0, 0.42, 0.05, 0.05, (40, 32, 26), ry=k * 1.05)
+        return
+    flicker = 1 + math.sin(t * 13) * 0.12
+    r.part("cone", 0, y + 0.25, 0, 0.4 * flicker, 0.45 * flicker, 0.4 * flicker, (255, 150, 50), glow=True)
+    r.part("cone", 0, y + 0.25, 0, 0.22, 0.6 * flicker, 0.22, (255, 230, 140), glow=True)
