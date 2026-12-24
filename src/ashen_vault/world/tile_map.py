@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from ashen_vault.util import rround
 from ashen_vault.world import thin_walls
 
+FLUSH_SEAT = 0.67  # and where chests stand hard against it (`[meta] chests = flush`)
 SEAT_DEPTH = 0.6  # how far a chest is pushed back from its tile's centre toward the wall behind it
 
 
@@ -61,6 +62,9 @@ class Tile:
     # Ground fog lying over this floor (`mist=<metres>` in the legend: how deep it lies; 0 for none).
     # Only drawn (`world/ground_fog.py`): it hides nothing and stops nothing.
     mist: float = 0.0
+    # The light a river at the bottom of its gorge throws up the cliffs over it (`gleam=r,g,b` in the
+    # legend): the moon off the water. It fades toward the brinks (`render/mesh_builder.py`).
+    gleam: tuple[float, float, float] | None = None
     # What the walls round this floor are faced with, seen from it (`lining=<tex>` in the legend: the
     # prison's ossuary, its skulls only inside), whatever the walls' own texture shows elsewhere.
     lining: str | None = None
@@ -204,6 +208,11 @@ class TileMap:
             if self[tx + dx, tz + dz].solid:
                 return yaw
         return None
+
+    @property
+    def flush_chests(self):
+        """Whether this map's chests stand hard against their walls, with no gap behind them."""
+        return self.meta.get("chests") == "flush"
 
     def seated(self, tx, tz, yaw, depth=SEAT_DEPTH):
         """Where something facing `yaw` on (tx, tz) stands once pushed back against the wall behind

@@ -808,6 +808,7 @@ LYRA_MOSS = (78, 96, 54)
 LYRA_SCALE = 2.4  # how many times a chapel idol's girth she has
 LYRA_STRETCH = 1.35  # and how much taller again she stands, for her tile's sake
 LYRA_PLINTH = 1.76  # the height of her two-stepped plinth, in metres
+LYRA_WHOLE, LYRA_ELBOWED = 0.22, 0.6  # rolls under these leave an arm whole, or snapped below the elbow
 LYRA_ARMS = (1.6, 1.4, 1.2)  # the shoulder height of each pair of arms, as on `old_idol`
 
 
@@ -850,6 +851,17 @@ def _lyra_fallen_arm(r, seed, i, side, pieces, stone, dark):
             if n == 0:
                 _fracture(r, 0, th / 2, 0, th * 1.1, dark, _lyra_roll(seed, 70 + i))  # where it snapped
         r.part("cube", px + 0.1 * s, th * 0.3, 0, 0.2 * s, 0.05 * s, 0.16 * s, _dim(stone, 1.05))  # its palm
+
+
+def lyra_arm_at(k, side):
+    """Shoulder, elbow and wrist of one of a colossus's arms, in metres on her own tile (`lyra_ruin`)."""
+    s = LYRA_SCALE
+    return tuple((x * s, LYRA_PLINTH + y * LYRA_STRETCH * s, z * s) for x, y, z in _lyra_arm(k, side))
+
+
+def lyra_arm_whole(seed, k, side, elbow=False):
+    """Whether that arm of the colossus at `seed` still reaches its palm, or its `elbow` at least."""
+    return _lyra_roll(seed, 10 + k * 2 + (side > 0)) < (LYRA_ELBOWED if elbow else LYRA_WHOLE)
 
 
 def lyra_ruin(r, seed):
@@ -904,12 +916,12 @@ def lyra_ruin(r, seed):
         for j, (k, side) in enumerate((k, side) for k in range(3) for side in (-1, 1)):
             sh, el, wr = _lyra_arm(k, side)
             roll = _lyra_roll(seed, 10 + j)
-            if roll < 0.22:  # still whole, reaching out with its palm up
+            if roll < LYRA_WHOLE:  # still whole, reaching out with its palm up
                 _bar(r, sh, el, 0.13, stone)
                 _bar(r, el, wr, 0.11, stone)
                 r.part("cube", wr[0] + 0.06, wr[1] + 0.02, wr[2], 0.2, 0.05, 0.16, _dim(stone, 1.05))
                 continue
-            if roll < 0.6:  # snapped below the elbow
+            if roll < LYRA_ELBOWED:  # snapped below the elbow
                 cut = 0.2 + 0.25 * _lyra_roll(seed, 20 + j)
                 bp = tuple(_mix(a, b, cut) for a, b in zip(el, wr, strict=True))
                 _bar(r, sh, el, 0.13, stone)

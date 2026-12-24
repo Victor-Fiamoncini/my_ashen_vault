@@ -29,8 +29,10 @@ from ashen_vault.render.rig import Rig
 from ashen_vault.util import rround
 from ashen_vault.world import (
     castle_puzzles,
+    currents,
     doors,
     fences,
+    gorge,
     great_gate,
     ground_fog,
     sea,
@@ -55,11 +57,12 @@ from ashen_vault.world.world import (
     maiden_door,
 )
 
+CAST_BRIDGES = ("cast", "slab")  # the Verdant Hollow's Old Span and Low Span, baked like props
 LADDER_BACK = 0.7  # metres a sewer ladder stands back from its tile's middle, against the wall behind
 
 DOOR_FRAME_SKY = 5.2  # an iron door's masonry under the open sky: tall enough to hide its raised leaf
 
-WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where the lifts' call plates (the Undertunnel's) are rough timber
+WOODEN_LIFT_MAPS = ("verdant_hollow",)  # where a plain lift's call plates are rough timber
 CASTLE_LIFT_MAPS = ("herrans_castle",)  # where a cage lift's call plates bear Herran's hand
 
 FALL_LIP = 0.4  # metres below the vault a waterfall without its own `top` spills from
@@ -77,6 +80,8 @@ MIST_NEAR = 4.0  # metres from the eye within which the ground fog parts round y
 MIST_RGB = (168, 170, 178)  # the ground fog's own pale ash-grey
 MIST_TINT = tuple(c / 255 * prop_bake.BAKE_SCALE for c in MIST_RGB)  # as a baked prop's colour is halved
 MIST_GAIN = 1.1  # mist catches the light: a sheet is lit this much over the light baked where it lies
+FOAM_TINT = (prop_bake.BAKE_SCALE,) * 3  # a river's foam, in its textures' own colours
+FOAM_FLOOR = 0.16  # what light it keeps in the dark, so the river is seen to run at the bottom of its gorge
 MIST_FLOOR = 0.06  # and keeps this much of its own pallor in the dark
 
 BEHIND_MARGIN = 3.0  # metres behind the eye a prop may reach and still poke into view (a wide model)
@@ -111,6 +116,10 @@ class WorldView:
         self._meshes = []
         self._sea = None  # the open sea's mesh (`world/sea.py`), drawn with its own thin fog
         self._mist = []  # (mesh, layer) of each sheet of the ground fog (`world/ground_fog.py`)
+        self._flows = currents.flows(
+            world.map
+        )  # the floor textures that run, and how fast (`world/currents.py`)
+        self._foam = []  # (mesh, sheet) of the foam over a gorge's river
         self._glitter = None  # (key, mesh) of the sun's path of glints on it
         self._baked = []  # (mesh, tex, chunk, landmark, (cx, cz, reach)) of the static props, `prop_bake`
         self._spans = {}  # ((chunk, landmark), tex): that batch's `prop_bake.Span`s
@@ -129,6 +138,55 @@ class WorldView:
         self._mist = [
             (self.gpu.upload_batch(b), k) for k, b in enumerate(self.mist_batches()) if b.vertex_count
         ]
+
+        self._foam = [
+            (self.gpu.upload_batch(b), k) for k, b in enumerate(self.foam_batches()) if b.vertex_count
+        ]
+
+    def foam_batches(self):
+        """One batch per sheet of foam (`currents.SHEETS`) over the gorge's river: streaks down all of it
+        and some way past the grid's edges, white water where it breaks."""
+        map_ = self.world.map
+        out = [Batch(light=[]) for _ in currents.SHEETS]
+        if not currents.river_flow(map_):
+            return out
+        size = TileMap.TILE
+        white = currents.white_tiles(map_)
+        for (tx, tz), y in currents.river_tiles(map_).items():
+            box = (tx * size, tz * size, (tx + 1) * size, (tz + 1) * size)
+            self._foam_quad(out[0], *box, y + currents.FOAM_Y)
+            if (tx, tz) in white:
+                self._foam_quad(out[1], *box, y + currents.FOAM_Y * 1.6)
+        for reach in gorge.reaches(map_):
+            for x0, z0, x1, z1 in gorge.river_cells(reach):
+                if min(abs(x0 - reach.edge), abs(x1 - reach.edge)) < currents.FAR_FOAM:
+                    self._foam_quad(out[0], x0, z0, x1, z1, reach.floor + currents.FOAM_Y)
+        return out
+
+    def _foam_quad(self, batch, x0, z0, x1, z1, y):
+        pts = [(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)]
+        for n in (0, 1, 2, 0, 2, 3):
+            px, py, pz = pts[n]
+            batch.verts.extend(pts[n])
+            batch.uvs.extend((px / currents.FOAM_SPAN, pz / currents.FOAM_SPAN))
+            batch.colors.extend(FOAM_TINT)
+            batch.light.extend(c + FOAM_FLOOR for c in self.builder.model_light_at(px, py, pz))
+
+    def _draw_land(self, gpu):
+        """The map's mesh, the water in it sliding the way it runs, and the foam over a gorge's river."""
+        t = self.world._time
+        for mesh, tex in self._meshes:
+            flow = self._flows.get(tex)
+            if flow:
+                gpu.set_vec2("uvShift", currents.water_shift(flow, t))
+            gpu.draw_world_batch(mesh, tex)
+            if flow:
+                gpu.set_vec2("uvShift", (0.0, 0.0))
+        for mesh, k in self._foam:
+            gpu.set_vec2("uvShift", currents.foam_shift(k, currents.river_flow(self.world.map), t))
+            gpu.draw_baked_batch(mesh, currents.SHEETS[k][0])
+        if self._foam:
+            gpu.set_vec2("uvShift", (0.0, 0.0))
 
     def mist_batches(self):
         """One batch per sheet of the map's ground fog (`world/ground_fog.py`): 1 m squares (so the
@@ -176,6 +234,9 @@ class WorldView:
         for mesh, _ in self._mist:
             self.gpu.unload_mesh(mesh)
         self._mist = []
+        for mesh, _ in self._foam:
+            self.gpu.unload_mesh(mesh)
+        self._foam = []
         if self._sea is not None:
             self.gpu.unload_mesh(self._sea)
             self._sea = None
@@ -206,15 +267,42 @@ class WorldView:
                 baker.group = (prop_bake.chunk_of(p.tx, p.tz), p.kind in LANDMARKS)
                 # big enough for the light to change across it (a colossal pillar, from floor to vault)
                 baker.spread = p.kind in (*LANDMARKS, "royal_carpet") or p.props.get("model") == "colossal"
-                self._model_light(baker, p.x, p.y + 1.0, p.z)
+                if p.kind == "earth_face":  # on the wall's face: lit as the room before it is
+                    self._model_light(baker, p.x + math.cos(p.yaw), p.y + 1.0, p.z + math.sin(p.yaw))
+                elif p.kind == "cliff_growth":  # on the cliff's face: lit as the open gorge before it is
+                    self._model_light(baker, p.x + math.cos(p.yaw), p.y + 3.0, p.z + math.sin(p.yaw))
+                else:
+                    self._model_light(baker, p.x, p.y + 1.0, p.z)
                 with rig.entity(p.x, p.y, p.z, p.yaw):
                     self._draw_prop(rig, p)
+            self._bake_spans(rig, baker)
         finally:
             self._baking = False
         self._spans = baker.spans
         for ((chunk, landmark), tex), batch in baker.batches.items():
             bounds = prop_bake.batch_bounds(batch)
             self._baked.append((self.gpu.upload_batch(batch), tex, chunk, landmark, bounds))
+
+    def _bake_spans(self, rig, baker):
+        """Bakes the Hollow's bridges (CAST_BRIDGES) in with the props, as landmarks over their gorge: they
+        stand from the start and never move, and are far too overgrown to draw part by part each frame."""
+        for pl in self.world.terrain.platforms:
+            if pl.kind != "bridge" or pl.model not in CAST_BRIDGES:
+                continue
+            tx, tz = TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)
+            baker.group = (prop_bake.chunk_of(tx, tz), True)
+            baker.spread = True
+            self._model_light(baker, pl.x, pl.deck + 0.5, pl.z)
+            self._draw_cast_bridge(rig, pl)
+
+    def _draw_cast_bridge(self, rig, pl):
+        world = self.world
+        tile = tx, tz = TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)
+        with rig.at(pl.x, pl.deck, pl.z, ry=world._bridge_hinge.get(tile, 0.0)):
+            if pl.model == "cast":
+                verdant_models.cast_span(rig, world._bridge_spans[tile], tx * 7 + tz * 31)
+            else:
+                verdant_models.low_span(rig, *world._bridge_runs[tile], pl.deck - pl.bottom, tx * 7 + tz * 31)
 
     def add_light(self, spec):
         """Adds the light of a fire just kindled (the entity `spec`) to the map's mesh and the baked
@@ -286,8 +374,7 @@ class WorldView:
     def draw(self, rig, gpu, fog_range=(8.0, 40.0), dark=0.0, veil=False):
         world = self.world
         player = world.player
-        for mesh, tex in self._meshes:
-            gpu.draw_world_batch(mesh, tex)
+        self._draw_land(gpu)
         self._draw_sea(gpu, fog_range, dark, veil)
         gpu.set_float("isModel", 1.0)
         sight = world.meta.get("fog_range", [0, 40])[1] + 2
@@ -324,18 +411,23 @@ class WorldView:
             with rig.at(x, y, z):
                 models.thorn_plant(rig, tx * 7 + tz * 3, world._time, rise)
         for pl in world.terrain.platforms:
+            cast = pl.kind == "bridge" and pl.model in CAST_BRIDGES
+            if cast and self._baked:
+                continue
             stone = pl.kind == "bridge" and pl.rise
             # A stone bridge is a landmark over its gorge, drawn as far as the eye can see.
             if math.hypot(pl.x - player.x, pl.z - player.z) > (sight if stone else far):
+                continue
+            if cast:
+                self._model_light(gpu, pl.x, pl.deck + 0.5, pl.z)
+                self._draw_cast_bridge(rig, pl)
                 continue
             if stone:  # a stone bridge, sunk in its chasm or rising out of it
                 y = pl.risen_y
                 self._model_light(gpu, pl.x, y + 0.5, pl.z)
                 span = world._bridge_spans[TileMap.tile_coord(pl.x), TileMap.tile_coord(pl.z)]
                 with rig.at(pl.x, y, pl.z):
-                    moon_models.great_bridge(
-                        rig, span, world._time, moving=not pl.locked and not pl.afloat, old=pl.model == "old"
-                    )
+                    moon_models.great_bridge(rig, span, world._time, moving=not pl.locked and not pl.afloat)
                 continue
             self._model_light(gpu, pl.x, pl.deck + 0.5, pl.z)
             shake = math.sin(world._time * 40) * 0.03 * pl.creaking
@@ -360,8 +452,6 @@ class WorldView:
                             fen_models.rotten_drawbridge(rig, pl.lowered, *world._bridge_runs[tile])
                         elif pl.model == "watchtower":
                             fen_models.watchtower_bridge(rig, pl.lowered, *world._bridge_runs[tile])
-                        elif pl.model == "log":
-                            models.fallen_log(rig, tile[0] * 7 + tile[1] * 3)
                         elif pl.model == "lane":
                             loom_dressing.lane_bridge(rig)
                         else:
@@ -788,7 +878,10 @@ class WorldView:
         elif k == "shelf":
             town_models.shelf(rig, seed)
         elif k == "hearth":
-            town_models.hearth(rig, t + p.tx)
+            if "chimney" in p.props:
+                verdant_models.hearth(rig, p.props["chimney"], self._ceil_h(p), t + p.tx)
+            else:
+                town_models.hearth(rig, t + p.tx)
         elif k == "fence":  # its hurdles run on into the fences and walls beside it
             town_models.fence(rig, seed, fences.fence_arms(world.map, p.tx, p.tz, world._fences))
         elif k == "lamp_post":
@@ -878,6 +971,13 @@ def _draw_altar(view, rig, p, t):
         models.warden_altar(rig, p.open_t > 0, t, p.props.get("model", "warden"))
 
 
+def _draw_lyra(view, rig, p, t):
+    """A colossus of Lyra, broken as its `seed=` (or its tile) has it; `model=overgrown` is the jungle's."""
+    seed = int(p.props.get("seed", p.tx * 7 + p.tz))
+    draw = verdant_models.lyra_overgrown if p.props.get("model") == "overgrown" else prison_models.lyra_ruin
+    draw(rig, seed)
+
+
 def _draw_door(view, rig, p, t):
     world = view.world
     if p.props.get("boss"):
@@ -924,9 +1024,12 @@ def _draw_door(view, rig, p, t):
         if style == "loom":  # carved stone and gilt, lit as the room you see it from, not its dark doorway
             portals = _portal_sides(world, p)
             _infill_light(view, rig, p, 4.0)
-        walled = walled or style in ("cell", "loom")
+        elif style == "chamber":  # its wood too is lit as the room you see it from
+            _infill_light(view, rig, p, 3.0)
+        walled = walled or style in ("cell", "loom", "chamber")
         models.door(rig, p.open_t, p.axis, style=style, frame=frame, eyes=eyes, t=t, bar=bar, capped=capped,
-                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None)  # fmt: skip
+                    swing=swing, portals=portals, wall_tex=_flank_tex(world, p) if walled else None,
+                    look=p.props.get("style"))  # fmt: skip
 
 
 def _portal_sides(world, p):
@@ -1086,6 +1189,7 @@ CRACK_TONES = {
     "moonstone": moon_models.MOON_CRACK,
     "black_brick": fortress_props.BRICK_CRACK,
     "cliff_rock": fortress_props.ROCK_CRACK,
+    "gorge": verdant_models.GORGE_CRACK,
 }
 
 
@@ -1329,6 +1433,18 @@ def _draw_lever(view, rig, p, t):
         models.lever(rig, p.open_t, p.wall, wood=model == "wood")
 
 
+def _draw_watchman(rig, p):
+    """One of the watch, dead against the wall; a `loot` one died over what he stole beside him."""
+    prison_models.watchman_remains(rig, p.tx + p.tz * 2)
+    if "loot" in p.props:
+        verdant_models.looters_share(rig, p.tx + p.tz * 2)
+
+
+# A brazier's look by its `model=`: Herran's iron hand (`castle`), the gilt hearths of Luciana's Three Hearths
+# (`noble`), or the plain bowl on its post.
+BRAZIERS = {"castle": castle_props.castle_brazier, "noble": loom_dressing.noble_brazier}
+
+
 PROP_DRAWERS = {
     "torch": _draw_torch,
     "banner": lambda view, rig, p, t: models.banner(
@@ -1343,23 +1459,28 @@ PROP_DRAWERS = {
     ),
     "urn": lambda view, rig, p, t: models.urn(rig, p.tx * 3 + p.tz * 7, broken=p.open_t > 0, t=p.break_t),
     "altar": _draw_altar,
-    "brazier": lambda view, rig, p, t: (
-        castle_props.castle_brazier(rig, t + p.tx, view.world.is_lit(p))
-        if p.props.get("model") == "castle"
-        else models.brazier(rig, t, lit=view.world.is_lit(p))
+    "brazier": lambda view, rig, p, t: BRAZIERS.get(p.props.get("model"), models.brazier)(
+        rig, t + p.tx, view.world.is_lit(p)
     ),
     "bonfire": lambda view, rig, p, t: models.bonfire(rig, t + p.tx, lit=view.world.is_lit(p)),
     "giant_mushroom": lambda view, rig, p, t: models.giant_mushroom(rig, p.tx * 5 + p.tz * 3, t),
     "shelf_fungus": lambda view, rig, p, t: models.shelf_fungus(rig, p.tx * 3 + p.tz * 7, t),
-    "mushrooms": lambda view, rig, p, t: models.mushrooms(rig, p.tx * 7 + p.tz * 5),
-    "chest": lambda view, rig, p, t: models.chest(rig, p.open_t > 0, p.props.get("model", "wood")),
+    "mushrooms": lambda view, rig, p, t: models.mushrooms(
+        rig, p.tx * 7 + p.tz * 5, p.props.get("style") == "faded"
+    ),
+    "chest": lambda view, rig, p, t: models.chest(
+        rig,
+        p.open_t > 0,
+        p.props.get("model", "wood"),
+        models.CHEST_LID_FLUSH if view.world.map.flush_chests else models.CHEST_LID,
+    ),
     "door": _draw_door,
     "gate": _draw_gate,
     "lever": _draw_lever,
     "pillar": lambda view, rig, p, t: _draw_pillar(view, rig, p),
     "sarcophagus": lambda view, rig, p, t: models.sarcophagus(rig, p.tx * 5 + p.tz),
     "prisoner_remains": lambda view, rig, p, t: prison_models.prisoner_remains(rig, p.tx * 5 + p.tz * 3),
-    "watchman_remains": lambda view, rig, p, t: prison_models.watchman_remains(rig, p.tx + p.tz * 2),
+    "watchman_remains": lambda view, rig, p, t: _draw_watchman(rig, p),
     "gaoler_remains": lambda view, rig, p, t: prison_models.gaoler_remains(
         rig, p.tx * 5 + p.tz * 7, _lying(p)
     ),
@@ -1368,7 +1489,11 @@ PROP_DRAWERS = {
     ),
     "carcass": lambda view, rig, p, t: prison_models.carcass(rig, p.tx * 7 + p.tz * 3),
     "old_idol": lambda view, rig, p, t: prison_models.old_idol(rig, p.tx * 7 + p.tz),
-    "lyra_statue": lambda view, rig, p, t: prison_models.lyra_ruin(rig, p.tx * 7 + p.tz),
+    "lyra_statue": _draw_lyra,
+    "noble_fence": lambda view, rig, p, t: verdant_models.noble_fence(
+        rig, p.tx * 7 + p.tz * 3, p.props.get("style")
+    ),
+    "paving_growth": lambda view, rig, p, t: verdant_models.paving_growth(rig, p.tx * 7 + p.tz * 3),
     "cage": lambda view, rig, p, t: (
         models.beam_cage(rig, t, p.tx * 3 + p.tz, p.beam, p.props.get("state"))
         if p.beam
@@ -1396,7 +1521,7 @@ PROP_DRAWERS = {
     "tree": _draw_tree,
     "far_tree": _draw_far_tree,
     "jungle_tree": lambda view, rig, p, t: models.jungle_tree(rig, p.tx * 7 + p.tz, t),
-    "fungus": lambda view, rig, p, t: models.fungus(rig, p.tx * 5 + p.tz, t),
+    "fungus": lambda view, rig, p, t: models.fungus(rig, p.tx * 5 + p.tz, t, p.props.get("style") == "faded"),
     "pickup": lambda view, rig, p, t: models.pickup(rig, t, p.props.get("item")),
     "remnant": lambda view, rig, p, t: cemetery_models.remnant(rig, t),
     "npc": _draw_npc,
@@ -1507,6 +1632,18 @@ PROP_DRAWERS = {
     "fen_reeds": lambda view, rig, p, t: fen_models.fen_reeds(rig, p.tx * 7 + p.tz * 3),
     "ceiling_roots": lambda view, rig, p, t: verdant_models.ceiling_roots(
         rig, p.props["tuft"], view._ceil_h(p)
+    ),
+    "chimney_stack": lambda view, rig, p, t: verdant_models.chimney(
+        rig, p.props["style"], float(p.props["roof"])
+    ),
+    "earth_face": lambda view, rig, p, t: verdant_models.earth_face(
+        rig, p.props["look"], float(p.props["height"]), int(p.props["seed"])
+    ),
+    "broken_pier": lambda view, rig, p, t: verdant_models.broken_pier(
+        rig, _wall_top(view, p) - p.y, p.tx * 7 + p.tz * 3
+    ),
+    "cliff_growth": lambda view, rig, p, t: verdant_models.cliff_growth(
+        rig, p.props["style"], float(p.props["height"]), int(p.props["seed"])
     ),
     "grass_tuft": lambda view, rig, p, t: verdant_models.grass_tuft(rig, p.tx * 7 + p.tz * 3),
     "sunken_hut": lambda view, rig, p, t: fen_models.sunken_hut(rig, p.tx * 7 + p.tz * 3),
@@ -1737,6 +1874,7 @@ PROP_DRAWERS.update(
         "banquet_table": lambda view, rig, p, t: loom_dressing.banquet_table(
             rig, *_banquet_place(view.world, p)
         ),
+        "chandelier": lambda view, rig, p, t: loom_dressing.chandelier(rig, _castle_seed(p), view._ceil_h(p)),
         "rose_bed": lambda view, rig, p, t: loom_models.rose_bed(rig, _castle_seed(p)),
         "dry_fountain": lambda view, rig, p, t: loom_models.dry_fountain(rig, _castle_seed(p)),
         "web_span": lambda view, rig, p, t: loom_models.web_span(
@@ -1766,6 +1904,7 @@ def _draw_painting_flames(view, rig, p, t):
 
 LIVE_PARTS["great_painting"] = _draw_painting_flames
 LIVE_PARTS["lyra_shrine"] = lambda view, rig, p, t: loom_workrooms.shrine_flames(rig, t)
+LIVE_PARTS["chandelier"] = lambda view, rig, p, t: loom_dressing.chandelier_flames(rig, view._ceil_h(p), t)
 LIVE_PARTS["banquet_table"] = lambda view, rig, p, t: loom_dressing.banquet_flames(
     rig, *_banquet_place(view.world, p), t
 )
@@ -1790,9 +1929,23 @@ PROP_DRAWERS.update(
         "hollow_table": lambda view, rig, p, t: verdant_models.hollow_table(rig, _castle_seed(p)),
         "hollow_chair": lambda view, rig, p, t: verdant_models.hollow_chair(rig, _castle_seed(p)),
         "hollow_shelf": lambda view, rig, p, t: verdant_models.hollow_shelf(rig, _castle_seed(p)),
+        "boot_bench": lambda view, rig, p, t: loom_quarters.boot_bench(rig, _castle_seed(p)),
+        "rag_runner": lambda view, rig, p, t: loom_quarters.rag_runner(
+            rig, _castle_seed(p), int(p.props.get("length", "4"))
+        ),
+        "sampler": lambda view, rig, p, t: loom_quarters.sampler(rig, _castle_seed(p)),
+        "rota_board": lambda view, rig, p, t: loom_quarters.rota_board(rig, _castle_seed(p)),
+        "broom_corner": lambda view, rig, p, t: loom_quarters.broom_corner(rig, _castle_seed(p)),
+        "treasure_hoard": lambda view, rig, p, t: verdant_models.treasure_hoard(
+            rig, _castle_seed(p), p.props.get("style")
+        ),
+        "spilt_coins": lambda view, rig, p, t: verdant_models.spilt_coins(rig, _castle_seed(p)),
     }
 )
 LIVE_PARTS["loom_table"] = lambda view, rig, p, t: loom_quarters.loom_table_flame(
     rig, _castle_seed(p), t, p.props.get("style")
+)
+LIVE_PARTS["chimney_stack"] = lambda view, rig, p, t: verdant_models.chimney_smoke(
+    rig, t + p.tx, float(p.props["roof"])
 )
 LIVE_PARTS["hollow_table"] = lambda view, rig, p, t: verdant_models.hollow_table_flame(rig, t + p.tx)

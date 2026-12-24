@@ -78,6 +78,7 @@ LIGHT_KINDS = (
     "specimen_tube",
     "lyra_shrine",
     "hollow_table",
+    "chandelier",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -96,6 +97,7 @@ LIGHT_Y = {
     "specimen_tube": "1.5",
     "lyra_shrine": "1.9",
     "hollow_table": "1.3",
+    "chandelier": "3.7",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -128,7 +130,7 @@ LIGHT_COLOR = {
     "energy_core": "0.45,1.25,1.0",
     "fungus": "0.3,0.85,0.65",
     "sump_caps": "0.62,0.74,0.3",
-    "giant_mushroom": "0.55,0.35,0.85",
+    "giant_mushroom": "0.46,0.4,0.48",  # a dull mauve, as its gills
     "shelf_fungus": "0.25,0.7,0.75",
     "bonfire": "1.0,0.55,0.25",
     "hearth": "1.0,0.6,0.3",
@@ -151,6 +153,7 @@ LIGHT_COLOR = {
     "moss_shelf": "0.28,0.62,0.95",
     "specimen_tube": "0.46,0.48,0.24",  # the stale yellow-green of the fluid in it
     "lyra_shrine": "1.0,0.82,0.62",  # candles on pale stone
+    "chandelier": "1.3,0.8,0.45",  # as the candelabra's
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -185,6 +188,7 @@ LIGHT_RADIUS = {
     "specimen_tube": "4.5",
     "lyra_shrine": "6",
     "hollow_table": "5",
+    "chandelier": "10",
     "candelabra": "7",
     "vat": "4",
 }
@@ -278,6 +282,10 @@ def _cells_reached(light):
     return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
 
 
+GLEAM_TOP = 10.6  # metres over a river where the light it throws up its gorge (a `gleam`) is gone
+GLEAM_FADE = 5.0  # metres below that over which it fades
+
+
 class MeshBuilder:
     def __init__(self, map_, lights=()):
         self.map = map_
@@ -302,6 +310,9 @@ class MeshBuilder:
         # On a map whose gorge is open (`world/gorge.py`), its chasm runs on past the grid's edges.
         self.open_gorge = gorge.is_open(map_)
         self._open_rim = gorge.open_rim(map_)  # edge tiles the gorge and its banks run on past
+        self._gleams = any(
+            tile.gleam for _, _, tile in map_.each_tile()
+        )  # whether any river lights its gorge
         self._into = None  # the batch quads go into instead of their texture's, while it is set
         self._model_light = {}  # light for models, by spot on a MODEL_LIGHT_GRID
 
@@ -314,6 +325,9 @@ class MeshBuilder:
         if wall is not None:  # a sconce, a bracket fungus, a hearth or a window: up against the wall
             x, z = map_.backed(e.tx, e.tz, wall, 0.6)
             height = LIGHT_Y_WALL.get(e.kind, "1.9")
+        if e.kind == "chandelier" and "shift" in e.props:  # hung off its tile's middle, as over a table
+            dx, dz = (float(v) for v in e.props["shift"].split(","))
+            x, z = x + dx, z + dz
         y = map_[e.tx, e.tz].floor + float(e.props.get("rise", "0")) + float(e.props.get("y", height))
         color = [float(c) for c in e.props.get("color", LIGHT_COLOR.get(e.kind, "1.0,0.62,0.32")).split(",")]
         # The energy core's `radius=` is the reach it sustains golems within; its light's is `light_radius=`.
@@ -368,11 +382,31 @@ class MeshBuilder:
         """Light reaching a point, without shadows. Used for models too. A dark tile keeps only part
         of the ambient light; the point is nudged along its normal so a wall face takes the
         darkness of the tile it faces."""
-        keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
-        rgb = [c * keep for c in self.ambient]
+        gleam = self._gleam(x + nx * 0.05, y, z + nz * 0.05) if self._gleams else None
+        if gleam is not None:
+            rgb = [c + g for c, g in zip(self.ambient, gleam, strict=True)]
+        else:
+            keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
+            rgb = [c * keep for c in self.ambient]
         for l in self._light_cells.get(_cell(x, z), ()):
             _shine(l, rgb, x, y, z, nx, ny, nz)
         return rgb
+
+    def _gleam(self, x, y, z):
+        """The moonlight a river throws up its gorge (a tile's `gleam`) at a point over it: whole up the
+        cliffs, fading out over GLEAM_FADE below GLEAM_TOP. None anywhere else, under the river
+        too, in a culvert. Past the grid's edges the gorge runs on as it left them, and so does its
+        light."""
+        tx = min(max(TileMap.tile_coord(x), 0), self.map.width - 1)
+        tile = self.map[tx, TileMap.tile_coord(z)]
+        if tile.gleam is None:
+            return None
+        # where the river is drawn over a culvert: over the wall's cap or the passage's roof
+        river = tile.top if tile.solid else tile.floor if tile.roof is None else tile.roof
+        if y < river - 0.01:
+            return None
+        k = min(max((GLEAM_TOP - (y - river)) / GLEAM_FADE, 0.0), 1.0)
+        return [c * k for c in tile.gleam]
 
     def _file_light(self, light):
         """Adds `light` to the lights and to every LIGHT_CELL square its radius could reach."""

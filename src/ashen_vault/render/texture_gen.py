@@ -46,12 +46,19 @@ def all_textures():
         "mud": mud(),
         "bog": bog(),
         "rapids": rapids(),
+        "greenwater": greenwater(),
+        "river_foam": river_foam(),
+        "white_water": white_water(),
         "thorns": thorns(),
         "cliff_rock": cliff_rock(),
+        "gorge_rock": gorge_rock(),
         "ravine": ravine(),
         "log_wall": log_wall(),
         "daub_wall": daub_wall(),
         "earth_wall": earth_wall(),
+        "cast_stone": cast_stone(),
+        "cast_deck": cast_deck(),
+        "noble_paving": noble_paving(),
         "ossuary": ossuary(),
         "web_wall": web_wall(),
         "black_brick": black_brick(),
@@ -740,6 +747,49 @@ def rapids():
     return build(px)
 
 
+def greenwater():
+    """The Greenwater at the bottom of its gorge, running toward +x: deep green, drawn out in long dark
+    strands by its current, a thread of pale water here and there between them."""
+
+    def px(x, y):
+        bend = noise(x, y, 16, 2701) * 7
+        strand = noise(x, rround(y * 2 + bend) % SIZE, 8, 2702)
+        n = fbm(x, y, 2703)
+        c = tint([44, 90, 86], 0.78 + strand * 0.55 + (n - 0.5) * 0.3)
+        if strand > 0.8 and noise(x, y, 16, 2704) > 0.45:
+            return tint([104, 142, 128], 0.75 + n * 0.3)
+        return c
+
+    return build(px)
+
+
+def river_foam():
+    """Streaks of foam drawn out along a fast river (+x), see-through between them."""
+
+    def px(x, y):
+        row = y // 2
+        streak = noise((x + int(hash_(0, row, 2711) * SIZE)) % SIZE, row * 8 % SIZE, 16, 2712 + row)
+        if streak > 0.83 and noise(x, y, 16, 2713) > 0.36:
+            return (*tint([184, 208, 192], 0.72 + fbm(x, y, 2714) * 0.4), 255)
+        return 0, 0, 0, 0
+
+    return build(px)
+
+
+def white_water():
+    """Broken water round a pier and down its wake: torn scraps of foam, see-through between them."""
+
+    def px(x, y):
+        torn = (
+            noise(x, y, 8, 2721) * 0.45 + noise(x, (y * 2) % SIZE, 8, 2722) * 0.4 + hash_(x, y, 2723) * 0.15
+        )
+        if torn > 0.61:
+            return (*tint([206, 222, 208], 0.74 + fbm(x, y, 2724) * 0.4), 255)
+        return 0, 0, 0, 0
+
+    return build(px)
+
+
 def thorns():
     """Leaf litter overgrown with a mat of dark briars and pale thorns."""
 
@@ -768,6 +818,26 @@ def cliff_rock():
         if band > 0.7 and hash_(x, y, 223) > 0.55:
             return tint([66, 96, 46], 0.7 + n * 0.4)  # moss growing in it
         return tint([108, 100, 88], k)
+
+    return build(px)
+
+
+def gorge_rock():
+    """The Greenwater's gorge: pale rock the river has cut down through, in broad sloping beds split by
+    fine upright cracks, wet shining down it and moss along the beds."""
+
+    def px(x, y):
+        n = fbm(x, y, 2801)
+        bed = math.sin((y + noise(x, y, 16, 2802) * 11) * math.tau / 32)
+        split = abs(x + noise(x, y, 8, 2803) * 9 - 4 - (21 if y < 32 else 47))  # its crack jogs at each bed
+        if bed > 0.93:
+            return tint([46, 46, 38], 0.8 + n * 0.3)  # the gap under a bed
+        if split < 0.9 and noise(x, y, 16, 2804) > 0.3:
+            return tint([52, 50, 42], 0.8 + n * 0.3)
+        if bed > 0.72 and hash_(x, y, 2805) > 0.4:
+            return tint([92, 124, 62], 0.7 + n * 0.45)  # moss on its lip
+        c = tint([152, 148, 126], 0.62 + (n - 0.5) * 0.5 + bed * 0.1)
+        return tint(c, 0.78) if noise(x, 0, 8, 2806) > 0.68 else c  # wet
 
     return build(px)
 
@@ -933,21 +1003,118 @@ def daub_wall():
 
 
 def earth_wall():
-    """A wall cut in the ground itself: packed soil in slumping bands, the marks of the spade in it and a
-    few pebbles."""
-    pebbles = ((14, 22, 3.2, 2.4), (44, 9, 2.2, 1.7), (52, 43, 3.6, 2.6), (27, 54, 2.0, 1.6))
+    """A wall cut in the ground itself: packed soil in slumping beds, dark and pale by turns, split where
+    it has dried, pebbles and grit in it, threads of root through it and the marks of the spade."""
+    pebbles = (
+        (14, 22, 3.2, 2.4),
+        (44, 9, 2.2, 1.7),
+        (52, 43, 3.6, 2.6),
+        (27, 54, 2.0, 1.6),
+        (33, 30, 2.6, 1.8),
+    )
 
     def px(x, y):
         n = fbm(x, y, 2621)
-        band = math.sin((y + noise(x, y, 16, 2622) * 12) * math.tau / 32)
-        c = tint([112, 82, 58], 0.68 + band * 0.1 + (n - 0.5) * 0.6)
+        bed = (y + noise(x, y, 16, 2622) * 12) * math.tau / 32
+        band = math.sin(bed)
+        c = tint([122, 88, 60] if band > -0.2 else [96, 70, 52], 0.68 + band * 0.12 + (n - 0.5) * 0.65)
         for cx, cy, rx, ry in pebbles:
             u, v = (x - cx) / rx, (y - cy) / ry
-            if u * u + v * v < 1:
-                return tint([104, 94, 80], 0.8 - v * 0.16 + (n - 0.5) * 0.3)
+            d = u * u + v * v
+            if d < 1:
+                return tint([124, 114, 98], 0.82 - v * 0.2 + (n - 0.5) * 0.3)
+            if d < 1.7 and v > 0:
+                return tint(c, 0.6)  # the shadow it sits in
+        # cracks where it dried: the edges between patches of soil, broken off here and there
+        if abs(noise(x, y, 16, 2625) - 0.5) < 0.022 and noise(x, y, 8, 2626) > 0.38:
+            return tint(c, 0.42)
+        thread = min(abs(y - at - noise(x, 0, 16, 2627 + at) * 13) for at in (4, 37))
+        if thread < 0.7 and noise(x, y, 16, 2628) > 0.42:
+            return tint([158, 130, 92], 0.7 + n * 0.3)  # a thread of root
+        if hash_(x, y, 2629) > 0.97:
+            return tint(c, 1.35)  # grit
         if noise(x, y, 8, 2624) > 0.74 and y % 8 < 2:
             return tint(c, 0.74)  # where the spade bit
         return c
+
+    return build(px)
+
+
+CAST_STONE = [158, 156, 140]  # the ancients' cast stone: lime, ash and river gravel, gone pale with age
+
+
+def _cast(x, y, seed):
+    """The cast stone both its textures are made of: pale mortar, pitted where its bubbles broke, the
+    river pebbles it was mixed with showing through where the skin has worn away."""
+    n = fbm(x, y, seed)
+    worn = noise(x, y, 16, seed + 3)
+    if worn > 0.42:
+        cx, cy = x // 4, y // 4
+        ox, oy = hash_(cx, cy, seed + 4) * 2, hash_(cx, cy, seed + 5) * 2
+        if hash_(cx, cy, seed + 6) > 0.62 and (x % 4 - 1 - ox) ** 2 + (y % 4 - 1 - oy) ** 2 < 1.7:
+            warm = hash_(cx, cy, seed + 7)
+            return tint([118 + 38 * warm, 110 + 20 * warm, 98], 0.78 + n * 0.3)
+    if hash_(x, y, seed + 8) > 0.965:
+        return tint(CAST_STONE, 0.42 + n * 0.2)  # a pit
+    return tint(CAST_STONE, 0.66 + (n - 0.5) * 0.4 + (worn - 0.5) * 0.12)
+
+
+def cast_stone():
+    """The Greenwater's old bridges: stone cast in wooden moulds, the print of their boards still across
+    it and a seam where each day's pour stopped, streaked dark and green by the wet."""
+
+    def px(x, y):
+        c = _cast(x, y, 2641)
+        if y % 32 == 0:
+            return tint(c, 0.5)  # where one pour stopped and the next began
+        if y % 8 == 0 and noise(x, y, 8, 2655) > 0.3:
+            c = tint(c, 0.8)  # the edge of a mould's board
+        wet = noise(x, 0, 4, 2656) * 0.7 + noise(x, y, 16, 2657) * 0.3
+        if wet > 0.74:
+            return tint([98, 112, 76], 0.6 + fbm(x, y, 2658) * 0.5)  # green down the wettest streaks
+        return tint(c, 0.88) if wet > 0.64 else c
+
+    return build(px)
+
+
+def cast_deck():
+    """The same bridges underfoot: great cast slabs worn down to their gravel, moss in the joints."""
+
+    def px(x, y):
+        edge = min(x % 32, y % 32)
+        n = fbm(x, y, 2671)
+        if edge < 1 + noise(x, y, 8, 2672) * 2.2:
+            return tint([66, 92, 44], 0.55 + n * 0.55)
+        c = _cast(x, y, 2681)
+        if noise(x, y, 16, 2673) * 0.6 + n * 0.4 > 0.63:
+            return tint([84, 100, 60], 0.6 + n * 0.45)  # moss creeping in over the slab
+        return tint(c, 0.86)
+
+    return build(px)
+
+
+def noble_paving():
+    """The old road to Luciana's Castle: eight-sided slabs of the same cast stone, a small dark square set
+    at every corner between them, their edges trowelled smooth; moss in the joints and spreading."""
+
+    def px(x, y):
+        u, v = x % 32, y % 32
+        du, dv = min(u, 32 - u), min(v, 32 - v)  # how far from the nearest joint either way
+        n = fbm(x, y, 2691)
+        inset = du + dv
+        joint = min(du, dv) < 1 or 9 <= inset < 10.5
+        if joint:
+            if noise(x, y, 8, 2692) > 0.4:
+                return tint([62, 86, 42], 0.55 + n * 0.5)
+            return tint([44, 44, 36], 0.8 + n * 0.3)
+        if noise(x, y, 16, 2693) * 0.6 + n * 0.4 > 0.64:
+            return tint([76, 94, 52], 0.6 + n * 0.45)  # moss over the slab
+        if inset < 9:
+            return tint([84, 80, 78], 0.7 + n * 0.5)  # the dark squares
+        c = _cast(x, y, 2701)
+        if min(du, dv) < 3 or inset < 13:
+            return tint(c, 1.14)  # the trowelled margin
+        return tint(c, 0.88 + hash_(x // 32, y // 32, 2694) * 0.16)
 
     return build(px)
 

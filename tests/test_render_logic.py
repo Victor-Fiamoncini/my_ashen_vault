@@ -96,8 +96,9 @@ def test_fungus_glows_teal_by_default():
     lights = MeshBuilder.lights_for(m)
     fungus = [s for s in m.entities if s.kind == "fungus"]
     assert fungus
+    plain = [s for s in fungus if "color" not in s.props]  # the Sporefold's has faded
     teal = [l for l in lights if l.color == [0.3, 0.85, 0.65]]
-    assert len(teal) == len(fungus)
+    assert plain and len(teal) == len(plain)
     assert all(l.y < 1.6 + 1.2 for l in teal)
 
 
@@ -2721,6 +2722,22 @@ def test_each_jungle_mushroom_takes_one_of_several_looks():
     assert looks == set(range(6))
 
 
+def test_faded_mushrooms_keep_their_shape_and_lose_their_colour():
+    def looks(draw, seed, faded):
+        gpu = _GlowGpu()
+        draw(rig.Rig(gpu), seed, faded)
+        return gpu
+
+    def vivid(gpu):
+        return max(max(rgb) - min(rgb) for _, rgb, _ in gpu.looks)
+
+    for draw in (models.mushrooms, lambda r, s, faded: models.fungus(r, s, 0.0, faded)):
+        for seed in range(12):
+            fresh, faded = looks(draw, seed, False), looks(draw, seed, True)
+            assert fresh.parts == faded.parts and fresh.glows == faded.glows
+            assert vivid(faded) < vivid(fresh), seed
+
+
 def test_the_sewers_grow_their_own_mushrooms_and_the_sump_caps_light_the_dark():
     from ashen_vault.render import mesh_builder, sewer_models
     from ashen_vault.world.world import BLOCKING_PROPS, STATIC_PROPS
@@ -3667,10 +3684,24 @@ def test_the_cemeterys_grille_door_swings_on_its_hinges_away_from_its_bar():
     assert parts_drawn(0) < parts_drawn(1) <= 90
 
 
+def test_loose_bones_lie_three_ways_within_their_tile():
+    """A body fallen on its back, one strewn about or a heap, by seed: whole skulls, jointed long bones,
+    each low on the floor, inside its own tile, and lean enough for a Bone Crawler to lie disguised as one."""
+    from ashen_vault.render import bounds
+
+    assert {models.bone_layout(s) for s in range(3)} == set(models.BONE_LAYOUTS)
+    for seed in range(12):
+        (lo_x, lo_y, lo_z), (hi_x, hi_y, hi_z) = bounds.measure(lambda r, s=seed: models.bones(r, s))
+        assert max(-lo_x, -lo_z, hi_x, hi_z) < 1.0 and 0.25 < hi_y < 0.6 and lo_y > -0.08
+        gpu = _RecordingGpu()
+        models.bones(rig.Rig(gpu), seed)
+        assert 60 < len(gpu.parts) <= 130
+
+
 def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages_wall():
     """The Verdant Hollow's plain door (`door model=withy`) is its own: a hurdle of woven saplings that,
     as the cemetery's grille does, lifts its bar and then swings away from it, never rising. The hollow
-    uses it in place of the cemetery's grille, and it is drawn every frame, so it stays lean."""
+    has none of the cemetery's grilles, and it is drawn every frame, so it stays lean."""
     from ashen_vault.render import bounds, verdant_models
 
     def box(open_t, bar):
@@ -3695,7 +3726,7 @@ def test_the_verdant_hollows_withy_gate_swings_away_from_its_bar_in_the_passages
         name: {e.props.get("model") for e in MapLoader.load_file(map_path(name)).entities if e.kind == "door"}
         for name in ("ashen_cemetery", "verdant_hollow")
     }
-    assert "withy" in doors_by_map["verdant_hollow"] and "grille" not in doors_by_map["verdant_hollow"]
+    assert "grille" not in doors_by_map["verdant_hollow"]
     assert "withy" not in doors_by_map["ashen_cemetery"]
 
 

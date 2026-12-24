@@ -593,8 +593,8 @@ def berthe_lines(flags):
 
 def sorrel_lines(flags):
     """Sorrel the trapper, by his fire in the ruined hut on the Green Trail: he went into the Hollow
-    for pelts and came back without them. He tells what burns there, how the Greenwater is crossed, where
-    the Briar Key hangs and the culvert under the river."""
+    for pelts and came back without them. He tells what burns there, how the Greenwater is crossed and
+    where it isn't, and where the Briar Key hangs."""
     if "spider_dead" in flags:
         return [
             "You've been up in the canopy. I can tell. The whole wood let its breath out a while back.",
@@ -606,9 +606,9 @@ def sorrel_lines(flags):
         "Something big walks it. I heard her before I ever saw the webs move.",
         "A blade won't part that silk, nor the green that's grown over the old ways. Fire will. Carry a flame.",
         "Past the field the Greenwater runs at the bottom of a gorge. Only the Old Span crosses it. Mind the edge.",
+        "There's a low bridge east of it, but that only goes out to the reeds. No way on from there.",
         "There are towers over the trees, the far side. A queen's, once. The silk starts there.",
         "There's a house on the far bank, empty now. The Briar Key hung in its cellar, last I looked.",
-        "An old culvert runs under the river, a lift down to it at each end. Its gate's barred from the far side.",
     ]
 
 

@@ -19,6 +19,7 @@ DRESS = "rampart"
 BAYS = {DRESS: "rampart_bay", "curtain": "curtain_bay"}  # a wall's dressing -> the prop of its bays
 MIN_HEIGHT = 2.5  # metres of wall over the ground it faces, at the least, to carry a bay
 PIER_EVERY = 3  # a cluster of columns every this many tiles along a run; arches between
+DEPTH = {"pier": 0.4, "arch": 0.26}  # metres each kind of bay stands out of the wall's face
 TOWER_CLEAR = 1.0  # metres past a wall tower's drum that stay bare
 FACES = ((1, 0), (-1, 0), (0, 1), (0, -1))  # from the wall toward the open ground
 

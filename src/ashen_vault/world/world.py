@@ -46,10 +46,12 @@ from ashen_vault.world import (
     crenels,
     crows,
     doors,
+    earth_dressing,
     edition,
     elements,
     gibbets,
     gorge,
+    gorge_dressing,
     hints,
     loot,
     ramparts,
@@ -77,7 +79,12 @@ from ashen_vault.world.hazards import (
     SpikeTrap,
 )
 from ashen_vault.world.map_loader import MapLoader
-from ashen_vault.world.tile_map import TileMap
+from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
+
+
+def _faces_along(a, b):
+    """Whether two yaws point the same way."""
+    return math.cos(a - b) > 0.99
 
 
 @dataclass(eq=False)
@@ -552,6 +559,23 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 FAR_TREE = "far_tree"
 LANDMARKS = (*LANDMARKS, FAR_TREE)
 STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
+# The chimney over a hearth that has one (`hearth chimney=<style>`): its stack over the roof, baked
+# and seen from afar, its smoke drawn live (its breast, indoors, is drawn with the hearth).
+CHIMNEY = "chimney_stack"
+LANDMARKS = (*LANDMARKS, CHIMNEY)
+STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
+# The stump of an older bridge's pier behind the Reed Islet's chest, standing on its wall: baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"broken_pier"})
+# The old road from the Old Span to Luciana's Castle: the cast-stone and iron fence along it, whose hedge
+# fills the rest of its tile, and what has broken up its paving. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "noble_fence")
+PROP_TOP = {**PROP_TOP, "noble_fence": 1.2}
+FACING_PROPS = (*FACING_PROPS, "noble_fence")
+STATIC_PROPS = STATIC_PROPS | frozenset({"noble_fence", "paving_growth"})
+# The cracks, stones, roots and clods in walls of bare earth (`world/earth_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"earth_face"})
+# What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"cliff_growth"})
 GREEN_TRAIL = ("milestone", "withered_bloom")
 BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
@@ -566,7 +590,7 @@ LOOM_DRESSING = (
     *("great_painting", "banquet_table", "curtain_bay", "gallery_painting", "little_portraits"),
     *("noble_bed", "bed_bench", "royal_carpet", "dressing_table", "noble_wardrobe", "moss_shelf"),
     *("specimen_tube", "pinned_spider", "gown_stand", "dress_form", "spinning_wheel", "cutting_table"),
-    *("cloth_shelves", "lyra_shrine"),
+    *("cloth_shelves", "lyra_shrine", "chandelier"),
 )
 LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
 BLOCKING_PROPS = (
@@ -614,6 +638,20 @@ PROP_TOP = {
     **{"loom_table": 0.85, "loom_chair": 1.05, "servant_bed": 0.95, "servant_drawers": 1.1},
     **{"servant_trunk": 1.0, "wash_stand": 1.0, "hollow_table": 0.85, "hollow_chair": 1.1},
 }
+# The servants' corridor, as they left it: the bench at its end, the rag runner down it (`length=` tiles
+# toward local -X from its tile, as a `nave_runner`) and what hangs on its walls. All are baked.
+CORRIDOR_WALL = ("sampler", "rota_board", "broom_corner")
+BLOCKING_PROPS = (*BLOCKING_PROPS, "boot_bench")
+FACING_PROPS = (*FACING_PROPS, "boot_bench")
+WALL_PROPS = (*WALL_PROPS, *CORRIDOR_WALL)
+STATIC_PROPS = STATIC_PROPS | {"boot_bench", "rag_runner", *CORRIDOR_WALL}
+PROP_TOP = {**PROP_TOP, "boot_bench": 0.5}
+# The watch's hoard in the House's cellar (`render/verdant_models.py`): heaps, a chest and sacks of what it
+# carried off from Luciana's Castle, which fill their tiles, and coin strewn where you walk. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "treasure_hoard")
+FACING_PROPS = (*FACING_PROPS, "treasure_hoard")
+STATIC_PROPS = STATIC_PROPS | {"treasure_hoard", "spilt_coins"}
+PROP_TOP = {**PROP_TOP, "treasure_hoard": 0.6}
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
 # live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard
@@ -1159,12 +1197,13 @@ class World:
                 elif spec.kind in FACING_PROPS:
                     yaw = self.map.open_facing(spec.tx, spec.tz)
             if spec.kind == "chest":
-                x, z = self.map.seated(spec.tx, spec.tz, yaw)
+                depth = FLUSH_SEAT if self.map.flush_chests else SEAT_DEPTH
+                x, z = self.map.seated(spec.tx, spec.tz, yaw, depth)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
             # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a
-            # headsman's block
-            if spec.kind in ("exit", "cage") and "shift" in spec.props:
+            # headsman's block, a chandelier over a table
+            if spec.kind in ("exit", "cage", "chandelier") and "shift" in spec.props:
                 dx, dz = (float(v) for v in spec.props["shift"].split(","))
                 x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
@@ -1218,6 +1257,9 @@ class World:
         self._dress_cracks()
         self._dress_ceilings()
         self._plant_far_forest()
+        self._dress_gorge()
+        self._dress_earth()
+        self._raise_chimneys()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -4028,8 +4070,13 @@ class World:
                 clear.add((e.tx, e.tz))
             elif e.kind in RAMPART_GATES or e.kind in WALL_FACE_PROPS:
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        chests = [p for p in self.props if p.kind == "chest"]
         for dress, kind in ramparts.BAYS.items():
             for bay in ramparts.bays(self.map, frozenset(clear), dress):
+                for c in chests:  # one backed onto this very face stands out against its stonework
+                    if (c.tx - bay.dx, c.tz - bay.dz) == (bay.tx, bay.tz) and _faces_along(c.yaw, bay.yaw):
+                        c.x += bay.dx * ramparts.DEPTH[bay.kind]
+                        c.z += bay.dz * ramparts.DEPTH[bay.kind]
                 self.props.append(
                     Prop(
                         kind=kind,
@@ -4152,6 +4199,69 @@ class World:
                         yaw=t.seed % 360 * math.pi / 180,
                     )
                 )
+
+    def _dress_earth(self):
+        """Cracks, stones, roots and clods in the walls of bare earth (`world/earth_dressing.py`)."""
+        for f in earth_dressing.faces(self.map):
+            self.props.append(
+                Prop(
+                    kind="earth_face",
+                    x=f.x,
+                    z=f.z,
+                    y=f.y,
+                    tx=f.tx,
+                    tz=f.tz,
+                    props={"look": f.look, "height": f"{f.height:g}", "seed": str(f.seed)},
+                    key=None,
+                    yaw=f.yaw,
+                )
+            )
+
+    def _raise_chimneys(self):
+        """The chimney over every hearth with a `chimney=<style>`: out through the
+        roof, clear of it and of the wall it backs onto."""
+        for p in [p for p in self.props if p.kind == "hearth" and "chimney" in p.props]:
+            tile = self.map[p.tx, p.tz]
+            wall = self.map.wall_behind(p.tx, p.tz, p.yaw)
+            roof = max(tile.roof or tile.ceil, wall.top if wall else tile.ceil)
+            self.props.append(
+                Prop(
+                    kind=CHIMNEY,
+                    x=p.x,
+                    z=p.z,
+                    y=p.y,
+                    tx=p.tx,
+                    tz=p.tz,
+                    props={
+                        "style": p.props["chimney"],
+                        "roof": f"{roof - tile.floor:g}",
+                    },
+                    key=None,
+                    yaw=p.yaw,
+                )
+            )
+
+    def _dress_gorge(self):
+        """Cracks, vines, ledges, moss and boulders along the gorge's cliffs (`world/gorge_dressing.py`)."""
+        for g in gorge_dressing.growths(self.map):
+            props = {"height": f"{g.height:g}", "seed": str(g.seed)}
+            if g.kind == "crack":
+                props.update(stone=gorge_dressing.CRACK_STONE, reach="1.8")
+            else:
+                props["style"] = g.kind
+            self.props.append(
+                Prop(
+                    kind="wall_crack" if g.kind == "crack" else "cliff_growth",
+                    x=g.x,
+                    z=g.z,
+                    y=g.y,
+                    tx=TileMap.tile_coord(g.x),
+                    tz=TileMap.tile_coord(g.z),
+                    props=props,
+                    key=None,
+                    yaw=g.yaw,
+                )
+            )
 
     def _dress_cracks(self):
         """Great cracks down the cavern's tall walls (`world/wall_cracks.py`), kept clear of doors,

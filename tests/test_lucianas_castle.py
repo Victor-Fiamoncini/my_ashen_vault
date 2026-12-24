@@ -15,6 +15,7 @@ from ashen_vault.player.items import Items
 from ashen_vault.render import (
     bounds,
     loom_chambers,
+    loom_doors,
     loom_dressing,
     loom_models,
     loom_quarters,
@@ -22,6 +23,7 @@ from ashen_vault.render import (
     models,
     texture_gen,
     verdant_models,
+    world_view,
 )
 from ashen_vault.render.mesh_builder import MeshBuilder
 from ashen_vault.render.rig import Rig
@@ -112,6 +114,18 @@ def test_lit_hearths_and_the_open_stair_survive_a_save():
         scorch(world, p)
     _game, again = reload(game)
     assert not any(again.blocked_tile(p.tx, p.tz) for p in silk(again))
+
+
+def test_the_three_hearths_are_gilt_braziers_the_size_of_the_plain_one():
+    _game, world = castle()
+    assert {p.props.get("model") for p in hearths(world)} == {"noble"}
+    assert world_view.BRAZIERS["noble"] is loom_dressing.noble_brazier
+    assert not props(world, "brazier", model="noble", seal=None), "only the hearths of the puzzle"
+    for lit in (False, True):
+        plain = bounds.measure(lambda r, lit=lit: models.brazier(r, 0.4, lit=lit))
+        lo, hi = bounds.measure(lambda r, lit=lit: loom_dressing.noble_brazier(r, 0.4, lit))
+        assert lo[1] >= -0.01 and max(-lo[0], hi[0], -lo[2], hi[2]) < 0.5
+        assert plain[1][1] - 0.05 < hi[1] < plain[1][1] + 0.3, "its fire burns where the plain one's does"
 
 
 # --- The Threads
@@ -286,7 +300,8 @@ def test_notes_and_bodies_can_be_read_as_often_as_you_like():
     _game, world = castle()
     readable = [p for p in world.props if "read" in p.props]
     patrol = [p for p in readable if p.kind in ("watchman_remains", "silk_watchman")]
-    assert len(patrol) == 5, "the Green Patrol's five"
+    assert len(patrol) == 7, "the Green Patrol's five, and the two who stole from the castle"
+    assert sum("loot" in p.props for p in patrol) == 2
     for p in readable:
         stand_by(world, p)
         assert world.focus() is p, p.props.get("title")
@@ -775,6 +790,9 @@ def test_one_moss_pays_for_a_spell_of_fire_and_the_shelf_needs_none_to_reach():
     _game, world = castle()
     assert Items.get("blue_moss").mana >= max(Spells.get(s).cost for s in ("flame", "pyre"))
     shelf = moss_shelf(world)
+    for door in props(world, "door", model="chamber"):  # no lock on any
+        world.open_prop(door)
+        door.open_t = 1.0
     seen, todo = set(), [(48, 25)]
     while todo:
         at = todo.pop()
@@ -801,8 +819,8 @@ def test_the_hung_watchman_is_a_body_in_a_web_within_his_tile():
 
 def test_the_castles_own_doors_are_tall_and_part_away_from_you():
     _game, world = castle()
-    own = [p for p in props(world, "door") if not p.props.get("boss") and p.tz < 31]
-    assert len(own) == 2 and all(p.props["model"] == "loom" for p in own)
+    own = props(world, "door", model="loom")  # the gatehouse's and the postern
+    assert len(own) == 2
     for p in own:
         tile = world.map[p.tx, p.tz]
         assert tile.ceil - tile.floor >= loom_dressing.PORTAL_HIGH
@@ -821,6 +839,59 @@ def test_the_castles_own_doors_are_tall_and_part_away_from_you():
     # barred, the bar comes up before the leaves stir
     early = loom_dressing.DOOR_BAR_LIFT * 0.9
     assert box(early, -1, bar=1)[0][0] == pytest.approx(box(0.0, -1, bar=1)[0][0])
+
+
+def test_every_room_of_the_castle_has_a_wooden_door_of_its_own():
+    """One to a room, each carved for it, in a plain gap between two walls, with headroom for its arch,
+    and no lock, bar or bolt on any."""
+    _game, world = castle()
+    inner = props(world, "door", model="chamber")
+    assert sorted(p.props["style"] for p in inner) == sorted(loom_doors.CHAMBERS)
+    assert len({made.carving for made in loom_doors.CHAMBERS.values()}) == len(loom_doors.CHAMBERS)
+    for p in inner:
+        tile = world.map[p.tx, p.tz]
+        assert tile.ceil - tile.floor > loom_doors.HEAD, p.props["style"]
+        dx, dz = (1, 0) if p.axis == "x" else (0, 1)
+        assert all(world.map[p.tx + s * dz, p.tz + s * dx].solid for s in (-1, 1))
+        for s in (-1, 1):  # floor to stand on either side, nothing in the way
+            at = (p.tx + s * dx, p.tz + s * dz)
+            assert world.map[at].walkable and not world.blocked_tile(*at), p.props["style"]
+            assert world.map[at].floor == tile.floor
+        assert not {"key", "from", "lever", "boss", "seal"} & p.props.keys()
+
+
+def test_an_inner_door_opens_from_either_side_away_from_you_and_stays_open():
+    game, world = castle()
+    game.world, game.player = world, world.player
+    (door,) = props(world, "door", style="chapel")
+    for side, swing in ((-1, 1), (1, -1)):
+        world.player.x, world.player.z = door.x + side * 2, door.z
+        door.open_t = 0.0
+        assert world.blocked_tile(door.tx, door.tz)
+        game_mod.Game._open_door(game, door)
+        assert world_view.door_swing(door) == swing
+        for _ in range(240):
+            world.update(1 / 60)
+        assert not world.blocked_tile(door.tx, door.tz)
+    _game, again = reload(game)
+    assert not again.blocked_tile(door.tx, door.tz)
+
+
+@pytest.mark.parametrize("style", sorted(loom_doors.CHAMBERS))
+def test_an_inner_doors_leaf_swings_under_its_arch(style):
+    def box(open_t, swing=1):
+        return bounds.measure(
+            lambda r: models.door(r, open_t, "x", style="chamber", frame=3.2, swing=swing, look=style)
+        )
+
+    (lo, hi), (open_lo, open_hi) = box(0.0), box(1.0)
+    assert lo[0] > -0.45 and hi[0] < 0.45 and max(-lo[2], hi[2]) < 1.05
+    assert open_hi[0] > 1.2 and open_lo[0] > -0.45 and open_hi[1] == pytest.approx(hi[1])
+    assert box(1.0, -1)[0][0] < -1.2
+    assert all(top < loom_doors.CROWN for _z, top in map(loom_doors._board, range(loom_doors.BOARDS)))
+    gpu = _Parts()
+    models.door(Rig(gpu), 0.0, "x", style="chamber", frame=3.2, look=style)
+    assert len(gpu.drawn) <= 160  # drawn every frame
 
 
 def test_a_portal_frames_a_castle_door_only_where_its_wall_has_the_room():
@@ -936,6 +1007,32 @@ def test_every_room_of_the_servants_wing_is_furnished():
     assert {"servant_bed", "servant_drawers", "chest"} <= set(kinds("housekeeper's"))
 
 
+CORRIDOR = {(24, tz) for tz in range(22, 29)} | {(25, 26), (26, 26), (27, 26)}
+
+
+def test_the_servants_corridor_is_dressed_as_they_lived_in_it_and_stays_open():
+    _game, world = castle()
+    here = [p for p in world.props if (p.tx, p.tz) in CORRIDOR]
+    kinds = [p.kind for p in here]
+    assert {"boot_bench", "sampler", "rota_board", "broom_corner", "peg_rail", "candles"} <= set(kinds)
+    assert kinds.count("rag_runner") == 2
+    assert all("read" in p.props for p in here if p.kind in ("sampler", "rota_board"))
+    (bench,) = [p for p in here if p.kind == "boot_bench"]
+    blocked = {(bench.tx, bench.tz)}
+    assert all(not world.blocked_tile(*at) for at in CORRIDOR - blocked), "only its dead end is furnished"
+    for door in ("servants", "dormitory", "housekeeper"):
+        (p,) = props(world, "door", model="chamber", style=door)
+        assert any((p.tx + dx, p.tz) in CORRIDOR - blocked for dx in (-1, 1)), door
+
+
+def test_the_rag_runners_lie_flat_down_the_middle_of_the_corridor():
+    for length in (3, 6):
+        lo, hi = bounds.measure(lambda r, n=length: loom_quarters.rag_runner(r, 5, n))
+        assert lo[1] >= 0 and hi[1] < 0.03
+        assert hi[0] < 1.0 and lo[0] > 1.0 - length * TileMap.TILE and hi[0] - lo[0] > length * 2 - 0.6
+        assert max(-lo[2], hi[2]) < 0.5
+
+
 def test_the_castle_and_the_earthen_houses_have_tables_and_chairs_of_their_own():
     _game, world = castle()
     assert not props(world, "table")
@@ -959,6 +1056,10 @@ def test_the_servants_furniture_keeps_to_its_place():
                 loom_quarters.wash_stand,
                 loom_quarters.peg_rail,
                 loom_quarters.bell_board,
+                loom_quarters.boot_bench,
+                loom_quarters.sampler,
+                loom_quarters.rota_board,
+                loom_quarters.broom_corner,
                 verdant_models.hollow_table,
                 verdant_models.hollow_chair,
                 verdant_models.hollow_shelf,
@@ -1066,9 +1167,44 @@ def test_the_tables_tiles_meet_as_one_board_and_only_its_candles_move():
             assert flames(0.0) == []
 
 
+def test_a_chandelier_hangs_over_the_middle_of_the_table_and_lights_it():
+    _game, world = castle()
+    (lamp,) = props(world, "chandelier")
+    table = props(world, "banquet_table")
+    assert lamp.x == pytest.approx(sum(p.x for p in table) / len(table))
+    assert lamp.z == pytest.approx(table[0].z)
+    assert not world.blocked_tile(lamp.tx, lamp.tz)  # you walk under it
+    (spec,) = [e for e in world.map.entities if e.kind == "chandelier"]
+    light = MeshBuilder.light_for(world.map, spec)
+    assert (light.x, light.z) == (lamp.x, lamp.z)
+    assert light in MeshBuilder.lights_for(world.map)
+
+
+def test_the_chandelier_clears_your_head_and_only_its_lit_candles_move():
+    ceil_h = 7.0
+    lo, hi = bounds.measure(lambda r: loom_dressing.chandelier(r, 3, ceil_h))
+    assert lo[1] > 2.9 and ceil_h - 0.1 < hi[1] < ceil_h + 0.1
+    assert max(-lo[0], hi[0], -lo[2], hi[2]) < 2.1
+
+    def flames(t):
+        gpu = _Parts()
+        loom_dressing.chandelier_flames(Rig(gpu), ceil_h, t)
+        return gpu.drawn
+
+    candles = len(loom_dressing._chandelier_candles())
+    one = _Parts()
+    loom_dressing._flame(Rig(one), 0, 0, 0, 0.1, 0.0)
+    assert len(flames(0.0)) == (candles - len(loom_dressing.CHANDELIER_DEAD)) * len(one.drawn)
+    assert flames(0.0) != flames(0.4)
+
+
 def test_the_castles_chests_are_its_own_and_stand_nowhere_else():
     _game, world = castle()
     chests = props(world, "chest")
+    # The Briar Key's chest is one of hers too, carried off to the House's cellar by her looters.
+    (briar,) = [p for p in chests if p.props["item"] == "briar_key"]
+    assert briar.props["model"] == "queen" and briar.tz > 35
+    chests = [p for p in chests if p is not briar]
     own = [p for p in chests if p.props.get("model") in ("queen", "silkbound")]
     assert len(own) == 8 and {p.props["model"] for p in own} == {"queen", "silkbound"}
     assert all(p.tz < 35 for p in own)

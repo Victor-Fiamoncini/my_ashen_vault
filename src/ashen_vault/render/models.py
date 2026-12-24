@@ -3,6 +3,7 @@
 import math
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from itertools import pairwise
 
 from ashen_vault.player import view_blend, weapons
 from ashen_vault.player.items import Items
@@ -13,6 +14,7 @@ from ashen_vault.render import (
     fen_models,
     forge_models,
     herran_models,
+    loom_doors,
     loom_dressing,
     loom_models,
     moon_models,
@@ -2324,11 +2326,15 @@ CHEST_SHELLS = {
 }
 
 
+CHEST_LID = 1.9  # how far back an open lid lies (radians)
+CHEST_LID_FLUSH = (
+    1.42  # and one whose chest stands hard against its wall, which stops it just short of upright
+)
 CHEST_WALL = 0.05  # how thick an open chest's planks show at its rim
 CHEST_CLOTH = (150, 50, 44)  # the faded red cloth an open chest's floor is lined with
 
 
-def chest(r, is_open, style="wood"):
+def chest(r, is_open, style="wood", lid=CHEST_LID):
     """A chest facing +X, its lid hinged at the back. `style` (see CHEST_SHELLS) picks its look: "wood"
     the plain one; "worn" weathered, roped shut, its lid cracked; "banded" dark wood strapped in iron
     with a ring pull; "coffer" a small brass-cornered strongbox on feet with a domed lid; "iron" the
@@ -2336,15 +2342,15 @@ def chest(r, is_open, style="wood"):
     an ember-lit keyhole; "anatomist" Herran's (`_chest_anatomist`), a pitched reliquary lid over a
     panel of wine leather bearing his open hand; "queen" Luciana's own (`_chest_queen`), lacquer and gilt
     as her doors are; "silkbound" the rest of her castle's (`_chest_silkbound`), spun shut. Shut, its body is one block; open, it is hollow (`_chest_body`), and the
-    battens under its lid show."""
+    battens under its lid show, the lid `lid` radians back."""
     shell, tex = CHEST_SHELLS.get(style, CHEST_SHELLS["wood"])
     if style in _CHEST_STYLES:
-        _CHEST_STYLES[style](r, is_open, shell, tex)
+        _CHEST_STYLES[style](r, is_open, shell, tex, lid)
         return
     if style != "iron":
         _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open)
         _belt(r, 0, 0.26, 0, 0.62, 0.06, 0.92, IRON, is_open)
-        with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+        with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
             r.part("cube", 0.3, 0.08, 0, 0.6, 0.16, 0.9, shell, tex=tex)
             if is_open:
                 _lid_inside(r, 0.3, 0.6, 0.9, shell, tex)
@@ -2360,7 +2366,7 @@ def chest(r, is_open, style="wood"):
         for y in (0.12, 0.29, 0.46):
             r.part("cube", 0.32, y, z, 0.02, 0.035, 0.035, RIVET_IRON)
     _belt(r, 0, 0.5, 0, 0.63, 0.05, 0.93, IRON_CHEST_BAND, is_open)  # the rim
-    with r.at(-0.3, 0.52, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.52, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.06, 0, 0.6, 0.12, 0.9, shell, tex=tex)
         r.part("cyl", 0.3, 0.12, 0, 0.58, 0.88, 0.2, shell, tex=tex, rx=math.pi / 2)  # the rounded top
         for z in (-0.25, 0.25):
@@ -2426,13 +2432,13 @@ def _lid_inside(r, cx, w, d, shell, tex, strap=None):
         r.part("cube", cx, -0.02, z, w * 0.8, 0.03, 0.06, strap or _dim(shell, 0.65), tex="white")
 
 
-def _chest_worn(r, is_open, shell, tex):
+def _chest_worn(r, is_open, shell, tex, lid):
     """Weathered planks gone grey, a corner of the lid split away, roped shut and pegged."""
     _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open, wall=0.045)
     r.part("cube", 0.0, 0.03, 0, 0.64, 0.06, 0.94, _dim(shell, 0.7), tex=tex)  # the warped skid
     for z in (-0.3, 0.3):  # rope lashings round the body
         _belt(r, 0, 0.3, z, 0.63, 0.04, 0.05, CHEST_ROPE, is_open, t=0.02)
-    with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.07, 0.05, 0.6, 0.14, 0.8, shell, tex=tex)  # a corner plank gone
         r.part("cube", 0.3, 0.07, -0.41, 0.36, 0.14, 0.08, shell, tex=tex, ry=0.05)
         r.part("cube", 0.3, 0.145, 0.1, 0.62, 0.01, 0.03, (40, 34, 28))  # the split along it
@@ -2443,7 +2449,7 @@ def _chest_worn(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.42, 0, 0.05, 0.1, 0.04, (110, 86, 58))  # the peg through it
 
 
-def _chest_banded(r, is_open, shell, tex):
+def _chest_banded(r, is_open, shell, tex, lid):
     """Dark-stained wood strapped by three iron bands, studded, capped at the corners, with a heavy
     ring pull on the front."""
     _chest_body(r, 0.6, 0.5, 0.9, 0.0, shell, tex, is_open)
@@ -2452,7 +2458,7 @@ def _chest_banded(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.1, z, 0.02, 0.03, 0.03, RIVET_IRON)
     for x, z in ((0.28, 0.43), (0.28, -0.43), (-0.28, 0.43), (-0.28, -0.43)):
         r.part("cube", x, 0.06, z, 0.08, 0.12, 0.08, DARK_IRON)  # corner caps
-    with r.at(-0.3, 0.5, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.5, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.08, 0, 0.6, 0.16, 0.9, shell, tex=tex)
         for z in (-0.32, 0, 0.32):
             r.part("cube", 0.3, 0.08, z, 0.63, 0.18, 0.06, DARK_IRON)
@@ -2464,14 +2470,14 @@ def _chest_banded(r, is_open, shell, tex):
         r.part("cube", 0.32, 0.46, 0, 0.03, 0.1, 0.1, IRON)  # the hasp
 
 
-def _chest_coffer(r, is_open, shell, tex):
+def _chest_coffer(r, is_open, shell, tex, lid):
     """A small strongbox on short feet: oiled wood, brass corners and a brass lock plate, a domed lid."""
     for x, z in ((0.17, 0.28), (0.17, -0.28), (-0.17, 0.28), (-0.17, -0.28)):
         r.part("sphere", x, 0.04, z, 0.08, 0.08, 0.08, CHEST_BRASS)  # feet
     _chest_body(r, 0.45, 0.36, 0.7, 0.06, shell, tex, is_open, wall=0.04)
     for x, z in ((0.22, 0.34), (0.22, -0.34), (-0.22, 0.34), (-0.22, -0.34)):
         r.part("cube", x, 0.24, z, 0.04, 0.38, 0.04, CHEST_BRASS)
-    with r.at(-0.22, 0.42, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.22, 0.42, 0, rz=lid if is_open else 0):
         r.part("cyl", 0.22, 0.02, 0, 0.44, 0.7, 0.2, shell, tex=tex, rx=math.pi / 2)  # the dome
         for z in (-0.33, 0.33):
             r.part("cyl", 0.22, 0.02, z, 0.46, 0.04, 0.22, CHEST_BRASS)
@@ -2482,7 +2488,7 @@ def _chest_coffer(r, is_open, shell, tex):
         r.part("cube", 0.25, 0.33, 0, 0.01, 0.05, 0.02, (30, 24, 20))  # its keyhole
 
 
-def _chest_anatomist(r, is_open, shell, tex):
+def _chest_anatomist(r, is_open, shell, tex, lid):
     """Herran's household chest, like a reliquary: oak stained near black on four brass claws, each
     clutching a ball, strapped with lead at its corners and banded in brass at its foot and rim; on its
     front a panel of wine leather studded in brass, his open hand on it with the sun in its palm, and
@@ -2506,7 +2512,7 @@ def _chest_anatomist(r, is_open, shell, tex):
     castle_props.hand_sigil(r, 0.314, 0.33, 0, 0.24, ANATOMIST_BRASS, sun=_dim(herran_models.SUN_GOLD, 0.7))
     if not is_open:
         r.part("cube", 0.335, 0.33, 0, 0.01, 0.035, 0.014, herran_models.SUN_GOLD, glow=True)  # the keyhole
-    with r.at(-0.31, 0.56, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.31, 0.56, 0, rz=lid if is_open else 0):
         r.part("cube", 0.31, 0.04, 0, 0.64, 0.08, 0.96, shell, tex=tex)  # the lid's frame
         for side in (-1, 1):  # its two pitches, meeting at the ridge
             r.part("cube", 0.31 + side * 0.15, 0.13, 0, 0.36, 0.05, 0.96, shell, tex=tex, rz=-side * 0.42)
@@ -2523,7 +2529,7 @@ def _chest_anatomist(r, is_open, shell, tex):
             _lid_inside(r, 0.31, 0.62, 0.94, shell, tex, strap=ANATOMIST_BRASS)
 
 
-def _chest_queen(r, is_open, shell, tex):
+def _chest_queen(r, is_open, shell, tex, lid):
     """Luciana's own, made to go with her doors: walnut on gilt ball feet, panels of wine-red lacquer in
     gilt mouldings with a carved rose on each, a barrel lid ribbed in gilt with her crown standing on it,
     and, for a clasp, a gilt spider whose body hides the keyhole, lit green while it is shut."""
@@ -2543,7 +2549,7 @@ def _chest_queen(r, is_open, shell, tex):
         r.part("cyl", 0.34, 0.32, z, 0.05, 0.02, 0.05, gilt, rz=math.pi / 2)
         r.part("cube", 0, 0.32, s * 0.472, 0.42, 0.26, 0.02, gilt)  # and one on either end
         r.part("cube", 0, 0.32, s * 0.478, 0.36, 0.2, 0.02, lacquer)
-    with r.at(-0.31, 0.54, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.31, 0.54, 0, rz=lid if is_open else 0):
         r.part("cube", 0.31, 0.03, 0, 0.64, 0.06, 0.96, shell, tex=tex)  # the lid's frame
         r.part("cyl", 0.31, 0.06, 0, 0.58, 0.92, 0.34, lacquer, rx=math.pi / 2)  # its barrel
         for z in (-0.45, -0.17, 0.17, 0.45):
@@ -2562,7 +2568,7 @@ def _chest_queen(r, is_open, shell, tex):
         r.part("cube", 0.372, 0.47, 0, 0.012, 0.045, 0.02, loom_models.PANE, glow=True)  # the keyhole
 
 
-def _chest_silkbound(r, is_open, shell, tex):
+def _chest_silkbound(r, is_open, shell, tex, lid):
     """One of the household's that the spiders have had: grey planks bound round and over in ropes of
     silk, wads of it at the corners, a sheet spun down the front and something small wrapped on the lid.
     Open, the binding hangs torn from the lid's edge."""
@@ -2577,7 +2583,7 @@ def _chest_silkbound(r, is_open, shell, tex):
     for s in (-1, 1):  # and threads holding it down to the floor
         _bar(r, (0.3, 0.4, s * 0.4), (0.52, 0.01, s * 0.62), 0.014, silk)
     loom_models.web_card(r, 0.335, 0.25, -0.08, 0.46, 0.6, tex="web_orb")
-    with r.at(-0.3, 0.48, 0, rz=1.9 if is_open else 0):
+    with r.at(-0.3, 0.48, 0, rz=lid if is_open else 0):
         r.part("cube", 0.3, 0.07, 0, 0.6, 0.14, 0.9, shell, tex=tex)
         for z, wide in ((-0.31, 0.09), (-0.05, 0.05), (0.24, 0.13)):
             r.part("cube", 0.3, 0.07, z, 0.63, 0.165, wide, silk if wide > 0.06 else dark)
@@ -2608,7 +2614,7 @@ DOOR_FRAME_LIGHT = (88, 80, 80)
 
 def door(
     r, open_t, axis, tex="door_wood", style="wood", frame=4.0, eyes=0, t=0.0, bar=0, capped=False, swing=1,
-    wall_tex=None, portals=(),
+    wall_tex=None, portals=(), look=None,
 ):  # fmt: skip
     """Door slab spanning the tile; axis 'x' means it blocks movement along X. `style` "iron" is the
     Cinderhold's: a riveted iron leaf banded and studded, with a ring on each face, sliding up into a
@@ -2621,6 +2627,8 @@ def door(
     rope loops away from its bar (`bar` as a grille's), the passage's `wall_tex` round it;
     "loom" is Luciana's Castle's, two tall leaves parting toward `swing` (`loom_dressing.loom_door`), with
     a carved portal on the sides in `portals`;
+    "chamber" is one of that castle's inner doors (`loom_doors.chamber_door`), one carved wooden leaf
+    swinging toward `swing`, its room the key `look` of `loom_doors.CHAMBERS`;
     "cell" is the Abandoned Prison's strap-iron cell door (`cell_door`), hung on one jamb in a frame of
     `wall_tex` and swinging toward `swing` (+1 or -1 along the slab's local X);
     "plank" is the plain wooden door (`plank_door`), hung on one jamb and swinging toward `swing` (+1 or
@@ -2644,6 +2652,9 @@ def door(
             return
         if style == "loom":
             loom_dressing.loom_door(r, open_t, frame, swing, bar, wall_tex or "loom_stone", portals)
+            return
+        if style == "chamber":
+            loom_doors.chamber_door(r, open_t, frame, swing, look or "kitchen", wall_tex or "loom_stone")
             return
         if style == "cell":
             cell_door(r, open_t, frame, wall_tex or "stone_brick", swing)
@@ -3539,31 +3550,46 @@ def _variant(seed, n):
     return (seed * 2654435761 >> 7) % n
 
 
+FADE = (104, 92, 74)  # the grey-brown that rot takes a mushroom's colour to
+
+
+ROT = 0.65  # how far a faded mushroom's colour has gone to `FADE`
+MUSHROOM_ROT = 0.3  # and how far every mushroom in the leaf litter has, so none of them stands out
+
+
+def _faded(rgb, rot=ROT):
+    """`rgb` gone `rot` of the way to rot's `FADE`: by default most of the way."""
+    return tuple(rround(c * (1 - rot) + f * rot) for c, f in zip(rgb, FADE, strict=True))
+
+
 FUNGUS_STEM = (190, 200, 170)
 FUNGUS_GLOW = (80, 220, 170)
 FUNGUS_BLUE = (90, 170, 240)
 
 
-def fungus(r, seed, t):
+def fungus(r, seed, t, faded=False):
     """Glowing toadstools, in one of four looks: a cluster of round caps, a tall lantern-cap with two
     little ones at its foot, a scatter of tiny glowing buttons, or a tuft of blue pins on hair-thin
-    stems."""
+    stems. `faded` ones (`style=faded`) have sickened, their glow nearly gone out of them."""
+    stem, glow, blue, bell = (
+        _faded(rgb) if faded else rgb for rgb in (FUNGUS_STEM, FUNGUS_GLOW, FUNGUS_BLUE, (60, 150, 130))
+    )
     pulse = 1 + math.sin(t * 1.3 + seed) * 0.06
     look = _variant(seed, 4)
     if look == 0:  # the cluster
         for k, (x, z, h) in enumerate(
             ((0, 0, 0.55), (0.25, 0.18, 0.35), (-0.2, 0.22, 0.3), (0.1, -0.25, 0.25))
         ):
-            r.part("cyl", x, h / 2, z, 0.08, h, 0.08, FUNGUS_STEM)
+            r.part("cyl", x, h / 2, z, 0.08, h, 0.08, stem)
             d = (0.42 - k * 0.06) * pulse
-            r.part("sphere", x, h, z, d, d * 0.45, d, FUNGUS_GLOW, glow=True)
+            r.part("sphere", x, h, z, d, d * 0.45, d, glow, glow=True)
     elif look == 1:  # the lantern: a bell cap on a tall stem
-        r.part("cyl", 0, 0.45, 0, 0.1, 0.9, 0.1, FUNGUS_STEM, rz=0.08)
-        r.part("cone", 0.03, 0.98, 0, 0.5 * pulse, 0.32, 0.5 * pulse, (60, 150, 130))
-        r.part("cyl", 0.03, 0.83, 0, 0.42 * pulse, 0.04, 0.42 * pulse, FUNGUS_GLOW, glow=True)
+        r.part("cyl", 0, 0.45, 0, 0.1, 0.9, 0.1, stem, rz=0.08)
+        r.part("cone", 0.03, 0.98, 0, 0.5 * pulse, 0.32, 0.5 * pulse, bell)
+        r.part("cyl", 0.03, 0.83, 0, 0.42 * pulse, 0.04, 0.42 * pulse, glow, glow=True)
         for x, z, h in ((0.24, -0.16, 0.22), (-0.18, 0.2, 0.16)):
-            r.part("cyl", x, h / 2, z, 0.06, h, 0.06, FUNGUS_STEM)
-            r.part("sphere", x, h, z, 0.2 * pulse, 0.1, 0.2 * pulse, FUNGUS_GLOW, glow=True)
+            r.part("cyl", x, h / 2, z, 0.06, h, 0.06, stem)
+            r.part("sphere", x, h, z, 0.2 * pulse, 0.1, 0.2 * pulse, glow, glow=True)
     elif look == 2:  # a scatter of buttons through the litter
         for k in range(9):
             a = k * 2.4 + seed
@@ -3577,7 +3603,7 @@ def fungus(r, seed, t):
                 size,
                 size * 0.6,
                 size,
-                FUNGUS_GLOW,
+                glow,
                 glow=True,
             )
     else:  # blue pins
@@ -3586,8 +3612,8 @@ def fungus(r, seed, t):
             lean = 0.12 + (k % 3) * 0.08
             h = 0.3 + (k * 7 + seed) % 4 * 0.08
             with r.at(math.cos(a) * 0.08, 0, math.sin(a) * 0.08, ry=-a, rz=-lean):
-                r.part("cyl", 0, h / 2, 0, 0.025, h, 0.025, FUNGUS_STEM)
-                r.part("sphere", 0, h, 0, 0.09 * pulse, 0.09 * pulse, 0.09 * pulse, FUNGUS_BLUE, glow=True)
+                r.part("cyl", 0, h / 2, 0, 0.025, h, 0.025, stem)
+                r.part("sphere", 0, h, 0, 0.09 * pulse, 0.09 * pulse, 0.09 * pulse, blue, glow=True)
 
 
 def bonfire(r, t, lit=True):
@@ -3644,14 +3670,14 @@ def bonfire(r, t, lit=True):
         )
 
 
-GIANT_STEM = (200, 190, 170)
-GIANT_CAP = (120, 70, 140)
-GIANT_GILLS = (170, 120, 255)
-GIANT_SPOT = (230, 220, 240)
+GIANT_STEM = (138, 128, 110)
+GIANT_CAP = (86, 68, 74)  # a bruise's colour, the violet all but gone from it
+GIANT_GILLS = (106, 92, 112)  # what light is left under it, a dull mauve
+GIANT_SPOT = (146, 136, 122)
 
 
 def _giant_cap(r, x, h, z, width, pulse, seed, cap=GIANT_CAP, spots=5):
-    """A broad toadstool cap at height `h`, violet gills glowing under it and pale spots on top."""
+    """A broad toadstool cap at height `h`, its gills glowing dully under it and pale spots on top."""
     r.part("sphere", x, h + 0.1, z, width, width * 0.29, width, cap)
     r.part("cyl", x, h - 0.05, z, width * 0.88 * pulse, 0.08, width * 0.88 * pulse, GIANT_GILLS, glow=True)
     for k in range(spots):
@@ -3663,7 +3689,7 @@ def _giant_cap(r, x, h, z, width, pulse, seed, cap=GIANT_CAP, spots=5):
 
 
 def giant_mushroom(r, seed, t):
-    """A toadstool taller than a man, its cap glowing violet from the gills, in one of four looks:
+    """A toadstool taller than a man, past its best, a dull mauve light in its gills, in one of four looks:
     a broad cap on a pale skirted stem; a pair, a young one budding from the old one's foot; a tall
     bell with a drooping fringe of gills; or a squat old cap, flat as a table, brackets up its stem."""
     pulse = 1 + math.sin(t * 1.1 + seed) * 0.05
@@ -3673,23 +3699,23 @@ def giant_mushroom(r, seed, t):
         h = 2.3 + (seed % 3) * 0.25
         with r.at(0, 0, 0, rz=lean):
             r.part("cyl", 0, h / 2, 0, 0.42, h, 0.42, GIANT_STEM)
-            r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (170, 160, 140))  # swollen foot
-            r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (220, 210, 196))  # the skirt
+            r.part("cyl", 0, 0.15, 0, 0.6, 0.3, 0.6, (112, 102, 84))  # swollen foot
+            r.part("cyl", 0, h * 0.7, 0, 0.62, 0.08, 0.62, (150, 140, 122))  # the skirt
             _giant_cap(r, 0, h, 0, 2.4, pulse, seed)
     elif look == 1:  # the pair
         with r.at(-0.2, 0, -0.1, rz=lean):
             r.part("cyl", 0, 1.25, 0, 0.4, 2.5, 0.4, GIANT_STEM)
-            r.part("cyl", 0, 0.15, 0, 0.58, 0.3, 0.58, (170, 160, 140))
+            r.part("cyl", 0, 0.15, 0, 0.58, 0.3, 0.58, (112, 102, 84))
             _giant_cap(r, 0, 2.5, 0, 2.2, pulse, seed)
         with r.at(0.55, 0, 0.45, rz=-0.25, rx=0.2):
             r.part("cyl", 0, 0.65, 0, 0.24, 1.3, 0.24, GIANT_STEM)
-            _giant_cap(r, 0, 1.3, 0, 1.0, pulse, seed + 1, cap=(140, 82, 160), spots=3)
+            _giant_cap(r, 0, 1.3, 0, 1.0, pulse, seed + 1, cap=(98, 76, 84), spots=3)
     elif look == 2:  # the bell
         h = 2.8 + (seed % 2) * 0.3
         with r.at(0, 0, 0, rz=lean):
-            r.part("cyl", 0, h / 2, 0, 0.3, h, 0.3, (186, 176, 168))
-            r.part("cyl", 0, 0.12, 0, 0.5, 0.24, 0.5, (160, 150, 136))
-            r.part("cone", 0, h + 0.35, 0, 1.8, 1.1, 1.8, (104, 52, 128))
+            r.part("cyl", 0, h / 2, 0, 0.3, h, 0.3, (128, 118, 104))
+            r.part("cyl", 0, 0.12, 0, 0.5, 0.24, 0.5, (106, 96, 80))
+            r.part("cone", 0, h + 0.35, 0, 1.8, 1.1, 1.8, (74, 58, 64))
             r.part("cyl", 0, h - 0.2, 0, 1.7 * pulse, 0.06, 1.7 * pulse, GIANT_GILLS, glow=True)
             for k in range(8):  # the fringe of gills hanging from its rim
                 a = k * math.tau / 8 + seed
@@ -3708,12 +3734,12 @@ def giant_mushroom(r, seed, t):
             r.part("sphere", 0, h + 0.88, 0, 0.3, 0.2, 0.3, GIANT_SPOT)
     else:  # the old table
         h = 1.7
-        r.part("cyl", 0, h / 2, 0, 0.62, h, 0.62, (176, 166, 148))
-        r.part("cyl", 0, 0.18, 0, 0.84, 0.36, 0.84, (150, 140, 122))
+        r.part("cyl", 0, h / 2, 0, 0.62, h, 0.62, (120, 110, 94))
+        r.part("cyl", 0, 0.18, 0, 0.84, 0.36, 0.84, (100, 90, 76))
         for k in range(3):  # brackets up the stem
             a = k * 2.1 + seed
             y = 0.5 + k * 0.38
-            r.part("sphere", math.cos(a) * 0.36, y, math.sin(a) * 0.36, 0.42, 0.1, 0.42, (150, 120, 84))
+            r.part("sphere", math.cos(a) * 0.36, y, math.sin(a) * 0.36, 0.42, 0.1, 0.42, (104, 86, 64))
             r.part(
                 "cyl",
                 math.cos(a) * 0.36,
@@ -3725,7 +3751,7 @@ def giant_mushroom(r, seed, t):
                 GIANT_GILLS,
                 glow=True,
             )
-        r.part("cyl", 0, h + 0.1, 0, 2.7, 0.3, 2.7, (96, 58, 118))
+        r.part("cyl", 0, h + 0.1, 0, 2.7, 0.3, 2.7, (72, 58, 58))
         r.part("cyl", 0, h - 0.06, 0, 2.5 * pulse, 0.06, 2.5 * pulse, GIANT_GILLS, glow=True)
         for k in range(7):  # warts across its flat top
             a = k * 1.7 + seed
@@ -3777,10 +3803,16 @@ def shelf_fungus(r, seed, t):
 MUSHROOM_STEM = (220, 210, 190)
 
 
-def mushrooms(r, seed):
+def mushrooms(r, seed, faded=False):
     """Mushrooms in the leaf litter, which don't glow, in one of six looks: a clump of brown and red
     caps, a few tall parasols, a fairy ring, two spotted red caps (one knocked over), a rotten stick
-    sprouting tiny orange caps, or a nest of white puffballs."""
+    sprouting tiny orange caps, or a nest of white puffballs. `faded` ones (`style=faded`) have gone
+    the grey-brown of rot; the rest are only a little dulled towards it."""
+    rot = ROT if faded else MUSHROOM_ROT
+
+    def shade(rgb):
+        return _faded(rgb, rot)
+
     look = _variant(seed, 6)
     if look == 0:  # the clump
         for k in range(5):
@@ -3788,18 +3820,18 @@ def mushrooms(r, seed):
             d = 0.18 + (k * 13 + seed) % 4 * 0.06
             x, z = math.cos(a) * (0.15 + k * 0.08), math.sin(a) * (0.15 + k * 0.08)
             h = 0.12 + (k + seed) % 3 * 0.08
-            r.part("cyl", x, h / 2, z, 0.05, h, 0.05, MUSHROOM_STEM)
+            r.part("cyl", x, h / 2, z, 0.05, h, 0.05, shade(MUSHROOM_STEM))
             cap = (150, 40, 30) if (k + seed) % 3 == 0 else (130, 92, 56)
-            r.part("sphere", x, h, z, d, d * 0.5, d, cap)
+            r.part("sphere", x, h, z, d, d * 0.5, d, shade(cap))
     elif look == 1:  # parasols
         for k, (x, z, h, d) in enumerate(
             ((0, 0, 0.55, 0.42), (0.3, 0.22, 0.42, 0.34), (-0.26, 0.18, 0.12, 0.14))
         ):
             with r.at(x, 0, z, rz=(k - 1) * 0.08):
-                r.part("cyl", 0, h / 2, 0, 0.045, h, 0.045, (214, 200, 172))
-                r.part("cyl", 0, h * 0.72, 0, 0.1, 0.03, 0.1, (200, 186, 160))  # the ring on the stem
-                r.part("cone", 0, h + 0.04, 0, d, 0.1 + d * 0.1, d, (176, 150, 112))
-                r.part("sphere", 0, h + 0.1, 0, d * 0.3, 0.06, d * 0.3, (110, 80, 54))  # the dark boss
+                r.part("cyl", 0, h / 2, 0, 0.045, h, 0.045, shade((214, 200, 172)))
+                r.part("cyl", 0, h * 0.72, 0, 0.1, 0.03, 0.1, shade((200, 186, 160)))  # the ring on the stem
+                r.part("cone", 0, h + 0.04, 0, d, 0.1 + d * 0.1, d, shade((176, 150, 112)))
+                r.part("sphere", 0, h + 0.1, 0, d * 0.3, 0.06, d * 0.3, shade((110, 80, 54)))  # the dark boss
     elif look == 2:  # a fairy ring
         for k in range(9):
             a = k * math.tau / 9 + seed * 0.3
@@ -3807,12 +3839,12 @@ def mushrooms(r, seed):
             h = 0.06 + (k + seed) % 3 * 0.03
             d = 0.12 + (k * 5 + seed) % 3 * 0.03
             x, z = math.cos(a) * ring, math.sin(a) * ring
-            r.part("cyl", x, h / 2, z, 0.03, h, 0.03, MUSHROOM_STEM)
-            r.part("sphere", x, h, z, d, d * 0.45, d, (196, 170, 120))
+            r.part("cyl", x, h / 2, z, 0.03, h, 0.03, shade(MUSHROOM_STEM))
+            r.part("sphere", x, h, z, d, d * 0.45, d, shade((196, 170, 120)))
     elif look == 3:  # spotted red caps
         for x, z, h, d in ((0, 0, 0.32, 0.4), (0.26, -0.2, 0.18, 0.24)):
-            r.part("cyl", x, h / 2, z, 0.07, h, 0.07, (236, 230, 214))
-            r.part("sphere", x, h, z, d, d * 0.45, d, (176, 34, 26))
+            r.part("cyl", x, h / 2, z, 0.07, h, 0.07, shade((236, 230, 214)))
+            r.part("sphere", x, h, z, d, d * 0.45, d, shade((176, 34, 26)))
             for k in range(5):
                 a = k * 1.25 + seed
                 r.part(
@@ -3823,11 +3855,11 @@ def mushrooms(r, seed):
                     0.05,
                     0.03,
                     0.05,
-                    (240, 236, 220),
+                    shade((240, 236, 220)),
                 )
         with r.at(-0.32, 0.08, 0.18, rx=1.4, ry=seed):  # knocked over
-            r.part("cyl", 0, 0.1, 0, 0.06, 0.2, 0.06, (236, 230, 214))
-            r.part("sphere", 0, 0.2, 0, 0.26, 0.12, 0.26, (160, 30, 24))
+            r.part("cyl", 0, 0.1, 0, 0.06, 0.2, 0.06, shade((236, 230, 214)))
+            r.part("sphere", 0, 0.2, 0, 0.26, 0.12, 0.26, shade((160, 30, 24)))
     elif look == 4:  # a rotten stick and its little orange caps
         with r.at(0, 0.08, 0, ry=seed * 0.7):
             r.part("cyl", 0, 0, 0, 0.16, 1.1, 0.16, (84, 62, 42), tex="bark", rz=math.pi / 2)
@@ -3835,16 +3867,23 @@ def mushrooms(r, seed):
                 x = -0.45 + k * 0.13
                 side = 1 if k % 2 else -1
                 h = 0.06 + (k + seed) % 3 * 0.03
-                r.part("cyl", x, 0.06 + h / 2, side * 0.05, 0.025, h, 0.025, (230, 190, 130))
-                r.part("sphere", x, 0.06 + h, side * 0.05, 0.1, 0.05, 0.1, (214, 120, 40))
+                r.part("cyl", x, 0.06 + h / 2, side * 0.05, 0.025, h, 0.025, shade((230, 190, 130)))
+                r.part("sphere", x, 0.06 + h, side * 0.05, 0.1, 0.05, 0.1, shade((214, 120, 40)))
     else:  # puffballs
         for k, (x, z, d) in enumerate(
             ((0, 0, 0.3), (0.24, 0.12, 0.2), (-0.18, 0.2, 0.16), (0.08, -0.24, 0.12))
         ):
             r.part(
-                "sphere", x, d * 0.4, z, d, d * 0.85, d, (226, 220, 204) if k % 2 == 0 else (206, 198, 176)
+                "sphere",
+                x,
+                d * 0.4,
+                z,
+                d,
+                d * 0.85,
+                d,
+                shade((226, 220, 204) if k % 2 == 0 else (206, 198, 176)),
             )
-        r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, (70, 96, 50))  # the moss they sit in
+        r.part("sphere", 0, 0.02, 0, 0.7, 0.04, 0.6, shade((70, 96, 50)))  # the moss they sit in
 
 
 CAVE_TIMBER = (88, 64, 42)
@@ -3892,34 +3931,6 @@ def cave_mouth(r, t):
         r.part("cube", -0.6, 2.3 - length / 2, z + sway, 0.05, length, 0.05, (80, 60, 40))
         if k % 2 == 0:  # a tuft of leaves on every other one
             r.part("cube", -0.58, 2.3 - length, z + sway, 0.08, 0.06, 0.1, (64, 104, 52))
-
-
-LOG_RADIUS = 0.8  # metres: the Verdant Hollow's fallen trunk, wide enough to walk
-
-
-def fallen_log(r, seed):
-    """One tile's length of a great fallen trunk lying along local Z, its top at y=0: furrowed bark,
-    a mossy back, and here and there a snapped branch, by `seed`."""
-    r.part("cyl", 0, -LOG_RADIUS, 0, 2 * LOG_RADIUS, 2.02, 2 * LOG_RADIUS, BARK, tex="bark", rx=math.pi / 2)
-    r.part("cube", 0, -0.04, 0, 0.9, 0.1, 2.0, MOSS, tex="leaf_litter")  # the moss along its back
-    for k in range(2):
-        z = -0.6 + 1.2 * k
-        side = 1 if (seed + k) % 2 else -1
-        r.part("cube", side * (LOG_RADIUS - 0.05), -0.5, z, 0.12, 0.5, 0.4, MOSS, tex="leaf_litter")
-    if seed % 3 == 0:  # a snapped branch jutting from its flank
-        side = 1 if seed % 2 else -1
-        r.part(
-            "cyl",
-            side * (LOG_RADIUS + 0.4),
-            -0.35,
-            0.3,
-            0.22,
-            1.0,
-            0.22,
-            DARK_BARK,
-            tex="bark",
-            rz=side * 1.1,
-        )
 
 
 def bridge(r, lowered):
@@ -4722,29 +4733,166 @@ def frog_idol(r, croak):
         r.part("sphere", -0.05, 0.47, 0.1, 0.2, 0.05, 0.2, MOSS)
 
 
+BONE_OLD = (142, 126, 96)  # where earth and damp have got into them
+BONE_ENDS = (226, 218, 194)  # a joint's end, rubbed pale
+SHROUD = (74, 62, 52)  # a rag of whatever they wore
+BONE_LAYOUTS = ("fallen", "strewn", "heap")
+
+
+def bone_layout(seed):
+    """How the bones lie at `seed`: a body fallen where it stood, one long since strewn about, or a heap."""
+    return BONE_LAYOUTS[seed % len(BONE_LAYOUTS)]
+
+
+def _long_bone(r, a, b, thick=0.045, rgb=BONE):
+    """A thigh or arm bone from a to b: a slim shaft flaring to both ends, a round head on a short neck at
+    a and the two knuckles of a joint at b."""
+    (ax, ay, az), (bx, by, bz) = a, b
+    length = math.dist(a, b)
+    ux, uy, uz = (bx - ax) / length, (by - ay) / length, (bz - az) / length
+    sx, sz = -uz, ux  # across it, level
+
+    def along(k, side=0.0):
+        return ax + ux * k + sx * side, ay + uy * k, az + uz * k + sz * side
+
+    _bar(r, along(0.03), along(length - 0.03), thick * 0.8, rgb)
+    _bar(r, along(length * 0.74), along(length - 0.01), thick * 1.15, rgb)
+    _bar(r, along(0.02), along(length * 0.2), thick * 1.1, _dim(rgb, 0.92))
+    d = thick * 1.75
+    r.part("sphere", *along(0.0, thick * 0.6), d, d, d, BONE_ENDS)
+    for side in (-1, 1):
+        r.part("sphere", *along(length, side * thick * 0.62), d * 0.95, d * 0.9, d * 0.95, BONE_ENDS)
+
+
+def _vertebra(r, x, y, z, ry=0.0, rgb=BONE, size=1.0):
+    """One bone of the spine lying along X: its drum, the spur on its back and the wings at its sides."""
+    k = size
+    with r.at(x, y, z, ry=ry):
+        r.part("cube", 0, 0, 0, 0.05 * k, 0.06 * k, 0.07 * k, rgb)
+        r.part("cube", -0.01 * k, 0.045 * k, 0, 0.025 * k, 0.05 * k, 0.02 * k, BONE_SHADE)
+        r.part("cube", 0, 0.01 * k, 0, 0.022 * k, 0.02 * k, 0.15 * k, BONE_SHADE)
+
+
+def _rib(r, x, side, reach, rise, whole=1.0, rgb=BONE):
+    """A rib curving up off the floor from a spine along X, out to `side` and over toward the middle:
+    `reach` metres out at its widest, `rise` at its top. `whole` under 1 is where it has snapped."""
+    end = 2.5 * whole
+    steps = 4 if whole > 0.7 else 2
+    at = [
+        (x - 0.05 * k / steps, 0.04 + rise * (1 - math.cos(end * k / steps)) / 1.8,
+         side * (0.03 + reach * math.sin(end * k / steps)))
+        for k in range(steps + 1)
+    ]  # fmt: skip
+    for k in range(steps):
+        _bar(r, at[k], at[k + 1], 0.034 - 0.003 * k, rgb)
+
+
+def _loose_rib(r, x, z, ry, rgb=BONE):
+    """A rib come away, lying flat on the floor in its curve."""
+    with r.at(x, 0.02, z, ry=ry):
+        at = [(0.17 * math.cos(a), 0.0, 0.13 * math.sin(a)) for a in (0.1, 0.9, 1.7, 2.5)]
+        for a, b in pairwise(at):
+            _bar(r, a, b, 0.028, rgb)
+
+
+def _pelvis(r, x, y, z, ry=0.0, rz=0.0):
+    """The hips: the wedge at the spine's foot, a flared wing either side and the ring under them."""
+    with r.at(x, y, z, ry=ry, rz=rz):
+        r.part("cube", 0, 0, 0, 0.12, 0.07, 0.1, BONE_SHADE)
+        for s in (-1, 1):
+            r.part("sphere", -0.03, 0.03, s * 0.11, 0.2, 0.07, 0.15, BONE, rx=s * 0.5)
+            r.part("cube", 0.08, -0.01, s * 0.085, 0.13, 0.04, 0.045, BONE, ry=s * 0.5)
+            r.part("sphere", 0.02, 0.005, s * 0.15, 0.07, 0.07, 0.05, BONE_OLD)  # the hip's socket
+
+
+def _finger_bones(r, x, z, ry, rgb=BONE):
+    """What is left of a hand, flat on the floor: the palm's small bones and four fingers fanned out."""
+    with r.at(x, 0.018, z, ry=ry):
+        r.part("cube", 0, 0, 0, 0.05, 0.03, 0.07, BONE_SHADE)
+        for i in range(4):
+            a = (i - 1.5) * 0.24
+            for near, far in ((0.04, 0.09), (0.1, 0.135), (0.145, 0.17)):
+                _bar(r, (near * math.cos(a), 0, near * math.sin(a)), (far * math.cos(a), 0, far * math.sin(a)),
+                     0.017, rgb)  # fmt: skip
+
+
+def _cracked_skull(r, x, y, z, ry, rx=0.0, rz=0.0, jaw=0.0):
+    """A skull come off its neck, stained at the crown, a crack running back from its brow."""
+    with r.at(x, y, z, ry=ry, rx=rx, rz=rz):
+        skull(r, BONE, eyes=(24, 18, 14), jaw=jaw)
+        r.part("sphere", -0.05, 0.065, 0.02, 0.22, 0.2, 0.19, BONE_SHADE)
+        _bar(r, (0.06, 0.145, 0.035), (0.0, 0.17, 0.06), 0.012, (44, 34, 28))
+        _bar(r, (0.0, 0.17, 0.06), (-0.06, 0.17, 0.045), 0.012, (44, 34, 28))
+
+
 def bones(r, seed):
-    """A skull and a scatter of long bones on the floor."""
+    """What is left of someone on the floor, by `seed` (`bone_layout`): "fallen", on their back, the ribs
+    standing broken out of the floor and the skull rolled from the neck; "strewn", the hips, the long bones
+    and a string of the spine scattered round a skull; or a "heap", long bones thrown together with two
+    skulls on them."""
     with r.at(0, 0, 0, ry=seed * 0.9):
-        with r.at(0.3, 0.12, -0.2, ry=seed * 0.4, rz=0.3):
-            r.part("sphere", 0, 0, 0, 0.24, 0.22, 0.22, BONE)
-            r.part("cube", 0.09, -0.02, -0.05, 0.05, 0.05, 0.05, (30, 22, 18))
-            r.part("cube", 0.09, -0.02, 0.05, 0.05, 0.05, 0.05, (30, 22, 18))
-        for i in range(3 + seed % 3):
-            a = i * 2.3 + seed
-            x = math.cos(a) * 0.35
-            z = math.sin(a) * 0.35
-            r.part("cube", x, 0.04, z, 0.5, 0.06, 0.06, BONE, ry=a * 1.7)
-            r.part(
-                "sphere",
-                x + math.cos(a * 1.7) * 0.25,
-                0.05,
-                z - math.sin(a * 1.7) * 0.25,
-                0.1,
-                0.1,
-                0.1,
-                BONE,
-            )
-        r.part("cube", -0.25, 0.05, 0.25, 0.3, 0.05, 0.28, (200, 190, 165), ry=0.4)  # ribs
+        _BONE_LAYOUTS[bone_layout(seed)](r, seed)
+
+
+def _bones_fallen(r, seed):
+    r.part("cube", -0.04, 0.012, 0.02, 0.5, 0.02, 0.36, SHROUD, ry=0.2)  # the last of a shirt
+    r.part("cube", 0.17, 0.016, -0.14, 0.2, 0.02, 0.24, _dim(SHROUD, 0.85), ry=0.7)
+    for i in range(8):  # the spine, sagging out of line toward the hips
+        _vertebra(r, -0.3 + i * 0.075, 0.04, 0.012 * (i % 3 - 1), ry=0.1 * (i % 3 - 1))
+    for i in range(5):
+        for s in (-1, 1):
+            snapped = (i * 2 + (s > 0) + seed) % 4 == 0
+            _rib(r, -0.25 + i * 0.08, s, 0.17 - 0.012 * abs(i - 2), 0.2 - 0.014 * i, 0.45 if snapped else 1.0,
+                 BONE_SHADE if (i + (s > 0)) % 3 == 0 else BONE)  # fmt: skip
+    _pelvis(r, 0.36, 0.06, 0.02, ry=0.25)
+    _cracked_skull(r, -0.5, 0.135, 0.1, ry=0.7 + (seed % 4) * 0.5, rx=0.35, jaw=0.3)
+    _long_bone(r, (0.42, 0.05, 0.16), (0.7, 0.04, 0.42), 0.05)
+    _long_bone(r, (0.4, 0.05, -0.14), (0.76, 0.04, -0.24), 0.05, BONE_SHADE)
+    _long_bone(r, (-0.28, 0.04, -0.27), (-0.02, 0.035, -0.45), 0.04)
+    _bar(r, (0.01, 0.03, -0.47), (0.24, 0.03, -0.45), 0.028, BONE)  # the forearm's pair
+    _bar(r, (0.01, 0.03, -0.51), (0.24, 0.03, -0.5), 0.024, BONE_SHADE)
+    _finger_bones(r, 0.3, -0.48, 0.1)
+    _long_bone(r, (-0.26, 0.04, 0.29), (-0.46, 0.035, 0.5), 0.04, BONE_SHADE)
+    _loose_rib(r, 0.12, 0.42, 0.6 + seed)
+
+
+def _bones_strewn(r, seed):
+    _cracked_skull(r, 0.26, 0.135, -0.16, ry=-0.3 - (seed % 3) * 0.4, rz=0.08, jaw=0.0)
+    _pelvis(r, -0.28, 0.06, 0.14, ry=1.1, rz=0.15)
+    _long_bone(r, (-0.46, 0.04, -0.28), (0.0, 0.04, -0.36), 0.052)
+    _long_bone(r, (-0.3, 0.1, -0.44), (-0.12, 0.045, -0.06), 0.052, BONE_SHADE)  # across the first
+    _long_bone(r, (0.08, 0.04, 0.42), (0.46, 0.04, 0.24), 0.042)
+    _bar(r, (0.4, 0.03, 0.44), (0.62, 0.03, 0.34), 0.026, BONE_SHADE)
+    for i in range(5):  # a string of the spine, still holding its curve
+        a = 0.5 + i * 0.3
+        _vertebra(r, 0.28 * math.cos(a) - 0.1, 0.035, 0.28 * math.sin(a) + 0.02, ry=-a - math.pi / 2)
+    _vertebra(r, 0.5, 0.035, -0.4, ry=0.8, rgb=BONE_SHADE)
+    for i, (x, z) in enumerate(((0.06, 0.06), (0.14, 0.14), (-0.54, 0.02), (0.5, 0.0))):
+        _loose_rib(r, x, z, seed * 0.7 + i * 1.3, BONE if i % 2 else BONE_SHADE)
+    _finger_bones(r, -0.1, 0.56, 1.9 + seed * 0.3)
+
+
+def _bones_heap(r, seed):
+    for i in range(6):  # the bottom of it, splayed out every way
+        a = i * math.pi / 3 + 0.3 * (i % 2) + seed * 0.1
+        c, s = math.cos(a), math.sin(a)
+        _long_bone(r, (c * 0.1 - s * 0.08, 0.05, s * 0.1 + c * 0.08), (c * 0.52, 0.04, s * 0.52), 0.05,
+                   (BONE, BONE_SHADE, BONE_OLD)[i % 3])  # fmt: skip
+    for i in range(3):  # and those thrown on top
+        a = 0.6 + i * 2.1
+        c, s = math.cos(a), math.sin(a)
+        _long_bone(r, (-c * 0.26, 0.12 + i * 0.03, -s * 0.26), (c * 0.24, 0.1 + i * 0.03, s * 0.24), 0.046,
+                   BONE if i % 2 else BONE_SHADE)  # fmt: skip
+    _cracked_skull(r, 0.06, 0.31, 0.02, ry=0.4 + seed % 3, rx=-0.15, jaw=0.0)
+    _cracked_skull(r, -0.28, 0.14, 0.34, ry=2.2, rx=0.5, jaw=0.35)
+    _pelvis(r, 0.3, 0.13, -0.24, ry=0.9, rz=-0.4)
+    for i in range(3):
+        _vertebra(r, -0.36 + i * 0.12, 0.035, -0.46 + 0.04 * (i % 2), ry=i * 0.9)
+    for i in range(3):
+        _loose_rib(r, (0.46, -0.5, 0.1)[i], (0.28, -0.1, 0.5)[i], i * 1.7 + seed)
+
+
+_BONE_LAYOUTS = {"fallen": _bones_fallen, "strewn": _bones_strewn, "heap": _bones_heap}
 
 
 def shackles(r):

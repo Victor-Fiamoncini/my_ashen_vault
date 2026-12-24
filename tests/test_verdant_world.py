@@ -424,3 +424,36 @@ def test_a_burning_weapon_lights_the_dark_and_tints_your_light():
     # Lumen still outshines it.
     lumen, _ = darkness.player_light(torch, 1.0, lumen=True, carried=7.0)
     assert lumen == 7.0 + darkness.LUMEN_RADIUS
+
+
+def _mossmouth(m):
+    """Every tile of Mossmouth: the rock-roofed floors joined to the start."""
+    start = tuple(int(v) for v in m.meta["start"][:2])
+    cave, frontier = {start}, [start]
+    while frontier:
+        x, z = frontier.pop()
+        for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            t = m[n]
+            if n not in cave and t.walkable and t.ceil is not None and t.ceil_tex == "cliff_rock":
+                cave.add(n)
+                frontier.append(n)
+    return cave
+
+
+def test_mossmouth_is_an_earth_cave_lit_by_fungus_and_damp_with_slimes():
+    """The cave you arrive in has an earth floor, never dressed stone, with a wet hollow of mud; glowing
+    fungus lights its corners, roots break in along its walls, and slimes keep to it."""
+    m = _hollow()
+    cave = _mossmouth(m)
+    assert len(cave) > 40
+    floors = {m[t].floor_tex for t in cave}
+    assert "rough_stone" not in floors and {"dirt", "mud"} <= floors
+    assert len({m[t].ceil for t in cave}) >= 3  # its roof rises and dips, no flat lid
+    inside = [s for s in m.entities if (s.tx, s.tz) in cave]
+    kinds = [s.kind for s in inside]
+    assert kinds.count("mire_slime") >= 4
+    assert kinds.count("fungus") >= 3
+    for s in inside:
+        if s.kind in ("ground_roots", "wall_roots"):
+            assert m.wall_yaw(s.tx, s.tz) is not None, (s.tx, s.tz)
+    assert kinds.count("ground_roots") >= 3 and kinds.count("wall_roots") >= 2

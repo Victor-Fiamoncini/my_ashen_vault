@@ -172,6 +172,8 @@ class MapLoader:
             tile.roof = float(p["roof"])
         tile.roof_tex = p.get("roof_tex")
         tile.dress = p.get("dress")
+        if "gleam" in p:
+            tile.gleam = tuple(float(v) for v in p["gleam"].split(","))
         tile.mist = max(float(p.get("mist", "0")), 0.0)
         return tile
 

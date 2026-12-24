@@ -4,7 +4,10 @@ import math
 
 import pytest
 
-from ashen_vault.world.tile_map import SEAT_DEPTH, TileMap
+from ashen_vault.render import bounds, loom_dressing, models, town_models
+from ashen_vault.render.rig import Rig
+from ashen_vault.world import ramparts
+from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
 from ashen_vault.world.world import World
 from test_prison_world import FakeGame
 
@@ -41,16 +44,54 @@ def test_every_chest_backs_onto_its_wall_and_can_still_be_opened(name):
     world = World(game, name)
     chests = [p for p in world.props if p.kind == "chest"] + [e for e in world.enemies if e.dormant]
     assert chests
+    flush = FLUSH_SEAT if world.map.flush_chests else SEAT_DEPTH
+    bays = {(p.tx, p.tz, round(p.yaw, 3)): p for p in world.props if p.kind in ramparts.BAYS.values()}
     for c in chests:
         tx, tz = _tile(c.x, c.z)
         cx, cz = TileMap.center(tx, tz)
         bx, bz = -math.cos(c.yaw), -math.sin(c.yaw)
+        bay = bays.get((tx + round(bx), tz + round(bz), round(c.yaw, 3)))
+        seat = flush - (ramparts.DEPTH[bay.props["kind"]] if bay else 0.0)  # out against a buttress
         if world.map[tx + round(bx), tz + round(bz)].solid:
-            assert (c.x - cx) * bx + (c.z - cz) * bz == pytest.approx(SEAT_DEPTH), (name, tx, tz)
+            assert (c.x - cx) * bx + (c.z - cz) * bz == pytest.approx(seat), (name, tx, tz)
         # walked up to from the open side, the chest is the thing in front of you
         px, pz = c.x - bx * 1.4, c.z - bz * 1.4
         game.player.place(px, pz, math.atan2(bz, bx), world.map)
         assert world.focus() is c, (name, tx, tz)
+
+
+def test_every_chest_in_the_verdant_hollow_stands_hard_against_a_wall():
+    """None stands free or sideways to its wall, the Reed Islet's too, which has the stump of an old pier
+    at its back. Open, its lid stops short of upright, so none of its inside is lost in the wall."""
+    world = World(FakeGame(), "verdant_hollow")
+    chests = [p for p in world.props if p.kind == "chest"]
+    for c in chests:
+        assert world.map.wall_behind(c.tx, c.tz, c.yaw) is not None, (c.tx, c.tz)
+        gap = TileMap.TILE / 2 - FLUSH_SEAT
+        style = c.props.get("model", "wood")
+        (lo_x, _, _), _ = bounds.measure(lambda r, s=style: models.chest(r, False, s))
+        assert -lo_x > gap - 0.03, (c.tx, c.tz)  # its back meets the stones
+    assert models.CHEST_LID_FLUSH < math.pi / 2 < models.CHEST_LID
+    (islet,) = [c for c in chests if c.props["item"] == "blue_moss"]
+    (stump,) = [p for p in world.props if p.kind == "broken_pier"]
+    assert (stump.tx, stump.tz) == (islet.tx, islet.tz - 1) and world.map[stump.tx, stump.tz].solid
+
+
+@pytest.mark.parametrize("draw", [loom_dressing.curtain_bay, town_models.rampart_bay])
+def test_no_buttress_or_column_swallows_a_chest_backed_onto_it(draw):
+    """Every bay stands out of its wall no farther than `ramparts.DEPTH`, which a chest before it keeps."""
+    for kind, depth in ramparts.DEPTH.items():
+        for seed in range(3):
+
+            def low(r, k=kind, s=seed):
+                draw(r, seed=s, kind=k, height=6.6)
+
+            gpu = bounds.BoundsGpu()
+            low(Rig(gpu))
+            assert max(x for x, y, _ in gpu.points if y < 0.7) <= depth + 0.011, (draw.__name__, kind)
+    world = World(FakeGame(), "verdant_hollow")
+    (chest,) = [p for p in world.props if p.kind == "chest" and (p.tx, p.tz) == (60, 31)]
+    assert chest.z - 0.33 >= 31 * TileMap.TILE + ramparts.DEPTH["pier"] - 0.01  # the forecourt's last one
 
 
 def test_props_wholly_behind_the_eye_are_not_drawn():

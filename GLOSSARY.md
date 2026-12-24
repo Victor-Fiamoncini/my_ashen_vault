@@ -100,12 +100,20 @@ The river that rises as the stream crossing the Green Trail at the Greenwater Fo
 _Avoid_: the river, the lake
 
 **Great Field**:
-The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Undertunnel and the Old Span.
+The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Low Span and the Old Span.
 _Avoid_: the meadow, the clearing, the hub
 
 **Old Span**:
-The long stone bridge on arches over the Greenwater's gorge, a pier rising out of the river in its middle: the only way across to the far bank.
-_Avoid_: the bridge, the stone bridge
+The long bridge of ancient cast stone on arches over the Greenwater's gorge, overgrown by the wood, a pier rising out of the river in its middle: the only way across to the far bank.
+_Avoid_: the bridge, the stone bridge, the concrete bridge
+
+**Reed Islet**:
+The rock islet in the Greenwater, grown with reeds, where a worn chest of Blue Moss lies; no way leads on from it.
+_Avoid_: the island, the rock
+
+**Low Span**:
+The low, narrow slab bridge of cast stone from the Great Field's bank out to the Reed Islet, resting on one leaning pier.
+_Avoid_: the log, the fallen log, the small bridge
 
 **The House**:
 The lone house on the Greenwater's far bank, empty, with the Briar Key in its cellar.
@@ -130,7 +138,3 @@ _Avoid_: the castle (that is Herran's), spider castle, Loomhold
 **Luciana, the Loom Mother**:
 The queen who ruled Harrowmere before the Enthroned, Herran's first patient, whom he gave eight limbs; now the great spider that keeps the Verdant Sigil. Whether she and the Enthroned were kin is never said.
 _Avoid_: the spider, the spider boss, the old queen
-
-**Undertunnel**:
-The dry culvert under the Greenwater's gorge from the Great Field to the forecourt of Luciana's Castle, a lift down to it at each end, barred by a gate that opens only from the far bank.
-_Avoid_: tunnel, shortcut cave

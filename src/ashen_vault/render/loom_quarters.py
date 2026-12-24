@@ -309,3 +309,196 @@ def bell_board(r, seed):
         _bar(r, (-0.95, 2.3, z), (-0.95, 2.62, z * 0.5), 0.012, IRON)  # its wire, away up the wall
     _bar(r, (-0.85, 2.0, 0.8), (-0.93, 1.1, 0.94), 0.016, SILK)
     web_card(r, -0.88, 1.6, 0.66, 0.6, 0.6, tex="web_rag", rgb=SILK)
+
+
+# --- the corridor -------------------------------------------------------------------------------------
+
+RAG = ((112, 70, 64), (98, 102, 78), (132, 116, 82), (86, 46, 52), (150, 138, 112), (82, 88, 104))
+RAG_BAND = 0.32  # metres of the runner to each band of cloth
+BOOT = (62, 46, 36)
+BOOT_PALE = (96, 74, 54)
+CLOG = (126, 100, 70)
+CANE = (150, 124, 82)
+SAMPLER_LINEN = (196, 186, 160)
+STITCH = ((132, 46, 52), (62, 96, 64), (64, 74, 128), (160, 130, 64))
+LAVENDER = (118, 98, 138)
+SLATE = (50, 54, 56)
+CHALK = (196, 196, 186)
+
+
+def rag_runner(r, seed, length=4):
+    """A runner of braided rags down the servants' corridor, from the prop's tile toward local -X for `length`
+    tiles: a band of whatever cloth the household wore out to every `RAG_BAND`, wine, moss, dun and faded
+    blue, a dark border down both sides, a fringe at each end, and a band here and there worn to the
+    weave. It lies flat, in the way of no step."""
+    x0, x1 = 0.75, 1.25 - length * 2.0
+    n = max(1, round((x0 - x1) / RAG_BAND))
+    band = (x0 - x1) / n
+    for k in range(n):
+        worn = 0.8 if (k + seed) % 7 == 3 else 1.0
+        rgb = _dim(RAG[(k * 5 + k // 3 + seed) % len(RAG)], worn)
+        r.part("cube", x0 - (k + 0.5) * band, 0.012, 0, band, 0.02, 0.9, rgb, tex="plaster")
+    for s in (-1, 1):
+        r.part("cube", (x0 + x1) / 2, 0.016, s * 0.44, x0 - x1, 0.022, 0.05, (60, 44, 38))
+    for x, s in ((x0, 1), (x1, -1)):
+        for k in range(7):  # its fringes
+            r.part("cube", x + s * 0.06, 0.006, (k - 3) * 0.12, 0.12, 0.008, 0.03, APRON)
+
+
+def _rag_doll(r, x, y, z):
+    """A child's doll of rags, sat with its back to the wall and its legs out before it."""
+    r.part("cube", x, y + 0.13, z, 0.1, 0.18, 0.14, LIVERY)  # its dress, cut from an old coat
+    r.part("sphere", x + 0.01, y + 0.29, z, 0.12, 0.12, 0.12, LINEN)
+    r.part("sphere", x - 0.01, y + 0.33, z, 0.12, 0.08, 0.14, (122, 84, 50))  # wool hair
+    for s in (-1, 1):
+        r.part("cube", x + 0.065, y + 0.3, z + s * 0.025, 0.01, 0.015, 0.015, OAK_DARK)  # button eyes
+        _bar(r, (x, y + 0.2, z + s * 0.07), (x + 0.06, y + 0.06, z + s * 0.12), 0.035, LINEN)
+        _bar(r, (x + 0.02, y + 0.04, z + s * 0.035), (x + 0.2, y + 0.03, z + s * 0.05), 0.04, LINEN)
+
+
+def boot_bench(r, seed):
+    """The settle at the corridor's end where they sat to pull their boots on, its back to the wall at local
+    -X: an oak bench with a back board, the household's boots lined up under it (one pair a child's) and a
+    pair of clogs kicked off beside it, a shawl folded on the seat, a basket of wool, and a rag doll
+    somebody's daughter left sitting there."""
+    x, seat = -0.7, 0.46
+    r.part("cube", x, seat, 0, 0.42, 0.06, 1.7, OAK, tex="wood_plank")
+    for sz in (-0.76, 0.76):  # its ends
+        r.part("cube", x, seat / 2, sz, 0.38, seat, 0.06, OAK_DARK, tex="wood_plank")
+    r.part("cube", -0.95, seat + 0.36, 0, 0.05, 0.62, 1.7, OAK, tex="wood_plank")  # the back board
+    r.part("cube", -0.93, seat + 0.68, 0, 0.09, 0.05, 1.76, OAK_DARK)
+    for z, size, rgb in (
+        (-0.52, 1.0, BOOT),
+        (-0.12, 1.0, BOOT_PALE),
+        (0.26, 0.6, BOOT),
+        (0.56, 0.9, BOOT_PALE),
+    ):
+        if seed % 4 == 0 and z > 0.5:
+            continue  # a pair gone: whoever wore it walked out in it
+        for s in (-1, 1):
+            bz = z + s * 0.07 * size
+            r.part("cube", x - 0.02, 0.13 * size, bz, 0.1 * size, 0.26 * size, 0.09 * size, rgb)  # the leg
+            r.part("cube", x + 0.06 * size, 0.04 * size, bz, 0.26 * size, 0.08 * size, 0.09 * size, rgb)
+            r.part("cube", x - 0.02, 0.255 * size, bz, 0.11 * size, 0.02, 0.1 * size, _dim(rgb, 0.7))
+    r.part("cube", 0.0, 0.04, 0.46, 0.24, 0.08, 0.1, CLOG, ry=0.3)  # the clogs, one kicked over
+    r.part("cube", 0.08, 0.05, 0.68, 0.24, 0.1, 0.08, CLOG, ry=-0.6, rx=1.3)
+    shawl = BLANKETS[seed % len(BLANKETS)]
+    r.part("cube", x, seat + 0.05, -0.46, 0.34, 0.05, 0.42, shawl)
+    r.part("cube", x + 0.18, seat - 0.06, -0.46, 0.02, 0.18, 0.42, _dim(shawl, 0.85))  # its end hanging
+    r.part("frustum", x, seat + 0.1, 0.06, 0.3, 0.16, 0.3, CANE)  # the basket, its wool and needles
+    for k, rgb in enumerate(BLANKETS):
+        r.part("sphere", x + (k - 1) * 0.06, seat + 0.2, 0.06 + k % 2 * 0.06, 0.11, 0.1, 0.11, rgb)
+    _bar(r, (x - 0.06, seat + 0.18, 0.0), (x + 0.08, seat + 0.36, 0.14), 0.012, WALNUT)
+    _rag_doll(r, x - 0.08, seat + 0.03, 0.5)
+
+
+def sampler(r, seed):
+    """A sampler framed on the wall at local -X, a girl's first needlework: a border of stitched vine, the
+    letters in rows of coloured cross-stitch, a house with a red door and a rose either side of it; a posy
+    of lavender, long dry, hung on a nail beside it."""
+    cy, w, h = 1.6, 0.56, 0.7
+    r.part("cube", -0.97, cy, 0, 0.04, h + 0.08, w + 0.08, OAK_DARK, tex="wood_plank")
+    r.part("cube", -0.95, cy, 0, 0.02, h, w, SAMPLER_LINEN, tex="plaster")
+    face = -0.938
+    for k in range(9):  # the vine round it
+        for y in (cy - h / 2 + 0.04, cy + h / 2 - 0.04):
+            r.part("cube", face, y, (k - 4) * 0.058, 0.006, 0.02, 0.03, STITCH[1])
+    for k in range(11):
+        for z in (-w / 2 + 0.04, w / 2 - 0.04):
+            r.part("cube", face, cy - h / 2 + 0.06 + k * 0.058, z, 0.006, 0.03, 0.02, STITCH[1])
+    for row in range(3):  # the letters
+        for k in range(8):
+            if (k * 3 + row + seed) % 7 == 0:
+                continue  # a gap between words
+            rgb = STITCH[(row + (k > 3)) % len(STITCH)]
+            r.part("cube", face, cy + 0.24 - row * 0.075, (k - 3.5) * 0.054, 0.006, 0.045, 0.03, rgb)
+    hy = cy - 0.12
+    r.part("cube", face, hy, 0, 0.006, 0.14, 0.16, STITCH[3])  # the house
+    r.part("cube", face - 0.001, hy + 0.1, 0, 0.006, 0.06, 0.2, STITCH[0])  # its roof
+    r.part("cube", face - 0.002, hy - 0.03, 0, 0.006, 0.08, 0.04, STITCH[0])  # its door
+    for s in (-1, 1):
+        r.part("cube", face, hy - 0.03, s * 0.17, 0.006, 0.05, 0.05, STITCH[0])  # the roses, and their stems
+        r.part("cube", face, hy - 0.1, s * 0.17, 0.006, 0.09, 0.012, STITCH[1])
+    r.part("cube", face, cy - h / 2 + 0.11, 0, 0.006, 0.025, 0.3, STITCH[2])  # her name under it
+    z = w / 2 + 0.22 if seed % 2 else -w / 2 - 0.22
+    r.part("cube", -0.95, cy + 0.2, z, 0.06, 0.02, 0.02, IRON)  # the nail, and the posy on it
+    _bar(r, (-0.93, cy + 0.19, z), (-0.92, cy - 0.12, z), 0.05, (98, 104, 70))
+    r.part("cube", -0.92, cy + 0.1, z, 0.06, 0.04, 0.07, LIVERY)  # its ribbon
+    for k in range(7):
+        r.part("sphere", -0.91, cy - 0.1 - k % 3 * 0.05, z + (k - 3) * 0.025, 0.04, 0.08, 0.04, LAVENDER)
+
+
+def rota_board(r, seed):
+    """The housekeeper's slate of the week's work, framed on the wall at local -X: chalked columns for the
+    days, the tasks down its side with a name and a tick against each, the last of them rubbed half out; a
+    stick of chalk on a string, and beside it her hook, where the ring of keys still hangs."""
+    cy, w, h = 1.55, 0.9, 0.62
+    r.part("cube", -0.97, cy, 0, 0.04, h + 0.08, w + 0.08, OAK, tex="wood_plank")
+    r.part("cube", -0.95, cy, 0, 0.02, h, w, SLATE)
+    face = -0.938
+    r.part("cube", face, cy + h / 2 - 0.08, 0, 0.004, 0.012, w - 0.08, CHALK)  # the head of its columns
+    for k in range(6):  # the days
+        r.part("cube", face, cy, -w / 2 + 0.26 + k * 0.11, 0.004, h - 0.1, 0.008, _dim(CHALK, 0.7))
+    for row in range(6):  # the tasks, and against each a name or a tick
+        y = cy + 0.17 - row * 0.075
+        r.part("cube", face, y, -w / 2 + 0.12, 0.004, 0.02, 0.1 + (row * 3 + seed) % 4 * 0.02, CHALK)
+        for k in range(6 if row < 5 else 2):
+            zz = -w / 2 + 0.315 + k * 0.11
+            if (row + k + seed) % 3:
+                _bar(r, (face, y - 0.01, zz - 0.02), (face, y - 0.025, zz), 0.008, CHALK)
+                _bar(r, (face, y - 0.025, zz), (face, y + 0.02, zz + 0.03), 0.008, CHALK)
+            else:
+                r.part("cube", face, y, zz, 0.004, 0.016, 0.07, _dim(CHALK, 0.85))
+    r.part("cube", face, cy - 0.2, 0.08, 0.004, 0.04, 0.4, _dim(SLATE, 1.5))  # where it was rubbed out
+    _bar(r, (-0.94, cy - h / 2, w / 2 - 0.04), (-0.9, cy - h / 2 - 0.3, w / 2 - 0.02), 0.01, APRON)
+    r.part("cube", -0.9, cy - h / 2 - 0.34, w / 2 - 0.02, 0.03, 0.07, 0.03, CHALK)
+    z = -(w / 2 + 0.2)
+    _bar(r, (-0.97, cy + 0.1, z), (-0.86, cy + 0.14, z), 0.035, OAK_DARK)  # her hook
+    r.part("cyl", -0.86, cy + 0.03, z, 0.15, 0.015, 0.15, IRON, rz=math.pi / 2)  # the ring
+    for k in range(4):  # and her keys on it
+        a = -0.5 + k * 0.33
+        x0, y0 = -0.86, cy + 0.03 - 0.07 * math.cos(a)
+        z0 = z + 0.07 * math.sin(a)
+        _bar(r, (x0, y0, z0), (x0 + 0.01, y0 - 0.14 - k % 2 * 0.04, z0 + a * 0.06), 0.018, (112, 98, 70))
+        r.part(
+            "cube",
+            x0 + 0.01,
+            y0 - 0.16 - k % 2 * 0.04,
+            z0 + a * 0.06 + 0.02,
+            0.012,
+            0.03,
+            0.04,
+            (112, 98, 70),
+        )
+
+
+def broom_corner(r, seed):
+    """Where the broom was put away, against the wall at local -X: a besom of twigs and a mop leaning on the
+    wall by a wooden pail, a scrubbing brush on its rim and a rag drying over its side. It stands back
+    against the wall, out of the way of the corridor."""
+    side = 1 if seed % 2 else -1
+    px, pz = -0.72, side * 0.4
+    r.part("cyl", px, 0.17, pz, 0.36, 0.34, 0.36, OAK, tex="wood_plank")  # the pail
+    for y in (0.06, 0.28):
+        r.part("cyl", px, y, pz, 0.375, 0.03, 0.375, IRON)
+    r.part("cyl", px, 0.33, pz, 0.3, 0.006, 0.3, (54, 60, 54))  # grey water in it
+    _bar(r, (px, 0.34, pz - 0.18), (px + 0.1, 0.52, pz), 0.015, IRON)
+    _bar(r, (px + 0.1, 0.52, pz), (px, 0.34, pz + 0.18), 0.015, IRON)
+    r.part("cube", px + 0.04, 0.36, pz - side * 0.06, 0.1, 0.05, 0.18, OAK_DARK, ry=0.4)  # the brush
+    r.part("cube", px + 0.04, 0.33, pz - side * 0.06, 0.09, 0.02, 0.16, (150, 134, 98), ry=0.4)
+    r.part("cube", px + 0.18, 0.24, pz, 0.02, 0.22, 0.2, APRON)  # the rag, over its side
+    r.part("cube", px + 0.17, 0.35, pz, 0.04, 0.02, 0.2, APRON)
+    foot, top = (-0.62, 0.0, -side * 0.12), (-0.96, 1.5, -side * 0.02)  # the besom
+    _bar(r, (foot[0], 0.36, foot[2]), top, 0.04, WALNUT)
+    for k in range(9):  # its twigs, bound and splayed
+        a = (k - 4) * 0.06
+        _bar(r, (foot[0] - 0.03, 0.4, foot[2]), (foot[0] + 0.05 + abs(a) * 0.3, 0.02, foot[2] + a * 2.2), 0.02,
+             (104, 86, 56))  # fmt: skip
+    r.part("cube", foot[0] - 0.02, 0.36, foot[2], 0.07, 0.05, 0.12, IRON)  # the binding
+    mfoot, mtop = (-0.58, 0.0, -side * 0.48), (-0.96, 1.42, -side * 0.42)  # the mop
+    _bar(r, (mfoot[0], 0.2, mfoot[2]), mtop, 0.035, OAK)
+    r.part("sphere", mfoot[0], 0.12, mfoot[2], 0.26, 0.22, 0.26, (138, 132, 116))
+    for k in range(5):
+        a = k * math.tau / 5
+        r.part("cube", mfoot[0] + math.cos(a) * 0.12, 0.04, mfoot[2] + math.sin(a) * 0.12, 0.05, 0.08, 0.05,
+               (126, 120, 104), ry=a)  # fmt: skip
