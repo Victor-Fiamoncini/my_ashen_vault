@@ -93,6 +93,23 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
   </tr>
 </table>
 
+### Coming in a later release
+
+Past the cave at the end of the Green Trail, shut in this release, lies the Verdant Hollow: a wild
+meadow under a green dusk, cut off by the Greenwater's gorge, where one old bridge of cast stone
+crosses to Luciana's Castle, long swallowed by the wood.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/verdant_hollow.png" alt="The overgrown deck of a cast-stone bridge between mossy stone posts, a house's chimney smoking beyond the gorge and a castle's spire over the trees, a katana and round shield in hand"></td>
+    <td><img src="docs/screenshots/lucianas_castle.png" alt="A candle chandelier hung in a hall thick with roots and cobwebs, portraits of a queen and a king on its walls, silk-wrapped guests at a long feast table below and spiders hanging from the ceiling"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The Old Span over the Greenwater, in the Verdant Hollow</sub></td>
+    <td align="center"><sub>The Great Hall of Luciana's Castle, its feast long cold</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **PS1-style renderer**: 320×240 internal resolution, vertex snapping, affine texture warping,
