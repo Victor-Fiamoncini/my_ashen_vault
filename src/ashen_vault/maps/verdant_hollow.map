@@ -257,7 +257,7 @@ J = bark_husk on=d
 Q = hearth chimney=daub on=1
 // Its cellar, where two of the Green Patrol hid what they carried off from the castle, and the key they
 // locked the gatehouse with, and where they killed each other over it.
-R = chest item=briar_key on=-
+R = chest item=briar_key model=queen on=-
 Ǎ = treasure_hoard style=heap on=-
 O = treasure_hoard style=chest on=-
 P = treasure_hoard style=sacks on=-

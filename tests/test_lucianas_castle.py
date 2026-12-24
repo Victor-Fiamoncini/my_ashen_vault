@@ -1201,6 +1201,10 @@ def test_the_chandelier_clears_your_head_and_only_its_lit_candles_move():
 def test_the_castles_chests_are_its_own_and_stand_nowhere_else():
     _game, world = castle()
     chests = props(world, "chest")
+    # The Briar Key's chest is one of hers too, carried off to the House's cellar by her looters.
+    (briar,) = [p for p in chests if p.props["item"] == "briar_key"]
+    assert briar.props["model"] == "queen" and briar.tz > 35
+    chests = [p for p in chests if p is not briar]
     own = [p for p in chests if p.props.get("model") in ("queen", "silkbound")]
     assert len(own) == 8 and {p.props["model"] for p in own} == {"queen", "silkbound"}
     assert all(p.tz < 35 for p in own)
