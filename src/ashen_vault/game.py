@@ -72,6 +72,16 @@ SLOTS_LIST = (40, 108, 240)  # the title's save slot chooser
 CONFIRM_LIST = (90, 120, 140)  # "Overwrite Slot N?" over it
 SHRINE_LIST = (110, 84, 100)  # what to do at a shrine
 SHRINE_OPTIONS = ["Rest", "Storage", "Leave"]
+READ_LABELS = {  # what `read=` props offer, else "Read"
+    **{"royal_portrait": "Look at the portrait", "gallery_painting": "Look at the painting"},
+    **{
+        "gown_stand": "Look at the gown",
+        "specimen_tube": "Look into the tube",
+        "lyra_shrine": "Look at the altar",
+        "bell_board": "Look at the bells",
+    },
+}
+DOOR_BOLTED = "It is bolted fast. The bolt's chain runs up into the rafters."
 STORE_SIDES = ("carried", "stored")
 # Brannoc's first row: not an item for sale but his mending (scene "repair").
 MEND_ROW = Item(
@@ -875,6 +885,11 @@ class Game:
             self.damage_enemy(target, dmg, 99.0 if jolt else a.poise * back, heavy=weapons.is_heavy(weapon))
             if elements.burns(target.type, element) and target.alive:
                 target.afflict("burn", *elements.WEAPON_BURN)
+            for kind, amount in weapon.inflicts:
+                burst = target.wound(amount) if kind == "bleed" else 0
+                if burst:
+                    self.message(f"{target.type.called} bleeds!")
+                    self.damage_enemy(target, burst, stagger=False)
             if a.pull and target.alive:
                 self._pull(target, a.pull)
         return targets
@@ -1141,6 +1156,8 @@ class Game:
             return "[E] Pass through the fog"
         if p.kind == "house_door":
             return "[E] Close door" if p.goal >= 1.0 else "[E] Open door"
+        if "read" in p.props:
+            return f"[E] {READ_LABELS.get(p.kind, 'Read')}"
         return {
             "npc": "[E] Talk",
             "chest": "[E] Open chest",
@@ -1151,6 +1168,7 @@ class Game:
             "pickup": "[E] Take",
             "iron_maiden": "[E] Step inside",
             "frog_idol": "[E] Pat the stone frog",
+            "moss_shelf": f"[E] Take {Items.get(p.props.get('item', 'blue_moss')).name}",
             "silent_bell": (
                 "[E] Ring the Silent Bell"
                 if dialogue_data.BELL_UNSEALED in self.flags
@@ -1174,6 +1192,9 @@ class Game:
         k = prop.kind
         if k == "npc":
             self._start_dialogue(*dialogue_data.for_npc(prop.props.get("id"), self))
+        elif "read" in prop.props:
+            lines = prop.props["read"].split("|")
+            self._start_dialogue(prop.props.get("title", ""), lines, None)
         elif k == "chest":
             self._open_chest(prop)
         elif k == "door" and self.world.fog_gate(prop):
@@ -1209,6 +1230,8 @@ class Game:
             self._enter_maiden(prop)
         elif k == "frog_idol":
             self._pat_frog(prop)
+        elif k == "moss_shelf":
+            self._pick_shelf(prop)
         elif k == "silent_bell":
             # TODO(story): the secret beneath the Silent Bell. Once unsealed, ringing it ends the game for
             # now; the descent below the plaza will take the ending's place.
@@ -1299,6 +1322,16 @@ class Game:
                 self.message("The shrine restores you. Your journey is recorded.")
                 self.message("Somewhere below, the fallen stir again.")
 
+    def _pick_shelf(self, prop):
+        """The laboratory's shelf of Blue Moss: one at a time, and only once you carry none."""
+        taken = self.world.pick_shelf(prop)
+        name = Items.get(prop.props.get("item", "blue_moss")).name
+        if taken is None:
+            self.message(f"You still carry {{{name}}}. Come back when it is gone.")
+            return
+        self.sfx("pickup")
+        self.message(f"Obtained {{{name}}}. The moss creeps back over the gap.")
+
     def _pat_frog(self, prop):
         """A small joke by the river: the frog croaks, and the very first time it pays you for the pat."""
         if prop.open_t > 0:
@@ -1358,6 +1391,10 @@ class Game:
             self.message(
                 f"The gate is sealed. {eyes} {'eye still burns' if eyes == 1 else 'eyes still burn'} on it."
             )
+            return
+        if self.world.bolted(prop):
+            self.sfx("clunk", 0.6)
+            self.message(DOOR_BOLTED)
             return
         key = prop.props.get("key")
         if key and not self.player.inventory.has(key):

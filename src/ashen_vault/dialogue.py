@@ -109,7 +109,7 @@ def for_npc(id_, game):
     if id_ == "sister_vell":
         return sister_vell(flags)
     if id_ == "enthroned":
-        return "The Enthroned", enthroned_lines(relics.held(inv.has)), None
+        return "The Enthroned", enthroned_lines(relics.held(inv.has), flags), None
     return "Stranger", ["..."], None
 
 
@@ -125,8 +125,8 @@ SIGIL_HELD = {
 SIGIL_HINT = {
     "ember_sigil": "The Ember Sigil waits in the Warden's hall. Climb down through the gaol's grate, in its yard off the west avenue.",
     "verdant_sigil": (
-        "The Verdant Sigil is in the hollow. Go out by the east gate and follow the green trail to the cave. "
-        "Take a light."
+        "The Verdant Sigil is in the hollow, in Queen Luciana's castle over the river. Go out by the "
+        "east gate and follow the green trail. Take a light."
     ),
     "iron_sigil": (
         "The Iron Sigil is held in the Cinderhold. Take the north road and cross the long bridge over the fire."
@@ -582,6 +582,7 @@ def berthe_lines(flags):
     lines = [
         "The cathedral has its Enthroned. This little house is for the one who came before.",
         "He raised the wall at our backs with his own hands, they say. I keep his candles so it remembers.",
+        "That end one's for the queen who took ill and went to live in the wood. It never stays lit.",
     ]
     if _cleared(flags) >= 2:
         lines.append(
@@ -592,8 +593,8 @@ def berthe_lines(flags):
 
 def sorrel_lines(flags):
     """Sorrel the trapper, by his fire in the ruined hut on the Green Trail: he went into the Hollow
-    for pelts and came back without them. He tells what burns there, where the trappers kept their
-    lodge and its key, and how they crossed the canopy."""
+    for pelts and came back without them. He tells what burns there, how the Greenwater is crossed and
+    where it isn't, and where the Briar Key hangs."""
     if "spider_dead" in flags:
         return [
             "You've been up in the canopy. I can tell. The whole wood let its breath out a while back.",
@@ -604,8 +605,10 @@ def sorrel_lines(flags):
         "I went into the Hollow for pelts. Up in the canopy there's silk strung tree to tree, thick as sailcloth.",
         "Something big walks it. I heard her before I ever saw the webs move.",
         "A blade won't part that silk, nor the green that's grown over the old ways. Fire will. Carry a flame.",
-        "We kept a lodge up on the highland. The Briar Key still hangs in it, unless the roof's come in.",
-        "From there we went over the Loom on the boughs. Planks we laid ourselves: the canopy walk.",
+        "Past the field the Greenwater runs at the bottom of a gorge. Only the Old Span crosses it. Mind the edge.",
+        "There's a low bridge east of it, but that only goes out to the reeds. No way on from there.",
+        "There are towers over the trees, the far side. A queen's, once. The silk starts there.",
+        "There's a house on the far bank, empty now. The Briar Key hung in its cellar, last I looked.",
     ]
 
 
@@ -697,7 +700,7 @@ GIFTS = {
         {"buckler": 1},
         [
             "Halt. ...Grey skin, ash on your boots. Another one up from the cemetery. Captain Garrick, of the watch.",
-            "Six of us once. Now it's me and Hollis, and Hollis guards the gaol's grate from the inside.",
+            "Three squads of us once. One went down the gaol, one up the green trail. Now it's me and Hollis.",
             "Here, a buckler from the watch stores. Catch the blow, then answer it.",
         ],
         [
@@ -1184,7 +1187,11 @@ ENTHRONED_LINES = (
 )
 
 
-def enthroned_lines(held):
+ENTHRONED_LUCIANA = "...the loom has stopped... I used to hear it, on still nights... let her sleep..."
+
+
+def enthroned_lines(held, flags=()):
     """The petrified Enthroned whispers from the stone, and stirs a little more with each sigil you
-    carry."""
-    return list(ENTHRONED_LINES[min(len(held), len(ENTHRONED_LINES) - 1)])
+    carry; and has one thing to say of Luciana once she is dead (who she was to him is never said)."""
+    lines = list(ENTHRONED_LINES[min(len(held), len(ENTHRONED_LINES) - 1)])
+    return [*lines, ENTHRONED_LUCIANA] if "spider_dead" in flags else lines

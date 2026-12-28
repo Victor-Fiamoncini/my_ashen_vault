@@ -56,9 +56,10 @@ LOG_STOCK = len(PILE_SLOTS)
 SLOPE_REACH = 2.5  # how far either side of the lane counts as "on the slope" (the notches included)
 SPORE_TIME = 1.6  # seconds a pod's cloud hangs in the air
 SPORE_R = 1.8  # cloud radius
-SPORE_LINGER = 1.2  # seconds the spores keep you sluggish after you leave the cloud
+SPORE_LINGER = 1.2  # seconds the spores' haze hangs over your view after you leave the cloud
 SPORE_TICK = 0.8  # seconds between choking coughs
 SPORE_DAMAGE = 3
+SPORE_POISON = 35  # poison each cough builds: one cloud walked through warns, a second poisons
 BRIDGE_DROP = 1.4  # seconds a drawbridge takes to swing down once its lever is pulled
 BRIDGE_RISE = 7.0  # seconds a stone bridge takes to grind up out of its chasm (`bridge rise=`)
 LIFT_SPEED = 2.2  # m/s a lift climbs or sinks at
@@ -535,15 +536,26 @@ BRIDGE_ARCH_TILES = 2  # tiles each arch of a stone bridge spans, pier to pier
 
 def bridge_spans(platforms):
     """The `BridgeSpan` of every stone bridge tile, keyed by tile. A bridge's tiles (those sharing its
-    lever) run north and south across their chasm, as many abreast as it is wide; its arches spring
-    from a pier every BRIDGE_ARCH_TILES tiles from its first row (the least z) on."""
+    lever, or none) run north and south across their chasm, as many abreast as it is wide; its arches
+    spring from a pier every BRIDGE_ARCH_TILES tiles from its first row (the least z) on. A gap in its
+    rows (a pier of solid ground) splits it into two spans, each with its own ends."""
     groups = {}
     for p in platforms:
         if p.kind == "bridge" and p.rise:
             groups.setdefault(p.lever, []).append(p)
-    out = {}
+    runs = []
     for spans in groups.values():
-        tiles = {(TileMap.tile_coord(p.x), TileMap.tile_coord(p.z)): p for p in spans}
+        by_row = {}
+        for p in spans:
+            by_row.setdefault(TileMap.tile_coord(p.z), []).append(p)
+        for tz in sorted(by_row):
+            if runs and runs[-1][0] is spans and tz - 1 in runs[-1][1]:
+                runs[-1][1][tz] = by_row[tz]
+            else:
+                runs.append((spans, {tz: by_row[tz]}))
+    out = {}
+    for _group, rows in runs:
+        tiles = {(TileMap.tile_coord(p.x), tz): p for tz, ps in rows.items() for p in ps}
         x0, x1 = min(t[0] for t in tiles), max(t[0] for t in tiles)
         z0, z1 = min(t[1] for t in tiles), max(t[1] for t in tiles)
         n = z1 - z0 + 1
@@ -737,7 +749,8 @@ class Terrain:
         they went over a chasm's brink and "fell_dead" when a plunge or a drop of FALL_LETHAL killed them,
         "landed" after a hard landing, "log" when a log struck, "logs_first"/"logs_next"/"logs_last"
         when a log tips off a pile, "spores" when a cloud first engulfs, "lift_unlocked" when a locked
-        lift ends its first ride (`unlocked` lists it), else None. A lift's landing call plates call it."""
+        lift ends its first ride (`unlocked` lists it), else None. A lift's landing call plates call it.
+        Each cough in a spore cloud, like each tick in a fouled mire, adds to `afflicts`."""
         event = None
         self.sounds = []
         self.unlocked = []
@@ -876,6 +889,7 @@ class Terrain:
         if self._spore_t <= 0:
             self._spore_t = SPORE_TICK
             hurt(SPORE_DAMAGE, "Spores")
+            self.afflicts.append(("poison", SPORE_POISON))
         return "spores" if first else None
 
     def _hear(self, x, z, body, name, volume):

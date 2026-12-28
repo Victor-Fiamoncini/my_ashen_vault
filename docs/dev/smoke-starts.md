@@ -46,17 +46,25 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   bloom on the far bank), `--at=88,22,90` (the Trappers' Rest), `--at=87,25,90 --script "wait:0.3 interact"`
   (Sorrel the trapper's lines), `--at=92,22,0` (the Gorge, shelf fungus on its cliffs) and `--at=101,22,0` (the
   cave mouth, its lantern on the shoring timbers), `--map verdant_hollow`
-  (Mossmouth, the dark cave you arrive in), `--at=23,46,180 --equip left=spell:pyre --script "cast"`
-  (kindle Mossmouth's cold brazier), `--at=34,46,0 --equip left=spell:pyre --script "cast"` (burn the
-  web on the Veil's cell), `--at=19,31,-90` (the Shrine Glade, the grille door north of it; `--at=17,28,-90
-  --script interact` tries it from its wrong side), `--at=5,42,-90` (the Mire), `--at=6,56,0` (the Root
-  Caverns), `--at=10,55,-90 --script "interact wait:2.5 strafe_l:2"` (lower the drawbridge and cross),
-  `--at=40,30,0` (the Thorn Thicket), `--at=46,43,90` (the jetty out to the Stilt Hut), `--at=48,26,-90`
-  (the ledges over the ravine), `--at=56,13,-90` (the log slope), `--at=42,6,-90 --script "wait:0.3
-  forward:1.2 wait:2.5"` (through the lodge's rotten boards into its cellar, the Briar Key), `--at=31,22,90
-  --script "wait:0.3 forward:1.1 wait:8"` (ride the rim lift down), `--at=34,5,180` (the Canopy Walk),
-  `--at=23,15,180` (the Totem Hollow), `--at=11,11,-90` (the Loom Mother),
-  `--at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
+  (Mossmouth, the cave you arrive in), `--at=22,85,180 --equip left=spell:pyre --script "cast"` (kindle
+  Mossmouth's cold brazier), `--at=23,87,90 --equip left=spell:pyre --script "cast"` (burn the web on the
+  Veil's cell), `--at=29,73,-90` (the Great Field from the shrine's knoll, north over the field to the
+  Greenwater), `--at=31,66,-90 --script "forward:0.8"` (into the ring of standing stones, its hint),
+  `--at=9,63,180` (the Burrow's mouth), `--at=54,70,0` (the Grotto's mouth), `--at=53,52,-90 --script
+  "forward:2"` (out along the Low Span to the Reed Islet), `--at=53,46,-90 --script "look_up:0.3"` (the colossus of Lyra over its chest), `--at=11,53,-90` (the Old Span from its foot),
+  `--at=14,58,200` (a spore pod at the field's west edge, mushroom clumps in the grass), `--at=11,72,180` (the Sporefold's spore pods and giant mushrooms), `--at=4,77,90` (down the passage into the Deep Sporefold, its chest at the far end), `--at=20,64,180` (the field's meadow grass), `--at=13,45,0` (the Greenwater's gorge from the span's pier), `--at=58,51,-20` and `--at=6,51,200` (the
+  gorge running on out of sight past the east and west edges), `--at=11,34,180` (the House's door), `--at=12,39,-80` and `--at=18,34,0` (the old paved road to the castle and its fence), `--at=38,34,10` (the gate piers before the forecourt),
+  `--at=6,37,180` (its cellar stair down to the Briar Key; `--at=4,37,-140` the watch's hoard, `--at=4,37,165` the looters dead over it), `--at=43,59,-45` (the old track to
+  the Low Span),
+  Luciana's Castle: `--at=48,33,-90` (the forecourt and its gatehouse), `--at=48,28,-90` (the first web),
+  `--at=48,33,-90 --flags door:verdant_hollow:48,30` (its doors standing open),
+  `--at=47,20,70` (the Great Hall's feast), `--at=43,24,-27 --script "look_up:0.2"` (the chandelier over it), `--at=47,21,-90 --script "look_up:0.15"` (the queen's portrait), `--at=45,21,180 --script "look_up:0.1"` (the slashed king), `--at=48,28,180` (the watchman hung in the web), `--at=52,23,-90` (the silk over the grand stair),
+  `--at=41,23,180` (the chapel; `--at=37,23,180` its little altar to Lyra), `--at=41,27,180` (the sewing hall; `--at=35,28,180 --flags lit:verdant_hollow:34,28` its gilt hearth alight), `--at=43,23,180 --script "interact wait:1.5"` with 130 frames (the chapel's door swinging open; likewise the other inner doors: `44,26,180` sewing hall, `52,23,0` kitchen, `61,28,180` laboratory, `40,17,180` thread room, `56,16,0` bedchamber, `24,28,180` servants' hall, `24,23,180` dormitory, `24,23,0` housekeeper), `--at=33,26,180` (the passage to the servants' wing, under the postern's lane), `--at=22,28,190` (the servants' hall), `--at=22,23,180` (the dormitory), `--at=24,27,-90` (the servants' corridor, its sampler and slate), `--at=26,23,-45` (the housekeeper's room), `--at=35,28,-60` (its loom and shelves of cloth), `--at=55,22,-20` (the kitchen),
+  `--at=59,28,180` (Herran's laboratory), `--at=55,28,180` (its wing of specimen tubes), `--at=57,26,-90 --script "wait:0.5 interact"` (its shelf of Blue Moss), `--at=45,16,0` (the Royal Gallery), `--at=52,16,-90 --script "look_up:0.15"` (the Founder's portrait),
+  `--at=45,15,90` (the gallery's white stag), `--at=55,17,-90` (the Sun of Harrowmere), `--at=60,14,-90` (the bedchamber), `--at=33,19,20` (the thread room), `--at=30,20,90` (the postern, from the side it opens), `--at=30,24,-90` (and from its lane),
+  `--at=49,13,-90 --script "look_down:0.5"` (the queen's chest, in the treasury),
+  `--at=35,11,-90` with 215 frames (Luciana, the Loom Mother, risen),
+  `--map abandoned_prison --at=15,7,-90` (Jonathan, Royal Executioner, in his hall), `--map harrowmere --at=20,20,-90 --script "wait:0.2
   interact"` (Odrin's dialogue box, by the Silent Bell), `--map harrowmere --at=23,20,90 --script
   "forward:0.6 interact"` (touch the Silent Bell; `world.INTERACT_REACH` lets you reach it from its plinth), `--map harrowmere --at=8,7,180 --script "wait:0.2 interact wait:1
   forward:2.5 interact"` (open the hut's door and walk in to Corvane; below `--level 5` they stay silent), `--map harrowmere --at=10,4,-90` (the north road's gate),
@@ -237,7 +245,7 @@ Ready-made `--map` / `--at` / `--script` starts for checking a place or a fight.
   Without `--map`, `--script "wait:0.3 confirm confirm"` presses New Game on the title
   and picks the first empty slot in the chooser (with a throwaway save that doesn't exist yet).
 - Boss doors: `--map abandoned_prison --at=21,11,-90` faces the Warden's great door, `--at=8,10,-116` the
-  Butcher's, `--map verdant_hollow --at=16,15,-90` the Loom Mother's, `--map cinder_keep --at=22,5,180`
+  Butcher's, `--map verdant_hollow --at=34,15,-90` Luciana's, `--map cinder_keep --at=22,5,180`
   the gargoyles', `--map ashen_cemetery --at=17,12,-90` the Sexton's, `--map vesperholm --at=21,31,-90` the Duchess's, `--map herrans_castle --at=10,18,180` the sentinels', `--at=23,5,0` Herran's. The fog appears only
   after dying in a sealed arena (or with its `fog:` flag set); `tests/test_arena.py` drives the flow.
 - `--level` only sets the level (for equipment requirements); HP and stats stay at level 1, so judge boss

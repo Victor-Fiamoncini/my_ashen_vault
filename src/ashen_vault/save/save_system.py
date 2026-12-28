@@ -13,27 +13,29 @@ from ashen_vault.save.slots import SLOTS, SlotSummary, slot_path
 from ashen_vault.world import edition
 from ashen_vault.world.map_loader import MapLoader
 
-VERSION = 7
+VERSION = 9
 # Maps whose id changed: older saves name them by the old id, in the map, the remnant and the flags.
 RENAMED_MAPS = {"sunken_keep": "abandoned_prison"}
 # Maps whose grid grew on its north or west side, by (tiles across, tiles down), and the save version
 # the growth came in: an older save's spot, remnant and tile flags there are moved to match. Vesperholm
-# gained the crag behind its cathedral, and Lyra's Chapel on it, twenty rows to the north.
-SHIFTED_MAPS = {"vesperholm": (0, 20, 3)}
+# gained the crag behind its cathedral, and Lyra's Chapel on it, twenty rows to the north; the Verdant
+# Hollow gained Luciana's Castle on its far bank, thirty rows to the north.
+SHIFTED_MAPS = {"vesperholm": (0, 20, 3), "verdant_hollow": (0, 30, 9)}
 TILE = 2.0  # metres a tile (`TileMap.TILE`)
 # Maps torn down and built anew (or gone into another), by the map an older save made there wakes on
 # instead, and the save version the rebuild came in: the spot and the remnant go to that map's `start`,
 # and every flag naming the old map is dropped, since none of its tiles mean what they did. Herran's
 # Castle above the clouds, and the spire on it, became his castle on the Hollow Peak; Harrowmere was laid
 # out anew, square inside its walls, the cathedral turned to face the plaza; the Abandoned Prison was
-# rebuilt round its Well of cells, on two floors; the Verdant Hollow was laid out anew round its Shrine Glade.
+# rebuilt round its Well of cells, on two floors; the Verdant Hollow was laid out anew round its Shrine Glade,
+# then again round its Great Field and the Greenwater.
 REBUILT_MAPS = {
     "herrans_castle": ("herrans_castle", 4),
     "herran_spire": ("herrans_castle", 4),
     "harrowmere": ("harrowmere", 5),
     "abandoned_prison": ("abandoned_prison", 6),
     "sunken_keep": ("abandoned_prison", 6),
-    "verdant_hollow": ("verdant_hollow", 7),
+    "verdant_hollow": ("verdant_hollow", 8),
 }
 # Items taken out of the game with nothing to replace them (`Items.RENAMED` has those with): an older
 # save loses them, from its pack, its hands and body, its quick slots and its shrine store.
@@ -61,9 +63,10 @@ def _shifted_flag(flag, version):
 
 
 def _shift_spot(spot, map_name, version):
-    """Moves a saved `{x, z}` (the player, a remnant) with its map's grid, if it has grown since."""
+    """Moves a saved `{x, z}` (the player, a remnant) with its map's grid, if it has grown since. One on a
+    map rebuilt since too already lies at the new map's start."""
     dx, dz, since = SHIFTED_MAPS.get(map_name, (0, 0, 0))
-    if spot is not None and version < since:
+    if spot is not None and version < since and not _rebuilt(map_name, version):
         spot["x"] = spot["x"] + dx * TILE
         spot["z"] = spot["z"] + dz * TILE
 

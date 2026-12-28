@@ -1,209 +1,627 @@
 [meta]
 name = The Verdant Hollow
 walled_lintels = true
-ambient = 0.24 0.31 0.21
-fog = 0.05 0.11 0.07
-fog_range = 3 22
+roofs = true
+ambient = 0.27 0.33 0.23
+fog = 0.07 0.13 0.09
+fog_range = 8 160
+model_range = 70
 sky = jungle
 atlas = verdant_hollow
 torch = 8 0.7 0.78 0.55
-start = 34 55 180
-default = ,
+start = 34 85 180
+default = #
+open_gorge = true
+river_flow = 2.6 0
+chests = flush
 edge_top = 6
 edge_tex = vine_wall
-entity_floor = auto
 
-// The jungle through the cave at the end of Harrowmere's green trail, laid out round one hub. You come in
-// by Mossmouth, the dark cave where the Pyre scroll lies by a cold brazier (and, behind a web, the Veil),
-// and climb out into the Shrine Glade under open sky. From the glade three ways lead off, all in sight of
-// the shrine: west the Mire, its bog, rapids and the raft, down the sinkhole into the Root Caverns and up
-// the root lift back into Mossmouth; east the Thorn Thicket, its stilt hut out on the lake, and north of
-// it the ravine: the rim path, the ledges across the chasm, the log slope up to the Highland and the
-// Trappers' Lodge, the Briar Key in its cellar under rotten floorboards. West from the lodge the Canopy
-// Walk runs along the boughs over the Loom, down to the hollow lever; the hollow gate opens on the Totem
-// Hollow, its terraces climbing to the Loom's door. The grille door from the hollow down to the glade
-// is the way back to the boss; the rim lift drops from the west rim to the rim path.
+// The jungle through the cave at the end of Harrowmere's green trail: one great open field in dense forest,
+// falling north to the Greenwater, the giant river ten metres down its gorge, which runs on out of sight
+// past both edges (`open_gorge`). You arrive in Mossmouth, the cave where
+// the Pyre scroll lies by a cold brazier (and, behind a web, the Veil), and climb north out onto the knoll
+// where the shrine stands, the whole field below you. Four trails fan out from it: west to the Burrow
+// (Venom Dart), east to the Grotto (the Great Iron Hammer and a stump in wait), north to the Old Span, the
+// only crossing, on its arches of cast stone, and the old track north-east to the Low Span, out to the Reed
+// Islet, its chest and a colossus of Lyra under a fig. Off the field's south-west corner lies the Sporefold, a glade
+// of spore pods under giant mushrooms, and a passage down from it to a deeper hollow and its chest. Over the span, the far bank lies wooded and dim: the House,
+// the Briar Key in its cellar among the hoard two of the castle's looters died over, and the old paved road east, between broken fences, to the forecourt of
+// Luciana's Castle.
+//
+// The castle fills the north. The Briar Key opens its gatehouse; a web inside wants burning. The Great Hall
+// joins the west wing (chapel, sewing hall) to the east (kitchen, the steps down to Herran's cellar): light
+// the cold hearth in each of chapel, sewing hall and cellar and the silk burns off the grand stair. Up it lie
+// the Royal Gallery, its portraits in the Line of Monarchs (candles in their order open the treasury),
+// and the queen's bedchamber north of its east end; west of it the thread room, whose right thread drops the counterweight that
+// unbolts the queen's door. Beside that, the postern, barred from inside, opens on the lane back down to the
+// forecourt. Under that lane a passage runs from the sewing hall's west end to the servants' wing: their hall,
+// the dormitory and the housekeeper's room. Past her door Luciana waits in her walled backyard under the sky.
 
 [legend]
 # = wall tex=vine_wall top=6 cap=canopy
-b = wall tex=bark top=8 cap=canopy
 a = wall tex=cliff_rock top=9 cap=cliff_rock
-c = wall tex=log_wall top=7.3 cap=roof
-q = wall tex=log_wall top=4.8 cap=roof
-, = floor tex=jungle_floor h=0 side=bark
-. = floor tex=leaf_litter h=0 ceil=4.6 ceil_tex=canopy side=bark
-r = floor tex=leaf_litter h=0.4 ceil=4.6 ceil_tex=canopy side=bark
-v = floor tex=leaf_litter h=0.8 ceil=5 ceil_tex=canopy side=bark
-y = floor tex=leaf_litter h=1.2 ceil=5.4 ceil_tex=canopy side=bark
-m = floor tex=jungle_floor h=0.4 side=bark
-n = floor tex=jungle_floor h=0.8 side=bark
-^ = floor tex=leaf_litter h=1.2 side=bark
-- = floor tex=mud h=-0.2 side=mud slow=0.65
-~ = water tex=bog h=-0.5 side=mud
-w = floor tex=rapids h=-0.3 side=mud flow=0,0.8 slow=0.8
-* = floor tex=thorns h=0 side=mud hurt=5
-% = floor tex=thorns h=0.4 side=bark hurt=5
-g = floor tex=jungle_floor h=3.9 side=cliff_rock
-_ = floor tex=ravine h=-5 side=cliff_rock chasm
-1 = floor tex=cliff_rock h=0.8 side=cliff_rock
-2 = floor tex=cliff_rock h=1.2 side=cliff_rock
-3 = floor tex=cliff_rock h=1.75 side=cliff_rock
-4 = floor tex=cliff_rock h=2.3 side=cliff_rock
-5 = floor tex=cliff_rock h=2.85 side=cliff_rock
-6 = floor tex=cliff_rock h=3.4 side=cliff_rock
-p = floor tex=cliff_rock h=0.8 side=cliff_rock chasm
-i = floor tex=wood_plank h=3.9 ceil=6.5 ceil_tex=wood_plank side=log_wall
-e = floor tex=mud h=0.8 ceil=6.5 ceil_tex=wood_plank side=log_wall
-u = floor tex=wood_plank h=1.6 ceil=4.2 ceil_tex=wood_plank side=log_wall
-+ = floor tex=wood_plank h=0.8 side=wood_plank
-& = floor tex=wood_plank h=1.2 side=wood_plank
-o = floor tex=jungle_floor h=-1.2 side=bark chasm
-f = floor tex=wood_plank h=3.9 side=log_wall
-h = floor tex=wood_plank h=3.4 side=log_wall
-j = floor tex=wood_plank h=2.85 side=log_wall
-k = floor tex=wood_plank h=2.3 side=log_wall
-l = floor tex=wood_plank h=1.75 side=log_wall
-! = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.85
-( = floor tex=rough_stone h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.5
-) = floor tex=rough_stone h=-4.4 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.85 chasm
-0 = floor tex=leaf_litter h=-0.55 ceil=3.65 ceil_tex=bark side=bark dark=0.37
-7 = floor tex=leaf_litter h=-1.1 ceil=3.1 ceil_tex=bark side=bark dark=0.44
-8 = floor tex=leaf_litter h=-1.65 ceil=2.55 ceil_tex=bark side=bark dark=0.51
-9 = floor tex=leaf_litter h=-2.2 ceil=2.0 ceil_tex=bark side=bark dark=0.58
-: = floor tex=leaf_litter h=-2.75 ceil=1.45 ceil_tex=bark side=bark dark=0.65
-; = floor tex=leaf_litter h=-3.3 ceil=0.9 ceil_tex=bark side=bark dark=0.72
-< = floor tex=leaf_litter h=-3.85 ceil=0.35 ceil_tex=bark side=bark dark=0.79
-> = floor tex=leaf_litter h=-4.4 ceil=-0.2 ceil_tex=bark side=bark dark=0.86
-? = floor tex=leaf_litter h=-4.4 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9
-@ = floor tex=mud h=-4.6 ceil=0.2 ceil_tex=bark side=mud dark=0.9 slow=0.65
-d = floor tex=thorns h=-4.4 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 hurt=5
-z = floor tex=ravine h=-10.2 ceil=0.2 ceil_tex=bark side=cliff_rock dark=0.9 chasm
+b = wall tex=bark top=8 cap=canopy
+t = wall tex=bark top=16 cap=canopy
+c = wall tex=daub_wall top=7.3 cap=roof
+e = wall tex=cliff_rock top=6 cap=canopy
+Ω = wall tex=cast_stone top=0.7 cap=cast_stone
+| = wall tex=cast_stone top=1.4 cap=cast_stone thin=0.4
+~ = floor tex=greenwater h=-10 side=gorge_rock chasm fall=river lining=gorge_rock gleam=0.3,0.4,0.32
+; = floor tex=cobble_moss h=-0.4 side=mud
+i = floor tex=grass h=-0.2 side=gorge_rock
+d = floor tex=grass h=0.4 side=bark dark=0.25
+f = floor tex=grass h=0.2 side=bark
+g = floor tex=grass h=0 side=bark
+h = floor tex=grass h=0.4 side=bark
+j = floor tex=grass h=0.8 side=bark
+k = floor tex=grass h=0.4 ceil=6 ceil_tex=canopy side=bark dark=0.3 roof=8 roof_tex=canopy dress=roots
+l = floor tex=grass h=0.6 side=bark
+m = floor tex=grass h=0 side=bark dark=0.15
+n = floor tex=noble_paving h=0.4 side=bark dark=0.2
+p = floor tex=grass h=0.8 side=bark dark=0.15
+q = floor tex=grass h=0.2 side=bark dark=0.15
+r = floor tex=dirt h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.42 roof=9 roof_tex=cliff_rock dress=roots
+s = floor tex=cobble_moss h=-0.4 side=gorge_rock
+u = floor tex=dirt_path h=0.6 side=bark
+v = floor tex=grass h=0.6 side=bark dark=0.15
+w = floor tex=grass h=0.4 side=gorge_rock dark=0.25
+x = floor tex=dirt_path h=0.4 side=bark
+y = floor tex=grass h=1.2 side=bark
+z = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.55 roof=6 roof_tex=canopy dress=roots
+0 = floor tex=grass h=1 side=bark
+1 = floor tex=wood_plank h=0.4 ceil=3.6 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots
+2 = floor tex=dirt_path h=1.2 side=bark
+3 = floor tex=leaf_litter h=0 ceil=2.6 ceil_tex=earth_wall side=earth_wall dark=0.55 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+4 = floor tex=grass h=0.4 side=bark dark=0.15
+5 = floor tex=dirt_path h=0.2 side=bark
+6 = floor tex=dirt_path h=0 side=bark
+7 = floor tex=dirt h=0 ceil=3.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
+8 = floor tex=dirt_path h=1 side=bark
+, = floor tex=cast_deck h=0.4 side=cast_stone
+. = floor tex=dirt_path h=0.8 side=bark
+- = floor tex=wood_plank h=-1.4 ceil=1.2 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
+* = floor tex=dirt h=0 ceil=4.2 ceil_tex=cliff_rock side=cliff_rock dark=0.4 roof=9 roof_tex=cliff_rock dress=roots
+^ = water tex=bog h=0.2 side=rough_stone
+_ = floor tex=noble_paving h=0.4 side=gorge_rock dark=0.2
+: = floor tex=cast_deck h=0.2 side=cast_stone
+! = floor tex=cast_deck h=0 side=cast_stone
+? = floor tex=wood_plank h=-0.8 ceil=1.8 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
+< = floor tex=wood_plank h=-0.2 ceil=2.4 ceil_tex=wood_plank side=log_wall dark=0.3 roof=7.3 roof_tex=roof dress=roots lining=earth_wall
+> = floor tex=dirt_path h=0.6 side=bark dark=0.15
+( = floor tex=dirt h=1.2 ceil=4.8 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=9 roof_tex=cliff_rock dress=roots
+) = floor tex=dirt h=0.8 ceil=4.4 ceil_tex=cliff_rock side=cliff_rock dark=0.34 roof=9 roof_tex=cliff_rock dress=roots
++ = floor tex=dirt h=0.4 ceil=4 ceil_tex=cliff_rock side=cliff_rock dark=0.38 roof=9 roof_tex=cliff_rock dress=roots
+{ = floor tex=leaf_litter h=0.2 ceil=2.8 ceil_tex=earth_wall side=earth_wall dark=0.45 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+} = floor tex=leaf_litter h=0.4 ceil=3 ceil_tex=earth_wall side=cliff_rock dark=0.3 roof=6 roof_tex=canopy dress=roots lining=earth_wall
+// Mossmouth's earth floor: its middle vaulted higher, the low corner of the cold brazier, and the wet hollow
+// by the web.
+ń = floor tex=dirt h=0 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.38 roof=9 roof_tex=cliff_rock dress=roots
+ł = floor tex=dirt h=0 ceil=3 ceil_tex=cliff_rock side=cliff_rock dark=0.52 roof=9 roof_tex=cliff_rock dress=roots
+ŀ = floor tex=mud h=-0.2 ceil=3.4 ceil_tex=cliff_rock side=cliff_rock dark=0.42 roof=9 roof_tex=cliff_rock dress=roots
+α = floor tex=dirt_path h=0.4 side=bark dark=0.15
+β = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.35 roof=6 roof_tex=canopy dress=roots
+γ = floor tex=rough_stone h=0.6 ceil=4.6 ceil_tex=cliff_rock side=cliff_rock dark=0.45 roof=6 roof_tex=canopy dress=roots
+ο = floor tex=grass h=0.6 side=bark dark=0.35
+ς = floor tex=grass h=0.2 side=bark dark=0.5
+// Luciana's Castle: its walls (the last the lower one round the forecourt), then each room's floor.
+а = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+и = wall tex=loom_stone top=11 cap=loom_stone dress=crenels,curtain
+й = wall tex=loom_stone top=9 cap=loom_stone dress=crenels,curtain
+Ḇ = wall tex=loom_stone top=7 cap=loom_stone dress=crenels,curtain
+к = floor tex=cobble_moss h=0.4 ceil=4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+л = floor tex=flagstone h=0.4 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+м = floor tex=loom_stone h=1 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+н = floor tex=loom_stone h=1.6 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+о = floor tex=loom_stone h=2.2 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+п = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+р = floor tex=flagstone h=0.4 ceil=5.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+с = floor tex=wood_plank h=0.4 ceil=5 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+т = floor tex=cobble_moss h=0.4 ceil=5 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+у = floor tex=loom_stone h=-0.2 ceil=4.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ф = floor tex=loom_stone h=-0.8 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+х = floor tex=loom_stone h=-1.4 ceil=2.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ц = floor tex=loom_stone h=-2 ceil=2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ч = floor tex=flagstone h=-2 ceil=2.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ш = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+щ = floor tex=wood_plank h=2.8 ceil=6.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+Ḕ = floor tex=wood_plank h=2.8 ceil=7.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.3 roof=9
+ъ = floor tex=flagstone h=2.8 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.45 roof=9
+ы = floor tex=flagstone h=2.8 ceil=9.4 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
+ь = floor tex=flagstone h=2.8 ceil=6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=11
+э = floor tex=grass h=2.8 side=loom_stone dark=0.1
+ю = floor tex=cobble_moss h=2.8 side=loom_stone dark=0.1
+я = floor tex=dirt_path h=2.2 side=loom_stone dark=0.2
+ѓ = floor tex=dirt_path h=1.6 side=loom_stone dark=0.2
+є = floor tex=dirt_path h=1 side=loom_stone dark=0.2
+і = floor tex=dirt_path h=2.8 side=loom_stone dark=0.2
+Ḁ = floor tex=cobble_moss h=0.4 ceil=5.8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9
+ḁ = floor tex=flagstone h=2.8 ceil=8 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=11
+// Its servants' wing, under limewash: the passage below the postern's lane (its mouths, and the stretch the
+// lane's bridge roofs over), the corridor, the dormitory's boards and the servants' hall.
+Ֆ = floor tex=flagstone h=-0.2 ceil=2.2 side=loom_stone ceil_tex=loom_stone roof_tex=loom_stone dark=0.4 roof=9 lining=limewash
+Դ = floor tex=flagstone h=-0.2 side=loom_stone dark=0.5
+Ա = floor tex=flagstone h=-0.2 ceil=3 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Բ = floor tex=wood_plank h=-0.2 ceil=3.2 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.4 roof=9 lining=limewash
+Գ = floor tex=flagstone h=-0.2 ceil=3.6 side=loom_stone ceil_tex=rough_stone dress=roots roof_tex=roof dark=0.35 roof=9 lining=limewash
 
 [grid]
-#####################################aaaaaaaaaaaaaaaaaaaaaaaaa
-#####################################cccccccccaaaaagTgggggggga
-####nnnnnnnÅnnnnnnnn#ooooÄoooooooÄooocŒiiÚÚÚZcaaaaaggggggggTga
-####nÅnnFnnnnnnFnnÅn#oooooooooooooooociiiÚÚÚee23Y56gggggggggga
-####nnnnnnnnnnnnnnnn#oQffffffffffffffiiiiÚÚÚecaaaaagggggggggga
-####nnnnnnnnnnnnnnnn#offfffffHfffffffiiiiiiiicggggggggggggÌgga
-####nnbnnnnnnnnnnbnn#ohhoooooogggoooociiiiiiiiggggIgggggggggga
-####nnnnnnnUnnnnnnnn#ÄjjooooÄogggooÄocÕiiiiiicgggggggTggggggga
-####ÅnnnnnnnnnnnnnnÝ#okkoooooogggoooocccccccccgTggggggggWgggga
-####nnnnnnnnnnnnnnnn##ll#####agggaaaaaaaaaaaaaaaaaaaaaa6666aaa
-####nnbnnnnnnnnnnbnn##^^I####agggaaaaaaaaaaaaaaaaaaaaaa5555aaa
-####nnnnnnnnnnnnnnnn##^^A####agggaaaaaaaaaaaaaaaaaaaaaa4444aaa
-####nÅnnnnnnnnnnnnÅn##^^^####aÌggaaaaaaaaaaaaaaaaaaaaaa3333aaa
-################D######G#####aggg_______________I22222222222aa
-######FyyyyyyyyyyyyyyyyyyyyyFaggg_______________222222222222aa
-######yyyJyyyyyyyyyyyJyyyyyyyaggg_______________222222222222aa
-######yyyyyyyyyyyyyyyyyyyyyyyaggg_______________E___________aa
-######yÌyyyyyyyyyyyyyyyyyyyyyaggg_______________E___________aa
-######vvvvvvvvvvvvvvvvvvvvvvvaggg_______________E___________aa
-######vvvvvvHvvvvvvvvvvvvJvvvaggÌ_______________E___________aa
-######vvvvvvvvvvvvvÀvvvvvvvvvaggg_______________E___________aa
-######rrrrrrrrrrrrrrrrrrrrrrraggg_______________E___________aa
-######rrrJrrrrrrrrrrrrrrHrrrraggg_______________E___________aa
-######rrrrrrrrrrrrrrrrrrrrrrraggg_______________E___________aa
-######rrrrrrrÍrrrrrrrrrrrrrrCaaÇa_______________E___________aa
-#################.###########aa122222222I2222222222222222222aa
-#----------######N###########aa12222222222222222222222I22222aa
-#F-------ww######.####################nnnnnnnnnnnnnnnnnnnnnn##
-#--*----Pww##,,,,,,,,,,,,,,,,,,,,,####mmmmmmmmmmmmmmmmmmmmmm##
-#---*----ww##,T,,,,,,,,,,,,,,,,,T,####,,,,,,,,T,,,,,,,,,,,T,##
-#-----*--ww##,,,,,,,,,,,,,,T,,,,,,####,,,,,,,P,,,,,,,,mmmm,,##
-#----M---ww,,,,,,,,S,,,,,,,,,,,,,,,,,,,,mmmm,,,,,,,,,,mnHm,,##
-#--------ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,mnHm,,,,,,,,,,mnnm,,##
-#~~~~~~~-ww,,,,,,,,,,,B,,,,,,,,,,,,,,,,,mnnm,À,,mmmmm,mmmm,,##
-#~~~~~R~-ww##,,,,,,,,,,,,,,,,,,,,,####,,mmmm,,,,m%%%m,,,,,,,##
-#--~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,####,P,,,,,,,,mnHnm,,,,,,,##
-#K-LLLLL-ww##,,,Î,,,,,,,,,,,,Í,,,,#,V#,,,,,,****mnnnm,,,,,,,##
-#--~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,Ð,,#,,,,,,****mmmmm,,,,,,,##
-#~~~~~~~-ww##,T,,,,,,,,,,,,,,,,,T,#,,#****,,,,,,,,,,,****,,,##
-#~~~~~~~-ww##,,,,,,,,,,,,,,,,,,,,,####****,,,,,,,,,,,****,,,##
-#~~~~~~~-ww#############(((###########,,,,,,,P,,,,,,P,,,,,,,##
-#--------ww#############!Î!###########T,,,,,,,m,,,,,,,,,,,,X##
-a--M---*-wwaaaaaaaaaaaaa!!!aaaaaaaaaaaaaaaaaaa+aaaaaaaaaaaaaaa
-aÆ*------wwaaaaaaaaË!!!!!!!!!!!!!!!!aaaaaaa~~~+~~~~~~~~~~~~~aa
-a-------Fwwaaaaaaaa!!!!!Ï!!!!!!a!!Ì!aaaaaaa~~~+~~~~~~~~~~~~~aa
-aaaaaa0aaaaaaaaaaaa!!!!!!!!!!!!!!!!!a!!ßaaa~~~+~~~~~~~~~~~~~aa
-aaaaaa7aaaaaaaaaaaa!!Ê!!!!!!!!!!!!!!Þ!!!aaa~~~+~~~~~~~~~~~~~aa
-aaaaaa8aaaaaaaaaaaa!!!!!!!!aa!!!!!!!a!Ï!aaa~~~+~~qqqqqqq~~~~aa
-aaaaaa9aaaaaaaaaaaa!!!!!!!!a!!!!!!!!aaaaaaa~~~+~~quuÕuÁq~~~~aa
-aaaaaa:aaaaaaaaaaaa!!!!!!!!!!!!!!Ý!!aaaaaaa~~~+~~quuuuuq~~~~aa
-aaaaaa;aaaaaaaaaaaa!Ì!!!!M!!!!M!!!!!aaaaaaa~~~+++&uuuuuq~~~~aa
-aaaaaa<aaaaaaaaaaaa!!!!!!!!!!!!!!!!!aaaaaaa~~~~~~quuuuuq~~~~aa
-aaaaaa>aaaaaaaaaaaa!!!!a!!!!!!!!!!!!aaaaaaa~~~~~~qŒuuŒuq~~~~aa
-a????????z????????a!!!!!!!!!!!!!((((aaaaaaa~~~~~~qqqqqqq~~~~aa
-a????Ø???zÔ??Û????a!!!M!!!!!!Ò!!((((aaaaaaa~~~~~~~~~~~~~~~~~aa
-a??Û?????Ó????????Ñ!!!!!!!!!!!!!(((Éaaaaaaa~~~~~~~~~~~~~~~~~aa
-a????????z????O???a!!!!!!!Ì!!!!!((((aaaaaaa~~~~~~~~~~~~~~~~~aa
-a??@@????z?Ö??????aaaaaaaaaaaaaaaaaaaaaaaaa~~~~~~~~~~~~~~~~~aa
-a??@@????z????????aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-a?????Û?????dd?Ù??aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aÏ???????????????Üaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+################################################################
+##########################Айййййййййййййййййй###################
+###########################йŪŰэŬэŬээŲŬэŲŬэŰŪй###################
+###########################йээээээююэээээээŲй###################
+###########################йŪэŦэээююэээээŨэŪй###################
+###########################йээээээююээŤэээээй###################
+###########################йŪэээээюŢэээээээŪй###################
+###########################йээююююююююююююэŲй###################
+###########################йээŮююююююююююŮээй###########ааааааа#
+###########################йŪэээээююэээээээŪй###########аḎĻḊĻḎа#
+###########################йŲэээээююээээээээй###########аḔḔḌḔḔа#
+###########################йŪэээээююэээээээŪй##аааааа###аḏḔḐḔḑа#
+###########################йŲэŦэээююэээээŨээй#БаŅŁъŃа##ВаḒḔḔḔḓа#
+###########################йŪŰэŬŰэююŲэŬэŬэŰŪй##аъъъъа###аĻḔḔḔĻа#
+###########################йииииииŠииииииииииааааĤаааааааааĹщĹа#
+############################ииииииьиииаİшĚшшĜшшĞшшшшĠшĨḝĨшаḕщĿа#
+############################ииииииьиииашшшшĬшшшшĮшшшшшшĬшшṒщщĶа#
+##########################Г#иŞŐыŘыыыŖŚṐшĨḖĪшшḗĦшĪĨİшшшĪшḙİаĽщĿа#
+############################иŎŌыыŌыыŌŔаааааааааааааЯЯЯааааааааа#
+############################иыыыыыыыŚыаааааЩЬЭлḂлЩлоЂоаӘӘтҰтѢĀа#
+############################иŖыыыŒыŘыŊаааааḄллллллЫнннаѲѲттӨттаД
+################ааааааааааааииŜииииииииааааЬлХлХХХлмммаѴтҺҺтĄĆа#
+################аՁՂՁՂՁԵаԺаՃՁаіііаЅррІЄЉЄрЉалЧФФФФФлЮЮЬаĆтттĂтта#
+################аԷԲՓՋԲԲṖԱṘԲԷаіііаẇЃрррЇрррṈлллЦШḈЦлллЮṌтĄтĆӨтĆа#
+################аՄԽՄՅՄԻаǗаԻՆаіііаЅрЉІЄЉЄрЈаллЪлллллллЩааааааауа#
+################ааааааааǛааааіііаааааааааааЭллллЪллллḍаČẌḛẌĖафа#
+################аՎԳՊՊՏՈаԱǙՀȚՖդդդՖсẅẅẆҮẊẋҢсṊллḃлллллḋлЭаẍччччаха#
+################аԳԳՌՑԳՇаԶааааяяяаҮсЎсẄсЏссааааааРаааааẎĐĈчĊĘаца#
+################аԳՍՐՐԳԳṔȘааааѓѓѓасЊсҚсҚссҒаааааСḀУаẏччччччччṎца#
+###############ḇаՉՒԳԳՔՕааааааєєєаҐաẈҢҮẉաẊҒаааааḀḀТаĖẌẑẓẌчĒĎĔааḇ#
+################аааааааааааааnnnааааааааааааааааПаааааааааааааа#
+#ddddddddddρAdBCρDDDDDρDDDddОnnnОddОЕdЕdЕdnnЕnnḅnḅnnЕnЕОЕnЖnНḆ##
+#ccccccccccdddddddDdddddDDdDdnnnnṀЖṀṀИṀṀdṃnЛnnnnṄnnnnnnnКnnnnḆ##
+#cHե1էը11IcdṀṀṀṀṀddṀṀṀṀṀdṀṀṀЖnnnnnṄnnnnnnnnṄnnМnnnnnИnЙnnИnnОḆ##
+#cզ11111111nnnnṄnnnnnnṄnnnnnṄnnnnnnnnnnṄnnnnnnṄnnnnnnnnnnnnЖnḆ##
+#ccccccc1ccnnnnnnnṄnnnnnnṄnnnnnṄnnnnṄnnnnṃṁṁṁṁḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆḆ##
+#cթǍǕ?<111cnnṃṁṁṁṁdDṁṁṁṁDDdṁṁṁDṁDDṁṁdDṁṁṁddDdd#ḇ##############ḇ#
+#cǓǏǑ?<11QcnṄṂddDDDDdDDdddDdJdDdddDDddddddddDD##################
+#cPROcc11ScnnṂdDDddddDDdDddddddDDdDDDddDDDDddD##################
+#ccccccccccnnṂdDddddDddDddDDDddDddddDdDdDDdDdD##################
+Twwwwwwwww___TwwwwwwwwwTwTwwwwwwTwTwwwwTwwwwTwbbbbbbbbbbbbbbbbbb
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iṆi~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiWƤWii~~~~~~~
+~~~~~~~~|,,X,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iWiYiii~~~~~~~
+~~~~~~~~|,,,,,|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~iiiii~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+~~~~~~~~~~VVV~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~Z~~~~~~~~~~
+Γsssssssss:::ssssssssssssssssssssssssssssssssssssssssssssssssssΓ
+Δ;;;;;;;;;!!!;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;Δ
+#ÁÁÁÁÁÁÁmm666gδggбббggббgбgббggббδббббggбббgбббббббб66mmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁmÁб6666бÃбббδбббgббgбббббббgggбббggббббδбб666gmmÁÁÁÁÁÁÁ#
+#ÁÁÁÁÁmÁÁÁgg6666gббббббgббббgggббgбÄббδббббgбÃg6666ggбÁmÁÁÁÁÁÁÁ#
+#ÁÁÁÁmÁÁÁÁιббg666бÆÆÆgбgббgбδgбgбббgбgббббббg666gбббббÁmmmmÁÁÁÁ#
+#ÁÁÁÁÁÁmÁÁgбббб666ÆÆÆÆδббббббббgббgggбÃÃббб666ббgбδÃббÁÁÁÁmÁÁÁÁ#
+#ÇÇÇÇφÇÇÇÇвввfвв555ÈÉÉвffввввffввввεвввввв55вfffÉÉÉвввqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeqвεfвÊff555ÉÉввfffввввввввввÊввввf5вввfÉÉÉfвκqÇÇÇÇÇÇÇÇ#
+#eeeeeeeeÇвffÊÊÊвв555fвfвεввfввËвÌfввввfÍв5вffвÉÉÈÉÉffqÇqqÇÇÇÇÇ#
+#eeÎ33eeeqfввввfвÍв555ввввввfËfÏвËffÊвввв5вfεffвÉÉÉвfвqÇÇÇÇÇÇÇÇ#
+#eիÐ3Ñ3eeqвfεввввfвf555вввввεвÏÏÏввfвввв5вввввввÉÉÉввfqÇqÇÇÇÇÇÇ#
+#eժ3e3Ò{ωαxxгггггhhггxxxhгггhÓÓÓÓÓhгhhгxгггггггhгггггг4ÔÔÔÔÔÔÔÔ#
+#e333Ð3eeexxxxxггhгггζxxxгггÕhÓÓÓгÕгггxгhгζггhhÖггггггÔ4ÔÔÔÔÔÔÔ#
+#eØ33ÙÚee4гxxxxxxгÖгггhxxxhгггhÓгггhгxггггhггhÖÖггhhггπeeeeeeee#
+#e3Ñξ3eee4гггζxxxxÖггггhxxгhггÕгÕггhxhhhhгhгhÖгÖÖÖhζггÔeeeeeeee#
+#eeeeeeee4гггггhxxxÖÖhггÛxxζhгhhгггxгhhггhhггhÖгÖhгггhÔeeeÜzzee#
+#eeeeeeeeÝдддlддluuuulдlдuuuдÞдηдßulддlдllддддlßдддllдÝeezzzàáe#
+#ÝÝΘοΨοÝÝÝλllдддддuuuuддддu8жжж0lulllâââдддlηдlдlдllддveez^^zze#
+#ÝοΛοΘοΞοοlllдlllдддuuulдж888y0ж8жlдââãââддддluuuuuuuu>βγz^^zäe#
+#ÝΦοΠοοοΛοдlηддâllдддåuuжжз222з2зж0дlâââllluuuuuuuuuuu>eez^^eze#
+#ÝΘΞοοοοΘÝlддâââââдllдu882зз22ззззж0lддuuuuuuuuддlßдηдψeeæzzzze#
+#çοοΣοΠοοçееèèèéèèèеееж8222ззззyзззж8.......jеjееêêjееçeezàzzëe#
+#çΘΠοΦοΞοοjееèèèèèееθj0жз222зìyзз2288...jjеjèèèèèеêеjjpeeezízze#
+#çΨοΛΘοΣοοjθееjèееееjеîжзy222зз222288jеêêееèèèéèèèjеееpeeeeeeee#
+#çΨΘοοοοÝçêеêеêеêеjеêêêжжзз22зy22200jеêêêêθеèèèèèêêêеêpççpççççç#
+#çççςςçυççêêêσêêêêêеееσе00ззyзyзyжνêеêjеjσêêjеêjσеêêееçυpçççççç#
+####ςς#######aaaaaaaaaaaaa((aaaaaaaaaaaaaa######################
+####Ϟς#######aaaaaaaaaaaaaűïaaaaaaaaaaaaaa######################
+###ϣςςς######aaaaaaaaaaaaa+ŋaaaaaaaaaaaaaa######################
+##ϡςϟςςςϣ####aaaaaaaaðřrőŧśaaaaaaaaaaaaaaa######################
+##ϣςςςςϞς####aaaaaaarχarñròaaaaaaaaaaaaaaa######################
+##ςϞςςςςϠ####aaaaaaaórrrrršaaaaaaaaaaaaaaa######################
+##Ϡςϣϟςςς####aaaaaaałrńńńńrôôôţŕ7õūaaaaaaa######################
+###ςςςϟςϣ####aaaaaaaörńńńńrôôô7ø777ùaaaaaa######################
+####ϣςϢς#####aaaaaaałũœúrŭŏôôôû77ŝ7aaaaaaa######################
+#############aaaaaaaşχŀŀŀaůaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaŗŀŉťaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaaüaaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaýōðaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaarþχaaaaaaaaaaaaaaaaa######################
+#############aaaaaaaaaaaaaaaaaaaaaaaaaaaaa######################
+################################################################
 
 [entities]
-// Mossmouth
-É = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180
-Ë = chest item=scroll_pyre gold=20
-Ê = brazier unlit
-Ò = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse."
-M = mire_slime
-Þ = secret_wall model=web top=3.6
-ß = chest item=scroll_veil gold=120
-Ñ = lift top=0 locked on=)
-// The Shrine Glade
-S = save_statue
-B = bonfire
-Ð = secret_wall model=vines top=6
-V = chest item=blue_moss count=3 gold=150
-// The Mire, the sinkhole and the Root Caverns
-K = chest item=great_iron_hammer
-L = plank on=~
-R = raft to=6,39 speed=1.1 on=~
-Æ = frog_idol
-Ó = bridge lever=root_bridge hinge=e deck=-4.4 on=z
-Ô = lever id=root_bridge model=wood
-Ü = chest item=scroll_venom gold=40
-O = stump_mimic
-Û = giant_mushroom
-Ö = spore_pod every=3.8
-Ø = spore_pod every=4.4 phase=1.5
-Ù = spore_pod every=4
-// The Thorn Thicket and the Stilt Hut
-H = bark_husk
-P = snare_bloom
-X = chest item=red_tonic count=2 model=worn
-À = spore_pod every=4.5
-Á = chest item=red_tonic count=3 gold=90 model=worn
-Œ = barrel
-Õ = table
-// The ravine, the Highland and the Trappers' Lodge
-E = ledge deck=1.2 on=_
-W = log_chute to=56,13 every=2.6 speed=4.5 logs=10
-Ç = lift top=3.9 start=top locked on=p
-Ú = boards deck=3.9 on=e
-Z = chest item=briar_key on=e
-Y = stump_mimic item=flamberge
-// The Canopy Walk and the Totem Hollow
-Q = chest item=red_tonic count=3 gold=80 model=worn
-Ä = jungle_tree on=o
-A = lever id=hollow_lever model=wood
-G = gate lever=hollow_lever
-J = totem
-C = chest item=blue_moss count=2 gold=30 model=worn
-N = door from=n model=grille on=.
-// The Loom
-D = door key=briar_key boss=spider_dead on=n
-U = loom_mother yaw=90
-Å = cocoon
-// Everywhere
-T = jungle_tree
-F = fungus radius=8
-I = torch radius=7
-Ì = shelf_fungus
-Í = mushrooms
-Î = roots
-Ï = bones
-Ý = cobweb
+A = crate on=d
+B = barrel on=d
+C = chest item=red_tonic count=2 model=worn yaw=90 on=d
+D = tree on=d
+H = hollow_table yaw=0 on=1
+ե = hollow_chair yaw=180 on=1
+զ = hollow_chair yaw=-90 on=1
+է = hollow_shelf on=1
+ը = candles on=1
+թ = hollow_shelf on=-
+I = barrel on=1
+J = bark_husk on=d
+Q = hearth chimney=daub on=1
+// Its cellar, where two of the Green Patrol hid what they carried off from the castle, and the key they
+// locked the gatehouse with, and where they killed each other over it.
+R = chest item=briar_key model=queen on=-
+Ǎ = treasure_hoard style=heap on=-
+O = treasure_hoard style=chest on=-
+P = treasure_hoard style=sacks on=-
+Ǐ = spilt_coins on=-
+Ǒ = spilt_coins on=-
+Ǔ = watchman_remains loot title="Green Patrol" read="Two of the patrol, down here among the queen's silver. They never went in after the others.|Scratched in the earth over them, a tally: plate, candlesticks, a crown, a chest of hers.|And under it: 'the gate key, so none follow.'" on=-
+Ǖ = watchman_remains loot title="Green Patrol" read="The other one, a coin still in the fist.|Each has the other's knife in him. 'Halves', the tally says, and somebody wanted more.|The key they locked the others in with lies in the chest beside them." on=-
+S = cobweb on=1
+T = tree on=w
+Γ = tree on=s
+Δ = tree on=;
+V = bridge rise=10.4 deck=0.4 model=cast on=~
+W = fen_reeds on=i
+X = bark_husk on=,
+Y = chest item=blue_moss count=3 gold=150 model=worn yaw=90 on=i
+// The stump of an older bridge's pier, at the chest's back.
+Ƥ = broken_pier on=Ω
+// Behind it, Lyra the Embracer, older than either bridge, under the fig that has grown over her.
+Ṇ = lyra_statue model=overgrown seed=84 yaw=90 on=i
+Z = bridge deck=-0.3 hinge=s model=slab on=~
+Á = tree on=m
+Ã = tree on=g
+Ä = bark_husk on=g
+Æ = fen_reeds on=g
+Ç = tree on=q
+È = snare_bloom on=f
+É = fen_reeds on=f
+Ê = tree on=f
+Ë = milestone on=f
+Ì = bones on=f
+Í = bark_husk on=f
+Î = cobweb on=3
+Ï = hint text="Words worn into the standing stones:|Fire answers the green." on=f
+ժ = hollow_table yaw=0 on=3
+ի = hollow_chair yaw=90 on=3
+Ð = roots on=3
+Ñ = mire_slime on=3
+Ò = bones on=3
+Ó = hint text="Words worn into the standing stones:|Fire answers the green." on=h
+Ô = tree on=4
+Õ = milestone on=h
+Ö = tree on=h
+Ø = chest item=scroll_venom gold=40 on=3
+Ù = spore_pod every=4.2 on=3
+Ú = mushrooms on=3
+Û = bark_husk on=x
+Ü = giant_mushroom on=z
+Ý = tree on=v
+Þ = bones on=l
+ß = tree on=l
+à = fungus radius=8 on=z
+á = stump_mimic item=flamberge on=z
+â = fen_reeds on=l
+ã = snare_bloom on=l
+ä = shelf_fungus on=z
+å = mushrooms on=u
+æ = mushrooms on=z
+ç = tree on=p
+è = fen_reeds on=j
+é = snare_bloom on=j
+ê = tree on=j
+ë = chest item=great_iron_hammer on=z
+ì = save_statue on=y
+í = bones on=z
+î = tree on=0
+ï = shelf_fungus on=)
+ð = cobweb on=r
+ñ = mire_slime on=r
+ò = shelf_fungus on=r
+ó = chest item=scroll_pyre gold=20 on=r
+ô = hint text="Pyre's gout of fire kindles a cold brazier,|and burns what grows here: webs, thorns and worse." on=*
+õ = cobweb on=7
+ö = brazier unlit on=ł
+ø = roots on=7
+ù = exit map=harrowmere at=104,22,180 label=Return_to_Harrowmere model=cave_mouth yaw=180 on=7
+ú = roots on=r
+û = shelf_fungus on=7
+ü = secret_wall model=web top=3.6 on=r
+ý = bones on=r
+þ = chest item=scroll_veil gold=120 on=r
+// Mossmouth's cave life: slimes in its damp corners, glowing fungus, roots heaved up through the floor and
+// crept down the walls, and the green daylight falling down the passage from the knoll.
+ŉ = mire_slime on=ŀ
+ŋ = mire_slime on=+
+ō = mire_slime on=r
+ŏ = mire_slime on=r
+ő = fungus radius=5 on=r
+œ = fungus radius=5 on=r
+ŕ = fungus radius=5 on=7
+ŗ = fungus radius=4 on=r
+ř = ground_roots on=r
+ś = ground_roots on=r
+ŝ = ground_roots on=7
+ş = ground_roots on=ł
+š = wall_roots rise=2.8 on=r
+ţ = wall_roots rise=2.8 on=7
+ť = wall_roots rise=2.6 on=r
+ŧ = inkcaps on=r
+ũ = inkcaps on=r
+ū = inkcaps on=7
+ŭ = mushrooms on=r
+ů = bones on=r
+ű = light y=3 color=0.62,0.74,0.5 radius=9 on=)
+δ = mushrooms on=g
+ε = mushrooms on=f
+ζ = mushrooms on=h
+η = mushrooms on=l
+θ = mushrooms on=j
+ι = spore_pod every=5.1 on=g
+κ = spore_pod every=4.6 phase=1.7 on=f
+λ = spore_pod every=5.6 phase=3 on=l
+ν = shelf_fungus on=0
+ξ = shelf_fungus on=3
+π = shelf_fungus on=4
+ρ = shelf_fungus on=d
+σ = shelf_fungus on=j
+υ = shelf_fungus on=p
+φ = shelf_fungus on=q
+χ = shelf_fungus on=r
+ψ = shelf_fungus on=v
+ω = shelf_fungus on=}
+// The Sporefold, a glade in the south-west woods: spore pods bursting out of step under giant mushrooms,
+// everything in it faded with rot.
+Θ = giant_mushroom on=ο
+Λ = spore_pod every=3.8 on=ο
+Ξ = spore_pod every=4.4 phase=1.3 on=ο
+Π = spore_pod every=5 phase=2.6 on=ο
+Σ = spore_pod every=4.1 phase=0.7 on=ο
+Φ = fungus style=faded radius=4 color=0.3,0.5,0.38 on=ο
+Ψ = mushrooms style=faded on=ο
+// Down the passage south, the deeper hollow, darker and lower, the chest in a nook at its far end.
+Ϟ = spore_pod every=3.6 phase=0.4 on=ς
+ϟ = spore_pod every=4.6 phase=2.1 on=ς
+Ϡ = fungus style=faded radius=4 color=0.3,0.5,0.38 on=ς
+ϡ = mushrooms style=faded on=ς
+Ϣ = chest item=bitter_root count=3 gold=220 on=ς
+ϣ = giant_mushroom on=ς
+// Short meadow grass over the open field.
+б = grass_tuft on=g
+в = grass_tuft on=f
+г = grass_tuft on=h
+д = grass_tuft on=l
+е = grass_tuft on=j
+ж = grass_tuft on=0
+з = grass_tuft on=y
+// Luciana's Castle, across the river: its towers, seen from the shrine's knoll.
+А = loom_tower height=19 width=4.4 on=#
+Б = loom_tower height=27 width=5 style=keep on=#
+В = loom_tower height=21 width=4.4 on=#
+Г = loom_tower height=23 width=4.4 on=#
+Д = loom_tower height=18 width=3.6 on=#
+// and the lower ones at the corners of its outer walls.
+ḇ = loom_tower height=12.5 width=3.4 on=#
+// The old road from the Old Span to the castle: its fence, with gaps into the woods either side, the gate
+// piers where it turns and where the forecourt begins, and what has broken up its paving.
+Ṁ = noble_fence yaw=90 on=d
+ṁ = noble_fence yaw=-90 on=d
+Ṃ = noble_fence yaw=180 on=d
+ṃ = noble_fence style=pier yaw=180 on=d
+Ṅ = paving_growth on=n
+// The forecourt: a dead garden, and the first of the Green Patrol.
+Е = rose_bed on=d
+Ж = tree kind=dead on=d
+И = withered_bloom on=d
+Й = dry_fountain on=n
+К = silk_spinner on=n
+Л = bones on=n
+М = watchman_remains title="Green Patrol" read="One of the Green Patrol, in the colours of the watch.|The spear is snapped. Whatever came, came from above." on=n
+Н = chest item=red_tonic count=2 model=silkbound on=n
+О = cobweb model=loom on=d
+ḅ = torch on=n
+// The gatehouse: the Briar Key's door, the first web, and what burns it.
+П = door key=briar_key model=loom on=Ḁ
+Р = secret_wall model=web top=3.6 on=к
+С = silk_watchman title="A note, in silk" read="A watchman of the Green Patrol, wrapped to the chin. A note is pinned to the tabard.|'Blades stick in it. It drinks the oil off them. But Corporal Wick dropped the lamp, and the silk went up like straw.|'Silk burns. Tell the others. Burn it all.'" on=Ḁ
+Т = candles on=Ḁ
+У = cobweb model=loom on=Ḁ
+// The Great Hall: one long table laid for a feast, its guests in silk.
+Ф = banquet_table on=л
+// The chandelier over the middle of the table, hung from the tile beside it: the table's light.
+Ḉ = chandelier shift=-2,-2 on=л
+Х = silk_guest yaw=90 on=л
+Ц = silk_guest yaw=-90 on=л
+Ч = silk_guest yaw=0 crowned on=л
+Ш = silk_watchman yaw=-90 seated title="Green Patrol" read="A third watchman, sat at the table like the rest, a plate set before the silk.|The wine in the cup is fresh." on=л
+Щ = candelabra on=л
+Ъ = rafter_spider on=л
+Ы = silk_spinner on=л
+Ь = cocoon on=л
+Э = cobweb model=loom on=л
+Ю = hint text="Silk, thick as a castle wall, seals the grand stair.|Three threads run off it into the dark, each to a cold hearth." on=л
+Я = secret_wall model=web seal=grand_stair top=6 on=п
+Ђ = light y=2.6 radius=7 color=0.5,0.62,0.45 on=о
+// Its great pictures: the queen over the table, a king and her marshal at the ends, her castle and her
+// roses either side of the way in.
+Ḃ = great_painting style=queen rise=1.5 on=л
+ḃ = great_painting style=castle rise=1.5 on=л
+ḋ = great_painting style=roses rise=1.5 on=л
+Ḅ = great_painting style=king rise=1.5 on=л
+ḍ = great_painting style=marshal rise=1.5 on=л
+// The chapel, in the west wing.
+Ѓ = brazier unlit seal=grand_stair model=noble on=р
+Є = pew yaw=180 on=р
+Ѕ = candles on=р
+І = candelabra on=р
+Ї = rafter_spider on=р
+Ј = chest item=bitter_root count=2 model=queen on=р
+Љ = cobweb model=loom on=р
+// At its far end, over the hearth, the little altar Herran brought her.
+ẇ = lyra_shrine yaw=0 title="A little altar" read="Lyra the Embracer, no bigger than a child. The stone is cleaner than the chapel round it.|She has six arms. Someone has bound on two more, in silk." on=р
+// The queen's sewing hall: her own gown on its stand in the middle, the loom, wheel, cloth and cutting table
+// along its walls, and the gowns she was making for her guests.
+Њ = brazier unlit seal=grand_stair model=noble on=с
+Ẅ = gown_stand yaw=0 title="The gown" read="A gown on its stand, half sewn. The skirt is wine linen. From the waist up it is spider silk.|It has eight sleeves." on=с
+Ẇ = great_loom yaw=90 on=с
+ẅ = cloth_shelves yaw=90 on=с
+Ẉ = spinning_wheel yaw=-90 on=с
+ẉ = cutting_table yaw=-90 on=с
+Ẋ = dress_form style=court on=с
+ẋ = dress_form yaw=90 style=pattern on=с
+Ў = silk_spinner on=с
+Џ = rafter_spider on=с
+Ґ = drawers on=с
+Ғ = cocoon on=с
+Ң = candelabra on=с
+Қ = candles on=с
+Ү = cobweb model=loom on=с
+ա = loom_chair yaw=0 on=с
+// Off the hall's west end, the servants' wing, as they left it the day she sent the court home: a passage
+// under the postern's lane, which crosses it on a bridge, to the servants' hall, the dormitory and the
+// housekeeper's room.
+դ = bridge deck=2.8 model=lane on=Դ
+// Its corridor, the way they came and went: the bench where they pulled their boots on, a runner of rags,
+// a girl's sampler, the housekeeper's slate of the week's work, the broom put away.
+Ժ = boot_bench on=Ա
+Ș = rag_runner length=6 yaw=90 on=Ա
+Ț = rag_runner length=3 yaw=0 on=Ա
+Ǘ = sampler title="A sampler" read="A girl's first needlework: her letters, a house with a red door and a rose either side.|Stitched under it, crooked: 'Ennet Marle, her work, aged nine.'|Somebody framed it and hung it where they would pass it every day." on=Ա
+Ǚ = rota_board title="The rota" read="The week's work in the housekeeper's chalk: floors, linen, lamps, the long stair, the queen's carpets.|Against 'the queen's tray', the same name every day. Then nobody's.|The last line has been rubbed out with a thumb." on=Ա
+Ǜ = broom_corner on=Ա
+Զ = peg_rail on=Ա
+Հ = candles on=Ա
+Ձ = servant_bed yaw=90 on=Բ
+Մ = servant_bed yaw=-90 on=Բ
+Ղ = servant_drawers yaw=90 on=Բ
+Խ = servant_drawers yaw=-90 on=Բ
+Ճ = servant_drawers yaw=90 title="The housekeeper's book" read="The last page, in a small square hand.|'All sent home at noon with a month's pay. She would not say why. She kept her hands in her sleeves.|'I left my keys on the hook. I have set the table for her, in case she comes down.'" on=Բ
+Յ = servant_trunk yaw=-90 on=Բ
+Ե = peg_rail on=Բ
+Է = cobweb model=loom on=Բ
+Ջ = rafter_spider on=Բ
+Ի = candles on=Բ
+Ն = chest item=red_tonic gold=70 model=silkbound on=Բ
+Վ = cupboard yaw=90 on=Գ
+Պ = loom_chair yaw=90 on=Գ
+Տ = bell_board title="The bells" read="Seven bells on springs, a room painted under each.|Six are furred with dust. The one marked 'Bedchamber' has been polished by the pull of a thread." on=Գ
+Ո = cobweb model=loom on=Գ
+Ռ = loom_table yaw=90 style=laid on=Գ
+Ց = loom_table yaw=90 style=candle on=Գ
+Ւ = candelabra on=Գ
+Ս = loom_chair yaw=90 fallen on=Գ
+Ր = loom_chair yaw=-90 on=Գ
+Շ = candles on=Գ
+Չ = wash_stand yaw=0 on=Գ
+Փ = light y=2.4 radius=7 color=0.72,0.5,0.34 on=Բ
+Ք = peg_rail on=Գ
+Օ = barrel on=Գ
+// The kitchen, in the east wing, and the steps down from it.
+Ұ = hearth chimney=loom on=т
+Һ = loom_table yaw=90 on=т
+Ә = shelf on=т
+Ө = candelabra on=т
+Ѣ = cupboard on=т
+Ѳ = barrel on=т
+Ѵ = crate on=т
+Ā = chest item=red_tonic count=2 gold=60 model=silkbound on=т
+Ă = rafter_spider on=т
+Ą = cocoon on=т
+Ć = cobweb model=loom on=т
+// The cellar, where Herran worked on her: his laboratory, and the wing west of it where he kept what did not
+// live, in tubes down one side with the last of them at the end.
+Ĉ = brazier unlit seal=grand_stair model=noble on=ч
+Ċ = dissecting_table title="Herran's letter" read="A letter, never sent, under a jar of something pale.|'My first patient does well. She asked for her fever to end, and it has.|'Eight now, where there were four. They take to the silk as though they had always known it.|'She weeps at night. I have noted it. - H.'" on=ч
+Č = specimen_jars on=ч
+// Herran's Blue Moss never runs out, so nobody without the magic for a spell of fire is stuck here.
+ḛ = moss_shelf item=blue_moss on=ч
+Ď = surgical_trolley on=ч
+Đ = watchman_remains title="Green Patrol" read="The fourth of the patrol, with a back to the wall and a torch burnt down to the fist.|The hearth here was the last thing this one tried to light." on=ч
+Ẍ = specimen_tube on=ч
+Ẏ = specimen_tube yaw=90 style=splayed on=ч
+ẑ = specimen_tube yaw=-90 style=splayed on=ч
+ẓ = specimen_tube yaw=-90 style=broken color=0.12,0.13,0.07 on=ч
+ẏ = specimen_tube yaw=0 style=bride title="A brass plate" read="A plate on the foot of the tube, in a neat hand.|'No. 8. She lived four days, and asked for thread.' - H." on=ч
+ẍ = pinned_spider yaw=0 on=ч
+Ē = silk_spinner on=ч
+Ĕ = chest item=menders_kit model=silkbound on=ч
+Ė = cobweb model=loom on=ч
+Ę = candles on=ч
+// The Royal Gallery: the Line of Monarchs, out of order, and the sergeant who worked it out.
+Ě = royal_portrait yaw=90 line=monarchs reign=3 title="The Widow Queen" read="Luciana, after the Founder died.|She ruled in black for thirty years and never once sat on his throne.|A candle stands under the frame, unlit for years." on=ш
+Ĝ = royal_portrait yaw=90 line=monarchs reign=2 title="The Founder's House" read="The Founder, Luciana beside him, and their two sons.|A candle stands under the frame, unlit for years." on=ш
+Ğ = royal_portrait yaw=90 line=monarchs reign=4 title="Queen Luciana" read="The paint has been scratched from her face. Eight thin strokes, over and over.|A candle stands under the frame, unlit for years." on=ш
+Ġ = royal_portrait yaw=90 line=monarchs reign=1 title="The Founder" read="He laid the first stone of Harrowmere.|A candle stands under the frame, unlit for years." on=ш
+Ĥ = secret_wall tex=loom_stone line=monarchs on=ъ
+Ħ = watchman_remains title="The sergeant's note" read="The sergeant of the Green Patrol, a flint still in the fist.|'Candles under every frame. It wants them lit in the order they were painted, or they all go out.|'The Founder, then his house, then the widow. She comes last, poor soul.|'There is a draught behind that wall.'" on=ш
+Ĩ = candles on=ш
+Ī = candelabra on=ш
+Ĭ = rafter_spider on=ш
+Į = silk_spinner on=ш
+İ = cobweb model=loom on=ш
+// The gallery's other pictures: Harrowmere's sun at the end of the monarchs' wall, the rest across from them.
+ḝ = gallery_painting yaw=90 style=sun title="The Sun of Harrowmere" read="The sun going down into the sea behind the old watchtower, as it does on the realm's crest.|It is the one frame in the gallery that has been kept dusted." on=ш
+Ḗ = gallery_painting style=span on=ш
+ḗ = gallery_painting style=stag on=ш
+ḙ = gallery_painting style=vanitas on=ш
+// The queen's bedchamber: an antechamber off the gallery, and the great bed at the far end beyond it.
+Ḋ = noble_bed yaw=90 on=Ḕ
+Ḍ = bed_bench yaw=90 on=Ḕ
+Ḏ = cobweb model=loom on=Ḕ
+ḏ = little_portraits style=family on=Ḕ
+Ḑ = royal_carpet yaw=90 on=Ḕ
+ḑ = little_portraits style=keepsakes on=Ḕ
+Ḓ = dressing_table yaw=0 on=Ḕ
+ḓ = noble_wardrobe yaw=180 on=Ḕ
+ḕ = little_portraits style=kin on=щ
+Ķ = drawers title="Luciana's diary" read="'The physician is kind. He says the shaking will stop.'|'I have sent the court home. They should not see my hands.'|'Guests tonight. I have missed guests so much. I made them all so comfortable.'" on=щ
+Ĺ = candles on=щ
+Ļ = candelabra on=Ḕ
+Ľ = chest item=red_tonic count=2 gold=120 model=queen on=щ
+Ŀ = cobweb model=loom on=щ
+// The hidden treasury.
+Ł = chest item=lucianas_needle model=queen on=ъ
+Ń = chest item=bitter_root count=2 gold=260 model=queen on=ъ
+Ņ = candles on=ъ
+// The thread room: the weight that bolts the queen's door hangs by one strand, and the brood by the rest.
+Ŋ = counterweight lever=loom_threads on=ы
+Ō = brood_sack on=ы
+Ŏ = silk_strand to=33,18 on=ы
+Ő = silk_strand to=37,20 on=ы
+Œ = silk_strand to=36,18 on=ы
+Ŕ = silk_strand to=30,18 on=ы
+Ŗ = candles on=ы
+Ř = candelabra on=ы
+Ś = hint text="Four threads, pulled tight, run up into the rafters.|One of them holds the great door's bolt. Follow it with your eyes." on=ы
+Ŝ = door from=n model=loom on=ḁ
+Ş = cobweb model=loom on=ы
+// Its inner doors, one carved for each room (`loom_doors.CHAMBERS`).
+Ṉ = door model=chamber style=chapel on=р
+Ṋ = door model=chamber style=sewing on=с
+Ṍ = door model=chamber style=kitchen on=т
+Ṏ = door model=chamber style=laboratory on=ц
+Ṑ = door model=chamber style=thread on=ь
+Ṓ = door model=chamber style=bedchamber on=щ
+Ṕ = door model=chamber style=servants on=Ա
+Ṗ = door model=chamber style=dormitory on=Բ
+Ṙ = door model=chamber style=housekeeper on=Բ
+// The backyard: the queen's garden, and the queen.
+Š = door boss=spider_dead lever=loom_threads on=ь
+Ţ = loom_mother yaw=90 on=ю
+Ť = dry_fountain on=э
+Ŧ = mourning_statue yaw=0 on=э
+Ũ = mourning_statue yaw=180 on=э
+Ū = rose_bed on=э
+Ŭ = rose_bed yaw=90 on=э
+Ů = web_span yaw=0 span=15 on=ю
+Ű = cocoon on=э
+Ų = cobweb model=loom on=э

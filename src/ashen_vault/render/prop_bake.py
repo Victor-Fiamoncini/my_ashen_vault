@@ -4,8 +4,9 @@ Python call per part. Pure, no raylib: it stands in for the GPU under a `Rig` an
 triangles come from `tris(kind)` (the real meshes' data, from `Gpu.primitive_tris`)."""
 
 import math
+from dataclasses import dataclass
 
-from ashen_vault.render.mesh_builder import Batch
+from ashen_vault.render.mesh_builder import MODEL_LIGHT_GRID, Batch
 
 CHUNK = 8  # tiles a side: baked props are grouped, and culled, by squares this big
 TILE = 2.0
@@ -38,6 +39,34 @@ def batch_bounds(batch):
     return (x0 + x1) / 2, (z0 + z1) / 2, math.hypot(x1 - x0, z1 - z0) / 2
 
 
+@dataclass
+class Span:
+    """A run of a baked batch's vertices under one light, taken at the point `at`."""
+
+    start: int
+    count: int
+    at: tuple
+    light: tuple
+
+
+def relight(spans, light_at, lamp):
+    """What a Light just lit changes in a baked batch, as (first vertex, how many, the factor on each
+    channel of their light): the batch need not be baked again. `light_at(x, y, z)` gives the light with
+    the new one in it, and the spans remember it. A glowing part has no span: no light changes it."""
+    changes = []
+    reach = lamp.radius + MODEL_LIGHT_GRID  # the light is taken at the nearest point of that grid
+    for span in spans:
+        if math.dist(span.at, (lamp.x, lamp.y, lamp.z)) >= reach:
+            continue
+        light = tuple(c + MODEL_LIGHT_FLOOR for c in light_at(*span.at))
+        if light != span.light:
+            changes.append(
+                (span.start, span.count, tuple(b / a for a, b in zip(span.light, light, strict=True)))
+            )
+            span.light = light
+    return changes
+
+
 class PropBaker:
     """A recording GPU: every part drawn through a `Rig` on it lands, transformed and lit, in the batch
     of the current `group` and its texture (`batches[(group, tex)]`).
@@ -49,7 +78,9 @@ class PropBaker:
     def __init__(self, tris, light_at=None):
         self.tris = tris
         self.batches = {}
+        self.spans = {}  # beside each batch, its Spans: what `relight` needs when a fire is lit
         self.group = None
+        self.at = None  # where the light `model_light` sets was taken
         self.spread = False
         self._light = (1.0, 1.0, 1.0)
         self._light_at = light_at
@@ -61,20 +92,33 @@ class PropBaker:
     def to_matrix(m):
         return m
 
+    @staticmethod
+    def _mark(spans, start, count, at, light):
+        last = spans[-1] if spans else None
+        if last and last.start + last.count == start and (last.at, last.light) == (at, light):
+            last.count += count
+        else:
+            spans.append(Span(start, count, at, light))
+
     def draw_part(self, kind, m, rgb, tex="white", glow=False):
         batch = self.batches.get((self.group, tex))
         if batch is None:
             batch = self.batches[(self.group, tex)] = Batch()
+            self.spans[(self.group, tex)] = []
+        at = self.at
         if glow:
-            light = (GLOW_LIGHT,) * 3
+            light, at = (GLOW_LIGHT,) * 3, None
         elif self.spread and self._light_at is not None:
-            light = tuple(c + MODEL_LIGHT_FLOOR for c in self._light_at(m[3], m[7], m[11]))
+            at = (m[3], m[7], m[11])
+            light = tuple(c + MODEL_LIGHT_FLOOR for c in self._light_at(*at))
         else:
             light = self._light
         tint = [max(0, min(255, int(c))) / 255 * BAKE_SCALE for c in rgb]
         l0, l1, l2 = light
         m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11 = m[:12]
         verts, normals, uvs = self.tris(kind)
+        if at is not None:
+            self._mark(self.spans[(self.group, tex)], batch.vertex_count, len(verts) // 3, at, light)
         out_v, out_c, out_l = batch.verts, batch.colors, batch.light
         sx, sy, sz = SUN
         for i in range(0, len(verts), 3):

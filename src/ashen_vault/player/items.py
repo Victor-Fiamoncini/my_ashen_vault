@@ -27,6 +27,7 @@ class Item:
     mass: float = 0.0  # kilograms it adds to your load when equipped (see player/burden.py)
     durability: int | None = None  # gear: overrides its maximum (see player/durability.py)
     light: float = 0.0  # weapons: metres of firelight it sheds while held (see world/darkness.py)
+    inflicts: tuple = ()  # weapons: ailments its blows build in a foe, (kind, buildup) (see Enemy.wound)
     effect: str | None = None  # consumables: what using it does beyond healing and curing: "homeward"
 
 
@@ -266,6 +267,21 @@ class Items:
                 level=4,
                 two_handed=True,
                 desc="A greatsword whose blade ripples like a flame. Its waves tear what they cut.",
+            ),
+            Item(
+                id="lucianas_needle",
+                name="Luciana's Needle",
+                kind="weapon",
+                mass=2.5,
+                category="sword",
+                weight="light",
+                price=0,
+                power=13,
+                reach=2.8,
+                speed=1.2,
+                level=5,
+                inflicts=(("bleed", 30),),
+                desc="A queen's thrusting sword, long and thin as a bodkin. Wounds it makes do not close.",
             ),
             Item(
                 id="moonless_tachi",

@@ -323,18 +323,67 @@ def bed(r, seed):
     r.part("cube", -0.3, 0.6, 0.1, 0.3, 0.08, 0.6, _dim(blanket, 0.85), ry=0.4)  # a fold thrown back
 
 
+CUPBOARD_WOOD = (168, 124, 82)  # tints over the planks' own brown, light enough to show in a dim room
+CUPBOARD_DOOR = (190, 146, 98)
+CUPBOARD_DARK = (74, 54, 38)  # its insides
+CROCKERY = ((176, 152, 116), (134, 92, 66), (112, 126, 122))
+
+
 def cupboard(r, seed):
-    """A tall cupboard against a wall, doors ajar on crockery."""
-    r.part("cube", -0.6, 1.0, 0, 0.6, 2.0, 1.4, WOOD, tex="wood_plank")
-    r.part("cube", -0.6, 2.05, 0, 0.7, 0.1, 1.5, DARK_WOOD)  # cornice
-    r.part("cube", -0.28, 0.6, -0.35, 0.04, 1.0, 0.66, DARK_WOOD, tex="door_wood")  # a shut door
-    with r.at(-0.28, 0.6, 0.68, ry=-0.9):
-        r.part("cube", 0, 0, -0.33, 0.04, 1.0, 0.66, DARK_WOOD, tex="door_wood")  # one ajar
-    r.part("cube", -0.31, 1.45, 0, 0.02, 0.04, 1.3, DARK_WOOD)  # an open shelf above
-    for i in range(3):
-        r.part("cyl", -0.45, 1.58, -0.4 + i * 0.4, 0.2, 0.22, 0.2, (190 - i * 20, 180, 160))  # jugs
-    if seed % 2:
-        r.part("cyl", -0.45, 1.86, 0, 0.36, 0.04, 0.36, (200, 196, 186), rz=1.3)  # a plate on edge
+    """A tall kitchen cupboard with its back to the wall (-X): two open shelves of crockery over a
+    counter, and under it a pair of panelled doors, one ajar on the pots inside."""
+    back, deep, half, top = -0.95, 0.6, 0.68, 2.06
+    mid = back + deep / 2
+    r.part("cube", back + 0.03, top / 2, 0, 0.06, top, 2 * half, CUPBOARD_DARK, tex="wood_plank")
+    for s in (-1, 1):
+        r.part("cube", mid, top / 2, s * half, deep, top, 0.08, CUPBOARD_WOOD, tex="wood_plank")
+    r.part(
+        "cube", mid + 0.02, top + 0.04, 0, deep + 0.1, 0.08, 2 * half + 0.2, CUPBOARD_WOOD, tex="wood_plank"
+    )
+    r.part("cube", mid + 0.02, top - 0.07, 0, deep + 0.03, 0.14, 2 * half + 0.1, WOOD)  # the cornice's fascia
+    r.part("cube", mid, 0.06, 0, deep, 0.12, 2 * half, WOOD)  # the plinth
+    r.part("cube", mid + 0.03, 0.94, 0, deep + 0.08, 0.07, 2 * half + 0.12, CUPBOARD_WOOD, tex="wood_plank")
+    r.part(
+        "cube", mid - 0.06, 1.47, 0, deep - 0.14, 0.05, 2 * half, CUPBOARD_WOOD, tex="wood_plank"
+    )  # a shelf
+    for i, z in enumerate((-0.45, -0.1, 0.22)):  # jugs along the counter
+        rgb, high = CROCKERY[(seed + i) % 3], 0.2 + (seed + i * 2) % 3 * 0.05
+        r.part("cyl", mid, 0.975 + high / 2, z, 0.19, high, 0.19, rgb)
+        r.part("cyl", mid, 0.975 + high + 0.03, z, 0.11, 0.07, 0.11, _dim(rgb, 0.8))  # its neck
+        r.part(
+            "cube", mid, 0.975 + high * 0.6, z + 0.12, 0.03, high * 0.6, 0.06, _dim(rgb, 0.7)
+        )  # its handle
+    for k in range(3):  # a stack of bowls
+        r.part(
+            "cyl", mid, 1.0 + k * 0.05, 0.5, 0.24 - k * 0.02, 0.04, 0.24 - k * 0.02, CROCKERY[(seed + k) % 3]
+        )
+    for i, z in enumerate((-0.46, -0.15, 0.16)):  # plates stood on edge against the back of the shelf
+        if (seed + i) % 4 == 3:
+            continue  # one is missing
+        rgb = CROCKERY[(seed + i) % 2 * 2]
+        r.part("cyl", back + 0.16, 1.64, z, 0.28, 0.03, 0.28, rgb, rz=1.35)
+        r.part("cyl", back + 0.18, 1.645, z, 0.17, 0.03, 0.17, _dim(rgb, 0.75), rz=1.35)
+    r.part("cyl", mid - 0.06, 1.59, 0.48, 0.17, 0.19, 0.17, CROCKERY[(seed + 1) % 3])  # a crock, its lid on
+    r.part("cyl", mid - 0.06, 1.7, 0.48, 0.19, 0.03, 0.19, WOOD)
+    for z, size in ((0.2, 0.3), (0.5, 0.22)):  # the pots the door ajar shows
+        r.part("sphere", mid, 0.12 + size / 2, z, size, size, size, (64, 60, 58))
+    front = back + deep
+    with r.at(front, 0.51, -half + 0.04):
+        _cupboard_door(r)
+    with r.at(front, 0.51, half - 0.04, ry=math.pi + 0.85):
+        _cupboard_door(r, -1)
+
+
+def _cupboard_door(r, out=1):
+    """A panelled door hung at z = 0, reaching out to +Z; its outside faces `out` along X."""
+    wide, high = 0.63, 0.76
+    r.part("cube", 0, 0, wide / 2, 0.04, high, wide, CUPBOARD_DOOR, tex="wood_plank")
+    r.part(
+        "cube", out * 0.022, 0, wide / 2, 0.01, high - 0.2, wide - 0.2, WOOD, tex="wood_plank"
+    )  # its panel
+    for y in (-0.26, 0.26):
+        r.part("cube", out * 0.026, y, 0.09, 0.012, 0.05, 0.18, IRON)  # hinge straps
+    r.part("sphere", out * 0.045, 0.02, wide - 0.06, 0.05, 0.05, 0.05, BRASS)
 
 
 def shelf(r, seed):

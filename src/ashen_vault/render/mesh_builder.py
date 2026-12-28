@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from ashen_vault.util import rround
-from ashen_vault.world import lintels, sea
+from ashen_vault.world import gorge, lintels, sea
 from ashen_vault.world.tile_map import TileMap
 from ashen_vault.world.vault import Vault
 from ashen_vault.world.world import KINDLING
@@ -73,6 +73,12 @@ LIGHT_KINDS = (
     "ground_torch",
     "burning_tree",
     "grave_lantern",
+    "great_painting",
+    "moss_shelf",
+    "specimen_tube",
+    "lyra_shrine",
+    "hollow_table",
+    "chandelier",
 )
 LIGHT_Y = {
     "grave_lantern": "2.3",
@@ -88,6 +94,10 @@ LIGHT_Y = {
     "moon_lamp": "2.95",
     "candelabra": "2.0",
     "vat": "1.2",
+    "specimen_tube": "1.5",
+    "lyra_shrine": "1.9",
+    "hollow_table": "1.3",
+    "chandelier": "3.7",
     "moon_stair": "4.2",
     "moon_crystal": "1.4",
     "light": "2.0",
@@ -108,6 +118,8 @@ LIGHT_Y_WALL = {
     "rose_window": "0",
     "moon_window": "2.2",
     "moon_great_window": "5.0",
+    "great_painting": "1.4",
+    "moss_shelf": "1.2",
 }
 LIGHT_COLOR = {
     "grave_lantern": "1.0,0.64,0.34",  # a candle behind no glass, warmer than a lamp's horn panes
@@ -118,7 +130,7 @@ LIGHT_COLOR = {
     "energy_core": "0.45,1.25,1.0",
     "fungus": "0.3,0.85,0.65",
     "sump_caps": "0.62,0.74,0.3",
-    "giant_mushroom": "0.55,0.35,0.85",
+    "giant_mushroom": "0.46,0.4,0.48",  # a dull mauve, as its gills
     "shelf_fungus": "0.25,0.7,0.75",
     "bonfire": "1.0,0.55,0.25",
     "hearth": "1.0,0.6,0.3",
@@ -137,6 +149,11 @@ LIGHT_COLOR = {
     "moon_window": "0.58,0.68,0.98",
     "moon_great_window": "0.66,0.66,1.0",  # moon-glass, a little violet from its stained panes
     "candelabra": "1.3,0.8,0.45",  # candlelight, warm and small in the castle's cold halls
+    "great_painting": "1.05,0.7,0.42",  # the candles either side of it
+    "moss_shelf": "0.28,0.62,0.95",
+    "specimen_tube": "0.46,0.48,0.24",  # the stale yellow-green of the fluid in it
+    "lyra_shrine": "1.0,0.82,0.62",  # candles on pale stone
+    "chandelier": "1.3,0.8,0.45",  # as the candelabra's
     "vat": "0.4,1.0,0.45",  # the green of what floats in the vats
 }
 LIGHT_RADIUS = {
@@ -166,6 +183,12 @@ LIGHT_RADIUS = {
     "moon_crystal": "6",
     "moon_window": "8",
     "moon_great_window": "11",
+    "great_painting": "8",
+    "moss_shelf": "5",
+    "specimen_tube": "4.5",
+    "lyra_shrine": "6",
+    "hollow_table": "5",
+    "chandelier": "10",
     "candelabra": "7",
     "vat": "4",
 }
@@ -174,6 +197,8 @@ WALL_LIGHTS = (
     *("torch", "shelf_fungus", "hearth", "window", "barred_window", "great_window", "rose_window"),
     "moon_window",
     "moon_great_window",
+    "great_painting",
+    "moss_shelf",
 )
 QUENCHABLE = (
     "energy_core",
@@ -250,6 +275,17 @@ def _cell(x, z):
     return math.floor(x / LIGHT_CELL), math.floor(z / LIGHT_CELL)
 
 
+def _cells_reached(light):
+    """Every LIGHT_CELL square the radius of `light` could reach."""
+    i0, j0 = _cell(light.x - light.radius, light.z - light.radius)
+    i1, j1 = _cell(light.x + light.radius, light.z + light.radius)
+    return [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
+
+
+GLEAM_TOP = 10.6  # metres over a river where the light it throws up its gorge (a `gleam`) is gone
+GLEAM_FADE = 5.0  # metres below that over which it fades
+
+
 class MeshBuilder:
     def __init__(self, map_, lights=()):
         self.map = map_
@@ -259,6 +295,9 @@ class MeshBuilder:
             self._file_light(light)
         self.ambient = map_.meta.get("ambient", [0.2, 0.2, 0.2])
         self.batches = defaultdict(Batch)
+        # The quads with a corner in each LIGHT_CELL square, as (texture, first vertex): where a light
+        # added later looks for what it reaches.
+        self._quad_cells = defaultdict(list)
         self.roofs = map_.meta.get("roofs") == "true"
         # `[meta] walled_lintels = true`: openings cut through a wall are walled over to its top
         # (`world/lintels.py`), never left a slot of open dark over their lintels.
@@ -268,6 +307,12 @@ class MeshBuilder:
         # edge go into a batch of their own, which `World` draws with the sea's thinner fog.
         self.open_sea = sea.is_open(map_)
         self.sea = Batch()
+        # On a map whose gorge is open (`world/gorge.py`), its chasm runs on past the grid's edges.
+        self.open_gorge = gorge.is_open(map_)
+        self._open_rim = gorge.open_rim(map_)  # edge tiles the gorge and its banks run on past
+        self._gleams = any(
+            tile.gleam for _, _, tile in map_.each_tile()
+        )  # whether any river lights its gorge
         self._into = None  # the batch quads go into instead of their texture's, while it is set
         self._model_light = {}  # light for models, by spot on a MODEL_LIGHT_GRID
 
@@ -280,6 +325,9 @@ class MeshBuilder:
         if wall is not None:  # a sconce, a bracket fungus, a hearth or a window: up against the wall
             x, z = map_.backed(e.tx, e.tz, wall, 0.6)
             height = LIGHT_Y_WALL.get(e.kind, "1.9")
+        if e.kind == "chandelier" and "shift" in e.props:  # hung off its tile's middle, as over a table
+            dx, dz = (float(v) for v in e.props["shift"].split(","))
+            x, z = x + dx, z + dz
         y = map_[e.tx, e.tz].floor + float(e.props.get("rise", "0")) + float(e.props.get("y", height))
         color = [float(c) for c in e.props.get("color", LIGHT_COLOR.get(e.kind, "1.0,0.62,0.32")).split(",")]
         # The energy core's `radius=` is the reach it sustains golems within; its light's is `light_radius=`.
@@ -334,22 +382,37 @@ class MeshBuilder:
         """Light reaching a point, without shadows. Used for models too. A dark tile keeps only part
         of the ambient light; the point is nudged along its normal so a wall face takes the
         darkness of the tile it faces."""
-        keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
-        rgb = [c * keep for c in self.ambient]
+        gleam = self._gleam(x + nx * 0.05, y, z + nz * 0.05) if self._gleams else None
+        if gleam is not None:
+            rgb = [c + g for c, g in zip(self.ambient, gleam, strict=True)]
+        else:
+            keep = 1.0 - self.map.tile_at(x + nx * 0.05, z + nz * 0.05).dark
+            rgb = [c * keep for c in self.ambient]
         for l in self._light_cells.get(_cell(x, z), ()):
             _shine(l, rgb, x, y, z, nx, ny, nz)
         return rgb
 
+    def _gleam(self, x, y, z):
+        """The moonlight a river throws up its gorge (a tile's `gleam`) at a point over it: whole up the
+        cliffs, fading out over GLEAM_FADE below GLEAM_TOP. None anywhere else, under the river
+        too, in a culvert. Past the grid's edges the gorge runs on as it left them, and so does its
+        light."""
+        tx = min(max(TileMap.tile_coord(x), 0), self.map.width - 1)
+        tile = self.map[tx, TileMap.tile_coord(z)]
+        if tile.gleam is None:
+            return None
+        # where the river is drawn over a culvert: over the wall's cap or the passage's roof
+        river = tile.top if tile.solid else tile.floor if tile.roof is None else tile.roof
+        if y < river - 0.01:
+            return None
+        k = min(max((GLEAM_TOP - (y - river)) / GLEAM_FADE, 0.0), 1.0)
+        return [c * k for c in tile.gleam]
+
     def _file_light(self, light):
         """Adds `light` to the lights and to every LIGHT_CELL square its radius could reach."""
         self.lights.append(light)
-        (i0, j0), (i1, j1) = (
-            _cell(light.x - light.radius, light.z - light.radius),
-            _cell(light.x + light.radius, light.z + light.radius),
-        )
-        for i in range(i0, i1 + 1):
-            for j in range(j0, j1 + 1):
-                self._light_cells[i, j].append(light)
+        for cell in _cells_reached(light):
+            self._light_cells[cell].append(light)
 
     def model_light_at(self, x, y, z):
         """Light falling on a model at (x, y, z), looked up on a coarse grid and remembered: models
@@ -364,23 +427,22 @@ class MeshBuilder:
 
     def add_light(self, light):
         """Adds a light after the build (a brazier kindled) by brightening only the vertices it
-        reaches. Returns the textures whose batches changed and need uploading again."""
+        reaches. Returns those vertices, by the texture of their batch: what needs uploading again."""
         self._file_light(light)
         self._model_light.clear()
-        changed = set()
+        changed = defaultdict(list)
         r2 = light.radius * light.radius
-        for tex, batch in self.batches.items():
-            verts, colors, lit = batch.verts, batch.colors, batch.lit
-            touched = False
-            for i, (k, nx, ny, nz, raw) in enumerate(lit):
+        for tex, first in {quad for cell in _cells_reached(light) for quad in self._quad_cells.get(cell, ())}:
+            batch = self.batches[tex]
+            verts, colors = batch.verts, batch.colors
+            for i in range(first, first + 6):
                 x, y, z = verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]
                 if (light.x - x) ** 2 + (light.y - y) ** 2 + (light.z - z) ** 2 >= r2:
                     continue
+                k, nx, ny, nz, raw = batch.lit[i]
                 _shine(light, raw, x, y, z, nx, ny, nz)
                 colors[i * 3 : i * 3 + 3] = [min(max(ch * k, 0.0), 1.0) for ch in raw]
-                touched = True
-            if touched:
-                changed.add(tex)
+                changed[tex].append(i)
         return changed
 
     def build(self):
@@ -394,6 +456,8 @@ class MeshBuilder:
                 self._build_open(tx, tz, tile)
         if self.open_sea:
             self._build_far_sea()
+        if self.open_gorge:
+            self._build_far_gorge()
         if self.vault is not None:
             self._build_vault()
         return self
@@ -428,6 +492,57 @@ class MeshBuilder:
         finally:
             self._into = None
 
+    def _build_far_gorge(self):
+        """The gorge past the grid's edges: its river, its cliffs, its banks and the forest on them,
+        each face cut as fine as its distance from the edge allows."""
+        for reach in gorge.reaches(self.map):
+            for x0, z0, x1, z1 in gorge.river_cells(reach):
+                self._far_flat(reach.tex, x0, z0, x1, z1, reach.floor, shade=0.85)
+            for c in gorge.cliffs(reach):
+                self._far_face(
+                    reach.wall_tex, (c.x0, c.z), (c.x1, c.z), c.low, c.high, (0.0, 0.0, float(c.facing))
+                )
+            stands = gorge.stands(reach)
+            for g in gorge.bank_strips(reach, stands):
+                self._far_flat(g.tex, g.x0, g.z0, g.x1, g.z1, g.y)
+            for st in stands:
+                self._far_flat(gorge.FOREST_TOP, st.x0, st.z0, st.x1, st.z1, st.top)
+                for a, b, normal in (
+                    ((st.x0, st.z0), (st.x1, st.z0), (0.0, 0.0, -1.0)),
+                    ((st.x0, st.z1), (st.x1, st.z1), (0.0, 0.0, 1.0)),
+                    ((st.x0, st.z0), (st.x0, st.z1), (-1.0, 0.0, 0.0)),
+                    ((st.x1, st.z0), (st.x1, st.z1), (1.0, 0.0, 0.0)),
+                ):
+                    self._far_face(gorge.FOREST_SIDE, a, b, st.base, st.top, normal)
+
+    def _far_flat(self, tex, x0, z0, x1, z1, y, shade=1.0):
+        """A level face past the grid, in squares about as large as its shorter side."""
+        size = max(2 * SEG, min(x1 - x0, z1 - z0))
+        nx, nz = max(1, round((x1 - x0) / size)), max(1, round((z1 - z0) / size))
+        for i in range(nx):
+            for j in range(nz):
+                ax, bx = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
+                az, bz = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                pts = [(ax, y, az), (ax, y, bz), (bx, y, bz), (bx, y, az)]
+                uvs = [(p[0] / T, p[2] / T) for p in pts]
+                self._quad(tex, pts, uvs, (0.0, 1.0, 0.0), shade)
+
+    def _far_face(self, tex, a, b, y0, y1, normal):
+        """An upright face past the grid from `a` to `b` (x, z), y0 to y1, in squares about as large
+        as its shorter side."""
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        size = max(2 * SEG, min(length, y1 - y0))
+        cols, rows = max(1, round(length / size)), max(1, math.ceil((y1 - y0) / size))
+        shade = 0.9 if normal[0] == 0 else 0.78
+        for i in range(cols):
+            pa = (a[0] + (b[0] - a[0]) * i / cols, a[1] + (b[1] - a[1]) * i / cols)
+            pb = (a[0] + (b[0] - a[0]) * (i + 1) / cols, a[1] + (b[1] - a[1]) * (i + 1) / cols)
+            for r in range(rows):
+                ya, yb = y0 + (y1 - y0) * r / rows, y0 + (y1 - y0) * (r + 1) / rows
+                pts = [(pa[0], ya, pa[1]), (pb[0], ya, pb[1]), (pb[0], yb, pb[1]), (pa[0], yb, pa[1])]
+                uvs = [((p[0] + p[2]) / T, -p[1] / T) for p in pts]
+                self._quad(tex, pts, uvs, normal, shade)
+
     def roof(self, tile):
         """Height of a ceilinged open tile's roof seen from above, on a map with `[meta] roofs = true`
         (its legend's `roof=`, never less than `ROOF_SLAB` over its ceiling); None anywhere else."""
@@ -453,8 +568,8 @@ class MeshBuilder:
             nb = self.map[tx + dx, tz + dz]
             if nb.thin:
                 continue  # the slab draws its own faces, out at its margin
-            if open_sea and not self.map.inside(tx + dx, tz + dz):
-                continue  # the sea runs on past the edge: no lip of the map's rim stands out of it
+            if (open_sea or (tx, tz) in self._open_rim) and not self.map.inside(tx + dx, tz + dz):
+                continue  # the sea or the gorge runs on past the edge: no lip of the map's rim stands there
             if nb.solid:
                 top = tile.ceil if tile.ceil is not None else nb.top
                 if top > tile.floor:
@@ -682,6 +797,9 @@ class MeshBuilder:
             pts = pts[::-1]
             uvs = uvs[::-1]
         batch = self._into if self._into is not None else self.batches[tex]
+        if self._into is None:
+            for cell in {_cell(p[0], p[2]) for p in pts}:
+                self._quad_cells[cell].append((tex, batch.vertex_count))
         colors = []
         lit = []
         for p in pts:

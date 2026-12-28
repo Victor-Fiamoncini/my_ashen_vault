@@ -414,7 +414,7 @@ U = torch radius=5 on=w
 F = fungus radius=4 on=y
 // The cave mouth into the Verdant Hollow; its lantern, hung from the timbers shoring the mouth, lights
 // the way in (¢), and fungus glows by the wall.
-K = exit map=verdant_hollow at=34,55,180 label=Enter_the_cave model=cave_mouth yaw=180 on=c
+K = exit map=verdant_hollow at=34,85,180 label=Enter_the_cave model=cave_mouth yaw=180 on=c
 x = fungus radius=4 on=c
 ¢ = light y=2 color=1.0,0.72,0.4 radius=4 on=c
 // Four grates down into the Harrow Sewers, one in each corner of the town, each over its own

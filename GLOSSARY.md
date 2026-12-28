@@ -92,3 +92,49 @@ _Avoid_: Ashen Warden, the Warden (for him)
 **Lost Watch**:
 The squad Harrowmere's town watch sent down into the Abandoned Prison after it was shut, who never came back; their remains lie along the way in, each fallen further than the last.
 _Avoid_: dead guards, guard corpses
+
+### The Verdant Hollow
+
+**Greenwater**:
+The river that rises as the stream crossing the Green Trail at the Greenwater Ford and runs on into the Verdant Hollow as a great river at the bottom of a sheer gorge, across the far side of the Great Field, running on out of sight past either end of it.
+_Avoid_: the river, the lake
+
+**Great Field**:
+The open meadow out of Mossmouth, walled and broken by dense forest, falling gently from the shrine's knoll down to the Greenwater; its trails lead to the Burrow, the Grotto, the Low Span and the Old Span.
+_Avoid_: the meadow, the clearing, the hub
+
+**Old Span**:
+The long bridge of ancient cast stone on arches over the Greenwater's gorge, overgrown by the wood, a pier rising out of the river in its middle: the only way across to the far bank.
+_Avoid_: the bridge, the stone bridge, the concrete bridge
+
+**Reed Islet**:
+The rock islet in the Greenwater, grown with reeds, where a worn chest of Blue Moss lies; no way leads on from it.
+_Avoid_: the island, the rock
+
+**Low Span**:
+The low, narrow slab bridge of cast stone from the Great Field's bank out to the Reed Islet, resting on one leaning pier.
+_Avoid_: the log, the fallen log, the small bridge
+
+**The House**:
+The lone house on the Greenwater's far bank, empty, with the Briar Key in its cellar.
+_Avoid_: the hut, the lodge, the cabin
+
+**Burrow**:
+The small earth cave off the Great Field's west trail, where the Venom Dart scroll lies.
+_Avoid_: west cave, mini cave
+
+**Grotto**:
+The small dripstone cave off the Great Field's east trail, where the Great Iron Hammer lies.
+_Avoid_: east cave, mini cave
+
+**Green Patrol**:
+The patrol of Harrowmere's town watch that Captain Garrick sent up the Green Trail when it first appeared, who never came back; their remains lie through the castle on the far bank. Not the Lost Watch, the squad lost in the Abandoned Prison.
+_Avoid_: Lost Watch (for them), dead guards, guard corpses
+
+**Luciana's Castle**:
+The small castle on the Greenwater's far bank where Queen Luciana withdrew and Herran worked on her, long swallowed by the wood; the Briar Key opens its gatehouse, and Luciana waits in its backyard.
+_Avoid_: the castle (that is Herran's), spider castle, Loomhold
+
+**Luciana, the Loom Mother**:
+The queen who ruled Harrowmere before the Enthroned, Herran's first patient, whom he gave eight limbs; now the great spider that keeps the Verdant Sigil. Whether she and the Enthroned were kin is never said.
+_Avoid_: the spider, the spider boss, the old queen

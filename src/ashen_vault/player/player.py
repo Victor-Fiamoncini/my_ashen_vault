@@ -27,7 +27,6 @@ class Player:
     SWING_TIME = 0.45  # a light swing of a sword; see Attack.time and weapons.tempo
     HITSTOP = 0.05  # seconds a swing freezes when it connects
     WEBBED = 0.45  # speed multiplier while caught in silk
-    SPORED = 0.6  # speed multiplier while choking on spores
     LUNGE_SPEED = 6.0  # metres a second a lunging attack carries you forward
     LUNGE_LEAD = 0.12  # the lunge sets off this share of the swing before the blow lands
     LUNGE_STEP = 0.1  # the longest single step of a lunge, so it stops at a foe and never passes it
@@ -55,7 +54,7 @@ class Player:
         self.ward_t = 0.0  # seconds left inside an Ashen Ward (blows land softer)
         self.webbed_t = 0.0  # seconds left caught in spider silk
         self.chill_t = 0.0  # seconds left numbed by Vesperholm's moon-frost: slowed as by silk
-        self.spore_t = 0.0  # seconds left choking on spores
+        self.spore_t = 0.0  # seconds left choking on spores (the HUD's haze; it does not slow you)
         self.ailments = ailments.Ailments()  # poison, bleed, rot and corrosion (`player/ailments.py`)
         self.swing_t = None
         self.swing_id = 0  # counts swings started, so the view can tell a restarted swing from the last
@@ -248,8 +247,6 @@ class Player:
         speed *= map_.tile_at(self.x, self.z).slow
         if self.webbed_t > 0 or self.chill_t > 0:
             speed *= self.WEBBED
-        if self.spore_t > 0:
-            speed *= self.SPORED
         if self.ailments.frozen:
             speed *= ailments.FROZEN
         dx = (fx * fwd - fz * strafe) * speed * dt

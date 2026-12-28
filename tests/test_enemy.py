@@ -1309,7 +1309,8 @@ def test_the_twins_and_herran_carry_moves_of_their_own():
             assert routine or (MOVE_SPECS[m].lands and m in ATTACK_TIMES), m
     others = {m for t in EnemyTypes.ALL.values() if t.id not in own for m in (*t.moves, *t.phase_moves)}
     assert not others & set().union(*own.values())  # nobody else has them
-    assert list(MOVE_SPECS)[-9:] == [
+    assert list(MOVE_SPECS)[-10:] == [
         *("beast_rake", "scalpel_flurry", "hand_cage", "flask_volley", "cradle_slam"),
         *("shield_charge", "rampart_slam", "whirlwind", "sky_rend"),
+        "spring",  # the Rafter Spider's
     ]  # appended, so every older fight still picks as it did

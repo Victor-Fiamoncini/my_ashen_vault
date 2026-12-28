@@ -40,13 +40,18 @@ from ashen_vault.player.player import Player
 from ashen_vault.player.spells import Spells
 from ashen_vault.util import rround
 from ashen_vault.world import (
+    castle_puzzles,
+    ceiling_roots,
     collision,
     crenels,
     crows,
     doors,
+    earth_dressing,
     edition,
     elements,
     gibbets,
+    gorge,
+    gorge_dressing,
     hints,
     loot,
     ramparts,
@@ -74,7 +79,12 @@ from ashen_vault.world.hazards import (
     SpikeTrap,
 )
 from ashen_vault.world.map_loader import MapLoader
-from ashen_vault.world.tile_map import TileMap
+from ashen_vault.world.tile_map import FLUSH_SEAT, SEAT_DEPTH, TileMap
+
+
+def _faces_along(a, b):
+    """Whether two yaws point the same way."""
+    return math.cos(a - b) > 0.99
 
 
 @dataclass(eq=False)
@@ -200,6 +210,7 @@ DROP_MESSAGE = "You step off into empty air, and fall!"  # an edge over a lethal
 # Going over a chasm's brink, keyed by its `fall=` (the legend's); a chasm without one says nothing.
 PLUNGE_MESSAGES = {
     "gorge": "You fall from the mountain into the gorge, and the storm swallows your cry.",
+    "river": "You fall into the Greenwater's gorge, and the river bears you away.",
 }
 # Going into deep water, and dying in it, keyed by the water's `drown=` (the legend's; "sea" if unset).
 DROWN_MESSAGES = {
@@ -223,8 +234,6 @@ LIFT_FREED = {"rune": "The lift's glyphs wake to the teal light. It will answer 
 PRISON_SIGIL = (21, 4)  # where the Ember Sigil lies in the Warden's Hall once its Executioner has fallen
 # Lifts that a lever unchained in older saves (before they were freed by riding them).
 LEGACY_LIFT_LEVERS = {
-    ("verdant_hollow", 31, 24): "rim_lift",
-    ("verdant_hollow", 18, 55): "root_lift",
     ("cinderhold", 19, 24): "smelt_lift",
 }
 
@@ -249,7 +258,6 @@ BLOCKING_PROPS = (
     "headsman_block",
     "bonfire",
     "giant_mushroom",
-    "totem",
     "anvil",
     "chimney",
     "gargoyle_statue",
@@ -482,6 +490,7 @@ STATIC_PROPS = frozenset(
             "dead_cypress",
             "huge_rotten_tree",
             "fen_reeds",
+            "grass_tuft",
             "sunken_hut",
             "stilt_posts",
         ),
@@ -494,6 +503,7 @@ STATIC_PROPS = frozenset(
         *("lighthouse", "market_stall", "washing_line", "net_rack", "wreck", "town_debris"),
         *("fallen_watchtower", "rotten_palisade"),
         "wall_crack",
+        "ceiling_roots",
         "ash_mound",
         "spire",
     }
@@ -544,11 +554,104 @@ STATIC_PROPS = STATIC_PROPS | frozenset({"chain_post"})
 # hedgerow's waystone is a `milestone carved`, facing the path) and the snare blooms long dead on the
 # far bank of its ford (`models.withered_bloom`), decor that never wakes. Both stand in their tiles and
 # are baked.
+# The Verdant Hollow's trees past the grid's edges, along its open gorge (`world/gorge.py`): baked, and
+# drawn as far as the eye can see, so the forest runs on beside the river into the fog.
+FAR_TREE = "far_tree"
+LANDMARKS = (*LANDMARKS, FAR_TREE)
+STATIC_PROPS = STATIC_PROPS | frozenset({FAR_TREE})
+# The chimney over a hearth that has one (`hearth chimney=<style>`): its stack over the roof, baked
+# and seen from afar, its smoke drawn live (its breast, indoors, is drawn with the hearth).
+CHIMNEY = "chimney_stack"
+LANDMARKS = (*LANDMARKS, CHIMNEY)
+STATIC_PROPS = STATIC_PROPS | frozenset({CHIMNEY})
+# The stump of an older bridge's pier behind the Reed Islet's chest, standing on its wall: baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"broken_pier"})
+# The old road from the Old Span to Luciana's Castle: the cast-stone and iron fence along it, whose hedge
+# fills the rest of its tile, and what has broken up its paving. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "noble_fence")
+PROP_TOP = {**PROP_TOP, "noble_fence": 1.2}
+FACING_PROPS = (*FACING_PROPS, "noble_fence")
+STATIC_PROPS = STATIC_PROPS | frozenset({"noble_fence", "paving_growth"})
+# The cracks, stones, roots and clods in walls of bare earth (`world/earth_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"earth_face"})
+# What grows on that gorge's cliffs (`world/gorge_dressing.py`): baked.
+STATIC_PROPS = STATIC_PROPS | frozenset({"cliff_growth"})
 GREEN_TRAIL = ("milestone", "withered_bloom")
 BLOCKING_PROPS = (*BLOCKING_PROPS, *GREEN_TRAIL)
 PROP_TOP = {**PROP_TOP, "milestone": 1.5, "withered_bloom": 1.3}
 FACING_PROPS = (*FACING_PROPS, "milestone")
 STATIC_PROPS = STATIC_PROPS | frozenset(GREEN_TRAIL)
+# Luciana's Castle (`render/loom_models.py`, `loom_dressing.py`, `loom_chambers.py`), in this one block:
+# its towers, pictures, furniture and its guests in silk, the dead garden, the laboratory's tubes and shelf
+# of moss, the sewing hall's gowns and cloth (`loom_workrooms.py`), the chapel's little altar, and the pieces
+# of its puzzles (`castle_puzzles`), which are drawn live.
+LOOM_DRESSING = (
+    *("loom_tower", "rose_bed", "dry_fountain", "web_span", "silk_guest", "silk_watchman", "great_loom"),
+    *("great_painting", "banquet_table", "curtain_bay", "gallery_painting", "little_portraits"),
+    *("noble_bed", "bed_bench", "royal_carpet", "dressing_table", "noble_wardrobe", "moss_shelf"),
+    *("specimen_tube", "pinned_spider", "gown_stand", "dress_form", "spinning_wheel", "cutting_table"),
+    *("cloth_shelves", "lyra_shrine", "chandelier"),
+)
+LOOM_PUZZLES = ("silk_strand", "counterweight", "brood_sack", "royal_portrait")
+BLOCKING_PROPS = (
+    *BLOCKING_PROPS,
+    "dry_fountain",
+    "silk_guest",
+    "silk_watchman",
+    "great_loom",
+    "counterweight",
+    "banquet_table",
+    *("noble_bed", "bed_bench", "dressing_table", "noble_wardrobe"),
+    *("specimen_tube", "gown_stand", "dress_form", "spinning_wheel", "cutting_table", "lyra_shrine"),
+)
+PROP_TOP = {
+    **PROP_TOP,
+    **{"dry_fountain": 1.0, "silk_guest": 1.4, "silk_watchman": 1.4, "great_loom": 2.2, "counterweight": 0.7},
+    **{"banquet_table": 0.95, "bed_bench": 0.65, "spinning_wheel": 1.3, "cutting_table": 0.95},
+}
+WALL_PROPS = (*WALL_PROPS, "silk_strand", "royal_portrait", "great_painting", "gallery_painting")
+WALL_PROPS = (*WALL_PROPS, "little_portraits", "moss_shelf", "pinned_spider", "cloth_shelves")
+FACING_PROPS = (*FACING_PROPS, "silk_guest", "silk_watchman", "great_loom", "noble_bed", "bed_bench")
+FACING_PROPS = (
+    *FACING_PROPS,
+    "dressing_table",
+    "noble_wardrobe",
+    "specimen_tube",
+    "gown_stand",
+    "dress_form",
+)
+FACING_PROPS = (*FACING_PROPS, "spinning_wheel", "cutting_table", "lyra_shrine")
+LANDMARKS = (*LANDMARKS, "loom_tower", "curtain_bay")
+STATIC_PROPS = STATIC_PROPS | frozenset(LOOM_DRESSING)
+# Its servants' wing (`render/loom_quarters.py`), with the castle's own plain table and chair, and the
+# furniture of the Hollow's earthen houses (`render/verdant_models.py`). All are baked; a table's candle is
+# drawn live (`world_view.LIVE_PARTS`).
+QUARTERS_FLOOR = ("loom_table", "loom_chair", "servant_bed", "servant_drawers", "servant_trunk", "wash_stand")
+QUARTERS_WALL = ("peg_rail", "bell_board")
+HOLLOW_FURNITURE = ("hollow_table", "hollow_chair")
+BLOCKING_PROPS = (*BLOCKING_PROPS, *QUARTERS_FLOOR, *HOLLOW_FURNITURE)
+FACING_PROPS = (*FACING_PROPS, *QUARTERS_FLOOR, *HOLLOW_FURNITURE)
+WALL_PROPS = (*WALL_PROPS, *QUARTERS_WALL, "hollow_shelf")
+STATIC_PROPS = STATIC_PROPS | {*QUARTERS_FLOOR, *QUARTERS_WALL, *HOLLOW_FURNITURE, "hollow_shelf"}
+PROP_TOP = {
+    **PROP_TOP,
+    **{"loom_table": 0.85, "loom_chair": 1.05, "servant_bed": 0.95, "servant_drawers": 1.1},
+    **{"servant_trunk": 1.0, "wash_stand": 1.0, "hollow_table": 0.85, "hollow_chair": 1.1},
+}
+# The servants' corridor, as they left it: the bench at its end, the rag runner down it (`length=` tiles
+# toward local -X from its tile, as a `nave_runner`) and what hangs on its walls. All are baked.
+CORRIDOR_WALL = ("sampler", "rota_board", "broom_corner")
+BLOCKING_PROPS = (*BLOCKING_PROPS, "boot_bench")
+FACING_PROPS = (*FACING_PROPS, "boot_bench")
+WALL_PROPS = (*WALL_PROPS, *CORRIDOR_WALL)
+STATIC_PROPS = STATIC_PROPS | {"boot_bench", "rag_runner", *CORRIDOR_WALL}
+PROP_TOP = {**PROP_TOP, "boot_bench": 0.5}
+# The watch's hoard in the House's cellar (`render/verdant_models.py`): heaps, a chest and sacks of what it
+# carried off from Luciana's Castle, which fill their tiles, and coin strewn where you walk. Both are baked.
+BLOCKING_PROPS = (*BLOCKING_PROPS, "treasure_hoard")
+FACING_PROPS = (*FACING_PROPS, "treasure_hoard")
+STATIC_PROPS = STATIC_PROPS | {"treasure_hoard", "spilt_coins"}
+PROP_TOP = {**PROP_TOP, "treasure_hoard": 0.6}
 # The Cemetery of Ashes' ambience (`render/cemetery_models.py`): the iron lanterns on posts along its
 # sunken lane, whose posts block their tiles and whose bodies are baked while the flame in each is drawn
 # live (`world_view.LIVE_PARTS`), and the round turrets crowning the corners of the Sexton's yard
@@ -780,7 +883,18 @@ FOG_WALK_SPEED = 1.6  # m/s: you push through a boss's fog at a slow, steady wal
 # The Sallow Fen's beacons: smother every one sharing a `gate=` and the gates of that lever open.
 BEACON_OUT = "The beacon's violet fire gutters and dies. ({n} of {of})"
 BEACONS_ALL_OUT = "The last beacon dies. Far off, a gate grinds open."
+HEARTH_LIT = "The hearth catches. Far off, thick silk draws tight. ({n} of {of})"
+HEARTHS_ALL_LIT = "The last hearth catches. Somewhere the thick silk is burning."
+SILK_TOO_THICK = "The silk is too thick to burn from here. Threads run off it into the dark."
+DOOR_LOOSED = "The weight falls, and the bolt on the great door grinds back."
+SACK_LOOSED = "The thread parts, and something soft drops and splits open."
+CANDLE_LIT = "The candle takes the flame."
+CANDLES_SNUFFED = "A cold draught. Every candle goes out."
+CANDLES_ALL_LIT = "The last candle burns. Behind the wall, a latch lets go."
+SACK_BROOD = 2  # Loom Brood in each sack a wrong strand drops
 KINDLING = ("brazier", "bonfire")  # the fires a flame can set alight (`unlit` ones stand cold)
+BOLT_LIGHTS = (*KINDLING, "silk_strand", "royal_portrait")  # what a flame bolt lights as it passes
+FIRE_STOPS = ("door", "house_door", "secret_wall")  # shut, they keep fire in as a wall does
 KINDLE_REACH = 1.2  # a flame bolt passing this close to a cold brazier sets it alight
 SLAG_GOUTS = 8  # tongues of molten flame Slag Burst throws out around you
 # The energy core (the mortar-light): while it burns it mends the golems it sustains; quenched, they
@@ -939,10 +1053,7 @@ class World:
         kin = [q for q in self.props if q.kind == "fen_beacon" and q.props.get("gate") == gate]
         out = sum(self.is_doused(q) for q in kin)
         if gate and out == len(kin):
-            self.flags.add(f"lever:{gate}")
-            for g in self.props:
-                if g.kind == "gate" and g.props.get("lever") == gate:
-                    g.open_t = 0.01
+            self._raise_gates(gate)
             self.game.message(BEACONS_ALL_OUT)
         else:
             self.game.message(BEACON_OUT.format(n=out, of=len(kin)))
@@ -956,10 +1067,98 @@ class World:
             return False
         self.flags.add(self._lit_key(p.tx, p.tz))
         spec = next(e for e in self.map.entities if (e.tx, e.tz) == (p.tx, p.tz) and e.kind == p.kind)
-        self.view.add_light(p, spec)
+        self.view.add_light(spec)
         self.game.sfx("kindle", 0.8)
-        self.game.message("The fire catches, and the dark draws back.")
+        if not self._feed_seal(p.props.get("seal")):
+            self.game.message("The fire catches, and the dark draws back.")
         return True
+
+    # --- Luciana's Castle's puzzles (`castle_puzzles`) ---------------------------
+
+    def _seal_lit(self, seal):
+        return all(self.is_lit(h) for h in castle_puzzles.hearths(self.props, seal))
+
+    def _feed_seal(self, seal):
+        """A hearth of `seal` has caught: says how many burn, and once all do its thick silk burns away.
+        Returns False for a fire bound to no seal."""
+        if seal is None:
+            return False
+        kin = castle_puzzles.hearths(self.props, seal)
+        if not self._seal_lit(seal):
+            self.game.message(HEARTH_LIT.format(n=sum(self.is_lit(h) for h in kin), of=len(kin)))
+            return True
+        for web in castle_puzzles.silk(self.props, seal):
+            if web.open_t == 0:
+                self.flags.add(web.key)
+                web.open_t = 0.01
+        self.game.sfx("eruption", 0.5)
+        self.game.message(HEARTHS_ALL_LIT)
+        return True
+
+    def burn_strand(self, p):
+        """Parts a silk strand for good, and lets fall what it held: the counterweight, which draws the
+        bolt of its door, or a sack of Loom Brood."""
+        if p.kind != "silk_strand" or p.open_t > 0:
+            return False
+        held = castle_puzzles.load(self.props, p)
+        for q in (p, held):
+            self.flags.add(q.key)
+            q.open_t = 0.01
+        self.game.sfx("kindle", 0.6)
+        if held.kind == "counterweight":
+            self._raise_gates(held.props.get("lever"))
+            self.game.sfx("chain", 0.8)
+            self.game.message(DOOR_LOOSED)
+        else:
+            self._spawn_ring(EnemyTypes.get("loom_brood"), held.x, held.z, SACK_BROOD, 0.8)
+            self.game.sfx("enemy_die", 0.5)
+            self.game.message(SACK_LOOSED)
+        return True
+
+    def light_candle(self, p):
+        """Lights the candle under a portrait. In order of reign the line stays lit, and the last of them
+        opens the wall it guards; out of turn, every candle of the line goes out."""
+        key = self._lit_key(p.tx, p.tz)
+        if p.kind != "royal_portrait" or key in self.flags:
+            return False
+        self.flags.add(key)
+        line = castle_puzzles.portraits(self.props, p.props.get("line"))
+        lit = [q for q in line if self.candle_lit(q)]
+        if not castle_puzzles.in_turn(line, lit):
+            self.flags.difference_update(self._lit_key(q.tx, q.tz) for q in line)
+            self.game.sfx("hiss", 0.8)
+            self.game.message(CANDLES_SNUFFED)
+            return True
+        self.game.sfx("kindle", 0.5)
+        if len(lit) < len(line):
+            self.game.message(CANDLE_LIT)
+            return True
+        for wall in self.props:
+            if wall.kind == "secret_wall" and wall.props.get("line") == p.props.get("line"):
+                self.break_prop(wall)
+        self.game.sfx("stone_rise", 0.6)
+        self.game.message(CANDLES_ALL_LIT)
+        return True
+
+    def candle_lit(self, p):
+        return self._lit_key(p.tx, p.tz) in self.flags
+
+    def _fire_can_reach(self, x, z, p):
+        """Whether fire loose at (x, z) has a way to `p`: no wall, shut door or standing false wall
+        between them."""
+        shut = {(q.tx, q.tz) for q in self.props if q.kind in FIRE_STOPS and q.open_t == 0}
+        shut -= {(p.tx, p.tz), (TileMap.tile_coord(x), TileMap.tile_coord(z))}
+        return collision.line_of_sight(self.map, x, z, p.x, p.z, blocked=lambda tx, tz: (tx, tz) in shut)
+
+    def _touch_with_fire(self, p):
+        """Fire has reached `p`: whatever in it can catch does. Returns whether anything did."""
+        if p.kind in KINDLING:
+            return self.kindle(p)
+        if p.kind == "silk_strand":
+            return self.burn_strand(p)
+        if p.kind == "royal_portrait":
+            return self.light_candle(p)
+        return self._web(p) and p.open_t == 0 and self._burn_web(p)
 
     @property
     def meta(self):
@@ -998,12 +1197,13 @@ class World:
                 elif spec.kind in FACING_PROPS:
                     yaw = self.map.open_facing(spec.tx, spec.tz)
             if spec.kind == "chest":
-                x, z = self.map.seated(spec.tx, spec.tz, yaw)
+                depth = FLUSH_SEAT if self.map.flush_chests else SEAT_DEPTH
+                x, z = self.map.seated(spec.tx, spec.tz, yaw, depth)
             elif wall_yaw is not None or spec.kind in FACING_PROPS:
                 x, z = self.map.backed(spec.tx, spec.tz, yaw)  # against a thin wall's slab
             # set off its tile's middle: an exit between tiles (a grate across a lane), a cage over a
-            # headsman's block
-            if spec.kind in ("exit", "cage") and "shift" in spec.props:
+            # headsman's block, a chandelier over a table
+            if spec.kind in ("exit", "cage", "chandelier") and "shift" in spec.props:
                 dx, dz = (float(v) for v in spec.props["shift"].split(","))
                 x, z = x + dx, z + dz
             if spec.kind in HAZARD_KINDS:
@@ -1055,6 +1255,11 @@ class World:
         self._dress_ramparts()
         self._dress_crenels()
         self._dress_cracks()
+        self._dress_ceilings()
+        self._plant_far_forest()
+        self._dress_gorge()
+        self._dress_earth()
+        self._raise_chimneys()
         self._respill_slain_loot()
         if (
             "boss_dead" in self.flags
@@ -1165,7 +1370,7 @@ class World:
         return self._lift_key(lift) in flags or (legacy is not None and f"lever:{legacy}" in flags)
 
     def _opened(self, prop):
-        if prop.kind in ("door", "chest", "lever", "altar", *BREAKABLE_PROPS):
+        if prop.kind in ("door", "chest", "lever", "altar", *BREAKABLE_PROPS, *LOOM_PUZZLES):
             return prop.key in self.flags or f"chest:{self.name}:{prop.tx},{prop.tz}" in self.flags
         if prop.kind == "gate":
             return f"lever:{prop.props.get('lever')}" in self.flags
@@ -2278,13 +2483,18 @@ class World:
     def _spawn_round(self, enemy, type_, count):
         """`count` foes of `type_` spread round `enemy`, already after you (where a wall is in the way,
         on its own spot)."""
+        self._spawn_ring(type_, enemy.x, enemy.z, count, enemy.radius + 0.8, enemy.yaw + math.pi / 2)
+
+    def _spawn_ring(self, type_, cx, cz, count, radius, yaw=0.0):
+        """`count` foes of `type_` in a ring round (cx, cz), already after you (where a wall is in the
+        way, at its centre)."""
         for i in range(count):
-            a = enemy.yaw + math.pi / 2 + i * 2 * math.pi / count
-            x = enemy.x + math.cos(a) * (enemy.radius + 0.8)
-            z = enemy.z + math.sin(a) * (enemy.radius + 0.8)
+            a = yaw + i * 2 * math.pi / count
+            x = cx + math.cos(a) * radius
+            z = cz + math.sin(a) * radius
             tx, tz = TileMap.tile_coord(x), TileMap.tile_coord(z)
-            if not collision.passable(self.map, tx, tz, self.enemy_y(enemy), blocked=self.blocker):
-                x, z = enemy.x, enemy.z
+            if not collision.passable(self.map, tx, tz, self.map.floor_at(cx, cz), blocked=self.blocker):
+                x, z = cx, cz
             child = Enemy(type_, x, z, yaw=a)
             child.state = "chase"
             self.enemies.append(child)
@@ -2587,7 +2797,7 @@ class World:
     def enemy_y(self, enemy):
         floor = self.map.floor_at(enemy.x, enemy.z)
         if enemy.type.fly is None:
-            return floor
+            return floor + enemy.alt  # on its thread, or dropping from it (`EnemyType.hang`)
         ground = floor if enemy.ground is None else enemy.ground
         return max(ground + enemy.alt, floor)
 
@@ -2895,8 +3105,7 @@ class World:
         if e.type.rise == "ash":
             if began:
                 self.game.sfx("rise")
-                name = e.type.called
-                self.game.message(f"{name} rises from the ashes!")
+                self.game.message(e.type.rising or f"{e.type.called} rises from the ashes!")
                 if e.type.ash_spread:
                     spread = e.radius * e.type.ash_spread
                     self.ash.emit(e.x, base, e.z, spread, ASH_SPREAD_BURST, band=0.3, ember_chance=0.7)
@@ -2919,7 +3128,7 @@ class World:
     def _push_player_out_of_bodies(self):
         player = self.player
         for e in self.enemies:
-            if not e.alive or e.state == "ashes" or e.burrowed:
+            if not e.alive or e.state == "ashes" or e.burrowed or e.hanging:
                 continue
             nx, nz = collision.separate(player.x, player.z, Player.RADIUS, e.x, e.z, e.radius)
             if (nx, nz) == (player.x, player.z):
@@ -2951,8 +3160,11 @@ class World:
             pr_.life -= dt
             if pr_.effect == "flame":
                 for p in self.props:
-                    if p.kind in KINDLING and math.hypot(p.x - pr_.x, p.z - pr_.z) < KINDLE_REACH:
-                        self.kindle(p)
+                    near = p.kind in BOLT_LIGHTS and math.hypot(p.x - pr_.x, p.z - pr_.z) < KINDLE_REACH
+                    near = near and self._fire_can_reach(pr_.x, pr_.z, p)
+                    if near and self._touch_with_fire(p) and p.kind in LOOM_PUZZLES:
+                        pr_.life = 0  # spent on the silk or the wick: one bolt, one thing lit
+                        break
             tile = self.map.tile_at(pr_.x, pr_.z)
             if (
                 tile.solid
@@ -3046,8 +3258,8 @@ class World:
             d = math.hypot(dx, dz)
             if d > reach + e.radius:
                 continue
-            if e.type.fly is not None and not self._within_swing(e):
-                continue  # on the wing, over your head
+            if e.alt > 0 and not self._within_swing(e):
+                continue  # on the wing or up on its thread, over your head
             if d < e.radius + 0.2 or (
                 (cone < 0 or (dx * fx + dz * fz) / d > cone) and self.can_see(player.x, player.z, e.x, e.z)
             ):
@@ -3056,8 +3268,8 @@ class World:
         return out[:limit] if limit else out
 
     def _within_swing(self, enemy):
-        """Whether a flyer's body comes down within a swing's height (you on your feet, your blade up to
-        SWING_HEIGHT over them)."""
+        """Whether a flyer's or a hanging spider's body comes down within a swing's height (you on your
+        feet, your blade up to SWING_HEIGHT over them)."""
         lo, _hi = shots.body_span(enemy.type, self.enemy_y(enemy))
         return lo <= self.player.y + SWING_HEIGHT
 
@@ -3233,21 +3445,37 @@ class World:
         cos_from_facing)` says which props it touches."""
         player = self.player
         fx, fz = player.forward()
-        for p in list(self.props):
+        touched = []
+        for p in self.props:
             dx, dz = p.x - player.x, p.z - player.z
             d = math.hypot(dx, dz) or 1e-6
-            if not reaches(d, (dx * fx + dz * fz) / d):
+            if reaches(d, (dx * fx + dz * fz) / d) and self._fire_can_reach(player.x, player.z, p):
+                touched.append((d, p))
+        # One burst lights one candle and parts one strand, the nearest, so no order is spoiled by a
+        # flame that spread too wide; and thick silk says only once that it will not burn.
+        single = set()
+        for _, p in sorted(touched, key=lambda t: t[0]):
+            once = (
+                p.kind if p.kind in LOOM_PUZZLES else "seal" if self._web(p) and "seal" in p.props else None
+            )
+            if once in single:
                 continue
-            if p.kind in KINDLING:
-                self.kindle(p)
-            elif self._web(p) and p.open_t == 0:
-                self._burn_web(p)
+            if once:
+                single.add(once)
+            self._touch_with_fire(p)
 
     def _burn_web(self, p):
+        """Sets a web alight, unless it is thick silk whose hearths are not all lit. Returns whether it
+        burns."""
+        if "seal" in p.props and not self._seal_lit(p.props["seal"]):
+            self.game.message(SILK_TOO_THICK)
+            self.game.sfx("hiss", 0.5)
+            return False
         self.flags.add(p.key)
         p.open_t = 0.01
         self.game.message("The web shrivels in the flame.")
         self.game.sfx("eruption", 0.5)
+        return True
 
     def volley(self, damage, count, spread, effect, rgb, speed=shots.BOLT_SPEED):
         """`count` shots fanned `spread` radians apart about your aim (Thornlash's Thorn Volley)."""
@@ -3360,6 +3588,7 @@ class World:
             "iron_maiden",
             "frog_idol",
             "silent_bell",
+            "moss_shelf",
         ):
             return True
         if p.kind == "door" and p.props.get("boss"):
@@ -3370,6 +3599,8 @@ class World:
                 return True
         if p.kind in ("chest", "lever", "door", "altar"):
             return p.open_t == 0
+        if "read" in p.props:  # words to read, as often as you like
+            return True
         if p.kind == "fen_beacon":
             return not self.is_doused(p)
         if p.kind == "house_door":
@@ -3453,6 +3684,11 @@ class World:
         p.opened_from = doors.side_of(p.axis, p.x, p.z, self.player.x, self.player.z)
         self.open_prop(p)
         self.flags.add(doors.opened_flag(p.key, p.opened_from))  # so a reload swings it the same way
+
+    def bolted(self, p):
+        """Whether a door on a lever (`door lever=`) is still bolted: nothing has worked the lever yet."""
+        lever = p.props.get("lever")
+        return lever is not None and f"lever:{lever}" not in self.flags
 
     def seal_eyes(self, p):
         """How many eyes still burn on a sealed door (`door seal=`): one for each guardian still standing."""
@@ -3544,8 +3780,8 @@ class World:
         fx, fz = player.forward()
         out = []
         for p in self.props:
-            if p.kind not in BREAKABLE_PROPS or p.open_t > 0 or self._web(p):
-                continue  # a web wall shrugs off blades: only fire clears it
+            if p.kind not in BREAKABLE_PROPS or p.open_t > 0 or self._web(p) or "line" in p.props:
+                continue  # a web wall shrugs off blades (only fire clears it), and so does a latched one
             dx = p.x - player.x
             dz = p.z - player.z
             d = math.hypot(dx, dz) or 1e-6
@@ -3600,6 +3836,16 @@ class World:
 
     def enter_maiden(self, p):
         p.open_t = 0.01
+
+    def pick_shelf(self, p):
+        """Takes one of what a `moss_shelf` grows (`item=`), as often as you have none left: it never runs
+        out, so nobody with a spell of fire is ever stuck for the magic to cast it. Returns the item's id,
+        or None while you still carry one."""
+        item = p.props.get("item", "blue_moss")
+        if self.player.inventory.has(item):
+            return None
+        self.player.inventory.add(item)
+        return item
 
     def pat_frog(self, p):
         """The stone frog croaks. The first pat ever, it coughs up a few coins (once per save).
@@ -3791,12 +4037,16 @@ class World:
         self.view.bake()
         self.view.bake_props()
 
+    def _raise_gates(self, lever):
+        """Opens every gate on `lever`, and draws the bolt of every door on it, for good."""
+        self.flags.add(f"lever:{lever}")
+        for g in self.props:
+            if g.kind == "gate" and g.props.get("lever") == lever:
+                g.open_t = 0.01
+
     def pull_lever(self, p):
         self.open_prop(p)
-        self.flags.add(f"lever:{p.props.get('id')}")
-        for g in self.props:
-            if g.kind == "gate" and g.props.get("lever") == p.props.get("id"):
-                g.open_t = 0.01
+        self._raise_gates(p.props.get("id"))
         rising = False
         for bridge in self.terrain.platforms:
             if bridge.lever and bridge.lever == p.props.get("id"):
@@ -3820,32 +4070,41 @@ class World:
                 clear.add((e.tx, e.tz))
             elif e.kind in RAMPART_GATES or e.kind in WALL_FACE_PROPS:
                 clear.update((e.tx + i, e.tz + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
-        for bay in ramparts.bays(self.map, frozenset(clear)):
-            self.props.append(
-                Prop(
-                    kind="rampart_bay",
-                    x=bay.x,
-                    z=bay.z,
-                    y=bay.y,
-                    tx=bay.tx,
-                    tz=bay.tz,
-                    props={
-                        "kind": bay.kind,
-                        "height": f"{bay.height:g}",
-                        "wall": self.map[bay.tx, bay.tz].wall_tex,
-                    },
-                    key=None,
-                    yaw=bay.yaw,
+        chests = [p for p in self.props if p.kind == "chest"]
+        for dress, kind in ramparts.BAYS.items():
+            for bay in ramparts.bays(self.map, frozenset(clear), dress):
+                for c in chests:  # one backed onto this very face stands out against its stonework
+                    if (c.tx - bay.dx, c.tz - bay.dz) == (bay.tx, bay.tz) and _faces_along(c.yaw, bay.yaw):
+                        c.x += bay.dx * ramparts.DEPTH[bay.kind]
+                        c.z += bay.dz * ramparts.DEPTH[bay.kind]
+                self.props.append(
+                    Prop(
+                        kind=kind,
+                        x=bay.x,
+                        z=bay.z,
+                        y=bay.y,
+                        tx=bay.tx,
+                        tz=bay.tz,
+                        props={
+                            "kind": bay.kind,
+                            "height": f"{bay.height:g}",
+                            "wall": self.map[bay.tx, bay.tz].wall_tex,
+                        },
+                        key=None,
+                        yaw=bay.yaw,
+                    )
                 )
-            )
 
     def _door_walled_to_flanks(self, e):
         """Whether door `e` stands under the sky between two walls with its masonry rising to their top
-        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame), so the
+        (`world_view._draw_door`: a boss door's infill over its lintel, a grille's capped frame, a withy
+        gate's wall), so the
         crenels can run up to it from either side and close there."""
         if e.kind != "door" or self.map[e.tx, e.tz].ceil is not None:
             return False
-        if e.props.get("model") != "grille" and not (e.props.get("boss") and "great" not in e.props):
+        if e.props.get("model") not in ("grille", "withy") and not (
+            e.props.get("boss") and "great" not in e.props
+        ):
             return False
         pairs = (((e.tx - 1, e.tz), (e.tx + 1, e.tz)), ((e.tx, e.tz - 1), (e.tx, e.tz + 1)))
         return any(all(self.map[x, z].solid for x, z in pair) for pair in pairs)
@@ -3858,6 +4117,8 @@ class World:
         for e in self.map.entities:
             if e.kind not in RAMPART_GATES:
                 continue
+            if self.map[e.tx, e.tz].roof is not None:
+                continue  # it hangs inside a building, whose battlements run on high over it
             if self._door_walled_to_flanks(e):
                 clear.add((e.tx, e.tz))  # its masonry fills the gap up to the walls: they stop either side
             elif e.props.get("model") != "cemetery_gate":  # that gate stands low before its wall
@@ -3919,6 +4180,89 @@ class World:
                 )
             )
 
+    def _plant_far_forest(self):
+        """The trees along the gorge's banks past the grid's edges (`world/gorge.py`): only seen,
+        baked and drawn out to the fog."""
+        for reach in gorge.reaches(self.map):
+            for t in gorge.trees(reach):
+                tx, tz = TileMap.tile_coord(t.x), TileMap.tile_coord(t.z)
+                self.props.append(
+                    Prop(
+                        kind=FAR_TREE,
+                        x=t.x,
+                        z=t.z,
+                        y=t.y,
+                        tx=tx,
+                        tz=tz,
+                        props={"seed": str(t.seed)},
+                        key=f"{FAR_TREE}:{self.name}:{t.x:.1f},{t.z:.1f}",
+                        yaw=t.seed % 360 * math.pi / 180,
+                    )
+                )
+
+    def _dress_earth(self):
+        """Cracks, stones, roots and clods in the walls of bare earth (`world/earth_dressing.py`)."""
+        for f in earth_dressing.faces(self.map):
+            self.props.append(
+                Prop(
+                    kind="earth_face",
+                    x=f.x,
+                    z=f.z,
+                    y=f.y,
+                    tx=f.tx,
+                    tz=f.tz,
+                    props={"look": f.look, "height": f"{f.height:g}", "seed": str(f.seed)},
+                    key=None,
+                    yaw=f.yaw,
+                )
+            )
+
+    def _raise_chimneys(self):
+        """The chimney over every hearth with a `chimney=<style>`: out through the
+        roof, clear of it and of the wall it backs onto."""
+        for p in [p for p in self.props if p.kind == "hearth" and "chimney" in p.props]:
+            tile = self.map[p.tx, p.tz]
+            wall = self.map.wall_behind(p.tx, p.tz, p.yaw)
+            roof = max(tile.roof or tile.ceil, wall.top if wall else tile.ceil)
+            self.props.append(
+                Prop(
+                    kind=CHIMNEY,
+                    x=p.x,
+                    z=p.z,
+                    y=p.y,
+                    tx=p.tx,
+                    tz=p.tz,
+                    props={
+                        "style": p.props["chimney"],
+                        "roof": f"{roof - tile.floor:g}",
+                    },
+                    key=None,
+                    yaw=p.yaw,
+                )
+            )
+
+    def _dress_gorge(self):
+        """Cracks, vines, ledges, moss and boulders along the gorge's cliffs (`world/gorge_dressing.py`)."""
+        for g in gorge_dressing.growths(self.map):
+            props = {"height": f"{g.height:g}", "seed": str(g.seed)}
+            if g.kind == "crack":
+                props.update(stone=gorge_dressing.CRACK_STONE, reach="1.8")
+            else:
+                props["style"] = g.kind
+            self.props.append(
+                Prop(
+                    kind="wall_crack" if g.kind == "crack" else "cliff_growth",
+                    x=g.x,
+                    z=g.z,
+                    y=g.y,
+                    tx=TileMap.tile_coord(g.x),
+                    tz=TileMap.tile_coord(g.z),
+                    props=props,
+                    key=None,
+                    yaw=g.yaw,
+                )
+            )
+
     def _dress_cracks(self):
         """Great cracks down the cavern's tall walls (`world/wall_cracks.py`), kept clear of doors,
         gates, lifts, falls and of anything hung on the wall."""
@@ -3953,6 +4297,24 @@ class World:
                     },
                     key=None,
                     yaw=c.yaw,
+                )
+            )
+
+    def _dress_ceilings(self):
+        """Roots and twigs grown through the ceilings of `dress=roots` floors (`world/ceiling_roots.py`)."""
+        for tuft in ceiling_roots.tufts(self.map):
+            x, z = TileMap.center(tuft.tx, tuft.tz)
+            self.props.append(
+                Prop(
+                    kind="ceiling_roots",
+                    x=x,
+                    z=z,
+                    y=self.map[tuft.tx, tuft.tz].floor,
+                    tx=tuft.tx,
+                    tz=tuft.tz,
+                    props={"tuft": tuft},
+                    key=None,
+                    yaw=0.0,
                 )
             )
 

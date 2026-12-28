@@ -10,6 +10,9 @@ Every shot is taken in the edition the release ships (`EDITION`), so the gallery
 player of that release can reach. The gear in each shot is gear the player could hold by then: the
 --level and --equip follow the game's progression (cemetery, town and its Green Trail, prison, sewers,
 Old Harrowmere, Vesperholm).
+
+A shot marked `later` shows an area the release keeps shut. It is taken in the full game instead, and
+the README shows it apart from the gallery, under "Coming in a later release" (`--table` prints both).
 """
 
 import argparse
@@ -25,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screenshots"
 EDITION = "v2"  # the release the README describes (docs/adr/0001)
 VESPER_GEAR = "--level 7 --equip primary=spiked_club,secondary=round_shield,body=ringmail,hands=chain_mitts"
+HOLLOW_GEAR = "--level 9 --equip primary=katana,secondary=round_shield,body=ringmail,hands=chain_mitts"
 PRISON_GEAR = "--level 4 --equip primary=spiked_club,secondary=round_shield,body=ringmail,hands=chain_mitts"
 
 
@@ -35,6 +39,7 @@ class Shot:
     caption: str
     alt: str
     note: str = ""  # why it may need a retake
+    later: bool = False  # an area the release keeps shut: taken in the full game, shown apart
 
 
 SHOTS = [
@@ -126,6 +131,22 @@ SHOTS = [
         "A moonstone chapel's apse, Lyra's altar before a tall pointed arch filled with silver light, "
         "between two stained-glass windows",
     ),
+    Shot(
+        "verdant_hollow",
+        f"--map verdant_hollow --at=11,53,-90 {HOLLOW_GEAR} --smoke 60",
+        "The Old Span over the Greenwater, in the Verdant Hollow",
+        "The overgrown deck of a cast-stone bridge between mossy stone posts, a house's chimney smoking "
+        "beyond the gorge and a castle's spire over the trees, a katana and round shield in hand",
+        later=True,
+    ),
+    Shot(
+        "lucianas_castle",
+        f'--map verdant_hollow --at=43,24,-27 {HOLLOW_GEAR} --smoke 60 --script "look_up:0.2"',
+        "The Great Hall of Luciana's Castle, its feast long cold",
+        "A candle chandelier hung in a hall thick with roots and cobwebs, portraits of a queen and a king on "
+        "its walls, silk-wrapped guests at a long feast table below and spiders hanging from the ceiling",
+        later=True,
+    ),
 ]
 
 
@@ -133,12 +154,12 @@ def take(shot, out):
     """Runs one smoke run into out/<name>.png with a throwaway save; returns its smoke: line."""
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, ASHEN_VAULT_SAVE=str(Path(tmp) / "save.json"))
+        edition = [] if shot.later else ["--edition", EDITION]
         cmd = [
             "uv",
             "run",
             "ashen-vault",
-            "--edition",
-            EDITION,
+            *edition,
             *shlex.split(shot.args),
             "--shot",
             str(out / f"{shot.name}.png"),
@@ -174,7 +195,9 @@ def main():
     ap.add_argument("--table", action="store_true", help="print the README gallery table and exit")
     opts = ap.parse_args()
     if opts.table:
-        print(table(SHOTS))
+        print(table([s for s in SHOTS if not s.later]))
+        print("\n### Coming in a later release\n")
+        print(table([s for s in SHOTS if s.later]))
         return 0
     known = {s.name: s for s in SHOTS}
     unknown = [n for n in opts.names if n not in known]
