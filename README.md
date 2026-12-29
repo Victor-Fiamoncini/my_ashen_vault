@@ -95,9 +95,15 @@ trademarks of FromSoftware, Inc. (*Dark Souls* is published by Bandai Namco Ente
 
 ### Coming in a later release
 
-Past the cave at the end of the Green Trail, shut in this release, lies the Verdant Hollow: a wild
-meadow under a green dusk, cut off by the Greenwater's gorge, where one old bridge of cast stone
-crosses to Luciana's Castle, long swallowed by the wood.
+Past the cave at the end of the Green Trail, shut in the release builds, lies the Verdant Hollow: the
+Great Field under a green dusk, falling north to the Greenwater's gorge, where one old bridge of cast
+stone crosses to Luciana's Castle, long swallowed by the wood. Burn the silk off its grand stair, find
+the right thread and light the Line of Monarchs in order to reach the Loom Mother, who was once its
+queen.
+
+Version 2.2.0 builds all of it, but its downloads keep the cave shut until the Hollow opens in a later
+release. To walk it now, [run the game from source](#option-3-run-from-a-source-checkout-recommended-for-development):
+without `--edition`, it plays every area.
 
 <table>
   <tr>
